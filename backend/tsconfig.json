@@ -1,0 +1,10 @@
+{
+  "extends": "@app/config/tsconfig/nestjs.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": ".",
+    "types": ["node"]
+  },
+  "include": ["src/**/*", "prisma/**/*.ts", "test/**/*.ts"],
+  "exclude": ["node_modules", "dist", "prisma/extensions/**"]
+}

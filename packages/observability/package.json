@@ -1,0 +1,28 @@
+{
+  "name": "@app/observability",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./logger": "./src/logger.ts",
+    "./sentry": "./src/sentry.ts",
+    "./otel": "./src/otel.ts"
+  },
+  "scripts": {
+    "lint": "echo \"@app/observability: lint skipped in phase 0\" && exit 0",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"@app/observability: no tests\" && exit 0",
+    "build": "echo \"@app/observability: source-only package\" && exit 0",
+    "clean": "rm -rf .turbo dist"
+  },
+  "dependencies": {
+    "pino": "^9.5.0"
+  },
+  "devDependencies": {
+    "@app/config": "workspace:*",
+    "typescript": "^5.6.3"
+  }
+}

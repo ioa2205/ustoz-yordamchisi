@@ -1,0 +1,1237 @@
+// Prisma schema for ustoz-yordamchisi.
+// Source of truth for the application database. See plan/01-architecture.md §2.
+//
+// Conventions:
+// - camelCase fields → Prisma's default camelCase Postgres columns. Do not @map.
+// - Every relation declares an explicit onDelete policy.
+// - Soft-delete columns live on user-recoverable entities only: User, Classroom,
+//   Student, LessonPlan, Resource, Presentation, Quiz.
+// - Json columns are typed externally by Zod schemas in @app/zod-schemas.
+// - Decimal money: @db.Decimal(10, 6); never expose to API as Prisma Decimal.
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearchPostgres"]
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────
+
+enum Role {
+  TEACHER
+  STUDENT
+  SUPPORT
+  OPS
+  PRODUCT_VIEWER
+  SECURITY
+  ADMIN
+  SUPERADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING_VERIFICATION
+  DEACTIVATED
+}
+
+enum AuthProvider {
+  EMAIL
+  GOOGLE
+  PHONE
+}
+
+enum Locale {
+  EN
+  RU
+  UZ
+}
+
+enum Theme {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum IntegrationProvider {
+  GOOGLE_CALENDAR
+  EMAKTAB
+  GOOGLE_DRIVE
+}
+
+enum ClassroomSource {
+  LOCAL
+  EMAKTAB
+  GOOGLE_CLASSROOM
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  DROPPED
+  TRANSFERRED
+}
+
+enum AssignmentType {
+  HOMEWORK
+  CLASSWORK
+  QUIZ
+  TEST
+  PROJECT
+}
+
+enum SyncStatus {
+  SYNCED
+  PENDING
+  ERROR
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum StudentNoteCategory {
+  POSITIVE
+  BEHAVIORAL
+  ACADEMIC
+  GENERAL
+}
+
+enum CommunicationChannel {
+  EMAIL
+  PHONE
+  IN_PERSON
+  MESSAGE
+}
+
+enum MasteryLevel {
+  NOT_ASSESSED
+  BEGINNING
+  DEVELOPING
+  PROFICIENT
+  ADVANCED
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum InterventionType {
+  TUTORING
+  PARENT_CONTACT
+  MODIFIED_ASSIGNMENT
+  PEER_SUPPORT
+  EXTRA_PRACTICE
+  ONE_ON_ONE
+  STUDY_GROUP
+  COUNSELOR_REFERRAL
+  OTHER
+}
+
+enum InterventionStatus {
+  SUGGESTED
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum LearningGoalStatus {
+  ACTIVE
+  ACHIEVED
+  ABANDONED
+}
+
+enum LibraryItemType {
+  LESSON_PLAN
+  RESOURCE
+  PRESENTATION
+  QUIZ
+}
+
+enum CalendarEventType {
+  LESSON
+  MEETING
+  PERSONAL
+  OTHER
+  GOOGLE
+}
+
+enum CommunityPostStatus {
+  PUBLISHED
+  HIDDEN
+  REMOVED
+}
+
+enum VoteType {
+  UP
+  DOWN
+}
+
+enum ClassSessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+enum SummaryAudience {
+  TEACHER
+  STUDENT
+  PARENT
+}
+
+enum DSRKind {
+  EXPORT
+  DELETE
+  RECTIFY
+}
+
+enum DSRStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+// ─── Identity ─────────────────────────────────────────────────────────────
+
+model User {
+  id              String       @id @default(cuid())
+  email           String       @unique
+  emailVerifiedAt DateTime?
+  passwordHash    String?
+  googleId        String?      @unique
+  phoneE164       String?      @unique
+  phoneVerifiedAt DateTime?
+  role            Role         @default(TEACHER)
+  status          UserStatus   @default(ACTIVE)
+  authProvider    AuthProvider @default(EMAIL)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  deletedAt       DateTime?
+  lastLoginAt     DateTime?
+
+  profile         Profile?
+  preferences     UserPreferences?
+  integrations    UserIntegration[]
+  sessions        Session[]
+  refreshTokens   RefreshToken[]
+  classrooms      Classroom[]            @relation("TeacherClassrooms")
+  studentsCreated Student[]              @relation("StudentsCreated")
+  linkedStudents  Student[]              @relation("LinkedUser")
+  activityLogs    ActivityLog[]
+  lessonPlans     LessonPlan[]           @relation("LessonPlanOwner")
+  resources       Resource[]             @relation("ResourceOwner")
+  presentations   Presentation[]         @relation("PresentationOwner")
+  quizzes         Quiz[]                 @relation("QuizOwner")
+  libraryFavorites LibraryFavorite[]
+  calendarEvents  CalendarEvent[]        @relation("CalendarEventOwner")
+  calendarCategories CalendarCategory[]  @relation("CalendarCategoryOwner")
+  communityMemberships CommunityMembership[]
+  communityPosts  CommunityPost[]        @relation("CommunityPostAuthor")
+  communityComments CommunityComment[]   @relation("CommunityCommentAuthor")
+  postVotes       PostVote[]
+  savedPosts      SavedPost[]
+  classSessions   ClassSession[]         @relation("ClassSessionTeacher")
+  aiUsageEvents   AiUsageEvent[]
+
+  // Admin / RBAC back-relations
+  adminGrantsGiven        AdminGrant[]           @relation("AdminGrantsGiven")
+  adminGrantsReceived     AdminGrant[]           @relation("AdminGrantsReceived")
+  adminAudits             AdminAuditLog[]        @relation("AdminAudits")
+  impersonationsStarted   ImpersonationSession[] @relation("ImpersonationsStarted")
+  impersonationsReceived  ImpersonationSession[] @relation("ImpersonationsReceived")
+  flagUpdates             FeatureFlag[]          @relation("FlagUpdates")
+  notesAboutUser          UserNote[]             @relation("NotesAboutUser")
+  notesAuthored           UserNote[]             @relation("NotesAuthored")
+  dataSubjectRequests     DataSubjectRequest[]   @relation("DSRsAboutUser")
+  dsrsHandled             DataSubjectRequest[]   @relation("DSRsHandled")
+  savedViews              AdminSavedView[]       @relation("SavedViews")
+
+  @@index([role, status])
+  @@index([deletedAt])
+  @@index([createdAt])
+}
+
+model Profile {
+  userId                String    @id
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName              String
+  avatarUrl             String?
+  bio                   String?
+  subject               String?
+  schoolName            String?
+  experienceYears       Int?
+  uiLocale              Locale    @default(EN)
+  theme                 Theme     @default(LIGHT)
+  accentColor           String?
+  onboardingCompletedAt DateTime?
+  updatedAt             DateTime  @updatedAt
+}
+
+model UserPreferences {
+  userId               String    @id
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // shape: see @app/zod-schemas/preferences#emailNotificationsSchema
+  emailNotifications   Json      @default("{}")
+  // shape: see @app/zod-schemas/preferences#pushNotificationsSchema
+  pushNotifications    Json      @default("{}")
+  classScribeConsent   Boolean   @default(false)
+  classScribeConsentAt DateTime?
+  updatedAt            DateTime  @updatedAt
+}
+
+model UserIntegration {
+  id              String              @id @default(cuid())
+  userId          String
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider        IntegrationProvider
+  externalId      String?
+  // AES-GCM ciphertext layout: [12B iv][16B authTag][N B ciphertext]; see prisma/encryption.ts
+  encryptedTokens Bytes
+  metadata        Json                @default("{}")
+  isConnected     Boolean             @default(true)
+  lastSyncAt      DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@unique([userId, provider])
+  @@index([provider])
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent  String?
+  ipAddress  String?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  revokedAt  DateTime?
+
+  refreshTokens RefreshToken[]
+
+  @@index([userId])
+}
+
+model RefreshToken {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId    String?
+  session      Session?  @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  tokenHash    String    @unique
+  family       String
+  expiresAt    DateTime
+  createdAt    DateTime  @default(now())
+  revokedAt    DateTime?
+  replacedById String?
+
+  @@index([userId])
+  @@index([family])
+  @@index([expiresAt])
+}
+
+// ─── Classroom domain ─────────────────────────────────────────────────────
+
+model Classroom {
+  id             String           @id @default(cuid())
+  teacherId      String
+  teacher        User             @relation("TeacherClassrooms", fields: [teacherId], references: [id], onDelete: Cascade)
+  name           String
+  subject        String
+  gradeLevel     String?
+  academicYear   String?
+  // shape: see @app/zod-schemas/classroom#scheduleSchema
+  schedule       Json?
+  externalId     String?
+  externalSource ClassroomSource?
+  isActive       Boolean          @default(true)
+  archivedAt     DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  deletedAt      DateTime?
+
+  enrollments       Enrollment[]
+  syllabusUnits     SyllabusUnit[]
+  assignments       Assignment[]
+  gradeCategories   GradeCategory[]
+  learningStandards LearningStandard[]
+  attendanceRecords AttendanceRecord[]
+  studentNotes      StudentNote[]
+  riskScores        RiskScore[]
+  interventions     Intervention[]
+  learningGoals     LearningGoal[]
+  communicationLogs CommunicationLog[]
+  classSessions     ClassSession[]
+
+  @@index([teacherId, isActive])
+  @@index([teacherId, deletedAt])
+  @@index([externalId])
+}
+
+model SyllabusUnit {
+  id          String          @id @default(cuid())
+  classroomId String
+  classroom   Classroom       @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  order       Int
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  topics      SyllabusTopic[]
+
+  @@index([classroomId, order])
+}
+
+model SyllabusTopic {
+  id          String       @id @default(cuid())
+  unitId      String
+  unit        SyllabusUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  order       Int
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  assignments Assignment[]
+  lessonPlans LessonPlan[]
+
+  @@index([unitId, order])
+}
+
+model Student {
+  id              String           @id @default(cuid())
+  createdById     String
+  createdBy       User             @relation("StudentsCreated", fields: [createdById], references: [id], onDelete: Cascade)
+  linkedUserId    String?
+  linkedUser      User?            @relation("LinkedUser", fields: [linkedUserId], references: [id], onDelete: SetNull)
+  fullName        String
+  email           String?
+  phoneE164       String?
+  parentEmail     String?
+  parentPhoneE164 String?
+  avatarUrl       String?
+  externalId      String?
+  externalSource  ClassroomSource?
+  isActive        Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  deletedAt       DateTime?
+
+  enrollments       Enrollment[]
+  grades            Grade[]
+  attendanceRecords AttendanceRecord[]
+  notes             StudentNote[]
+  communicationLogs CommunicationLog[]
+  riskScores        RiskScore[]
+  standardMasteries StandardMastery[]
+  interventions     Intervention[]
+  learningGoals     LearningGoal[]
+  consents          ClassSessionConsent[]
+
+  @@index([createdById, isActive])
+  @@index([linkedUserId])
+  @@index([externalId])
+}
+
+model Enrollment {
+  id          String           @id @default(cuid())
+  classroomId String
+  studentId   String
+  classroom   Classroom        @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  student     Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  status      EnrollmentStatus @default(ACTIVE)
+  enrolledAt  DateTime         @default(now())
+  droppedAt   DateTime?
+
+  @@unique([classroomId, studentId])
+  @@index([studentId, status])
+}
+
+model GradeCategory {
+  id          String   @id @default(cuid())
+  classroomId String
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  name        String
+  weight      Int       @default(0)
+  dropLowest  Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  assignments Assignment[]
+
+  @@index([classroomId])
+}
+
+model Assignment {
+  id          String         @id @default(cuid())
+  classroomId String
+  classroom   Classroom      @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  topicId     String?
+  topic       SyllabusTopic? @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  categoryId  String?
+  category    GradeCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  title       String
+  description String?
+  type        AssignmentType
+  maxScore    Int            @default(100)
+  assignedAt  DateTime       @default(now())
+  dueAt       DateTime?
+  isPublished Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  grades    Grade[]
+  standards AssignmentStandard[]
+
+  @@index([classroomId, type])
+  @@index([classroomId, dueAt])
+  @@index([topicId])
+  @@index([categoryId])
+}
+
+model Grade {
+  id           String           @id @default(cuid())
+  studentId    String
+  assignmentId String
+  student      Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  assignment   Assignment       @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  score        Int?
+  feedback     String?
+  syncStatus   SyncStatus       @default(SYNCED)
+  syncedAt     DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  changeLogs GradeChangeLog[]
+
+  @@unique([studentId, assignmentId])
+  @@index([assignmentId, score])
+  @@index([studentId, updatedAt])
+}
+
+model GradeChangeLog {
+  id        String   @id @default(cuid())
+  gradeId   String
+  grade     Grade    @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+  changedBy String?
+  oldScore  Int?
+  newScore  Int?
+  oldFeedback String?
+  newFeedback String?
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([gradeId, createdAt])
+}
+
+model AttendanceRecord {
+  id          String           @id @default(cuid())
+  classroomId String
+  studentId   String
+  classroom   Classroom        @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  student     Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  date        DateTime         @db.Date
+  status      AttendanceStatus
+  note        String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([classroomId, studentId, date])
+  @@index([studentId, date])
+  @@index([classroomId, date])
+}
+
+model StudentNote {
+  id          String              @id @default(cuid())
+  classroomId String
+  studentId   String
+  classroom   Classroom           @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  student     Student             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  category    StudentNoteCategory
+  body        String
+  isPrivate   Boolean             @default(false)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([studentId, createdAt])
+  @@index([classroomId, category])
+}
+
+model CommunicationLog {
+  id          String               @id @default(cuid())
+  classroomId String?
+  classroom   Classroom?           @relation(fields: [classroomId], references: [id], onDelete: SetNull)
+  studentId   String
+  student     Student              @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  channel     CommunicationChannel
+  subject     String?
+  body        String
+  occurredAt  DateTime             @default(now())
+  createdAt   DateTime             @default(now())
+
+  @@index([studentId, occurredAt])
+}
+
+model LearningStandard {
+  id          String   @id @default(cuid())
+  classroomId String
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  code        String
+  title       String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  assignments       AssignmentStandard[]
+  standardMasteries StandardMastery[]
+
+  @@unique([classroomId, code])
+  @@index([classroomId])
+}
+
+model AssignmentStandard {
+  assignmentId String
+  standardId   String
+  assignment   Assignment       @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  standard     LearningStandard @relation(fields: [standardId], references: [id], onDelete: Cascade)
+
+  @@id([assignmentId, standardId])
+  @@index([standardId])
+}
+
+model StandardMastery {
+  id         String           @id @default(cuid())
+  studentId  String
+  standardId String
+  student    Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  standard   LearningStandard @relation(fields: [standardId], references: [id], onDelete: Cascade)
+  level      MasteryLevel     @default(NOT_ASSESSED)
+  updatedAt  DateTime         @updatedAt
+
+  @@unique([studentId, standardId])
+  @@index([standardId])
+}
+
+// ─── Intervention domain ──────────────────────────────────────────────────
+
+model RiskScore {
+  id                  String    @id @default(cuid())
+  classroomId         String
+  studentId           String
+  classroom           Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  student             Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  composite           Int
+  level               RiskLevel
+  gradeTrendScore     Int?
+  missingWorkScore    Int?
+  attendanceScore     Int?
+  recentPerformanceScore Int?
+  aiPredictionScore   Int?
+  // shape: see @app/zod-schemas/intervention#riskFactorsSchema
+  factors             Json      @default("{}")
+  computedAt          DateTime  @default(now())
+
+  @@index([classroomId, level])
+  @@index([studentId, computedAt])
+}
+
+model Intervention {
+  id                   String             @id @default(cuid())
+  classroomId          String
+  studentId            String
+  classroom            Classroom          @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  student              Student            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  type                 InterventionType
+  status               InterventionStatus @default(SUGGESTED)
+  title                String
+  description          String?
+  aiRationale          String?
+  effectivenessRating  Int?
+  startedAt            DateTime?
+  completedAt          DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  notes InterventionNote[]
+
+  @@index([classroomId, status])
+  @@index([studentId, status])
+}
+
+model InterventionNote {
+  id             String       @id @default(cuid())
+  interventionId String
+  intervention   Intervention @relation(fields: [interventionId], references: [id], onDelete: Cascade)
+  body           String
+  authorId       String?
+  createdAt      DateTime     @default(now())
+
+  @@index([interventionId, createdAt])
+}
+
+model LearningGoal {
+  id                  String             @id @default(cuid())
+  classroomId         String
+  studentId           String
+  classroom           Classroom          @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  student             Student            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  title               String
+  description         String?
+  targetMetric        String?
+  targetValue         String?
+  progressPercentage  Int                @default(0)
+  status              LearningGoalStatus @default(ACTIVE)
+  // shape: see @app/zod-schemas/intervention#milestonesSchema
+  milestones          Json               @default("[]")
+  dueAt               DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  @@index([classroomId, status])
+  @@index([studentId, status])
+}
+
+// ─── Library: polymorphic content split into proper tables ────────────────
+
+model LessonPlan {
+  id              String         @id @default(cuid())
+  ownerId         String
+  owner           User           @relation("LessonPlanOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  topicId         String?
+  topic           SyllabusTopic? @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  title           String
+  subject         String
+  gradeLevel      String?
+  durationMinutes Int?
+  language        Locale
+  objectives      String[]
+  materials       String[]
+  // shape: see @app/zod-schemas/library#lessonPlanActivitiesSchema
+  activities      Json
+  homework        String?
+  boardPlan       String?
+  imageUrl        String?
+  promptVersion   String
+  modelUsed       String
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  deletedAt       DateTime?
+
+  @@index([ownerId, createdAt])
+  @@index([topicId])
+}
+
+model Resource {
+  id            String    @id @default(cuid())
+  ownerId       String
+  owner         User      @relation("ResourceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  title         String
+  subject       String
+  gradeLevel    String?
+  language      Locale
+  // shape: see @app/zod-schemas/library#resourceContentSchema
+  content       Json
+  promptVersion String
+  modelUsed     String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  @@index([ownerId, createdAt])
+}
+
+model Presentation {
+  id            String    @id @default(cuid())
+  ownerId       String
+  owner         User      @relation("PresentationOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  title         String
+  subject       String
+  gradeLevel    String?
+  language      Locale
+  // shape: see @app/zod-schemas/library#presentationSlidesSchema
+  slides        Json
+  thumbnailUrl  String?
+  promptVersion String
+  modelUsed     String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  @@index([ownerId, createdAt])
+}
+
+model Quiz {
+  id            String    @id @default(cuid())
+  ownerId       String
+  owner         User      @relation("QuizOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  title         String
+  subject       String
+  gradeLevel    String?
+  language      Locale
+  // shape: see @app/zod-schemas/library#quizQuestionsSchema
+  questions     Json
+  promptVersion String
+  modelUsed     String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  @@index([ownerId, createdAt])
+}
+
+model LibraryFavorite {
+  userId    String
+  itemId    String
+  itemType  LibraryItemType
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now())
+
+  @@id([userId, itemId])
+  @@index([userId, itemType])
+}
+
+// ─── Calendar ─────────────────────────────────────────────────────────────
+
+model CalendarCategory {
+  id        String   @id @default(cuid())
+  ownerId   String
+  owner     User     @relation("CalendarCategoryOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  name      String
+  color     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  events CalendarEvent[]
+
+  @@index([ownerId])
+}
+
+model CalendarEvent {
+  id            String            @id @default(cuid())
+  ownerId       String
+  owner         User              @relation("CalendarEventOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  categoryId    String?
+  category      CalendarCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  title         String
+  description   String?
+  location      String?
+  type          CalendarEventType @default(OTHER)
+  startsAt      DateTime
+  endsAt        DateTime
+  allDay        Boolean           @default(false)
+  googleEventId String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([ownerId, startsAt])
+  @@index([googleEventId])
+}
+
+// ─── Community ────────────────────────────────────────────────────────────
+
+model Community {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  isPrivate   Boolean  @default(false)
+  accessCode  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  memberships CommunityMembership[]
+  posts       CommunityPost[]
+
+  @@index([slug])
+}
+
+model CommunityMembership {
+  id           String    @id @default(cuid())
+  communityId  String
+  userId       String
+  community    Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role         String    @default("member")
+  joinedAt     DateTime  @default(now())
+
+  @@unique([communityId, userId])
+  @@index([userId])
+}
+
+model CommunityPost {
+  id          String              @id @default(cuid())
+  communityId String
+  authorId    String
+  community   Community           @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  author      User                @relation("CommunityPostAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  title       String
+  body        String
+  status      CommunityPostStatus @default(PUBLISHED)
+  voteScore   Int                 @default(0)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  comments  CommunityComment[]
+  votes     PostVote[]
+  savedBy   SavedPost[]
+
+  @@index([communityId, createdAt])
+  @@index([authorId, createdAt])
+}
+
+model CommunityComment {
+  id          String   @id @default(cuid())
+  postId      String
+  authorId    String
+  post        CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author      User          @relation("CommunityCommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  body        String
+  parentId    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([postId, createdAt])
+  @@index([parentId])
+}
+
+model PostVote {
+  postId String
+  userId String
+  post   CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vote   VoteType
+  createdAt DateTime @default(now())
+
+  @@id([postId, userId])
+  @@index([userId])
+}
+
+model SavedPost {
+  postId    String
+  userId    String
+  post      CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@id([postId, userId])
+  @@index([userId])
+}
+
+// ─── ClassScribe ──────────────────────────────────────────────────────────
+
+model ClassSession {
+  id                 String             @id @default(cuid())
+  teacherId          String
+  teacher            User               @relation("ClassSessionTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  classroomId        String?
+  classroom          Classroom?         @relation(fields: [classroomId], references: [id], onDelete: SetNull)
+  linkedLessonPlanId String?
+  startedAt          DateTime
+  endedAt            DateTime?
+  durationSec        Int?
+  audioFileKey       String?
+  status             ClassSessionStatus @default(IN_PROGRESS)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  consents         ClassSessionConsent[]
+  transcriptChunks TranscriptChunk[]
+  bookmarks        SessionBookmark[]
+  summaries        SessionSummary[]
+
+  @@index([teacherId, startedAt])
+  @@index([classroomId, startedAt])
+}
+
+model ClassSessionConsent {
+  id             String       @id @default(cuid())
+  sessionId      String
+  session        ClassSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  studentId      String?
+  student        Student?     @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  consentVersion String
+  acceptedAt     DateTime
+  revokedAt      DateTime?
+  ipAddress      String?
+  userAgent      String?
+
+  @@index([sessionId])
+  @@index([studentId])
+}
+
+model TranscriptChunk {
+  id           String       @id @default(cuid())
+  sessionId    String
+  session      ClassSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sequence     Int
+  startMs      Int
+  endMs        Int
+  speakerLabel String?
+  text         String
+
+  @@index([sessionId, sequence])
+}
+
+model SessionBookmark {
+  id        String       @id @default(cuid())
+  sessionId String
+  session   ClassSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  timestampMs Int
+  note      String?
+  createdAt DateTime     @default(now())
+
+  @@index([sessionId, timestampMs])
+}
+
+model SessionSummary {
+  id            String          @id @default(cuid())
+  sessionId     String
+  session       ClassSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  audience      SummaryAudience
+  // shape: see @app/zod-schemas/classscribe#sessionSummarySchema
+  content       Json
+  modelUsed     String
+  promptVersion String
+  createdAt     DateTime        @default(now())
+
+  @@unique([sessionId, audience])
+}
+
+// ─── AI usage tracking ────────────────────────────────────────────────────
+
+model AiUsageEvent {
+  id               String   @id @default(cuid())
+  userId           String?
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  feature          String
+  model            String
+  promptVersion    String?
+  inputTokens      Int
+  outputTokens     Int
+  estimatedCostUsd Decimal  @db.Decimal(10, 6)
+  durationMs       Int
+  success          Boolean
+  errorCode        String?
+  requestId        String   @unique
+  createdAt        DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([feature, createdAt])
+  @@index([model, createdAt])
+}
+
+// ─── System ───────────────────────────────────────────────────────────────
+
+model SystemSetting {
+  key       String   @id
+  // shape: validated per-key in @app/zod-schemas/system
+  value     Json
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  targetType String?
+  targetId   String?
+  details    Json     @default("{}")
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@index([targetType, targetId])
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  subject   String?
+  body      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([isRead, createdAt])
+}
+
+model PhoneVerification {
+  id         String    @id @default(cuid())
+  phoneE164  String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  verifiedAt DateTime?
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phoneE164, expiresAt])
+}
+
+// ─── Admin & RBAC ─────────────────────────────────────────────────────────
+
+model Permission {
+  key         String   @id
+  description String
+  category    String
+  createdAt   DateTime @default(now())
+
+  roles  RolePermission[]
+  grants AdminGrant[]
+
+  @@index([category])
+}
+
+model RolePermission {
+  role          Role
+  permissionKey String
+  permission    Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
+  createdAt     DateTime   @default(now())
+
+  @@id([role, permissionKey])
+  @@index([permissionKey])
+}
+
+model AdminGrant {
+  id            String     @id @default(cuid())
+  granterId     String
+  granter       User       @relation("AdminGrantsGiven", fields: [granterId], references: [id], onDelete: Restrict)
+  granteeId     String
+  grantee       User       @relation("AdminGrantsReceived", fields: [granteeId], references: [id], onDelete: Cascade)
+  permissionKey String
+  permission    Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
+  reason        String
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  createdAt     DateTime   @default(now())
+
+  @@index([granteeId, expiresAt])
+  @@index([permissionKey])
+}
+
+model AdminAuditLog {
+  id            String   @id @default(cuid())
+  adminId       String
+  admin         User     @relation("AdminAudits", fields: [adminId], references: [id], onDelete: Restrict)
+  action        String
+  targetType    String?
+  targetId      String?
+  // shape: free-form JSON, sanitized by AuditInterceptor (Phase 11b)
+  before        Json?
+  after         Json?
+  reason        String?
+  impersonating String?
+  ipAddress     String
+  userAgent     String
+  requestId     String
+  createdAt     DateTime @default(now())
+
+  @@index([adminId, createdAt])
+  @@index([action, createdAt])
+  @@index([targetType, targetId])
+  @@index([impersonating])
+}
+
+model ImpersonationSession {
+  id             String    @id @default(cuid())
+  impersonatorId String
+  impersonator   User      @relation("ImpersonationsStarted", fields: [impersonatorId], references: [id], onDelete: Restrict)
+  targetUserId   String
+  targetUser     User      @relation("ImpersonationsReceived", fields: [targetUserId], references: [id], onDelete: Cascade)
+  reason         String
+  startedAt      DateTime  @default(now())
+  endedAt        DateTime?
+  expiresAt      DateTime
+
+  @@index([impersonatorId, startedAt])
+  @@index([targetUserId, startedAt])
+  @@index([expiresAt])
+}
+
+model FeatureFlag {
+  key            String   @id
+  enabled        Boolean  @default(false)
+  rolloutPercent Int      @default(0)
+  // shape: see @app/zod-schemas/admin#featureFlagCohortSchema
+  rolloutCohort  Json?
+  killSwitch     Boolean  @default(false)
+  description    String
+  updatedById    String?
+  updatedBy      User?    @relation("FlagUpdates", fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedAt      DateTime @updatedAt
+  createdAt      DateTime @default(now())
+}
+
+model UserNote {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation("NotesAboutUser", fields: [userId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation("NotesAuthored", fields: [authorId], references: [id], onDelete: Restrict)
+  body      String
+  isPinned  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, isPinned, createdAt])
+  @@index([authorId])
+}
+
+model DataSubjectRequest {
+  id            String     @id @default(cuid())
+  userId        String
+  user          User       @relation("DSRsAboutUser", fields: [userId], references: [id], onDelete: Cascade)
+  kind          DSRKind
+  status        DSRStatus  @default(PENDING)
+  requestedAt   DateTime   @default(now())
+  scheduledFor  DateTime?
+  completedAt   DateTime?
+  resultFileKey String?
+  handledById   String?
+  handledBy     User?      @relation("DSRsHandled", fields: [handledById], references: [id], onDelete: SetNull)
+  notes         String?
+
+  @@index([userId, status])
+  @@index([status, scheduledFor])
+}
+
+model DailyMetric {
+  date       DateTime @id @db.Date
+  // shape: see @app/zod-schemas/admin#dailyMetricSchema — keys include
+  // dau, wau, mau, signups, activeClassrooms, aiCostUsd, aiCalls,
+  // aiTokensIn, aiTokensOut, errors, p95Ms
+  data       Json
+  computedAt DateTime @default(now())
+}
+
+model AdminSavedView {
+  id         String   @id @default(cuid())
+  ownerId    String
+  owner      User     @relation("SavedViews", fields: [ownerId], references: [id], onDelete: Cascade)
+  kind       String
+  name       String
+  filterJson Json
+  isShared   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([ownerId, kind])
+}

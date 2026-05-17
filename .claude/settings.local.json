@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash",
+      "Read",
+      "Edit",
+      "Write",
+      "Search",
+      "SystemPrompt",
+      "Fetch",
+      "WebSearch"
+    ]
+  }
+}

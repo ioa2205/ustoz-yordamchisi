@@ -1,0 +1,26 @@
+{
+  "name": "@app/zod-schemas",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./common/pagination": "./src/common/pagination.ts"
+  },
+  "scripts": {
+    "lint": "echo \"@app/zod-schemas: lint skipped in phase 0\" && exit 0",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"@app/zod-schemas: no tests\" && exit 0",
+    "build": "echo \"@app/zod-schemas: source-only package\" && exit 0",
+    "clean": "rm -rf .turbo dist"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@app/config": "workspace:*",
+    "typescript": "^5.6.3"
+  }
+}

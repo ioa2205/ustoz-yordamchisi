@@ -1,0 +1,40 @@
+{
+  "name": "@app/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "tsconfig",
+    "eslint",
+    "prettier",
+    "tailwind"
+  ],
+  "exports": {
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/nextjs.json": "./tsconfig/nextjs.json",
+    "./tsconfig/nestjs.json": "./tsconfig/nestjs.json",
+    "./tsconfig/lib.json": "./tsconfig/lib.json",
+    "./eslint": "./eslint/index.js",
+    "./prettier": "./prettier/index.js",
+    "./tailwind": "./tailwind/index.js"
+  },
+  "scripts": {
+    "lint": "echo \"@app/config: no source to lint\" && exit 0",
+    "typecheck": "echo \"@app/config: config-only package\" && exit 0",
+    "test": "echo \"@app/config: no tests\" && exit 0",
+    "build": "echo \"@app/config: nothing to build\" && exit 0",
+    "clean": "rm -rf .turbo"
+  },
+  "peerDependencies": {
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.0.0"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "eslint-plugin-import": "^2.31.0",
+    "typescript-eslint": "^8.18.0"
+  }
+}

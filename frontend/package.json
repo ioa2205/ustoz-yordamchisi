@@ -1,0 +1,21 @@
+{
+  "name": "frontend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "echo \"frontend: scaffold only — Next.js init lands in Phase 12\" && exit 0",
+    "build": "echo \"frontend: scaffold only — Next.js init lands in Phase 12\" && exit 0",
+    "lint": "echo \"frontend: scaffold only\" && exit 0",
+    "typecheck": "echo \"frontend: scaffold only\" && exit 0",
+    "test": "echo \"frontend: no tests yet (--passWithNoTests semantics)\" && exit 0",
+    "clean": "rm -rf .turbo .next dist"
+  },
+  "dependencies": {
+    "@app/config": "workspace:*",
+    "@app/observability": "workspace:*",
+    "@app/types": "workspace:*",
+    "@app/ui": "workspace:*",
+    "@app/zod-schemas": "workspace:*"
+  }
+}
