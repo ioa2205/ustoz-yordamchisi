@@ -1,0 +1,23 @@
+{
+  "workspace": "Workspace",
+  "dashboard": "Dashboard",
+  "library": "Library",
+  "calendar": "Calendar",
+  "community": "Community",
+  "teaching": "Teaching",
+  "lessonCopilot": "Lesson Copilot",
+  "resources": "Resources",
+  "presentations": "Presentations",
+  "assessments": "Assessments",
+  "classScribe": "ClassScribe",
+  "students": "Students",
+  "classrooms": "Classrooms",
+  "gradebook": "Gradebook",
+  "interventions": "Interventions",
+  "settings": "Settings",
+  "profile": "Profile",
+  "appearance": "Appearance",
+  "integrations": "Integrations",
+  "notifications": "Notifications",
+  "security": "Security"
+}

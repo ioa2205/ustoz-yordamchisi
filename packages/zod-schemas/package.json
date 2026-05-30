@@ -7,7 +7,16 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./common/pagination": "./src/common/pagination.ts"
+    "./common/pagination": "./src/common/pagination.ts",
+    "./common/password": "./src/common/password.ts",
+    "./auth": "./src/auth.ts",
+    "./users": "./src/users.ts",
+    "./ai": "./src/ai.ts",
+    "./library": "./src/library.ts",
+    "./academic": "./src/academic.ts",
+    "./notifications": "./src/notifications.ts",
+    "./calendar": "./src/calendar.ts",
+    "./contact": "./src/contact.ts"
   },
   "scripts": {
     "lint": "echo \"@app/zod-schemas: lint skipped in phase 0\" && exit 0",

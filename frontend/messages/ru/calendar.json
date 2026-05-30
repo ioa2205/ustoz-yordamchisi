@@ -1,0 +1,31 @@
+{
+  "title": "Календарь",
+  "today": "Сегодня",
+  "day": "День",
+  "week": "Неделя",
+  "month": "Месяц",
+  "addEvent": "Добавить событие",
+  "newEvent": "Новое событие",
+  "editEvent": "Редактировать событие",
+  "syncGoogle": "Google Календарь",
+  "googleReadOnly": "Это событие синхронизировано из Google Календаря и доступно здесь только для чтения.",
+  "allDay": "Весь день",
+  "fieldTitle": "Название",
+  "fieldType": "Тип",
+  "fieldStart": "Начало",
+  "fieldEnd": "Окончание",
+  "fieldLocation": "Место",
+  "fieldDescription": "Описание",
+  "save": "Сохранить",
+  "cancel": "Отмена",
+  "delete": "Удалить",
+  "errorTitleRequired": "Пожалуйста, введите название.",
+  "errorInvalidDates": "Пожалуйста, укажите корректное время начала и окончания.",
+  "errorEndBeforeStart": "Время окончания должно быть позже времени начала.",
+  "type": {
+    "LESSON": "Урок",
+    "MEETING": "Встреча",
+    "PERSONAL": "Личное",
+    "OTHER": "Другое"
+  }
+}

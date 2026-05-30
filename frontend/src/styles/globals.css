@@ -1,0 +1,13 @@
+@import '@app/ui/styles/tokens.css';
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+}
+
+::selection {
+  background: hsl(var(--accent) / 0.22);
+}

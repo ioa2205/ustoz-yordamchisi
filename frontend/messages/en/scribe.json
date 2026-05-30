@@ -1,0 +1,59 @@
+{
+  "start": "Start session",
+  "recording": {
+    "title": "Recording",
+    "paused": "Paused"
+  },
+  "consent": {
+    "title": "Record this class with ClassScribe?",
+    "versionLabel": "Policy version",
+    "version": "2026-01-15",
+    "agreeCheckbox": "I have read this notice and I consent to recording this class session.",
+    "agree": "I agree — start recording",
+    "cancel": "Cancel",
+    "markdown": "## Recording notice\n\nClassScribe records the audio of this class to create a written transcript and short summaries for you and your students.\n\n### What we capture\n- Audio from your device microphone while recording is active.\n- A text transcript generated from that audio.\n- Bookmarks you add during the lesson.\n\n### How it is used\n- To generate a teacher summary and a student-friendly summary.\n- To let you review what was said and revisit key moments.\n\n### Your responsibilities\n- Tell students the class is being recorded before you start.\n- Only record sessions you are authorized to record.\n\n### Your choices\n- You can pause or end recording at any time.\n- You can delete the session and its audio afterwards.\n\nBy continuing you confirm you have informed participants and agree to ClassScribe processing this session's audio."
+  },
+  "micError": {
+    "title": "Microphone unavailable",
+    "retry": "Try again",
+    "help": "Browser help",
+    "docsUrl": "https://support.google.com/chrome/answer/2693767"
+  },
+  "processing": {
+    "title": "Generating summaries…",
+    "body": "Hang tight — we're transcribing the last moments and writing the teacher and student recaps."
+  },
+  "complete": {
+    "title": "Session complete",
+    "teacher": "Teacher summary",
+    "student": "Student summary",
+    "download": "Download audio",
+    "openRecap": "Open lesson recap",
+    "close": "Close"
+  },
+  "liveClass": {
+    "title": "Live class",
+    "lessonPlanTitle": "Lesson plan of record",
+    "noLessonPlan": "No lesson plan is linked to this session.",
+    "transcriptTitle": "Live transcript",
+    "askTitle": "Ask about this lesson",
+    "askPlaceholder": "Ask anything about this lesson…",
+    "ask": "Ask",
+    "askEmpty": "Ask a question grounded in the lesson plan and live transcript.",
+    "thinking": "Thinking…",
+    "highlightTitle": "Highlights",
+    "highlight": "Highlight latest",
+    "highlightEmpty": "Highlight a recent passage to pin it here.",
+    "exitTitle": "Leave the live class?",
+    "exitBody": "A recording is in progress. Leaving this page won't stop it, but you'll lose this view.",
+    "exit": "Exit",
+    "exitConfirm": "Leave anyway",
+    "exitCancel": "Stay",
+    "tabPlan": "Plan",
+    "tabTranscript": "Transcript",
+    "tabAsk": "Assistant",
+    "startCta": "Start ClassScribe",
+    "recapTitle": "Session recap",
+    "recapPending": "Summaries are still being generated for this session."
+  }
+}

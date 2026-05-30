@@ -1,0 +1,396 @@
+{
+  "shell": {
+    "adminPill": "Admin",
+    "searchTrigger": "Hammasini qidirish…",
+    "live": "Onlayn",
+    "offline": "Oflayn",
+    "backToApp": "Ilovaga qaytish"
+  },
+  "nav": {
+    "sidebarLabel": "Admin navigatsiyasi",
+    "overview": "Umumiy ko‘rinish",
+    "users": "Foydalanuvchilar",
+    "audit": "Audit jurnali",
+    "permissions": "Ruxsatlar",
+    "flags": "Feature-flaglar",
+    "content": "Kontent",
+    "ai": "AI operatsiyalari",
+    "ops": "Navbatlar",
+    "opsDb": "Ma'lumotlar bazasi",
+    "opsCache": "Kesh",
+    "gdpr": "GDPR",
+    "savedViews": "Saqlangan ko‘rinishlar"
+  },
+  "navGroups": {
+    "overview": "Umumiy ko‘rinish",
+    "people": "Odamlar",
+    "product": "Mahsulot",
+    "infra": "Infratuzilma",
+    "views": "Saqlangan ko‘rinishlar"
+  },
+  "roles": {
+    "TEACHER": "O‘qituvchi",
+    "STUDENT": "O‘quvchi",
+    "SUPPORT": "Qo‘llab-quvvatlash",
+    "OPS": "Ops",
+    "PRODUCT_VIEWER": "Mahsulot",
+    "SECURITY": "Xavfsizlik",
+    "ADMIN": "Admin",
+    "SUPERADMIN": "Superadmin"
+  },
+  "userStatus": {
+    "ACTIVE": "Faol",
+    "SUSPENDED": "Bloklangan",
+    "PENDING_VERIFICATION": "Kutilmoqda",
+    "DEACTIVATED": "O‘chirilgan"
+  },
+  "permissions": {
+    "denied": "Buni ko‘rishga ruxsatingiz yo‘q."
+  },
+  "palette": {
+    "title": "Buyruqlar paneli",
+    "placeholder": "Foydalanuvchi, amal, sahifa qidirish…",
+    "empty": "Hech narsa topilmadi.",
+    "jumpToUser": "Foydalanuvchiga o‘tish",
+    "searching": "Qidirilmoqda…",
+    "quickActions": "Tezkor amallar",
+    "navigate": "Navigatsiya",
+    "recentActions": "So‘nggi amallar"
+  },
+  "actions": {
+    "menuLabel": "Amallar menyusini ochish",
+    "openDetail": "Tafsilotni ochish",
+    "impersonate": "Foydalanuvchi sifatida kirish",
+    "suspend": "Bloklash",
+    "suspendTitle": "Foydalanuvchini bloklash",
+    "unsuspend": "Blokdan chiqarish",
+    "unsuspendTitle": "Foydalanuvchini blokdan chiqarish",
+    "forceLogout": "Majburiy chiqish",
+    "forceLogoutTitle": "Barcha sessiyalarni yakunlash",
+    "resetPassword": "Parolni tiklash",
+    "resetPasswordTitle": "Parolni tiklash",
+    "delete": "O‘chirishni rejalashtirish",
+    "deleteTitle": "Hisobni o‘chirishni rejalashtirish",
+    "reasonLabel": "Sabab",
+    "reasonPlaceholder": "Nega bu amalni bajaryapsiz? (qayd etiladi)",
+    "reasonHint": "Kamida {min} ta belgi. Bu audit jurnaliga yoziladi.",
+    "ackLabel": "Bu amal audit jurnaliga yozilishini tushunaman.",
+    "cancel": "Bekor qilish",
+    "done": "Tayyor"
+  },
+  "impersonation": {
+    "banner": "Siz {name} ({email}) sifatida kirgansiz.",
+    "startedAgo": "{minutes} daqiqa oldin boshlangan.",
+    "remaining": "{time} qoldi",
+    "end": "Yakunlash",
+    "startTitle": "Foydalanuvchi sifatida kirish",
+    "startDescription": "Siz ilovada ushbu foydalanuvchi sifatida ish ko‘rasiz. Har bir amal audit jurnaliga yoziladi.",
+    "startConfirm": "Kirish"
+  },
+  "overview": {
+    "title": "Umumiy ko‘rinish",
+    "delta24h": "24s",
+    "delta7d": "7k",
+    "mtd": "Oy boshidan",
+    "p95": "p95 {ms} ms",
+    "active": "Hozir faol",
+    "anomalies": "Jonli anomaliyalar",
+    "noAnomalies": "Anomaliya topilmadi.",
+    "trends": "Tendensiyalar",
+    "metricLabel": "Ko‘rsatkich",
+    "rangeLabel": "Davr",
+    "recentActivity": "So‘nggi admin faoliyati",
+    "noActivity": "So‘nggi faoliyat yo‘q.",
+    "cards": {
+      "users": "Foydalanuvchilar",
+      "activity": "Faollik (DAU)",
+      "aiSpend": "AI xarajati (oy)",
+      "health": "Tizim holati",
+      "errors": "Xato darajasi (1s)",
+      "classrooms": "Faol sinflar"
+    },
+    "health": {
+      "green": "Sog‘lom",
+      "yellow": "Yomonlashgan",
+      "red": "Ishlamayapti",
+      "unknown": "Noma’lum"
+    },
+    "metrics": {
+      "dau": "Kunlik faol foydalanuvchilar",
+      "signups": "Ro‘yxatdan o‘tishlar",
+      "aiCostUsd": "AI xarajati (USD)",
+      "errors": "Xatolar"
+    }
+  },
+  "drawer": {
+    "loadMore": "Ko‘proq yuklash",
+    "tabs": {
+      "profile": "Profil",
+      "timeline": "Vaqt chizig‘i",
+      "sessions": "Sessiyalar",
+      "lifecycle": "Hayot sikli"
+    },
+    "profile": {
+      "school": "Maktab",
+      "subject": "Fan",
+      "phone": "Telefon",
+      "authProvider": "Kirish usuli",
+      "createdAt": "Ro‘yxatdan o‘tgan",
+      "lastLogin": "Oxirgi kirish",
+      "counts": "Faollik",
+      "classrooms": "Sinflar",
+      "students": "O‘quvchilar",
+      "lessonPlans": "Darslar",
+      "aiCalls": "AI so‘rovlari (30k)",
+      "aiCost": "AI xarajati (30k)"
+    },
+    "timeline": {
+      "empty": "Hodisalar yo‘q."
+    },
+    "sessions": {
+      "empty": "Sessiyalar yo‘q.",
+      "unknownIp": "Noma’lum IP",
+      "live": "Faol",
+      "revoked": "Bekor qilingan",
+      "lastSeen": "Oxirgi faollik"
+    }
+  },
+  "savedViews": {
+    "label": "Saqlangan ko‘rinishlar",
+    "empty": "Hozircha saqlangan ko‘rinish yo‘q.",
+    "shared": "Umumiy",
+    "saveCurrent": "Joriy filtrni ko‘rinish sifatida saqlash…",
+    "saveTitle": "Ko‘rinishni saqlash",
+    "saveDescription": "Joriy filtrlarni qayta ishlatiladigan ko‘rinish sifatida saqlang.",
+    "name": "Ko‘rinish nomi",
+    "shareToggle": "Boshqa adminlar bilan ulashish",
+    "save": "Saqlash",
+    "saved": "Ko‘rinish saqlandi."
+  },
+  "users": {
+    "title": "Foydalanuvchilar",
+    "searchPlaceholder": "Ism yoki email bo‘yicha qidirish…",
+    "filterRole": "Rol",
+    "allRoles": "Barcha rollar",
+    "filterStatus": "Holat",
+    "allStatuses": "Barcha holatlar",
+    "selectAll": "Hammasini tanlash",
+    "selectRow": "{name}ni tanlash",
+    "emptyTitle": "Bu filtrlarga mos foydalanuvchi yo‘q",
+    "emptyDescription": "Filtrlarni o‘zgartiring yoki tozalang.",
+    "loadingMore": "Yuklanmoqda…",
+    "selectedCount": "{count} ta tanlandi",
+    "clearSelection": "Tanlovni bekor qilish",
+    "bulkAsync": "Katta tanlov — fonda bajariladi",
+    "bulkDone": "{total} tadan {ok} tasi muvaffaqiyatli",
+    "bulkTarget": "Bu {count} ta tanlangan foydalanuvchiga ta’sir qiladi.",
+    "bulkSuspendTitle": "Tanlanganlarni bloklash",
+    "bulkUnsuspendTitle": "Tanlanganlarni blokdan chiqarish",
+    "bulkForceLogoutTitle": "Tanlanganlar sessiyalarini yakunlash",
+    "col": {
+      "user": "Foydalanuvchi",
+      "role": "Rol",
+      "status": "Holat",
+      "lastActive": "Faollik",
+      "signup": "Ro‘yxat",
+      "actions": "Amallar"
+    }
+  },
+  "placeholder": {
+    "body": "Ushbu admin bo‘limi keyingi bosqichda ishlab chiqiladi. Navigatsiya, ruxsatlar va dizayn allaqachon ulangan."
+  },
+  "exports": {
+    "running": "Eksport tayyorlanmoqda…",
+    "ready": "Eksport yuklab olishga tayyor.",
+    "failed": "Eksport amalga oshmadi.",
+    "download": "CSV yuklab olish",
+    "pleaseWait": "Kuting…"
+  },
+  "audit": {
+    "searchPlaceholder": "Sabab, amal, ma'lumot bo‘yicha qidirish…",
+    "filterAction": "Amal",
+    "allActions": "Barcha amallar",
+    "filterImpersonating": "Impersonatsiya",
+    "impersonatingAll": "Hammasi",
+    "impersonatingYes": "Impersonatsiya vaqtida",
+    "impersonatingNo": "Impersonatsiyasiz",
+    "impersonatingBadge": "impersonatsiya",
+    "export": "Eksport",
+    "exportTitle": "Audit jurnali eksporti",
+    "reason": "Sabab",
+    "empty": "Ushbu filtrlarga mos yozuv yo‘q."
+  },
+  "permissionsPage": {
+    "rolesTab": "Rollar",
+    "grantsTab": "Faol grantlar",
+    "matrixTitle": "Rol × ruxsat matritsasi",
+    "permission": "Ruxsat",
+    "saveRole": "Rolni saqlash",
+    "roleSaved": "Rol ruxsatlari saqlandi.",
+    "readOnly": "Rol ruxsatlarini faqat Superadmin tahrirlay oladi.",
+    "catalog": "Ruxsatlar katalogi",
+    "activeGrants": "Faol grantlar",
+    "newGrant": "Yangi grant",
+    "newGrantDescription": "Vaqtinchalik ruxsat berish (break-glass). Maksimum 24 soat.",
+    "noGrants": "Faol grantlar yo‘q.",
+    "revoke": "Bekor qilish",
+    "grantee": "Foydalanuvchi ID",
+    "granteePlaceholder": "Kimga berish (foydalanuvchi ID)",
+    "expiresIn": "Amal qilish muddati",
+    "hours": "{h}soat",
+    "createGrant": "Grant yaratish",
+    "grantCreated": "Grant yaratildi.",
+    "grant": "Grant"
+  },
+  "flags": {
+    "empty": "Feature-flaglar belgilanmagan.",
+    "killed": "O‘chirilgan",
+    "enabled": "Yoqilgan",
+    "rollout": "Yoyish",
+    "rolloutPreview": "≈{percent}% mos foydalanuvchilar buni ko‘radi.",
+    "cohort": "Kogorta (bo‘sh = barcha foydalanuvchilar)",
+    "emailDomains": "Email domenlari (vergul bilan)",
+    "userIds": "Foydalanuvchi ID lar (har birini yangi qatorda)",
+    "saveCohort": "Kogortani saqlash",
+    "cohortSaved": "Kogorta saqlandi.",
+    "kill": "Favqulodda o‘chirish",
+    "unkill": "O‘chirishni bekor qilish",
+    "killTitle": "Favqulodda o‘chirishni yoqasizmi?",
+    "unkillTitle": "Favqulodda o‘chirishni bekor qilasizmi?",
+    "killDescription": "Bu «{key}» ni yoyishdan qat'i nazar darhol hamma uchun o‘chiradi."
+  },
+  "aiPage": {
+    "costDashboard": "Xarajatlar paneli",
+    "groupBy": "Guruhlash",
+    "byFeature": "Funksiya bo‘yicha",
+    "byModel": "Model bo‘yicha",
+    "byUser": "Foydalanuvchi bo‘yicha",
+    "dailySpend": "Kunlik AI xarajati",
+    "total": "Jami",
+    "topUsers": "Top foydalanuvchilar (7k)",
+    "promptVersions": "Prompt versiyalari",
+    "promptVersionsUnavailable": "Prompt versiyalari ma'lumoti mavjud emas.",
+    "manualRetry": "Qo‘lda qayta urinish",
+    "jobId": "Vazifa ID",
+    "retry": "Qayta urinish",
+    "retried": "Vazifa qayta navbatga qo‘yildi.",
+    "budgetOverride": "Byudjetni o‘zgartirish",
+    "date": "Sana",
+    "newBudget": "Yangi byudjet (USD)",
+    "setBudget": "Byudjetni o‘rnatish",
+    "budgetSet": "Byudjet saqlandi."
+  },
+  "ops": {
+    "queuesTitle": "Navbatlar",
+    "drain": "Tozalash",
+    "drainTitle": "Navbatni tozalaysizmi?",
+    "drainDescription": "Bu «{name}» dagi barcha kutilayotgan vazifalarni o‘chiradi. Qaytarib bo‘lmaydi.",
+    "drained": "Navbat tozalandi.",
+    "paused": "To‘xtatilgan",
+    "depth": "Chuqurlik",
+    "active": "Faol",
+    "completed": "Bajarilgan",
+    "failed": "Xato",
+    "delayed": "Kechiktirilgan",
+    "deadLetter": "Dead-letter",
+    "inspect": "Ochish",
+    "jobsTitle": "{name} — vazifalar",
+    "noJobs": "Bu holatda vazifalar yo‘q.",
+    "attempts": "{n} urinish",
+    "retry": "Qayta urinish",
+    "retried": "Vazifa qayta urinildi.",
+    "jobState": {
+      "failed": "Xato",
+      "active": "Faol",
+      "delayed": "Kechiktirilgan",
+      "completed": "Bajarilgan",
+      "waiting": "Kutmoqda"
+    },
+    "dbTitle": "Ma'lumotlar bazasi",
+    "slowQueries": "Sekin so‘rovlar",
+    "pgStatUnavailable": "pg_stat_statements mavjud emas.",
+    "query": "So‘rov",
+    "meanMs": "O‘rtacha ms",
+    "calls": "Chaqiruvlar",
+    "totalMs": "Jami ms",
+    "connections": "Ulanishlar",
+    "totalConnections": "Jami ulanishlar",
+    "cacheTitle": "Kesh",
+    "cacheStats": "Kesh statistikasi",
+    "memory": "Xotira",
+    "memoryPct": "Xotira %",
+    "clients": "Mijozlar",
+    "hitRate": "Topish darajasi",
+    "deleteKeys": "Kalitlarni o‘chirish",
+    "pattern": "Kalit andozasi",
+    "delete": "O‘chirish",
+    "patternHint": "Tarkibida ':' bo‘lishi va faqat '*' bo‘lmasligi kerak.",
+    "deleteKeysTitle": "Kesh kalitlarini o‘chirasizmi?",
+    "deleteKeysDescription": "Bu «{pattern}» ga mos barcha kalitlarni o‘chiradi.",
+    "keysDeleted": "{count} ta kalit o‘chirildi."
+  },
+  "gdpr": {
+    "filterStatus": "Holat",
+    "allStatuses": "Barcha holatlar",
+    "requested": "So‘ralgan",
+    "scheduled": "Rejalashtirilgan",
+    "cancel": "O‘chirishni bekor qilish",
+    "cancelTitle": "Rejalashtirilgan o‘chirishni bekor qilasizmi?",
+    "cancelDescription": "Bu hisobni o‘chirishning kutilayotgan so‘rovini bekor qiladi.",
+    "cancelled": "O‘chirish bekor qilindi.",
+    "empty": "Ma'lumot subyekti so‘rovlari yo‘q.",
+    "kind": {
+      "EXPORT": "Eksport",
+      "DELETE": "O‘chirish"
+    },
+    "status": {
+      "pending": "Kutilmoqda",
+      "in_progress": "Jarayonda",
+      "completed": "Bajarilgan",
+      "cancelled": "Bekor qilingan",
+      "failed": "Xato"
+    },
+    "statusEnum": {
+      "PENDING": "Kutilmoqda",
+      "IN_PROGRESS": "Jarayonda",
+      "COMPLETED": "Bajarilgan",
+      "CANCELLED": "Bekor qilingan",
+      "FAILED": "Xato"
+    }
+  },
+  "content": {
+    "reportsTab": "Shikoyatlar",
+    "aiFlagsTab": "AI belgilagan",
+    "empty": "Moderatsiya qilinadigan narsa yo‘q.",
+    "count": "{n} ta element",
+    "moderatePost": "Postni ID bo‘yicha moderatsiya qilish",
+    "postId": "Post ID",
+    "hide": "Yashirish",
+    "unhide": "Ko‘rsatish",
+    "delete": "O‘chirish",
+    "moderated": "Post yangilandi ({status}).",
+    "confirmModerate": "Ushbu amalni {id} postiga qo‘llaysizmi?"
+  },
+  "error": {
+    "title": "Admin panelda xatolik yuz berdi",
+    "description": "Kutilmagan xatolik yuz berdi. Murojaat qilganda quyidagi so‘rov ID’sini ko‘rsating.",
+    "requestId": "So‘rov ID",
+    "retry": "Qayta urinish",
+    "backToOverview": "Umumiy ko‘rinishga"
+  },
+  "notFound": {
+    "title": "Sahifa topilmadi",
+    "description": "Bunday admin sahifasi mavjud emas.",
+    "cta": "Umumiy ko‘rinishga"
+  },
+  "auditActions": {
+    "user": {
+      "suspend": "Foydalanuvchini bloklagan",
+      "unsuspend": "Foydalanuvchini blokdan chiqargan",
+      "force_logout": "Sessiyalarni majburan yakunlagan",
+      "reset_password": "Parolni tiklagan",
+      "delete": "O‘chirishni rejalashtirgan",
+      "impersonate": "Impersonatsiyani boshlagan"
+    }
+  }
+}

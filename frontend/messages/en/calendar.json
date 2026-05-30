@@ -1,0 +1,31 @@
+{
+  "title": "Calendar",
+  "today": "Today",
+  "day": "Day",
+  "week": "Week",
+  "month": "Month",
+  "addEvent": "Add event",
+  "newEvent": "New event",
+  "editEvent": "Edit event",
+  "syncGoogle": "Google Calendar",
+  "googleReadOnly": "This event is synced from Google Calendar and is read-only here.",
+  "allDay": "All day",
+  "fieldTitle": "Title",
+  "fieldType": "Type",
+  "fieldStart": "Starts",
+  "fieldEnd": "Ends",
+  "fieldLocation": "Location",
+  "fieldDescription": "Description",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "errorTitleRequired": "Please enter a title.",
+  "errorInvalidDates": "Please enter valid start and end times.",
+  "errorEndBeforeStart": "The end time must be after the start time.",
+  "type": {
+    "LESSON": "Lesson",
+    "MEETING": "Meeting",
+    "PERSONAL": "Personal",
+    "OTHER": "Other"
+  }
+}

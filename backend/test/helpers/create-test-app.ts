@@ -3,6 +3,8 @@ import {
   FastifyAdapter,
   type NestFastifyApplication,
 } from '@nestjs/platform-fastify'
+import { IoAdapter } from '@nestjs/platform-socket.io'
+import { ThrottlerGuard } from '@nestjs/throttler'
 import helmet from '@fastify/helmet'
 import cookie from '@fastify/cookie'
 import cors from '@fastify/cors'
@@ -23,6 +25,10 @@ export const createTestApp = async (
   options: TestAppOptions = {},
 ): Promise<NestFastifyApplication> => {
   let builder = Test.createTestingModule({ imports: [AppModule] })
+    // Tests share an IP (127.0.0.1) and would otherwise hit the `auth` bucket
+    // limit within a single suite. Disable global rate limiting under test.
+    .overrideGuard(ThrottlerGuard)
+    .useValue({ canActivate: () => true })
   if (options.configure) builder = options.configure(builder)
   const moduleRef = await builder.compile()
 
@@ -31,6 +37,20 @@ export const createTestApp = async (
     genReqId: genRequestId,
     requestIdHeader: REQUEST_ID_HEADER,
   })
+  for (const contentType of [
+    'image/png',
+    'image/jpeg',
+    'image/webp',
+    'audio/webm',
+    'audio/ogg',
+    'audio/wav',
+    'application/pdf',
+    'text/plain',
+  ]) {
+    adapter.getInstance().addContentTypeParser(contentType, { parseAs: 'buffer' }, (_req, body, done) => {
+      done(null, body)
+    })
+  }
   adapter.getInstance().addHook('onRequest', echoRequestIdHook as never)
 
   const app = moduleRef.createNestApplication<NestFastifyApplication>(adapter, {
@@ -38,6 +58,7 @@ export const createTestApp = async (
   })
 
   const env = app.get(EnvService)
+  app.useWebSocketAdapter(new IoAdapter(app))
   app.useGlobalFilters(new HttpExceptionFilter())
 
   await app.register(helmet as never, { contentSecurityPolicy: false })

@@ -1,0 +1,396 @@
+{
+  "shell": {
+    "adminPill": "Админ",
+    "searchTrigger": "Искать что угодно…",
+    "live": "В сети",
+    "offline": "Не в сети",
+    "backToApp": "В приложение"
+  },
+  "nav": {
+    "sidebarLabel": "Навигация админки",
+    "overview": "Обзор",
+    "users": "Пользователи",
+    "audit": "Журнал аудита",
+    "permissions": "Права доступа",
+    "flags": "Фиче-флаги",
+    "content": "Контент",
+    "ai": "AI-операции",
+    "ops": "Очереди",
+    "opsDb": "База данных",
+    "opsCache": "Кэш",
+    "gdpr": "GDPR",
+    "savedViews": "Сохранённые виды"
+  },
+  "navGroups": {
+    "overview": "Обзор",
+    "people": "Люди",
+    "product": "Продукт",
+    "infra": "Инфраструктура",
+    "views": "Сохранённые виды"
+  },
+  "roles": {
+    "TEACHER": "Учитель",
+    "STUDENT": "Ученик",
+    "SUPPORT": "Поддержка",
+    "OPS": "Ops",
+    "PRODUCT_VIEWER": "Продукт",
+    "SECURITY": "Безопасность",
+    "ADMIN": "Админ",
+    "SUPERADMIN": "Суперадмин"
+  },
+  "userStatus": {
+    "ACTIVE": "Активен",
+    "SUSPENDED": "Заблокирован",
+    "PENDING_VERIFICATION": "Ожидает",
+    "DEACTIVATED": "Деактивирован"
+  },
+  "permissions": {
+    "denied": "У вас нет прав для просмотра этого раздела."
+  },
+  "palette": {
+    "title": "Палитра команд",
+    "placeholder": "Поиск пользователей, действий, страниц…",
+    "empty": "Ничего не найдено.",
+    "jumpToUser": "Перейти к пользователю",
+    "searching": "Поиск…",
+    "quickActions": "Быстрые действия",
+    "navigate": "Навигация",
+    "recentActions": "Недавние действия"
+  },
+  "actions": {
+    "menuLabel": "Открыть меню действий",
+    "openDetail": "Открыть карточку",
+    "impersonate": "Войти как пользователь",
+    "suspend": "Заблокировать",
+    "suspendTitle": "Заблокировать пользователя",
+    "unsuspend": "Разблокировать",
+    "unsuspendTitle": "Разблокировать пользователя",
+    "forceLogout": "Принудительный выход",
+    "forceLogoutTitle": "Завершить все сессии",
+    "resetPassword": "Сбросить пароль",
+    "resetPasswordTitle": "Сбросить пароль",
+    "delete": "Запланировать удаление",
+    "deleteTitle": "Запланировать удаление аккаунта",
+    "reasonLabel": "Причина",
+    "reasonPlaceholder": "Почему вы это делаете? (записывается)",
+    "reasonHint": "Не менее {min} символов. Это записывается в журнал аудита.",
+    "ackLabel": "Я понимаю, что это действие записывается в аудит.",
+    "cancel": "Отмена",
+    "done": "Готово"
+  },
+  "impersonation": {
+    "banner": "Вы вошли как {name} ({email}).",
+    "startedAgo": "Начато {minutes} мин назад.",
+    "remaining": "осталось {time}",
+    "end": "Завершить",
+    "startTitle": "Войти как пользователь",
+    "startDescription": "Вы будете действовать как этот пользователь в приложении. Каждое действие записывается в аудит.",
+    "startConfirm": "Войти как пользователь"
+  },
+  "overview": {
+    "title": "Обзор",
+    "delta24h": "24ч",
+    "delta7d": "7д",
+    "mtd": "С начала месяца",
+    "p95": "p95 {ms} мс",
+    "active": "Сейчас активны",
+    "anomalies": "Аномалии в реальном времени",
+    "noAnomalies": "Аномалий не обнаружено.",
+    "trends": "Тренды",
+    "metricLabel": "Метрика",
+    "rangeLabel": "Период",
+    "recentActivity": "Недавняя активность админов",
+    "noActivity": "Нет недавней активности.",
+    "cards": {
+      "users": "Пользователи",
+      "activity": "Активность (DAU)",
+      "aiSpend": "Расходы на AI (мес.)",
+      "health": "Состояние системы",
+      "errors": "Частота ошибок (1ч)",
+      "classrooms": "Активные классы"
+    },
+    "health": {
+      "green": "В норме",
+      "yellow": "Ухудшено",
+      "red": "Недоступно",
+      "unknown": "Неизвестно"
+    },
+    "metrics": {
+      "dau": "Активные за день",
+      "signups": "Регистрации",
+      "aiCostUsd": "Расходы на AI (USD)",
+      "errors": "Ошибки"
+    }
+  },
+  "drawer": {
+    "loadMore": "Показать ещё",
+    "tabs": {
+      "profile": "Профиль",
+      "timeline": "Хронология",
+      "sessions": "Сессии",
+      "lifecycle": "Жизненный цикл"
+    },
+    "profile": {
+      "school": "Школа",
+      "subject": "Предмет",
+      "phone": "Телефон",
+      "authProvider": "Способ входа",
+      "createdAt": "Регистрация",
+      "lastLogin": "Последний вход",
+      "counts": "Активность",
+      "classrooms": "Классы",
+      "students": "Ученики",
+      "lessonPlans": "Уроки",
+      "aiCalls": "AI-запросы (30д)",
+      "aiCost": "Расходы на AI (30д)"
+    },
+    "timeline": {
+      "empty": "Нет событий."
+    },
+    "sessions": {
+      "empty": "Нет сессий.",
+      "unknownIp": "Неизвестный IP",
+      "live": "Активна",
+      "revoked": "Отозвана",
+      "lastSeen": "Последняя активность"
+    }
+  },
+  "savedViews": {
+    "label": "Сохранённые виды",
+    "empty": "Пока нет сохранённых видов.",
+    "shared": "Общий",
+    "saveCurrent": "Сохранить текущий фильтр как вид…",
+    "saveTitle": "Сохранить вид",
+    "saveDescription": "Сохраните текущие фильтры как многоразовый вид.",
+    "name": "Название вида",
+    "shareToggle": "Поделиться с другими админами",
+    "save": "Сохранить",
+    "saved": "Вид сохранён."
+  },
+  "users": {
+    "title": "Пользователи",
+    "searchPlaceholder": "Поиск по имени или email…",
+    "filterRole": "Роль",
+    "allRoles": "Все роли",
+    "filterStatus": "Статус",
+    "allStatuses": "Все статусы",
+    "selectAll": "Выбрать все",
+    "selectRow": "Выбрать {name}",
+    "emptyTitle": "Нет пользователей по этим фильтрам",
+    "emptyDescription": "Измените или сбросьте фильтры.",
+    "loadingMore": "Загрузка…",
+    "selectedCount": "Выбрано: {count}",
+    "clearSelection": "Снять выбор",
+    "bulkAsync": "Большой выбор — выполнится в фоне",
+    "bulkDone": "Успешно: {ok} из {total}",
+    "bulkTarget": "Это затронет {count} выбранных пользователей.",
+    "bulkSuspendTitle": "Заблокировать выбранных",
+    "bulkUnsuspendTitle": "Разблокировать выбранных",
+    "bulkForceLogoutTitle": "Завершить сессии выбранных",
+    "col": {
+      "user": "Пользователь",
+      "role": "Роль",
+      "status": "Статус",
+      "lastActive": "Активность",
+      "signup": "Регистрация",
+      "actions": "Действия"
+    }
+  },
+  "placeholder": {
+    "body": "Этот раздел админки будет реализован на следующем этапе. Навигация, права и оформление уже подключены."
+  },
+  "exports": {
+    "running": "Готовим экспорт…",
+    "ready": "Экспорт готов к загрузке.",
+    "failed": "Экспорт не удался.",
+    "download": "Скачать CSV",
+    "pleaseWait": "Подождите…"
+  },
+  "audit": {
+    "searchPlaceholder": "Поиск по причине, действию, данным…",
+    "filterAction": "Действие",
+    "allActions": "Все действия",
+    "filterImpersonating": "Имперсонация",
+    "impersonatingAll": "Любые",
+    "impersonatingYes": "Во время имперсонации",
+    "impersonatingNo": "Без имперсонации",
+    "impersonatingBadge": "имперсонация",
+    "export": "Экспорт",
+    "exportTitle": "Экспорт журнала аудита",
+    "reason": "Причина",
+    "empty": "Нет записей по этим фильтрам."
+  },
+  "permissionsPage": {
+    "rolesTab": "Роли",
+    "grantsTab": "Активные гранты",
+    "matrixTitle": "Матрица ролей и прав",
+    "permission": "Право",
+    "saveRole": "Сохранить роль",
+    "roleSaved": "Права роли сохранены.",
+    "readOnly": "Редактировать права ролей может только суперадмин.",
+    "catalog": "Каталог прав",
+    "activeGrants": "Активные гранты",
+    "newGrant": "Новый грант",
+    "newGrantDescription": "Выдать временное право (break-glass). Максимум 24 часа.",
+    "noGrants": "Нет активных грантов.",
+    "revoke": "Отозвать",
+    "grantee": "ID пользователя",
+    "granteePlaceholder": "Кому выдать (ID пользователя)",
+    "expiresIn": "Истекает через",
+    "hours": "{h}ч",
+    "createGrant": "Создать грант",
+    "grantCreated": "Грант создан.",
+    "grant": "Грант"
+  },
+  "flags": {
+    "empty": "Фиче-флаги не заданы.",
+    "killed": "Отключён",
+    "enabled": "Включён",
+    "rollout": "Раскатка",
+    "rolloutPreview": "≈{percent}% подходящих пользователей увидят это.",
+    "cohort": "Когорта (пусто = все пользователи)",
+    "emailDomains": "Домены email (через запятую)",
+    "userIds": "ID пользователей (по одному в строке)",
+    "saveCohort": "Сохранить когорту",
+    "cohortSaved": "Когорта сохранена.",
+    "kill": "Аварийное отключение",
+    "unkill": "Снять отключение",
+    "killTitle": "Включить аварийное отключение?",
+    "unkillTitle": "Снять аварийное отключение?",
+    "killDescription": "Это немедленно выключит «{key}» для всех, независимо от раскатки."
+  },
+  "aiPage": {
+    "costDashboard": "Панель расходов",
+    "groupBy": "Группировка",
+    "byFeature": "По функции",
+    "byModel": "По модели",
+    "byUser": "По пользователю",
+    "dailySpend": "Ежедневные расходы на AI",
+    "total": "Всего",
+    "topUsers": "Топ пользователей (7д)",
+    "promptVersions": "Версии промптов",
+    "promptVersionsUnavailable": "Данные о версиях промптов недоступны.",
+    "manualRetry": "Ручной повтор",
+    "jobId": "ID задачи",
+    "retry": "Повторить",
+    "retried": "Задача поставлена заново.",
+    "budgetOverride": "Переопределение бюджета",
+    "date": "Дата",
+    "newBudget": "Новый бюджет (USD)",
+    "setBudget": "Установить бюджет",
+    "budgetSet": "Бюджет сохранён."
+  },
+  "ops": {
+    "queuesTitle": "Очереди",
+    "drain": "Очистить",
+    "drainTitle": "Очистить очередь?",
+    "drainDescription": "Это удалит все ожидающие задачи из «{name}». Отменить нельзя.",
+    "drained": "Очередь очищена.",
+    "paused": "Пауза",
+    "depth": "Глубина",
+    "active": "Активные",
+    "completed": "Завершено",
+    "failed": "Ошибки",
+    "delayed": "Отложено",
+    "deadLetter": "Dead-letter",
+    "inspect": "Открыть",
+    "jobsTitle": "{name} — задачи",
+    "noJobs": "Нет задач в этом состоянии.",
+    "attempts": "{n} попыток",
+    "retry": "Повторить",
+    "retried": "Задача повторена.",
+    "jobState": {
+      "failed": "Ошибки",
+      "active": "Активные",
+      "delayed": "Отложено",
+      "completed": "Завершено",
+      "waiting": "Ожидание"
+    },
+    "dbTitle": "База данных",
+    "slowQueries": "Медленные запросы",
+    "pgStatUnavailable": "pg_stat_statements недоступен.",
+    "query": "Запрос",
+    "meanMs": "Среднее, мс",
+    "calls": "Вызовы",
+    "totalMs": "Всего, мс",
+    "connections": "Соединения",
+    "totalConnections": "Всего соединений",
+    "cacheTitle": "Кэш",
+    "cacheStats": "Статистика кэша",
+    "memory": "Память",
+    "memoryPct": "Память %",
+    "clients": "Клиенты",
+    "hitRate": "Попадания",
+    "deleteKeys": "Удалить ключи",
+    "pattern": "Шаблон ключа",
+    "delete": "Удалить",
+    "patternHint": "Должен содержать ':' и не быть просто '*'.",
+    "deleteKeysTitle": "Удалить ключи кэша?",
+    "deleteKeysDescription": "Это удалит все ключи по шаблону «{pattern}».",
+    "keysDeleted": "Удалено ключей: {count}."
+  },
+  "gdpr": {
+    "filterStatus": "Статус",
+    "allStatuses": "Все статусы",
+    "requested": "Запрошено",
+    "scheduled": "Запланировано",
+    "cancel": "Отменить удаление",
+    "cancelTitle": "Отменить запланированное удаление?",
+    "cancelDescription": "Это отменит ожидающий запрос на удаление аккаунта.",
+    "cancelled": "Удаление отменено.",
+    "empty": "Нет запросов субъектов данных.",
+    "kind": {
+      "EXPORT": "Экспорт",
+      "DELETE": "Удаление"
+    },
+    "status": {
+      "pending": "Ожидает",
+      "in_progress": "В процессе",
+      "completed": "Завершено",
+      "cancelled": "Отменено",
+      "failed": "Ошибка"
+    },
+    "statusEnum": {
+      "PENDING": "Ожидает",
+      "IN_PROGRESS": "В процессе",
+      "COMPLETED": "Завершено",
+      "CANCELLED": "Отменено",
+      "FAILED": "Ошибка"
+    }
+  },
+  "content": {
+    "reportsTab": "Жалобы",
+    "aiFlagsTab": "Помечено AI",
+    "empty": "Нечего модерировать.",
+    "count": "{n} элементов",
+    "moderatePost": "Модерировать пост по ID",
+    "postId": "ID поста",
+    "hide": "Скрыть",
+    "unhide": "Показать",
+    "delete": "Удалить",
+    "moderated": "Пост обновлён ({status}).",
+    "confirmModerate": "Применить действие к посту {id}?"
+  },
+  "error": {
+    "title": "Что-то сломалось в админке",
+    "description": "Произошла непредвиденная ошибка. Укажите ID запроса ниже при обращении.",
+    "requestId": "ID запроса",
+    "retry": "Повторить",
+    "backToOverview": "К обзору"
+  },
+  "notFound": {
+    "title": "Страница не найдена",
+    "description": "Такой страницы в админке нет.",
+    "cta": "К обзору"
+  },
+  "auditActions": {
+    "user": {
+      "suspend": "Заблокировал пользователя",
+      "unsuspend": "Разблокировал пользователя",
+      "force_logout": "Принудительно завершил сессии",
+      "reset_password": "Сбросил пароль",
+      "delete": "Запланировал удаление",
+      "impersonate": "Начал имперсонацию"
+    }
+  }
+}

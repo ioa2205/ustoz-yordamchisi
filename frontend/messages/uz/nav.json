@@ -1,0 +1,23 @@
+{
+  "workspace": "Ish maydoni",
+  "dashboard": "Boshqaruv",
+  "library": "Kutubxona",
+  "calendar": "Taqvim",
+  "community": "Hamjamiyat",
+  "teaching": "O'qitish",
+  "lessonCopilot": "Dars yordamchisi",
+  "resources": "Resurslar",
+  "presentations": "Taqdimotlar",
+  "assessments": "Baholashlar",
+  "classScribe": "ClassScribe",
+  "students": "O'quvchilar",
+  "classrooms": "Sinflar",
+  "gradebook": "Jurnal",
+  "interventions": "Yordamlar",
+  "settings": "Sozlamalar",
+  "profile": "Profil",
+  "appearance": "Ko'rinish",
+  "integrations": "Integratsiyalar",
+  "notifications": "Bildirishnomalar",
+  "security": "Xavfsizlik"
+}

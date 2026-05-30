@@ -1,0 +1,69 @@
+# Test/E2E backing stack — isolated from the dev stack (docker-compose.yml) so
+# it can run alongside it. Ports are shifted (Postgres 55432, Redis 56379,
+# ai-service 18000) to avoid colliding with the dev stack or other local DBs.
+#
+# Bring up everything:
+#   docker compose -f infrastructure/docker-compose.test.yml up -d
+# Backing services only (for the backend vitest suite):
+#   docker compose -f infrastructure/docker-compose.test.yml up -d postgres redis
+#
+# The backend & frontend run via pnpm against these services (there is no
+# frontend production image); the E2E runner points them at:
+#   DATABASE_URL=postgresql://postgres:postgres@localhost:55432/ustoz_test
+#   REDIS_URL=redis://localhost:56379/0
+#   AI_SERVICE_URL=http://localhost:18000
+name: ustoz-test
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ustoz-test-postgres
+    restart: unless-stopped
+    ports:
+      - "55432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ustoz_test
+    tmpfs:
+      # Ephemeral storage — a fresh DB every `up`, no volume to clean between runs.
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ustoz_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: ustoz-test-redis
+    restart: unless-stopped
+    ports:
+      - "56379:6379"
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Real AI microservice in test mode: its `ENVIRONMENT=test` paths return
+  # deterministic canned output without calling Gemini, so E2E lesson-plan /
+  # refine / scribe flows are fully mocked at the stack boundary.
+  ai-service:
+    build:
+      context: ../ai-service
+      dockerfile: Dockerfile
+    container_name: ustoz-test-ai
+    restart: unless-stopped
+    ports:
+      - "18000:8000"
+    environment:
+      ENVIRONMENT: test
+      AI_INTERNAL_TOKEN: test-internal-token
+      GEMINI_API_KEY: test-key-not-used
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; urllib.request.urlopen('http://localhost:8000/health/live'); \" || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20

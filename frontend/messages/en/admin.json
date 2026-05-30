@@ -1,0 +1,396 @@
+{
+  "shell": {
+    "adminPill": "Admin",
+    "searchTrigger": "Search anything…",
+    "live": "Live",
+    "offline": "Offline",
+    "backToApp": "Back to app"
+  },
+  "nav": {
+    "sidebarLabel": "Admin navigation",
+    "overview": "Overview",
+    "users": "Users",
+    "audit": "Audit log",
+    "permissions": "Permissions",
+    "flags": "Feature flags",
+    "content": "Content",
+    "ai": "AI operations",
+    "ops": "Queues",
+    "opsDb": "Database",
+    "opsCache": "Cache",
+    "gdpr": "GDPR",
+    "savedViews": "Saved views"
+  },
+  "navGroups": {
+    "overview": "Overview",
+    "people": "People",
+    "product": "Product",
+    "infra": "Infrastructure",
+    "views": "Saved views"
+  },
+  "roles": {
+    "TEACHER": "Teacher",
+    "STUDENT": "Student",
+    "SUPPORT": "Support",
+    "OPS": "Ops",
+    "PRODUCT_VIEWER": "Product",
+    "SECURITY": "Security",
+    "ADMIN": "Admin",
+    "SUPERADMIN": "Superadmin"
+  },
+  "userStatus": {
+    "ACTIVE": "Active",
+    "SUSPENDED": "Suspended",
+    "PENDING_VERIFICATION": "Pending",
+    "DEACTIVATED": "Deactivated"
+  },
+  "permissions": {
+    "denied": "You don't have permission to view that."
+  },
+  "palette": {
+    "title": "Command palette",
+    "placeholder": "Search users, actions, pages…",
+    "empty": "No results.",
+    "jumpToUser": "Jump to user",
+    "searching": "Searching…",
+    "quickActions": "Quick actions",
+    "navigate": "Navigate",
+    "recentActions": "Recent actions"
+  },
+  "actions": {
+    "menuLabel": "Open actions menu",
+    "openDetail": "Open detail",
+    "impersonate": "Impersonate",
+    "suspend": "Suspend",
+    "suspendTitle": "Suspend user",
+    "unsuspend": "Unsuspend",
+    "unsuspendTitle": "Unsuspend user",
+    "forceLogout": "Force logout",
+    "forceLogoutTitle": "Force logout all sessions",
+    "resetPassword": "Reset password",
+    "resetPasswordTitle": "Reset password",
+    "delete": "Schedule delete",
+    "deleteTitle": "Schedule account deletion",
+    "reasonLabel": "Reason",
+    "reasonPlaceholder": "Why are you doing this? (logged)",
+    "reasonHint": "At least {min} characters. This is recorded in the audit log.",
+    "ackLabel": "I understand this action is audit-logged.",
+    "cancel": "Cancel",
+    "done": "Done"
+  },
+  "impersonation": {
+    "banner": "You are impersonating {name} ({email}).",
+    "startedAgo": "Started {minutes}m ago.",
+    "remaining": "{time} remaining",
+    "end": "End impersonation",
+    "startTitle": "Start impersonation",
+    "startDescription": "You will act as this user in the public app. Every action is audit-logged.",
+    "startConfirm": "Start impersonation"
+  },
+  "overview": {
+    "title": "Overview",
+    "delta24h": "24h",
+    "delta7d": "7d",
+    "mtd": "Month to date",
+    "p95": "p95 {ms} ms",
+    "active": "Active now",
+    "anomalies": "Live anomalies",
+    "noAnomalies": "No anomalies detected.",
+    "trends": "Trends",
+    "metricLabel": "Metric",
+    "rangeLabel": "Range",
+    "recentActivity": "Recent admin activity",
+    "noActivity": "No recent activity.",
+    "cards": {
+      "users": "Users",
+      "activity": "Activity (DAU)",
+      "aiSpend": "AI spend (MTD)",
+      "health": "System health",
+      "errors": "Error rate (1h)",
+      "classrooms": "Active classrooms"
+    },
+    "health": {
+      "green": "Healthy",
+      "yellow": "Degraded",
+      "red": "Down",
+      "unknown": "Unknown"
+    },
+    "metrics": {
+      "dau": "Daily active users",
+      "signups": "Signups",
+      "aiCostUsd": "AI cost (USD)",
+      "errors": "Errors"
+    }
+  },
+  "drawer": {
+    "loadMore": "Load more",
+    "tabs": {
+      "profile": "Profile",
+      "timeline": "Timeline",
+      "sessions": "Sessions",
+      "lifecycle": "Lifecycle"
+    },
+    "profile": {
+      "school": "School",
+      "subject": "Subject",
+      "phone": "Phone",
+      "authProvider": "Auth provider",
+      "createdAt": "Joined",
+      "lastLogin": "Last login",
+      "counts": "Activity",
+      "classrooms": "Classrooms",
+      "students": "Students",
+      "lessonPlans": "Lessons",
+      "aiCalls": "AI calls (30d)",
+      "aiCost": "AI cost (30d)"
+    },
+    "timeline": {
+      "empty": "No timeline events."
+    },
+    "sessions": {
+      "empty": "No sessions.",
+      "unknownIp": "Unknown IP",
+      "live": "Active",
+      "revoked": "Revoked",
+      "lastSeen": "Last seen"
+    }
+  },
+  "savedViews": {
+    "label": "Saved views",
+    "empty": "No saved views yet.",
+    "shared": "Shared",
+    "saveCurrent": "Save current filter as view…",
+    "saveTitle": "Save view",
+    "saveDescription": "Save the current filters as a reusable view.",
+    "name": "View name",
+    "shareToggle": "Share with other admins",
+    "save": "Save",
+    "saved": "View saved."
+  },
+  "users": {
+    "title": "Users",
+    "searchPlaceholder": "Search by name or email…",
+    "filterRole": "Role",
+    "allRoles": "All roles",
+    "filterStatus": "Status",
+    "allStatuses": "All statuses",
+    "selectAll": "Select all",
+    "selectRow": "Select {name}",
+    "emptyTitle": "No users match these filters",
+    "emptyDescription": "Try adjusting or clearing the filters.",
+    "loadingMore": "Loading more…",
+    "selectedCount": "{count} selected",
+    "clearSelection": "Clear selection",
+    "bulkAsync": "Large selection — runs as a background job",
+    "bulkDone": "{ok} of {total} succeeded",
+    "bulkTarget": "This will affect {count} selected users.",
+    "bulkSuspendTitle": "Suspend selected users",
+    "bulkUnsuspendTitle": "Unsuspend selected users",
+    "bulkForceLogoutTitle": "Force logout selected users",
+    "col": {
+      "user": "User",
+      "role": "Role",
+      "status": "Status",
+      "lastActive": "Last active",
+      "signup": "Joined",
+      "actions": "Actions"
+    }
+  },
+  "placeholder": {
+    "body": "This admin section is delivered in a later build step. The navigation, permissions, and theming are already wired up."
+  },
+  "exports": {
+    "running": "Preparing your export…",
+    "ready": "Your export is ready to download.",
+    "failed": "The export failed.",
+    "download": "Download CSV",
+    "pleaseWait": "Please wait…"
+  },
+  "audit": {
+    "searchPlaceholder": "Search reason, action, payload…",
+    "filterAction": "Action",
+    "allActions": "All actions",
+    "filterImpersonating": "Impersonation",
+    "impersonatingAll": "Any",
+    "impersonatingYes": "While impersonating",
+    "impersonatingNo": "Not impersonating",
+    "impersonatingBadge": "impersonated",
+    "export": "Export",
+    "exportTitle": "Audit log export",
+    "reason": "Reason",
+    "empty": "No audit entries match these filters."
+  },
+  "permissionsPage": {
+    "rolesTab": "Roles",
+    "grantsTab": "Active grants",
+    "matrixTitle": "Role × permission matrix",
+    "permission": "Permission",
+    "saveRole": "Save role",
+    "roleSaved": "Role permissions saved.",
+    "readOnly": "Only a Superadmin can edit role permissions.",
+    "catalog": "Permission catalog",
+    "activeGrants": "Active grants",
+    "newGrant": "New grant",
+    "newGrantDescription": "Grant a time-limited permission (break-glass). Max 24 hours.",
+    "noGrants": "No active grants.",
+    "revoke": "Revoke",
+    "grantee": "Grantee user ID",
+    "granteePlaceholder": "User ID to grant to",
+    "expiresIn": "Expires in",
+    "hours": "{h}h",
+    "createGrant": "Create grant",
+    "grantCreated": "Grant created.",
+    "grant": "Grant"
+  },
+  "flags": {
+    "empty": "No feature flags defined.",
+    "killed": "Killed",
+    "enabled": "Enabled",
+    "rollout": "Rollout",
+    "rolloutPreview": "≈{percent}% of eligible users will see this.",
+    "cohort": "Cohort (empty = all users)",
+    "emailDomains": "Email domains (comma-separated)",
+    "userIds": "User IDs (one per line)",
+    "saveCohort": "Save cohort",
+    "cohortSaved": "Cohort saved.",
+    "kill": "Kill switch",
+    "unkill": "Release kill switch",
+    "killTitle": "Engage kill switch?",
+    "unkillTitle": "Release kill switch?",
+    "killDescription": "This immediately forces \"{key}\" off for everyone, regardless of rollout."
+  },
+  "aiPage": {
+    "costDashboard": "Cost dashboard",
+    "groupBy": "Group by",
+    "byFeature": "By feature",
+    "byModel": "By model",
+    "byUser": "By user",
+    "dailySpend": "Daily AI spend",
+    "total": "Total",
+    "topUsers": "Top users (7d)",
+    "promptVersions": "Prompt versions",
+    "promptVersionsUnavailable": "Prompt version data is not available.",
+    "manualRetry": "Manual retry",
+    "jobId": "Job ID",
+    "retry": "Retry",
+    "retried": "Job re-enqueued.",
+    "budgetOverride": "Budget override",
+    "date": "Date",
+    "newBudget": "New budget (USD)",
+    "setBudget": "Set budget",
+    "budgetSet": "Budget override saved."
+  },
+  "ops": {
+    "queuesTitle": "Queues",
+    "drain": "Drain",
+    "drainTitle": "Drain queue?",
+    "drainDescription": "This removes all waiting jobs from \"{name}\". This cannot be undone.",
+    "drained": "Queue drained.",
+    "paused": "Paused",
+    "depth": "Depth",
+    "active": "Active",
+    "completed": "Completed",
+    "failed": "Failed",
+    "delayed": "Delayed",
+    "deadLetter": "Dead-letter",
+    "inspect": "Inspect",
+    "jobsTitle": "{name} — jobs",
+    "noJobs": "No jobs in this state.",
+    "attempts": "{n} attempts",
+    "retry": "Retry",
+    "retried": "Job retried.",
+    "jobState": {
+      "failed": "Failed",
+      "active": "Active",
+      "delayed": "Delayed",
+      "completed": "Completed",
+      "waiting": "Waiting"
+    },
+    "dbTitle": "Database",
+    "slowQueries": "Slow queries",
+    "pgStatUnavailable": "pg_stat_statements is not available.",
+    "query": "Query",
+    "meanMs": "Mean ms",
+    "calls": "Calls",
+    "totalMs": "Total ms",
+    "connections": "Connections",
+    "totalConnections": "Total connections",
+    "cacheTitle": "Cache",
+    "cacheStats": "Cache stats",
+    "memory": "Memory",
+    "memoryPct": "Memory %",
+    "clients": "Clients",
+    "hitRate": "Hit rate",
+    "deleteKeys": "Delete keys",
+    "pattern": "Key pattern",
+    "delete": "Delete",
+    "patternHint": "Must contain ':' and cannot be a bare '*'.",
+    "deleteKeysTitle": "Delete cache keys?",
+    "deleteKeysDescription": "This deletes all keys matching \"{pattern}\".",
+    "keysDeleted": "{count} keys deleted."
+  },
+  "gdpr": {
+    "filterStatus": "Status",
+    "allStatuses": "All statuses",
+    "requested": "Requested",
+    "scheduled": "Scheduled",
+    "cancel": "Cancel deletion",
+    "cancelTitle": "Cancel scheduled deletion?",
+    "cancelDescription": "This cancels the pending account deletion request.",
+    "cancelled": "Deletion cancelled.",
+    "empty": "No data-subject requests.",
+    "kind": {
+      "EXPORT": "Export",
+      "DELETE": "Delete"
+    },
+    "status": {
+      "pending": "Pending",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "failed": "Failed"
+    },
+    "statusEnum": {
+      "PENDING": "Pending",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "FAILED": "Failed"
+    }
+  },
+  "content": {
+    "reportsTab": "Reports",
+    "aiFlagsTab": "AI-flagged",
+    "empty": "Nothing to moderate.",
+    "count": "{n} items",
+    "moderatePost": "Moderate a post by ID",
+    "postId": "Post ID",
+    "hide": "Hide",
+    "unhide": "Unhide",
+    "delete": "Delete",
+    "moderated": "Post updated ({status}).",
+    "confirmModerate": "Apply this action to post {id}?"
+  },
+  "error": {
+    "title": "Something broke in the admin panel",
+    "description": "An unexpected error occurred. Quote the request ID below when reporting this.",
+    "requestId": "Request ID",
+    "retry": "Try again",
+    "backToOverview": "Back to overview"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This admin page doesn't exist.",
+    "cta": "Back to overview"
+  },
+  "auditActions": {
+    "user": {
+      "suspend": "Suspended user",
+      "unsuspend": "Unsuspended user",
+      "force_logout": "Forced logout",
+      "reset_password": "Reset password",
+      "delete": "Scheduled deletion",
+      "impersonate": "Started impersonation"
+    }
+  }
+}

@@ -1,0 +1,97 @@
+import { Injectable } from '@nestjs/common'
+import { AuthProvider, Prisma, Role, User, UserStatus } from '@prisma/client'
+import { PrismaService } from '../../../prisma/prisma.service.js'
+
+export type UserWithProfile = Prisma.UserGetPayload<{
+  include: { profile: true }
+}>
+
+@Injectable()
+export class UserRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  findById(userId: string): Promise<UserWithProfile | null> {
+    return this.prisma.user.findFirst({
+      where: { id: userId, deletedAt: null },
+      include: { profile: true },
+    })
+  }
+
+  findByEmail(email: string): Promise<UserWithProfile | null> {
+    return this.prisma.user.findFirst({
+      where: { email: email.toLowerCase(), deletedAt: null },
+      include: { profile: true },
+    })
+  }
+
+  findByGoogleId(googleId: string): Promise<UserWithProfile | null> {
+    return this.prisma.user.findFirst({
+      where: { googleId, deletedAt: null },
+      include: { profile: true },
+    })
+  }
+
+  async createWithProfile(input: {
+    email: string
+    passwordHash: string | null
+    googleId?: string | null
+    authProvider: AuthProvider
+    fullName: string
+    emailVerifiedAt?: Date | null
+  }): Promise<UserWithProfile> {
+    return this.prisma.user.create({
+      data: {
+        email: input.email.toLowerCase(),
+        passwordHash: input.passwordHash,
+        googleId: input.googleId ?? null,
+        authProvider: input.authProvider,
+        emailVerifiedAt: input.emailVerifiedAt ?? null,
+        status: UserStatus.ACTIVE,
+        profile: { create: { fullName: input.fullName } },
+        preferences: { create: {} },
+      },
+      include: { profile: true },
+    })
+  }
+
+  async updateLastLogin(userId: string): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { lastLoginAt: new Date() },
+    })
+  }
+
+  async setGoogleLink(userId: string, googleId: string): Promise<UserWithProfile> {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { googleId, authProvider: AuthProvider.GOOGLE },
+      include: { profile: true },
+    })
+  }
+
+  async setPasswordHash(userId: string, passwordHash: string): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash },
+    })
+  }
+
+  async linkPhone(userId: string, phoneE164: string): Promise<User> {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { phoneE164, phoneVerifiedAt: new Date() },
+    })
+  }
+
+  /** Phase 11b admin: update mutable account fields (role / status). */
+  async adminUpdate(
+    userId: string,
+    data: { role?: Role; status?: UserStatus },
+  ): Promise<UserWithProfile> {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data,
+      include: { profile: true },
+    })
+  }
+}

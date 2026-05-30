@@ -1,0 +1,290 @@
+{
+  "brand": "Ustoz Yordamchisi",
+  "skipToContent": "Asosiy qismga o'tish",
+  "nav": {
+    "features": "Imkoniyatlar",
+    "pricing": "Narxlar",
+    "about": "Biz haqimizda",
+    "contact": "Aloqa",
+    "login": "Kirish",
+    "signup": "Boshlash",
+    "openMenu": "Menyuni ochish",
+    "closeMenu": "Menyuni yopish",
+    "language": "Til"
+  },
+  "meta": {
+    "home": {
+      "title": "O'zbek o'qituvchilari uchun sun'iy intellekt yordamchisi",
+      "description": "Standartlarga mos darslarni rejalashtiring, baholar jurnalini doim yangilab turing va har bir darsni amaliy eslatmalarga aylantiring — o'zbek, rus va ingliz tillarida."
+    },
+    "features": {
+      "title": "Imkoniyatlar",
+      "description": "Lesson Copilot, baholar jurnali va ClassScribe — butun o'quv kuni uchun yagona yordamchi."
+    },
+    "pricing": {
+      "title": "Narxlar",
+      "description": "O'qituvchi sifatida bepul boshlang, to'liq vositalar to'plamiga o'ting yoki butun maktabingizni Ustoz Yordamchisiga ulang."
+    },
+    "about": {
+      "title": "Biz haqimizda",
+      "description": "Biz O'zbekiston sinflari uchun sun'iy intellektli yordamchi yaratmoqdamiz — o'qituvchilar qog'ozbozlikka kamroq, o'quvchilarga ko'proq vaqt ajratishi uchun."
+    },
+    "contact": {
+      "title": "Aloqa",
+      "description": "Savollar, fikr-mulohazalar yoki maktabingizga Ustoz Yordamchisini ulashni xohlaysizmi? Biz bilan bog'laning."
+    }
+  },
+  "hero": {
+    "badge": "O'zbek sinflari uchun yaratilgan",
+    "title": "Darslarni rejalashtiring, tezroq baholang, birorta o'quvchini e'tibordan chetda qoldirmang",
+    "subtitle": "Ustoz Yordamchisi — bu standartlarga mos darslarni tayyorlaydigan, baholar jurnalini yangilab turadigan va har bir darsni amaliy eslatmalarga aylantiradigan sun'iy intellektli hamkor o'qituvchi — o'zbek, rus va ingliz tillarida.",
+    "ctaPrimary": "Bepul boshlash",
+    "ctaSecondary": "Imkoniyatlarni ko'rish",
+    "note": "Bepul boshlanadi. Bank kartasi shart emas."
+  },
+  "logos": {
+    "title": "O'zbekiston bo'ylab maktab o'qituvchilari bizga ishonadi"
+  },
+  "features": {
+    "title": "Butun o'quv kuni uchun yagona yordamchi",
+    "subtitle": "Birgalikda ishlaydigan uchta vosita — qog'ozbozlikka kamroq, o'quvchilarga ko'proq vaqt ajratishingiz uchun.",
+    "copilot": {
+      "name": "Lesson Copilot",
+      "tagline": "Mavzudan tayyor darsgacha",
+      "description": "Standartlarga mos dars rejalari, slaydlar, tarqatma materiallar va testlarni soniyalarda yarating — so'ng ularni o'z so'zlaringiz bilan sayqallang.",
+      "points": {
+        "a": "O'quv dasturiga mos maqsadlar",
+        "b": "Slaydlar, materiallar va testlar",
+        "c": "Istalgan bo'limni tahrirlash va qayta yaratish"
+      }
+    },
+    "gradebook": {
+      "name": "Baholar jurnali",
+      "tagline": "Baholar doim tartibda",
+      "description": "Topshiriqlar, davomat va dinamikani kuzatadigan, klaviatura uchun qulay tezkor jurnal — jadvallar bilan ovora bo'lmasdan.",
+      "points": {
+        "a": "Topshiriqlar va davomat",
+        "b": "Avtomatik o'rtacha va tendensiyalar",
+        "c": "Ota-onalar uchun eksport"
+      }
+    },
+    "scribe": {
+      "name": "ClassScribe",
+      "tagline": "Har bir dars yozib olinadi",
+      "description": "Darsni yozib oling — ClassScribe uni tuzilgan eslatmalar, asosiy lahzalar va har bir o'quvchi uchun vazifalarga aylantiradi.",
+      "points": {
+        "a": "Jonli transkripsiya",
+        "b": "Tuzilgan dars eslatmalari",
+        "c": "Har bir o'quvchi bo'yicha vazifalar"
+      }
+    }
+  },
+  "stats": {
+    "title": "Haqiqiy sinflar uchun yaratilgan",
+    "subtitle": "Ustoz Yordamchisini sinab ko'rayotgan o'qituvchilarning dastlabki natijalari.",
+    "items": {
+      "lessons": "Yaratilgan darslar",
+      "students": "Qamrab olingan o'quvchilar",
+      "schools": "Hamkor maktablar",
+      "hours": "Haftasiga tejalgan soatlar"
+    },
+    "disclaimer": "Raqamlar davom etayotgan sinov dasturimizni aks ettiradi."
+  },
+  "testimonials": {
+    "title": "O'qituvchilar kechalarini qaytarib oladi",
+    "subtitle": "O'qituvchilar Ustoz Yordamchisi bilan bir necha hafta ishlagach nima deydi.",
+    "items": {
+      "t1": {
+        "quote": "Avval yakshanba kechalari reja tuzardim. Endi Lesson Copilot bir haftani daqiqalarda tayyorlaydi, men esa shunchaki sayqallayman.",
+        "author": "Dilnoza R.",
+        "role": "Ingliz tili o'qituvchisi, Toshkent"
+      },
+      "t2": {
+        "quote": "Jurnal nihoyat menga yetishadi. Davomat va o'rtacha baholar o'zi yangilanadi — jadvallar yo'q.",
+        "author": "Akmal T.",
+        "role": "Fizika o'qituvchisi, Samarqand"
+      },
+      "t3": {
+        "quote": "ClassScribe eslatmalari yangi o'qituvchilarimga har bir darsdan so'ng kimga yordam kerakligini aniq biladi.",
+        "author": "Gulnora S.",
+        "role": "Kafedra mudiri, Buxoro"
+      }
+    }
+  },
+  "pricingTeaser": {
+    "title": "Siz bilan birga o'sadigan oddiy narxlar",
+    "subtitle": "O'qituvchi sifatida bepul boshlang. Ko'proq kerak bo'lganda yuqoriroq tarifga o'ting.",
+    "cta": "Narxlarni ko'rish"
+  },
+  "cta": {
+    "title": "Sun'iy intellektli hamkor bilan dars berishga tayyormisiz?",
+    "subtitle": "Har hafta soatlab vaqtini qaytarib olayotgan o'qituvchilarga qo'shiling.",
+    "primary": "Bepul boshlash",
+    "secondary": "Biz bilan gaplashing"
+  },
+  "footer": {
+    "tagline": "O'zbek sinflari uchun yaratilgan sun'iy intellektli o'qituvchi yordamchisi.",
+    "product": "Mahsulot",
+    "company": "Kompaniya",
+    "legal": "Huquqiy",
+    "links": {
+      "features": "Imkoniyatlar",
+      "pricing": "Narxlar",
+      "login": "Kirish",
+      "signup": "Boshlash",
+      "about": "Biz haqimizda",
+      "contact": "Aloqa",
+      "privacy": "Maxfiylik",
+      "terms": "Shartlar"
+    },
+    "rights": "Barcha huquqlar himoyalangan.",
+    "language": "Til"
+  },
+  "featuresPage": {
+    "title": "Ishonch bilan dars berish uchun barcha kerakli narsa",
+    "subtitle": "Butun o'quv kuni davomida birgalikda ishlash uchun yaratilgan uchta aniq vosita.",
+    "copilot": {
+      "eyebrow": "Lesson Copilot",
+      "title": "Mavzudan dars o'tishga tayyor rejagacha",
+      "body": "Nimani o'rgatayotganingizni yozing va Lesson Copilot maqsadlar, faoliyat ketma-ketligi, slaydlar, materiallar va testni tayyorlaydi — o'quv dasturiga mos. Har bir bo'lim tahrirlanadi, shuning uchun u shablon emas, balki siz kabi yangraydi.",
+      "points": {
+        "a": "Standartlarga mos maqsadlar va muvaffaqiyat mezonlari",
+        "b": "Slaydlar, ish varaqlari va avtomatik testlar",
+        "c": "Istalgan bo'limni bir bosishda qayta yaratish yoki qayta yozish",
+        "d": "O'zbek, rus va ingliz tillarida ishlaydi"
+      },
+      "alt": "Lesson Copilot dars rejasini tayyorlamoqda"
+    },
+    "gradebook": {
+      "eyebrow": "Baholar jurnali",
+      "title": "Sizga yetishadigan jurnal",
+      "body": "Topshiriqlar, davomat va sinf dinamikasini bitta tezkor, klaviatura uchun qulay ko'rinishda kuzating. O'rtacha baholar bir zumda qayta hisoblanadi, ota-onalar bilan suhbatlashish vaqti kelganda esa eksport bir bosish narida.",
+      "points": {
+        "a": "Topshiriqlar, davomat va baho og'irliklari",
+        "b": "Avtomatik o'rtacha va tendensiya chiziqlari",
+        "c": "Orqada qolayotgan o'quvchilarni erta aniqlash",
+        "d": "Oilalar uchun eksport"
+      },
+      "alt": "Topshiriq baholari va tendensiyalar bilan baholar jurnali"
+    },
+    "scribe": {
+      "eyebrow": "ClassScribe",
+      "title": "Har bir darsni tushunarli eslatmalarga aylantiring",
+      "body": "Darsingizni yozib oling — ClassScribe uni transkripsiya qiladi, asosiy lahzalarni ajratadi va tuzilgan eslatmalar hamda alohida o'quvchilar uchun vazifalar tayyorlaydi — siz xonadan chiqmasdanoq tayyor.",
+      "points": {
+        "a": "Aniq jonli transkripsiya",
+        "b": "Tuzilgan, ulashish mumkin bo'lgan dars eslatmalari",
+        "c": "Har bir o'quvchi bo'yicha tavsiyalar",
+        "d": "Har bir darsning qidiriladigan tarixi"
+      },
+      "alt": "ClassScribe yozuvni tuzilgan eslatmalarga aylantirmoqda"
+    },
+    "cta": {
+      "title": "O'z sinfingizda ko'ring",
+      "subtitle": "Bepul hisob yarating va birinchi darsingizni daqiqalarda tayyorlang."
+    }
+  },
+  "pricingPage": {
+    "title": "Har bir o'qituvchiga mos narxlar",
+    "subtitle": "Bepul boshlang. To'liq to'plam uchun yuqoriga o'ting. Butun maktabni ulang.",
+    "billingNote": "To'lovlar hali ulanmagan — biz mahsulotni rivojlantirayotgan paytda erta kirish bepul. Quyidagi tariflar biz qayerga ketayotganimizni ko'rsatadi.",
+    "perMonth": "/oy",
+    "mostPopular": "Eng mashhur",
+    "tiers": {
+      "free": {
+        "name": "Bepul",
+        "price": "$0",
+        "description": "Endi boshlayotgan o'qituvchilar uchun.",
+        "cta": "Bepul boshlash",
+        "features": {
+          "a": "Oyiga 5 ta dars rejasi",
+          "b": "Shaxsiy baholar jurnali",
+          "c": "O'zbek, rus va ingliz",
+          "d": "Hamjamiyat yordami"
+        }
+      },
+      "pro": {
+        "name": "Pro",
+        "price": "$9",
+        "description": "To'liq to'plamni xohlaydigan o'qituvchilar uchun.",
+        "cta": "Bepul boshlash",
+        "features": {
+          "a": "Cheksiz dars rejalari",
+          "b": "ClassScribe yozish va eslatmalar",
+          "c": "Testlar, slaydlar va eksport",
+          "d": "Ustuvor yordam"
+        }
+      },
+      "school": {
+        "name": "Maktab",
+        "price": "Kelishilgan",
+        "description": "Kafedralar va butun maktablar uchun.",
+        "cta": "Biz bilan bog'lanish",
+        "features": {
+          "a": "Har bir o'qituvchi uchun Pro'dagi hamma narsa",
+          "b": "Umumiy resurslar kutubxonasi",
+          "c": "Administrator paneli va rollar",
+          "d": "Joriy etish va maxsus yordam"
+        }
+      }
+    },
+    "salesModal": {
+      "title": "Maktabingizga Ustoz Yordamchisini ulang",
+      "body": "Maktabingiz haqida gapiring, biz har bir o'qituvchini sozlashga yordam beramiz. Jamoamizga yozing — ikki ish kuni ichida javob beramiz.",
+      "emailLabel": "Jamoaga yozish",
+      "contactCta": "Aloqa formasidan foydalanish",
+      "close": "Yopish"
+    },
+    "faqTitle": "Ko'p so'raladigan savollar",
+    "faq": {
+      "q1": { "q": "Bu rostdan ham bepul boshlanadimi?", "a": "Ha. Erta kirish davrida o'qituvchilar hisob yaratib, asosiy vositalardan bepul foydalanishi mumkin." },
+      "q2": { "q": "Pullik tariflar qachon ishga tushadi?", "a": "To'lovlar hali ulanmagan. O'zgarishlardan oldin yetarlicha xabar beramiz, erta o'qituvchilar esa keng kirishni saqlab qoladi." },
+      "q3": { "q": "O'zbek va rus tillarini qo'llab-quvvatlaysizmi?", "a": "Ha — butun mahsulot, jumladan yaratilgan darslar va eslatmalar, o'zbek, rus va ingliz tillarida ishlaydi." }
+    }
+  },
+  "aboutPage": {
+    "title": "Biz o'qituvchining sun'iy intellektli yordamchisini yaratmoqdamiz",
+    "subtitle": "Ustoz Yordamchisi oddiy bir e'tiqoddan boshlangan: zo'r o'qituvchilar kechalarini qog'ozbozlikka yo'qotmasligi kerak.",
+    "missionTitle": "Bizning maqsadimiz",
+    "mission": "O'zbekistondagi har bir o'qituvchiga kundalik mayda ishlarni — rejalashtirish, baholash va eslatma yozishni — o'z zimmasiga oladigan sun'iy intellektli hamkor berish, toki ular faqat insongina uddalay oladigan ishga — dars berishga — e'tibor qarata olsin.",
+    "valuesTitle": "Biz nimaga ishonamiz",
+    "values": {
+      "v1": { "title": "Avvalo o'qituvchi", "body": "Har bir imkoniyat haqiqiy o'qituvchining haqiqiy vaqtini tejashi shart. Aks holda biz uni chiqarmaymiz." },
+      "v2": { "title": "Tillarimiz uchun yaratilgan", "body": "O'zbek, rus va ingliz — birinchi darajali, keyin qo'shib qo'yilgan narsa emas." },
+      "v3": { "title": "Standart bo'yicha ishonch", "body": "O'quvchi ma'lumotlari maxfiy va xavfsiz qoladi. O'qituvchi sun'iy intellekt yaratadigan hamma narsani nazorat qiladi." }
+    },
+    "teamTitle": "Jamoa",
+    "teamNote": "Toshkentda joylashgan kichik o'qituvchilar va muhandislar guruhi.",
+    "team": {
+      "m1": { "name": "Jamoa a'zosi", "role": "Asoschi va o'qituvchi" },
+      "m2": { "name": "Jamoa a'zosi", "role": "Muhandislik" },
+      "m3": { "name": "Jamoa a'zosi", "role": "Mahsulot va dizayn" }
+    }
+  },
+  "contactPage": {
+    "title": "Biz bilan bog'laning",
+    "subtitle": "Savollar, fikr-mulohazalar yoki maktabingizga Ustoz Yordamchisini ulashni xohlaysizmi? Bizga xabar yuboring.",
+    "form": {
+      "name": "Ism",
+      "namePlaceholder": "Ismingiz",
+      "email": "Email",
+      "emailPlaceholder": "siz@maktab.uz",
+      "subject": "Mavzu",
+      "subjectPlaceholder": "Sizga qanday yordam bera olamiz?",
+      "message": "Xabar",
+      "messagePlaceholder": "Sizga nima kerakligi haqida ozgina yozing…",
+      "submit": "Xabar yuborish",
+      "submitting": "Yuborilmoqda…",
+      "success": "Rahmat! Xabaringizni oldik va tez orada javob beramiz.",
+      "error": "Nimadir xato ketdi. Yana urinib ko'ring.",
+      "captchaRequired": "Iltimos, tekshiruvdan o'ting."
+    },
+    "sidebar": {
+      "title": "Biz bilan bog'lanishning boshqa yo'llari",
+      "emailLabel": "Email",
+      "email": "hello@ustozyordamchisi.uz",
+      "responseLabel": "Javob vaqti",
+      "response": "Ikki ish kuni ichida"
+    }
+  }
+}

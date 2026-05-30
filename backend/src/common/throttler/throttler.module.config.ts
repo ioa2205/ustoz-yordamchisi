@@ -4,6 +4,7 @@ import { RedisThrottlerStorage } from './redis-throttler.storage.js'
 import { RedisModule } from '../../redis/redis.module.js'
 
 const ONE_MINUTE_MS = 60_000
+const TEST_LIMIT = 10_000
 
 /**
  * Wraps `RedisThrottlerStorage` so `ThrottlerModule.forRootAsync` can pull it
@@ -30,14 +31,19 @@ class ThrottlerStorageModule {}
     ThrottlerModule.forRootAsync({
       imports: [ThrottlerStorageModule],
       inject: [RedisThrottlerStorage],
-      useFactory: (storage: RedisThrottlerStorage): ThrottlerModuleOptions => ({
-        throttlers: [
-          { name: 'default', limit: 60, ttl: ONE_MINUTE_MS },
-          { name: 'auth', limit: 10, ttl: ONE_MINUTE_MS },
-          { name: 'ai', limit: 30, ttl: ONE_MINUTE_MS },
-        ],
-        storage,
-      }),
+      useFactory: (storage: RedisThrottlerStorage): ThrottlerModuleOptions => {
+        // Tests share an IP and would quickly exhaust production buckets;
+        // detect NODE_ENV at factory time (after dotenv has populated env).
+        const isTest = process.env.NODE_ENV === 'test'
+        return {
+          throttlers: [
+            { name: 'default', limit: isTest ? TEST_LIMIT : 60, ttl: ONE_MINUTE_MS },
+            { name: 'auth', limit: isTest ? TEST_LIMIT : 10, ttl: ONE_MINUTE_MS },
+            { name: 'ai', limit: isTest ? TEST_LIMIT : 30, ttl: ONE_MINUTE_MS },
+          ],
+          storage,
+        }
+      },
     }),
   ],
   exports: [ThrottlerModule],

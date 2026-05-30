@@ -1,0 +1,85 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { ShieldAlert, X } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { Button } from '@app/ui'
+import { useImpersonation, useImpersonationContext } from './use-impersonation'
+
+function diffMinutes(fromIso: string, toMs: number): number {
+  return Math.max(0, Math.round((toMs - new Date(fromIso).getTime()) / 60_000))
+}
+
+function formatRemaining(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000))
+  const m = Math.floor(total / 60)
+  const s = total % 60
+  return `${m}:${s.toString().padStart(2, '0')}`
+}
+
+/**
+ * Full-width, persistent impersonation banner. Mounted at the ROOT layout so it
+ * appears on every page — including the public app — while an admin acts as a
+ * user. Source of truth is the in-memory impersonation context (the tab's
+ * active token). The countdown ticks each second and escalates colour as the
+ * session nears expiry. Honours `prefers-reduced-motion` (no pulse animation).
+ */
+export function ImpersonationBanner() {
+  const ctx = useImpersonationContext()
+  const { end } = useImpersonation()
+  const t = useTranslations('admin')
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    if (!ctx) return
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [ctx])
+
+  if (!ctx) return null
+
+  const expiresMs = new Date(ctx.expiresAt).getTime()
+  const remainingMs = expiresMs - now
+  const remainingMin = remainingMs / 60_000
+
+  const tone =
+    remainingMin < 1
+      ? 'bg-red-700 text-white'
+      : remainingMin < 5
+        ? 'bg-amber-500 text-black'
+        : 'bg-red-600 text-white'
+
+  return (
+    <div
+      role="alert"
+      aria-live="polite"
+      className={`flex w-full flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm font-medium ${tone}`}
+    >
+      <div className="flex items-center gap-2">
+        <ShieldAlert className="size-4 shrink-0 motion-safe:animate-pulse" aria-hidden />
+        <span>
+          {t('impersonation.banner', {
+            name: ctx.target.fullName,
+            email: ctx.target.email,
+          })}{' '}
+          <span className="opacity-90">
+            {t('impersonation.startedAgo', { minutes: diffMinutes(ctx.startedAt, now) })}
+          </span>{' '}
+          <span className="font-semibold underline underline-offset-2">
+            {t('impersonation.remaining', { time: formatRemaining(remainingMs) })}
+          </span>
+        </span>
+      </div>
+      <Button
+        size="sm"
+        variant="outline"
+        className="border-white/70 bg-transparent text-current hover:bg-white/15 hover:text-current"
+        onClick={() => end.mutate()}
+        disabled={end.isPending}
+      >
+        <X className="mr-1 size-4" aria-hidden />
+        {t('impersonation.end')}
+      </Button>
+    </div>
+  )
+}

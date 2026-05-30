@@ -16,6 +16,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: ustoz_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ustoz_test
+      REDIS_URL: redis://localhost:6379
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -41,11 +67,169 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: OpenAPI codegen drift check
+        # Regenerate types from the backend and fail if they differ from the
+        # committed copy. This catches "I added @ApiProperty but forgot to
+        # rerun pnpm codegen:api" before the FE silently misses the field.
+        run: |
+          pnpm codegen:api
+          git diff --exit-code packages/types/src/api/
+
       - name: Test
         run: pnpm test
 
       - name: Build
         run: pnpm build
+
+  coverage:
+    name: Coverage gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: ustoz_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ustoz_test
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/ustoz_test
+      REDIS_URL: redis://localhost:6379
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+          run_install: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Prepare test database
+        # Coverage needs a real schema + the seeded reference data (permission
+        # catalogue, role mappings) that `resetDb` preserves between tests.
+        run: |
+          pnpm --filter backend db:migrate:deploy
+          pnpm --filter backend db:seed
+
+      # Run each suite with coverage. `continue-on-error` lets the absolute
+      # threshold failures surface in the report/comment before we hard-fail.
+      - name: Backend coverage
+        id: backend_cov
+        continue-on-error: true
+        run: pnpm --filter backend test:coverage
+
+      - name: Frontend coverage
+        id: frontend_cov
+        continue-on-error: true
+        run: pnpm --filter frontend test:coverage
+
+      - name: Download coverage baseline from main
+        id: baseline
+        continue-on-error: true
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          workflow: ci.yml
+          branch: main
+          name: coverage-baseline
+          path: baseline
+          if_no_artifact_found: warn
+
+      - name: Coverage gate (drop > 2% + report)
+        id: gate
+        continue-on-error: true
+        env:
+          BASELINE_DIR: baseline
+        run: node scripts/coverage-gate.mjs
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-reports
+          path: |
+            backend/coverage/coverage-summary.json
+            frontend/coverage/coverage-summary.json
+          if-no-files-found: warn
+
+      # On main, publish the summaries as the new baseline future PRs compare to.
+      - name: Stage baseline for main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p baseline-out
+          cp backend/coverage/coverage-summary.json baseline-out/backend.json || true
+          cp frontend/coverage/coverage-summary.json baseline-out/frontend.json || true
+
+      - name: Publish baseline (main only)
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-baseline
+          path: baseline-out
+          if-no-files-found: warn
+
+      - name: Comment coverage on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs')
+            if (!fs.existsSync('coverage-comment.md')) return
+            const body = fs.readFileSync('coverage-comment.md', 'utf8')
+            const marker = '<!-- coverage-report -->'
+            const { owner, repo } = context.repo
+            const issue_number = context.issue.number
+            const comments = await github.rest.issues.listComments({ owner, repo, issue_number })
+            const existing = comments.data.find((c) => c.body?.includes(marker))
+            const payload = `${marker}\n${body}`
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body: payload })
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body: payload })
+            }
+
+      - name: Enforce gates
+        # Fail the job if either suite missed its absolute floor (vitest
+        # thresholds) or the drop gate tripped.
+        run: |
+          if [ "${{ steps.backend_cov.outcome }}" != "success" ]; then
+            echo "Backend coverage below threshold."; FAIL=1
+          fi
+          if [ "${{ steps.frontend_cov.outcome }}" != "success" ]; then
+            echo "Frontend coverage below threshold."; FAIL=1
+          fi
+          if [ "${{ steps.gate.outcome }}" != "success" ]; then
+            echo "Coverage drop gate failed."; FAIL=1
+          fi
+          if [ "${FAIL:-0}" = "1" ]; then exit 1; fi
+          echo "All coverage gates passed."
 
   ai-service:
     name: ai-service (Python 3.12)

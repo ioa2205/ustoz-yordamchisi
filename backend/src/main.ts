@@ -4,6 +4,7 @@ import {
   FastifyAdapter,
   type NestFastifyApplication,
 } from '@nestjs/platform-fastify'
+import { IoAdapter } from '@nestjs/platform-socket.io'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 import helmet from '@fastify/helmet'
 import cookie from '@fastify/cookie'
@@ -13,6 +14,7 @@ import { createLogger } from '@app/observability'
 import { AppModule } from './app.module.js'
 import { EnvService } from './config/env.service.js'
 import { PinoLoggerService } from './common/logger/pino-logger.service.js'
+import { RedisAdapterService } from './modules/realtime/redis-adapter.service.js'
 import {
   echoRequestIdHook,
   genRequestId,
@@ -23,6 +25,14 @@ const GLOBAL_PREFIX = 'api/v1'
 const LIVENESS_PATH = '/health/live'
 
 async function bootstrap(): Promise<void> {
+  // `WORKER_MODE=on` means this process is the dedicated worker app — boot
+  // the worker entrypoint (no HTTP) instead. One image, two CMDs.
+  if (process.env.WORKER_MODE === 'on') {
+    const { bootstrapWorker } = await import('./main.worker.js')
+    await bootstrapWorker()
+    return
+  }
+
   const loggerOptions: LoggerOptions = {}
   if (process.env.NODE_ENV === 'development') {
     loggerOptions.transport = {
@@ -39,6 +49,21 @@ async function bootstrap(): Promise<void> {
     requestIdHeader: REQUEST_ID_HEADER,
   })
 
+  for (const contentType of [
+    'image/png',
+    'image/jpeg',
+    'image/webp',
+    'audio/webm',
+    'audio/ogg',
+    'audio/wav',
+    'application/pdf',
+    'text/plain',
+  ]) {
+    adapter.getInstance().addContentTypeParser(contentType, { parseAs: 'buffer' }, (_req, body, done) => {
+      done(null, body)
+    })
+  }
+
   adapter.getInstance().addHook('onRequest', echoRequestIdHook as never)
 
   const app = await NestFactory.create<NestFastifyApplication>(AppModule, adapter, {
@@ -46,6 +71,7 @@ async function bootstrap(): Promise<void> {
   })
 
   const env = app.get(EnvService)
+  app.useWebSocketAdapter(new IoAdapter(app))
 
   // Cast plugins through `never` because `@fastify/cookie`'s module augmentation
   // re-types the FastifyInstance, which conflicts with the bare plugin signatures
@@ -83,6 +109,7 @@ async function bootstrap(): Promise<void> {
 
   const port = env.get('BACKEND_PORT')
   await app.listen(port, '0.0.0.0')
+  await app.get(RedisAdapterService).initialize()
 
   pinoLogger.info(
     { port, env: env.get('NODE_ENV'), swagger: env.swaggerEnabled },

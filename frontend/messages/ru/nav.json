@@ -1,0 +1,23 @@
+{
+  "workspace": "Рабочая область",
+  "dashboard": "Панель",
+  "library": "Библиотека",
+  "calendar": "Календарь",
+  "community": "Сообщество",
+  "teaching": "Обучение",
+  "lessonCopilot": "Помощник уроков",
+  "resources": "Ресурсы",
+  "presentations": "Презентации",
+  "assessments": "Оценивания",
+  "classScribe": "ClassScribe",
+  "students": "Ученики",
+  "classrooms": "Классы",
+  "gradebook": "Журнал",
+  "interventions": "Поддержка",
+  "settings": "Настройки",
+  "profile": "Профиль",
+  "appearance": "Внешний вид",
+  "integrations": "Интеграции",
+  "notifications": "Уведомления",
+  "security": "Безопасность"
+}

@@ -1,0 +1,59 @@
+{
+  "start": "Sessiyani boshlash",
+  "recording": {
+    "title": "Yozib olinmoqda",
+    "paused": "To'xtatildi"
+  },
+  "consent": {
+    "title": "Ushbu darsni ClassScribe bilan yozib olamizmi?",
+    "versionLabel": "Siyosat versiyasi",
+    "version": "2026-01-15",
+    "agreeCheckbox": "Men ushbu bildirishnomani o'qidim va bu dars sessiyasini yozib olishga roziman.",
+    "agree": "Roziman — yozishni boshlash",
+    "cancel": "Bekor qilish",
+    "markdown": "## Yozib olish haqida bildirishnoma\n\nClassScribe ushbu dars ovozini yozib oladi va siz hamda o'quvchilaringiz uchun matnli transkript va qisqa xulosalar tayyorlaydi.\n\n### Biz nimani yozib olamiz\n- Yozish faol bo'lganda qurilmangiz mikrofonidan kelgan ovoz.\n- Shu ovozdan tayyorlangan matnli transkript.\n- Dars davomida qo'shgan xatcho'plaringiz.\n\n### Bu qanday ishlatiladi\n- O'qituvchi uchun xulosa va o'quvchilar uchun xulosa tayyorlash uchun.\n- Aytilganlarni ko'rib chiqish va muhim lahzalarga qaytish uchun.\n\n### Sizning mas'uliyatingiz\n- Boshlashdan oldin o'quvchilarga dars yozib olinayotganini ayting.\n- Faqat ruxsat berilgan sessiyalarni yozib oling.\n\n### Sizning tanlovingiz\n- Istalgan vaqtda yozishni to'xtatib turishingiz yoki tugatishingiz mumkin.\n- Keyinchalik sessiya va uning ovozini o'chirib tashlashingiz mumkin.\n\nDavom etish orqali siz ishtirokchilarni xabardor qilganingizni va ClassScribe ushbu sessiya ovozini qayta ishlashiga rozi ekanligingizni tasdiqlaysiz."
+  },
+  "micError": {
+    "title": "Mikrofon mavjud emas",
+    "retry": "Qayta urinish",
+    "help": "Brauzer yordami",
+    "docsUrl": "https://support.google.com/chrome/answer/2693767"
+  },
+  "processing": {
+    "title": "Xulosalar tayyorlanmoqda…",
+    "body": "Biroz kuting — so'nggi lahzalarni transkripsiya qilyapmiz va o'qituvchi hamda o'quvchi xulosalarini yozyapmiz."
+  },
+  "complete": {
+    "title": "Sessiya yakunlandi",
+    "teacher": "O'qituvchi xulosasi",
+    "student": "O'quvchi xulosasi",
+    "download": "Ovozni yuklab olish",
+    "openRecap": "Dars yakunini ochish",
+    "close": "Yopish"
+  },
+  "liveClass": {
+    "title": "Jonli dars",
+    "lessonPlanTitle": "Dars rejasi",
+    "noLessonPlan": "Bu sessiyaga dars rejasi bog'lanmagan.",
+    "transcriptTitle": "Jonli transkript",
+    "askTitle": "Ushbu dars haqida so'rang",
+    "askPlaceholder": "Ushbu dars haqida istalgan narsani so'rang…",
+    "ask": "So'rash",
+    "askEmpty": "Dars rejasi va jonli transkriptga asoslangan savol bering.",
+    "thinking": "O'ylanmoqda…",
+    "highlightTitle": "Muhim lahzalar",
+    "highlight": "Oxirgisini ajratish",
+    "highlightEmpty": "Bu yerga mahkamlash uchun yaqindagi parchani ajrating.",
+    "exitTitle": "Jonli darsdan chiqasizmi?",
+    "exitBody": "Yozib olish davom etmoqda. Sahifani tark etish uni to'xtatmaydi, lekin bu ko'rinishni yo'qotasiz.",
+    "exit": "Chiqish",
+    "exitConfirm": "Baribir chiqish",
+    "exitCancel": "Qolish",
+    "tabPlan": "Reja",
+    "tabTranscript": "Transkript",
+    "tabAsk": "Yordamchi",
+    "startCta": "ClassScribe'ni ishga tushirish",
+    "recapTitle": "Sessiya yakuni",
+    "recapPending": "Bu sessiya uchun xulosalar hali tayyorlanmoqda."
+  }
+}

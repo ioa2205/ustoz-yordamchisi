@@ -1,0 +1,61 @@
+{
+  "email": {
+    "welcome": {
+      "subject": "Ustoz Yordamchisiga xush kelibsiz",
+      "preview": "Ustoz yordamchisi hisobingiz tayyor.",
+      "title": "Xush kelibsiz, {name}",
+      "body": "Ish joyingiz tayyor. Endi darslarni rejalashingiz, sinflarni yuritishingiz va o'quv dalillarini bir joyda saqlashingiz mumkin.",
+      "cta": "Boshqaruv panelini ochish"
+    },
+    "passwordReset": {
+      "subject": "Parolni tiklash",
+      "preview": "Parolni tiklash uchun ushbu havoladan foydalaning.",
+      "title": "Parolni tiklash",
+      "body": "Parolni tiklash so'rovini oldik. Havola tez orada eskiradi.",
+      "cta": "Parolni tiklash"
+    },
+    "verifyEmail": {
+      "subject": "Email manzilni tasdiqlang",
+      "preview": "Hisobingiz uchun email manzilni tasdiqlang.",
+      "title": "Email manzilni tasdiqlang",
+      "body": "Hisobingiz xavfsiz bo'lishi uchun email manzilingizni tasdiqlang.",
+      "cta": "Emailni tasdiqlash"
+    },
+    "weeklyDigest": {
+      "subject": "Haftalik ta'lim xulosangiz",
+      "preview": "Haftangiz bo'yicha qisqa xulosa.",
+      "title": "Haftalik xulosa",
+      "body": "Bu hafta sinflaringizda bo'lgan o'zgarishlar.",
+      "cta": "Xulosani ko'rish"
+    },
+    "interventionSuggested": {
+      "subject": "Yangi yordam taklif qilindi",
+      "preview": "O'quvchiga qo'shimcha yordam kerak bo'lishi mumkin.",
+      "title": "Yordam taklif qilindi",
+      "body": "{studentName} uchun {subject} fanidan qo'shimcha yordam foydali bo'lishi mumkin.",
+      "cta": "Ko'rib chiqish"
+    },
+    "summaryReady": {
+      "subject": "Dars xulosasi tayyor",
+      "preview": "ClassScribe xulosangiz tayyor.",
+      "title": "Xulosa tayyor",
+      "body": "{sessionTitle} uchun xulosa ko'rib chiqishga tayyor.",
+      "cta": "Xulosani ochish"
+    },
+    "contactMessage": {
+      "subject": "{name} dan yangi xabar",
+      "preview": "{name} sayt orqali xabar yubordi.",
+      "title": "Yangi murojaat xabari",
+      "body": "{name} ({email}) dan. Mavzu: {subject}. Xabar: {message}",
+      "cta": "Javob berish"
+    }
+  },
+  "sms": {
+    "welcome": "Ustoz Yordamchisiga xush kelibsiz, {name}.",
+    "passwordReset": "Ustoz Yordamchisi parolini tiklash: {url}",
+    "verifyEmail": "Ustoz Yordamchisi emailini tasdiqlash: {url}",
+    "weeklyDigest": "Haftalik xulosa tayyor: {url}",
+    "interventionSuggested": "{studentName} uchun yordam taklif qilindi: {url}",
+    "summaryReady": "ClassScribe xulosasi tayyor: {url}"
+  }
+}

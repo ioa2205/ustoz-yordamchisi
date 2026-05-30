@@ -33,6 +33,15 @@ export class EnvService {
     return [this.get('FRONTEND_PUBLIC_URL')]
   }
 
+  get wsTokenSecret(): string {
+    const configured = this.get('WS_TOKEN_SECRET')
+    if (configured) return configured
+    if (this.isProduction) {
+      throw new Error('WS_TOKEN_SECRET is required in production')
+    }
+    return 'dev-ws-token-secret-do-not-use-in-production'
+  }
+
   get swaggerEnabled(): boolean {
     const v = this.get('SWAGGER_ENABLED')
     if (typeof v === 'boolean') return v

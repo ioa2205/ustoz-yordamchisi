@@ -1,0 +1,61 @@
+{
+  "email": {
+    "welcome": {
+      "subject": "Welcome to Ustoz Yordamchisi",
+      "preview": "Your teacher assistant account is ready.",
+      "title": "Welcome, {name}",
+      "body": "Your workspace is ready. You can now plan lessons, organize classes, and keep learning evidence in one place.",
+      "cta": "Open dashboard"
+    },
+    "passwordReset": {
+      "subject": "Reset your password",
+      "preview": "Use this link to reset your password.",
+      "title": "Reset your password",
+      "body": "We received a request to reset your password. The link expires soon.",
+      "cta": "Reset password"
+    },
+    "verifyEmail": {
+      "subject": "Verify your email",
+      "preview": "Confirm this email address for your account.",
+      "title": "Verify your email",
+      "body": "Confirm this email address so we can keep your account secure.",
+      "cta": "Verify email"
+    },
+    "weeklyDigest": {
+      "subject": "Your weekly teaching digest",
+      "preview": "A quick summary of your week.",
+      "title": "Weekly digest",
+      "body": "Here is what changed across your classes this week.",
+      "cta": "View digest"
+    },
+    "interventionSuggested": {
+      "subject": "New intervention suggested",
+      "preview": "A student may need support.",
+      "title": "Intervention suggested",
+      "body": "{studentName} may benefit from additional support in {subject}.",
+      "cta": "Review intervention"
+    },
+    "summaryReady": {
+      "subject": "Class summary ready",
+      "preview": "Your ClassScribe summary is ready.",
+      "title": "Summary ready",
+      "body": "Your summary for {sessionTitle} is ready to review.",
+      "cta": "Open summary"
+    },
+    "contactMessage": {
+      "subject": "New contact message from {name}",
+      "preview": "{name} sent a message via the website.",
+      "title": "New contact message",
+      "body": "From {name} ({email}). Subject: {subject}. Message: {message}",
+      "cta": "Reply"
+    }
+  },
+  "sms": {
+    "welcome": "Welcome to Ustoz Yordamchisi, {name}.",
+    "passwordReset": "Reset your Ustoz Yordamchisi password: {url}",
+    "verifyEmail": "Verify your Ustoz Yordamchisi email: {url}",
+    "weeklyDigest": "Your weekly teaching digest is ready: {url}",
+    "interventionSuggested": "Intervention suggested for {studentName}: {url}",
+    "summaryReady": "ClassScribe summary ready: {url}"
+  }
+}

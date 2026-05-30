@@ -1,0 +1,290 @@
+{
+  "brand": "Ustoz Yordamchisi",
+  "skipToContent": "Skip to content",
+  "nav": {
+    "features": "Features",
+    "pricing": "Pricing",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Log in",
+    "signup": "Get started",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language"
+  },
+  "meta": {
+    "home": {
+      "title": "AI teaching assistant for Uzbek educators",
+      "description": "Plan standards-aligned lessons, keep your gradebook in sync, and turn every class into actionable notes — in Uzbek, Russian, and English."
+    },
+    "features": {
+      "title": "Features",
+      "description": "Lesson Copilot, Gradebook, and ClassScribe — one assistant for the whole teaching day."
+    },
+    "pricing": {
+      "title": "Pricing",
+      "description": "Start free as a teacher, upgrade for the full toolkit, or bring Ustoz Yordamchisi to your whole school."
+    },
+    "about": {
+      "title": "About",
+      "description": "We're building the AI co-teacher for Uzbek classrooms — so teachers can spend less time on paperwork and more time with students."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Questions, feedback, or interested in bringing Ustoz Yordamchisi to your school? Get in touch."
+    }
+  },
+  "hero": {
+    "badge": "Built for Uzbek classrooms",
+    "title": "Plan lessons, grade faster, never miss a struggling student",
+    "subtitle": "Ustoz Yordamchisi is the AI co-teacher that drafts standards-aligned lessons, keeps your gradebook current, and turns every class into actionable notes — in Uzbek, Russian, and English.",
+    "ctaPrimary": "Start free",
+    "ctaSecondary": "See features",
+    "note": "Free to start. No credit card required."
+  },
+  "logos": {
+    "title": "Trusted by educators at schools across Uzbekistan"
+  },
+  "features": {
+    "title": "One assistant for the whole teaching day",
+    "subtitle": "Three tools that work together so you spend less time on paperwork and more time with students.",
+    "copilot": {
+      "name": "Lesson Copilot",
+      "tagline": "From topic to ready-to-teach plan",
+      "description": "Generate standards-aligned lesson plans, slides, worksheets, and quizzes in seconds — then refine them in your own words.",
+      "points": {
+        "a": "Curriculum-aligned objectives",
+        "b": "Slides, handouts & quizzes",
+        "c": "Edit and regenerate any section"
+      }
+    },
+    "gradebook": {
+      "name": "Gradebook",
+      "tagline": "Grades that stay in sync",
+      "description": "A fast, keyboard-first gradebook that tracks assignments, attendance, and trends — without wrestling spreadsheets.",
+      "points": {
+        "a": "Assignments & attendance",
+        "b": "Automatic averages & trends",
+        "c": "Export to share with parents"
+      }
+    },
+    "scribe": {
+      "name": "ClassScribe",
+      "tagline": "Every class, captured",
+      "description": "Record a lesson and ClassScribe turns it into structured notes, key moments, and follow-up tasks for each student.",
+      "points": {
+        "a": "Live transcription",
+        "b": "Structured class notes",
+        "c": "Per-student follow-ups"
+      }
+    }
+  },
+  "stats": {
+    "title": "Made for real classrooms",
+    "subtitle": "Early results from teachers piloting Ustoz Yordamchisi.",
+    "items": {
+      "lessons": "Lessons generated",
+      "students": "Students supported",
+      "schools": "Partner schools",
+      "hours": "Hours saved each week"
+    },
+    "disclaimer": "Figures reflect our ongoing pilot program."
+  },
+  "testimonials": {
+    "title": "Teachers get their evenings back",
+    "subtitle": "What educators say after a few weeks with Ustoz Yordamchisi.",
+    "items": {
+      "t1": {
+        "quote": "I used to spend Sunday nights planning. Now Lesson Copilot drafts the week in minutes and I just tweak it.",
+        "author": "Dilnoza R.",
+        "role": "English teacher, Tashkent"
+      },
+      "t2": {
+        "quote": "The gradebook finally keeps up with me. Attendance and averages update themselves — no more spreadsheets.",
+        "author": "Akmal T.",
+        "role": "Physics teacher, Samarkand"
+      },
+      "t3": {
+        "quote": "ClassScribe notes mean my new teachers know exactly who needs help after every lesson.",
+        "author": "Gulnora S.",
+        "role": "Head of department, Bukhara"
+      }
+    }
+  },
+  "pricingTeaser": {
+    "title": "Simple pricing that grows with you",
+    "subtitle": "Start free as a teacher. Upgrade when you need more.",
+    "cta": "See pricing"
+  },
+  "cta": {
+    "title": "Ready to teach with an AI co-teacher?",
+    "subtitle": "Join the teachers reclaiming hours every week.",
+    "primary": "Start free",
+    "secondary": "Talk to us"
+  },
+  "footer": {
+    "tagline": "The AI teaching assistant built for Uzbek classrooms.",
+    "product": "Product",
+    "company": "Company",
+    "legal": "Legal",
+    "links": {
+      "features": "Features",
+      "pricing": "Pricing",
+      "login": "Log in",
+      "signup": "Get started",
+      "about": "About",
+      "contact": "Contact",
+      "privacy": "Privacy",
+      "terms": "Terms"
+    },
+    "rights": "All rights reserved.",
+    "language": "Language"
+  },
+  "featuresPage": {
+    "title": "Everything you need to teach with confidence",
+    "subtitle": "Three focused tools, built to work together across your whole teaching day.",
+    "copilot": {
+      "eyebrow": "Lesson Copilot",
+      "title": "From a topic to a ready-to-teach plan",
+      "body": "Describe what you're teaching and Lesson Copilot drafts objectives, an activity flow, slides, handouts, and a quiz — aligned to the curriculum. Every section is editable, so it sounds like you, not a template.",
+      "points": {
+        "a": "Standards-aligned objectives and success criteria",
+        "b": "Slides, worksheets, and auto-generated quizzes",
+        "c": "Regenerate or rewrite any section in one click",
+        "d": "Works in Uzbek, Russian, and English"
+      },
+      "alt": "Lesson Copilot drafting a lesson plan"
+    },
+    "gradebook": {
+      "eyebrow": "Gradebook",
+      "title": "A gradebook that keeps up with you",
+      "body": "Track assignments, attendance, and class trends in one fast, keyboard-first view. Averages recalculate instantly and exports are one click away when it's time to talk to parents.",
+      "points": {
+        "a": "Assignments, attendance, and weighting",
+        "b": "Automatic averages and trend lines",
+        "c": "Spot struggling students early",
+        "d": "Export to share with families"
+      },
+      "alt": "Gradebook with assignment grades and trends"
+    },
+    "scribe": {
+      "eyebrow": "ClassScribe",
+      "title": "Turn every class into clear notes",
+      "body": "Record your lesson and ClassScribe transcribes it, highlights the key moments, and produces structured notes plus follow-up tasks for individual students — ready before you leave the room.",
+      "points": {
+        "a": "Accurate live transcription",
+        "b": "Structured, shareable class notes",
+        "c": "Per-student follow-up suggestions",
+        "d": "Searchable history of every lesson"
+      },
+      "alt": "ClassScribe turning a recording into structured notes"
+    },
+    "cta": {
+      "title": "See it in your own classroom",
+      "subtitle": "Create a free account and generate your first lesson in minutes."
+    }
+  },
+  "pricingPage": {
+    "title": "Pricing that fits every teacher",
+    "subtitle": "Start free. Upgrade for the full toolkit. Bring your whole school.",
+    "billingNote": "Payments aren't live yet — early access is free while we build. The plans below show where we're headed.",
+    "perMonth": "/mo",
+    "mostPopular": "Most popular",
+    "tiers": {
+      "free": {
+        "name": "Free",
+        "price": "$0",
+        "description": "For individual teachers getting started.",
+        "cta": "Start free",
+        "features": {
+          "a": "5 lesson plans per month",
+          "b": "Personal gradebook",
+          "c": "Uzbek, Russian & English",
+          "d": "Community support"
+        }
+      },
+      "pro": {
+        "name": "Pro",
+        "price": "$9",
+        "description": "For teachers who want the full toolkit.",
+        "cta": "Start free",
+        "features": {
+          "a": "Unlimited lesson plans",
+          "b": "ClassScribe recording & notes",
+          "c": "Quizzes, slides & exports",
+          "d": "Priority support"
+        }
+      },
+      "school": {
+        "name": "School",
+        "price": "Custom",
+        "description": "For departments and whole schools.",
+        "cta": "Contact us",
+        "features": {
+          "a": "Everything in Pro for every teacher",
+          "b": "Shared resource library",
+          "c": "Admin dashboard & roles",
+          "d": "Onboarding & dedicated support"
+        }
+      }
+    },
+    "salesModal": {
+      "title": "Bring Ustoz Yordamchisi to your school",
+      "body": "Tell us about your school and we'll help you get every teacher set up. Email our team and we'll reply within two business days.",
+      "emailLabel": "Email our team",
+      "contactCta": "Use the contact form",
+      "close": "Close"
+    },
+    "faqTitle": "Common questions",
+    "faq": {
+      "q1": { "q": "Is it really free to start?", "a": "Yes. Teachers can create an account and use the core tools for free while we're in early access." },
+      "q2": { "q": "When will paid plans launch?", "a": "Payments aren't live yet. We'll give plenty of notice before anything changes, and early teachers keep generous access." },
+      "q3": { "q": "Do you support Uzbek and Russian?", "a": "Yes — the whole product works in Uzbek, Russian, and English, including generated lessons and notes." }
+    }
+  },
+  "aboutPage": {
+    "title": "We're building the teacher's AI co-pilot",
+    "subtitle": "Ustoz Yordamchisi started with a simple belief: great teachers shouldn't lose their evenings to paperwork.",
+    "missionTitle": "Our mission",
+    "mission": "Give every educator in Uzbekistan an AI co-teacher that handles the busywork — planning, grading, and note-taking — so they can focus on the part only a human can do: teaching.",
+    "valuesTitle": "What we believe",
+    "values": {
+      "v1": { "title": "Teachers first", "body": "Every feature has to save a real teacher real time. If it doesn't, it doesn't ship." },
+      "v2": { "title": "Built for our languages", "body": "Uzbek, Russian, and English are first-class — not an afterthought bolted on later." },
+      "v3": { "title": "Trust by default", "body": "Student data stays private and secure. Teachers stay in control of everything the AI produces." }
+    },
+    "teamTitle": "The team",
+    "teamNote": "A small group of educators and engineers based in Tashkent.",
+    "team": {
+      "m1": { "name": "Team member", "role": "Founder & teacher" },
+      "m2": { "name": "Team member", "role": "Engineering" },
+      "m3": { "name": "Team member", "role": "Product & design" }
+    }
+  },
+  "contactPage": {
+    "title": "Get in touch",
+    "subtitle": "Questions, feedback, or interested in bringing Ustoz Yordamchisi to your school? Send us a message.",
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "Your name",
+      "email": "Email",
+      "emailPlaceholder": "you@school.uz",
+      "subject": "Subject",
+      "subjectPlaceholder": "How can we help?",
+      "message": "Message",
+      "messagePlaceholder": "Tell us a little about what you need…",
+      "submit": "Send message",
+      "submitting": "Sending…",
+      "success": "Thanks! We've got your message and will reply soon.",
+      "error": "Something went wrong. Please try again.",
+      "captchaRequired": "Please complete the verification."
+    },
+    "sidebar": {
+      "title": "Other ways to reach us",
+      "emailLabel": "Email",
+      "email": "hello@ustozyordamchisi.uz",
+      "responseLabel": "Response time",
+      "response": "Within two business days"
+    }
+  }
+}

@@ -247,6 +247,8 @@ model User {
   classSessions   ClassSession[]         @relation("ClassSessionTeacher")
   aiUsageEvents   AiUsageEvent[]
 
+  notifications   Notification[]
+
   // Admin / RBAC back-relations
   adminGrantsGiven        AdminGrant[]           @relation("AdminGrantsGiven")
   adminGrantsReceived     AdminGrant[]           @relation("AdminGrantsReceived")
@@ -263,6 +265,8 @@ model User {
   @@index([role, status])
   @@index([deletedAt])
   @@index([createdAt])
+  // pg_trgm GIN index — powers fuzzy email search in the admin user list.
+  @@index([email(ops: raw("gin_trgm_ops"))], type: Gin, map: "User_email_trgm_idx")
 }
 
 model Profile {
@@ -279,6 +283,9 @@ model Profile {
   accentColor           String?
   onboardingCompletedAt DateTime?
   updatedAt             DateTime  @updatedAt
+
+  // pg_trgm GIN index — powers fuzzy full-name search in the admin user list.
+  @@index([fullName(ops: raw("gin_trgm_ops"))], type: Gin, map: "Profile_fullName_trgm_idx")
 }
 
 model UserPreferences {
@@ -467,8 +474,9 @@ model GradeCategory {
   classroomId String
   classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
   name        String
-  weight      Int       @default(0)
+  weight      Int       @default(1)
   dropLowest  Int       @default(0)
+  color       String?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
@@ -581,6 +589,7 @@ model CommunicationLog {
   channel     CommunicationChannel
   subject     String?
   body        String
+  actionItems Json                 @default("[]")
   occurredAt  DateTime             @default(now())
   createdAt   DateTime             @default(now())
 
@@ -726,6 +735,7 @@ model LessonPlan {
   homework        String?
   boardPlan       String?
   imageUrl        String?
+  tags            String[]       @default([])
   promptVersion   String
   modelUsed       String
   createdAt       DateTime       @default(now())
@@ -733,6 +743,7 @@ model LessonPlan {
   deletedAt       DateTime?
 
   @@index([ownerId, createdAt])
+  @@index([ownerId, deletedAt])
   @@index([topicId])
 }
 
@@ -746,6 +757,7 @@ model Resource {
   language      Locale
   // shape: see @app/zod-schemas/library#resourceContentSchema
   content       Json
+  tags          String[]  @default([])
   promptVersion String
   modelUsed     String
   createdAt     DateTime  @default(now())
@@ -753,6 +765,7 @@ model Resource {
   deletedAt     DateTime?
 
   @@index([ownerId, createdAt])
+  @@index([ownerId, deletedAt])
 }
 
 model Presentation {
@@ -766,6 +779,7 @@ model Presentation {
   // shape: see @app/zod-schemas/library#presentationSlidesSchema
   slides        Json
   thumbnailUrl  String?
+  tags          String[]  @default([])
   promptVersion String
   modelUsed     String
   createdAt     DateTime  @default(now())
@@ -773,6 +787,7 @@ model Presentation {
   deletedAt     DateTime?
 
   @@index([ownerId, createdAt])
+  @@index([ownerId, deletedAt])
 }
 
 model Quiz {
@@ -785,6 +800,7 @@ model Quiz {
   language      Locale
   // shape: see @app/zod-schemas/library#quizQuestionsSchema
   questions     Json
+  tags          String[]  @default([])
   promptVersion String
   modelUsed     String
   createdAt     DateTime  @default(now())
@@ -792,6 +808,7 @@ model Quiz {
   deletedAt     DateTime?
 
   @@index([ownerId, createdAt])
+  @@index([ownerId, deletedAt])
 }
 
 model LibraryFavorite {
@@ -941,6 +958,10 @@ model ClassSession {
   classroomId        String?
   classroom          Classroom?         @relation(fields: [classroomId], references: [id], onDelete: SetNull)
   linkedLessonPlanId String?
+  title              String?
+  consentVersion     String             @default("2026-01-15")
+  uploadAudioR2Prefix String             @default("")
+  transcriptionSessionToken String?
   startedAt          DateTime
   endedAt            DateTime?
   durationSec        Int?
@@ -983,8 +1004,15 @@ model TranscriptChunk {
   endMs        Int
   speakerLabel String?
   text         String
+  isFinal      Boolean      @default(false)
+  audioFileKey String?
+  needsRedaction Boolean    @default(false)
+  excludedFromSummary Boolean @default(false)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
   @@index([sessionId, sequence])
+  @@unique([sessionId, sequence])
 }
 
 model SessionBookmark {
@@ -1035,6 +1063,29 @@ model AiUsageEvent {
   @@index([model, createdAt])
 }
 
+/// Pre-computed daily roll-up of `AiUsageEvent` for the admin AI cost
+/// dashboards (`/admin/ai/costs`). Phase 11b addition — Phase 1's init
+/// migration is frozen, so this ships as a follow-up migration. Repopulated
+/// nightly by the `compute-ai-usage-daily` job via delete-then-insert per day,
+/// which keeps the job idempotent without a unique constraint over the
+/// nullable `userId` (Postgres treats NULLs as distinct).
+model AiUsageDaily {
+  id           String   @id @default(cuid())
+  day          DateTime @db.Date
+  feature      String
+  model        String
+  userId       String?
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  costUsd      Decimal  @default(0) @db.Decimal(12, 6)
+  callCount    Int      @default(0)
+  computedAt   DateTime @default(now())
+
+  @@index([day])
+  @@index([userId, day])
+  @@index([feature, day])
+}
+
 // ─── System ───────────────────────────────────────────────────────────────
 
 model SystemSetting {
@@ -1059,6 +1110,26 @@ model ActivityLog {
   @@index([actorId, createdAt])
   @@index([action, createdAt])
   @@index([targetType, targetId])
+}
+
+/// In-app notifications surfaced in the bell drawer (Phase 14). Producers
+/// (BullMQ completed-event hooks, risk-recompute, etc.) call
+/// `NotificationsService.create(...)` which inserts a row here and emits a
+/// `notification:new` event over the `/notifications` Socket.io namespace.
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String?
+  // shape: see @app/zod-schemas/notifications#notificationPayloadSchema
+  payload   Json      @default("{}")
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
 }
 
 model ContactMessage {
