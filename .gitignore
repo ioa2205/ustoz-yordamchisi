@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+backend/.local-r2/
 .pnpm-store/
 
 # Build output
@@ -22,6 +23,10 @@ test-results/
 .env
 .env.local
 .env.*.local
+.env.staging
+.env.production
+.env.preview
+.env.cutover
 !.env.example
 
 # Logs
@@ -63,3 +68,9 @@ backend/prisma/migrations/dev.db*
 *.pid
 *.seed
 .cache/
+
+
+.claude
+.vscode
+project-documentation
+plan
