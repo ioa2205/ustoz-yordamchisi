@@ -46,6 +46,7 @@ import {
 } from './hooks'
 import { SlidePreview, type SlideShape } from './SlidePreview'
 import { SLIDE_THEME_IDS, type SlideThemeId } from './themes'
+import { useEntityDraft } from '@/features/_shared/useEntityDraft'
 
 interface PresentationShape {
   id?: string
@@ -72,12 +73,11 @@ export function PresentationEditor({ presentationId }: { presentationId: string 
   const exportJob = useExportPresentation(presentationId)
 
   const presentation = (data ?? {}) as PresentationShape
-  const [draft, setDraft] = useState<PresentationShape>({})
+  const { draft, setDraft } = useEntityDraft<PresentationShape>(
+    data as PresentationShape | undefined,
+    presentationId,
+  )
   const [selected, setSelected] = useState(0)
-
-  useEffect(() => {
-    setDraft(presentation)
-  }, [data])
 
   useEffect(() => {
     if (exportJob.job?.status === 'completed') {

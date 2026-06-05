@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import { ChevronLeft, Plus, ScanLine, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -26,6 +26,7 @@ import {
 } from '@app/ui'
 import { useDeleteQuiz, useQuiz, useUpdateQuiz } from './hooks'
 import { QuizScanModal } from './QuizScanModal'
+import { useEntityDraft } from '@/features/_shared/useEntityDraft'
 
 const QUESTION_TYPES = [
   'MULTIPLE_CHOICE',
@@ -62,12 +63,11 @@ export function QuizEditor({ quizId }: { quizId: string }) {
   const del = useDeleteQuiz()
 
   const quiz = (data ?? {}) as QuizShape
-  const [draft, setDraft] = useState<QuizShape>({})
+  const { draft, setDraft } = useEntityDraft<QuizShape>(
+    data as QuizShape | undefined,
+    quizId,
+  )
   const [scanOpen, setScanOpen] = useState(false)
-
-  useEffect(() => {
-    setDraft(quiz)
-  }, [data])
 
   const commit = (patch: Partial<QuizShape>) => {
     update.mutate(

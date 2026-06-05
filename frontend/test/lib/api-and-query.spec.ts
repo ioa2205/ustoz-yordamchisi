@@ -178,6 +178,39 @@ describe('impersonation token store', () => {
     setImpersonation(null)
     expect(listener).toHaveBeenCalledTimes(1)
   })
+
+  it('treats an already-expired context as absent (getters guard on expiry)', () => {
+    vi.useFakeTimers()
+    try {
+      setImpersonation(makeCtx({ expiresAt: new Date(Date.now() - 1).toISOString() }))
+      // The stale bearer must NOT leak out even before the auto-end timer fires.
+      expect(getImpersonation()).toBeNull()
+      expect(getImpersonationToken()).toBeNull()
+    } finally {
+      setImpersonation(null)
+      vi.useRealTimers()
+    }
+  })
+
+  it('auto-ends and notifies subscribers when the token expires mid-session', () => {
+    vi.useFakeTimers()
+    const listener = vi.fn()
+    const unsub = subscribeImpersonation(listener)
+    try {
+      setImpersonation(makeCtx({ expiresAt: new Date(Date.now() + 1000).toISOString() }))
+      expect(getImpersonationToken()).toBe('imp-tok')
+      listener.mockClear()
+
+      vi.advanceTimersByTime(1000)
+      expect(getImpersonation()).toBeNull()
+      expect(getImpersonationToken()).toBeNull()
+      expect(listener).toHaveBeenCalledWith(null)
+    } finally {
+      unsub()
+      setImpersonation(null)
+      vi.useRealTimers()
+    }
+  })
 })
 
 // ---------------------------------------------------------------------------

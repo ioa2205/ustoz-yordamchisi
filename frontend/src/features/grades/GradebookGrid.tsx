@@ -57,7 +57,11 @@ const COL = 104
 const TOTAL_COL = 88
 const ROW_H = 40
 
-type Active = { r: number; c: number }
+// Identify the active cell by stable ids, never by row/column index: sorting a
+// column or hiding one reorders `orderedStudents`/`visibleAssignments`, so an
+// index-based selection would silently point at a different student/assignment
+// and an edit could land on the wrong cell.
+type Active = { studentId: string; assignmentId: string }
 type ReasonState = {
   gradeId: string
   assignmentId: string
@@ -167,8 +171,8 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
 
   function startEdit(seed?: string) {
     if (!active) return
-    const a = visibleAssignments[active.c]
-    const s = orderedStudents[active.r]
+    const a = visibleAssignments.find((x) => x.id === active.assignmentId)
+    const s = orderedStudents.find((x) => x.id === active.studentId)
     if (!a || !s) return
     const current = gradeMap.get(gradeKey(a.id, s.id))?.score
     setDraft(seed ?? (current === null || current === undefined ? '' : String(current)))
@@ -177,8 +181,10 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
 
   function commit(rawValue: string, move: 'down' | 'right' | null) {
     if (!active) return
-    const a = visibleAssignments[active.c]
-    const s = orderedStudents[active.r]
+    // Resolve the cell from its ids against the *current* order, so a sort/hide
+    // between selecting and committing can never redirect the write.
+    const a = visibleAssignments.find((x) => x.id === active.assignmentId)
+    const s = orderedStudents.find((x) => x.id === active.studentId)
     setEditing(false)
     if (!a || !s) return
     const key = gradeKey(a.id, s.id)
@@ -205,18 +211,27 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
 
   function moveActive(delta: { r: number; c: number }) {
     setActive((prev) => {
-      const base = prev ?? { r: 0, c: 0 }
-      const r = Math.max(0, Math.min(orderedStudents.length - 1, base.r + delta.r))
-      const c = Math.max(0, Math.min(visibleAssignments.length - 1, base.c + delta.c))
+      // Translate the current selection back into indices against the live
+      // order, step, then re-key by id. A selection whose row/column was hidden
+      // (findIndex === -1) falls back to the first cell.
+      const baseR = prev ? orderedStudents.findIndex((s) => s.id === prev.studentId) : -1
+      const baseC = prev ? visibleAssignments.findIndex((a) => a.id === prev.assignmentId) : -1
+      const r = Math.max(0, Math.min(orderedStudents.length - 1, Math.max(0, baseR) + delta.r))
+      const c = Math.max(0, Math.min(visibleAssignments.length - 1, Math.max(0, baseC) + delta.c))
+      const s = orderedStudents[r]
+      const a = visibleAssignments[c]
+      if (!s || !a) return prev
       rowVirtualizer.scrollToIndex(r)
-      return { r, c }
+      return { studentId: s.id, assignmentId: a.id }
     })
   }
 
   function onGridKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (editing) return
     if (!active) {
-      if (visibleAssignments.length && orderedStudents.length) setActive({ r: 0, c: 0 })
+      const s0 = orderedStudents[0]
+      const a0 = visibleAssignments[0]
+      if (s0 && a0) setActive({ studentId: s0.id, assignmentId: a0.id })
       return
     }
     switch (e.key) {
@@ -284,12 +299,17 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
     const text = e.clipboardData.getData('text/plain')
     if (!text) return
     e.preventDefault()
+    // Anchor the paste block at the active cell's *current* position, resolved
+    // from its ids so a prior sort/hide doesn't offset the whole block.
+    const baseR = orderedStudents.findIndex((s) => s.id === active.studentId)
+    const baseC = visibleAssignments.findIndex((a) => a.id === active.assignmentId)
+    if (baseR < 0 || baseC < 0) return
     const matrix = parsePasteGrid(text)
     const rows: Array<{ assignmentId: string; studentId: string; score: number }> = []
     matrix.forEach((line, dr) => {
       line.forEach((cell, dc) => {
-        const a = visibleAssignments[active.c + dc]
-        const s = orderedStudents[active.r + dr]
+        const a = visibleAssignments[baseC + dc]
+        const s = orderedStudents[baseR + dr]
         if (!a || !s) return
         // Skip blank AND non-numeric cells — paste never writes a score from
         // garbage (header rows, "absent"/"N/A"), which would overwrite a grade.
@@ -471,19 +491,20 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
                     classroomId={classroomId}
                     risk={riskByStudent.get(student.id)}
                   />
-                  {visibleAssignments.map((a, c) => {
+                  {visibleAssignments.map((a) => {
                     const g = gradeMap.get(gradeKey(a.id, student.id))
                     const key = gradeKey(a.id, student.id)
-                    const isActive = active?.r === vr.index && active?.c === c
+                    const isActive =
+                      active?.studentId === student.id && active?.assignmentId === a.id
                     const isEditing = isActive && editing
                     return (
                       <div
                         key={a.id}
                         onMouseDown={() => {
-                          setActive({ r: vr.index, c })
+                          setActive({ studentId: student.id, assignmentId: a.id })
                         }}
                         onDoubleClick={() => {
-                          setActive({ r: vr.index, c })
+                          setActive({ studentId: student.id, assignmentId: a.id })
                           startEdit()
                         }}
                         className={cn(

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import Link from 'next/link'
 import { ChevronLeft, Download, Loader2, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -29,6 +29,7 @@ import {
   useUpdateResource,
 } from './hooks'
 import { InlineList } from '@/features/_shared/InlineList'
+import { useEntityDraft } from '@/features/_shared/useEntityDraft'
 
 interface ResourceContent {
   kind: string
@@ -56,11 +57,10 @@ export function ResourceEditor({ resourceId }: { resourceId: string }) {
   const exportJob = useExportResource(resourceId)
   const resource = (data ?? {}) as ResourceShape
 
-  const [draft, setDraft] = useState<ResourceShape>({})
-
-  useEffect(() => {
-    setDraft(resource)
-  }, [data])
+  const { draft, setDraft } = useEntityDraft<ResourceShape>(
+    data as ResourceShape | undefined,
+    resourceId,
+  )
 
   useEffect(() => {
     if (exportJob.job?.status === 'completed') {

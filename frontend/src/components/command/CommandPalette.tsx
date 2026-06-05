@@ -31,8 +31,6 @@ import { localeCookieName, locales, type AppLocale } from '@/i18n-config'
 import { navigationSections, settingsNavItem } from '@/config/navigation'
 import { isFeatureEnabled } from '@/config/feature-flags'
 import { api, call } from '@/lib/api/client'
-import { env } from '@/lib/env'
-import { getSession } from 'next-auth/react'
 import { setBrowserCookie } from '@/lib/browser-cookie'
 
 /**
@@ -48,25 +46,6 @@ function looseGet<T>(path: string, query?: Record<string, unknown>): Promise<T> 
     init?: unknown,
   ) => Promise<{ data?: T; error?: unknown; response: Response }>
   return call(get(path, query ? { params: { query } } : undefined))
-}
-
-/**
- * Best-effort authed GET for the `/students` search, which is not yet wired
- * through the typed client. Failures resolve to `null` (no error toast) —
- * palette search is ephemeral and should stay quiet.
- */
-async function rawAuthedFetch<T>(path: string): Promise<T | null> {
-  try {
-    const session = await getSession()
-    if (!session?.accessToken) return null
-    const res = await fetch(`${env.apiBaseUrl()}${path}`, {
-      headers: { authorization: `Bearer ${session.accessToken}` },
-    })
-    if (!res.ok) return null
-    return (await res.json()) as T
-  } catch {
-    return null
-  }
 }
 
 interface LibrarySearchResponse {
@@ -155,9 +134,12 @@ export function CommandPalette() {
         enabled,
         staleTime: 30_000,
         queryFn: async () => {
-          const data = await rawAuthedFetch<StudentSearchResponse>(
-            `/students?q=${encodeURIComponent(debounced)}&limit=5`,
-          )
+          // Through the shared client so impersonation/auth middleware applies —
+          // a raw fetch here would search as the admin while impersonating.
+          const data = await looseGet<StudentSearchResponse>('/students', {
+            q: debounced,
+            limit: 5,
+          })
           return (data?.data ?? []).map<SearchHit>((item) => ({
             id: `stu:${item.id}`,
             label: item.fullName,

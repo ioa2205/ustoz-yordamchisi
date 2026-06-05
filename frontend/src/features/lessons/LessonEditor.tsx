@@ -30,6 +30,7 @@ import {
 } from './hooks'
 import { LessonRefinePanel } from './LessonRefinePanel'
 import { InlineList } from '@/features/_shared/InlineList'
+import { useEntityDraft } from '@/features/_shared/useEntityDraft'
 
 interface LessonEditorProps {
   lessonId: string
@@ -66,12 +67,12 @@ export function LessonEditor({ lessonId }: LessonEditorProps) {
 
   const lesson = (data ?? {}) as LessonShape
 
-  /** Local working copy for inline edits — committed on blur. */
-  const [draft, setDraft] = useState<LessonShape>({})
-
-  useEffect(() => {
-    setDraft(lesson)
-  }, [data])
+  /** Local working copy for inline edits — committed on blur. Seeded once per
+   * lesson; refine results are merged in explicitly (see LessonRefinePanel). */
+  const { draft, setDraft, mergeDraft } = useEntityDraft<LessonShape>(
+    data as LessonShape | undefined,
+    lessonId,
+  )
 
   const exportRunning =
     exportJob.job?.status === 'queued' || exportJob.job?.status === 'active'
@@ -371,6 +372,7 @@ export function LessonEditor({ lessonId }: LessonEditorProps) {
         lessonId={lessonId}
         open={refineOpen}
         onOpenChange={setRefineOpen}
+        onApplied={(proposed) => mergeDraft(proposed as Partial<LessonShape>)}
       />
     </PageContainer>
   )

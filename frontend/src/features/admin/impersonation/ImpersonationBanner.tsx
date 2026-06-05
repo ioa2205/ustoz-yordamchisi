@@ -1,9 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
 import { ShieldAlert, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@app/ui'
+import { qk } from '@/lib/query/keys'
 import { useImpersonation, useImpersonationContext } from './use-impersonation'
 
 function diffMinutes(fromIso: string, toMs: number): number {
@@ -28,6 +31,8 @@ export function ImpersonationBanner() {
   const ctx = useImpersonationContext()
   const { end } = useImpersonation()
   const t = useTranslations('admin')
+  const router = useRouter()
+  const qc = useQueryClient()
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -35,6 +40,22 @@ export function ImpersonationBanner() {
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
   }, [ctx])
+
+  // When impersonation ends — manually, or because the token expired while the
+  // tab stayed open (the store auto-clears it) — re-gate to the admin's own
+  // identity and leave the now-inaccessible target view.
+  const wasActive = useRef(false)
+  useEffect(() => {
+    if (ctx) {
+      wasActive.current = true
+      return
+    }
+    if (!wasActive.current) return
+    wasActive.current = false
+    void qc.invalidateQueries({ queryKey: qk.admin.whoami() })
+    void qc.invalidateQueries({ queryKey: qk.admin.impersonation.active() })
+    router.replace('/admin/overview')
+  }, [ctx, qc, router])
 
   if (!ctx) return null
 

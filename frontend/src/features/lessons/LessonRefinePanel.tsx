@@ -19,12 +19,17 @@ interface LessonRefinePanelProps {
   lessonId: string
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Called with the AI-proposed fields after the user applies them, so the
+   * editor can merge them into its local draft (the draft is not auto-synced
+   * from the query cache — see useEntityDraft). */
+  onApplied?: (proposed: Record<string, unknown>) => void
 }
 
 export function LessonRefinePanel({
   lessonId,
   open,
   onOpenChange,
+  onApplied,
 }: LessonRefinePanelProps) {
   const t = useTranslations('content.lessons')
   const tc = useTranslations('content.common')
@@ -52,6 +57,7 @@ export function LessonRefinePanel({
       { id: lessonId, body: proposed },
       {
         onSuccess: () => {
+          onApplied?.(proposed)
           toast.success(tc('saved'))
           onOpenChange(false)
         },

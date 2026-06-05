@@ -1,10 +1,14 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useSession } from 'next-auth/react'
 import { io, type Socket } from 'socket.io-client'
 import { env } from '../env'
 import { api, call } from '../api/client'
+import {
+  getImpersonationToken,
+  subscribeImpersonation,
+} from '../api/impersonation-token'
 
 /**
  * Shared Socket.IO namespace connection lifecycle.
@@ -50,6 +54,14 @@ export function useNamespaceSocket(options: UseNamespaceSocketOptions): Namespac
   const { namespace, enabled = true } = options
   const { data: session, status } = useSession()
   const accessToken = session?.accessToken
+  // While an admin impersonates a user, the socket must connect as the *target*
+  // user, not the admin. We subscribe reactively so starting/ending impersonation
+  // tears down the old socket and re-mints a token under the new identity.
+  const impersonationToken = useSyncExternalStore(
+    subscribeImpersonation,
+    getImpersonationToken,
+    () => null,
+  )
 
   const [socket, setSocket] = useState<Socket | null>(null)
   const [connected, setConnected] = useState(false)
@@ -73,11 +85,10 @@ export function useNamespaceSocket(options: UseNamespaceSocketOptions): Namespac
 
     async function connect(): Promise<void> {
       try {
-        const data = await call(
-          api.POST('/auth/socket-token', {
-            headers: { authorization: `Bearer ${accessToken ?? ''}` },
-          }),
-        )
+        // No explicit `authorization` header: the API client's auth middleware
+        // injects the impersonation bearer when active, otherwise the session
+        // bearer — so the minted socket token always matches the REST identity.
+        const data = await call(api.POST('/auth/socket-token', {}))
         if (cancelled) return
 
         const s = io(`${env.apiBaseUrl().replace(/\/api\/v1$/, '')}/${namespace}`, {
@@ -120,7 +131,7 @@ export function useNamespaceSocket(options: UseNamespaceSocketOptions): Namespac
       setSocket(null)
       setConnected(false)
     }
-  }, [status, accessToken, enabled, namespace])
+  }, [status, accessToken, enabled, namespace, impersonationToken])
 
   return { socket, connected }
 }

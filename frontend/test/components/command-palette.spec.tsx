@@ -51,8 +51,9 @@ vi.mock('next/navigation', () => ({
   useRouter: () => routerMock,
 }))
 
-// next-auth: rawAuthedFetch() (students query) calls getSession(). Default to no
-// session so the student fetch short-circuits to null without hitting network.
+// next-auth: kept mocked (and harmless) for any transitive import. The students
+// search no longer calls getSession — it now goes through the shared api client
+// like library/classrooms, so the impersonation/auth middleware applies.
 vi.mock('next-auth/react', () => ({
   getSession: () => getSessionMock(),
 }))
@@ -217,8 +218,9 @@ describe('CommandPalette', () => {
       // The library endpoint is queried with the debounced term.
       const libCall = apiGet.mock.calls.find((c) => c[0] === '/library')
       expect(libCall).toBeTruthy()
-      // students query path goes through getSession (rawAuthedFetch).
-      expect(getSessionMock).toHaveBeenCalled()
+      // The students search now goes through the shared client too (api.GET),
+      // not a raw getSession-authed fetch.
+      expect(apiGet.mock.calls.some((c) => c[0] === '/students')).toBe(true)
     } finally {
       vi.useRealTimers()
     }
@@ -261,9 +263,9 @@ describe('CommandPalette', () => {
     )
 
     // The library endpoint was queried with the seeded term, and the students
-    // path (rawAuthedFetch -> getSession) was attempted too.
+    // search now runs through the shared client (api.GET) too.
     expect(apiGet.mock.calls.some((c) => c[0] === '/library')).toBe(true)
-    expect(getSessionMock).toHaveBeenCalled()
+    expect(apiGet.mock.calls.some((c) => c[0] === '/students')).toBe(true)
 
     // The classrooms/students result groups stay absent (their queries returned
     // empty lists), confirming the per-group conditional rendering.

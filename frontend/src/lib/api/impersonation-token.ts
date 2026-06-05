@@ -43,6 +43,10 @@ function readStorage(): ImpersonationContext | null {
   }
 }
 
+function isExpired(ctx: ImpersonationContext | null): boolean {
+  return Boolean(ctx) && new Date(ctx!.expiresAt).getTime() <= Date.now()
+}
+
 // Hydrate synchronously from sessionStorage so a reload mid-impersonation keeps
 // the banner and the bearer. `useSyncExternalStore` reconciles the null server
 // snapshot with this client value without a hydration error.
@@ -50,12 +54,34 @@ let current: ImpersonationContext | null = readStorage()
 type Listener = (ctx: ImpersonationContext | null) => void
 const listeners = new Set<Listener>()
 
+// Auto-end timer: when impersonation is active we arm a timeout for the exact
+// moment the token expires. Without it, a session that runs out while the tab
+// stays open would keep the (now-rejected) bearer on every request and freeze
+// the banner at 0:00 — see `setImpersonation`.
+let expiryTimer: ReturnType<typeof setTimeout> | null = null
+
+function clearExpiryTimer(): void {
+  if (expiryTimer) {
+    clearTimeout(expiryTimer)
+    expiryTimer = null
+  }
+}
+
+function armExpiryTimer(ctx: ImpersonationContext): void {
+  clearExpiryTimer()
+  if (typeof window === 'undefined') return
+  const ms = new Date(ctx.expiresAt).getTime() - Date.now()
+  // Already expired (e.g. hydrated from storage on the edge): drop on the next
+  // tick so we never call setImpersonation re-entrantly from a getter/init.
+  expiryTimer = setTimeout(() => setImpersonation(null), Math.max(0, ms))
+}
+
 export function getImpersonation(): ImpersonationContext | null {
-  return current
+  return isExpired(current) ? null : current
 }
 
 export function getImpersonationToken(): string | null {
-  return current?.token ?? null
+  return isExpired(current) ? null : current?.token ?? null
 }
 
 export function setImpersonation(ctx: ImpersonationContext | null): void {
@@ -69,8 +95,13 @@ export function setImpersonation(ctx: ImpersonationContext | null): void {
       // in-memory value, which still works until the next full reload.
     }
   }
+  if (ctx) armExpiryTimer(ctx)
+  else clearExpiryTimer()
   for (const l of listeners) l(current)
 }
+
+// If we hydrated an active session from storage, arm its expiry timer too.
+if (current) armExpiryTimer(current)
 
 export function subscribeImpersonation(listener: Listener): () => void {
   listeners.add(listener)
