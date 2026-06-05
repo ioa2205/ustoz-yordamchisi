@@ -29,6 +29,8 @@ export const uploadedSchema = z.object({
 
 export type UploadedInput = z.infer<typeof uploadedSchema>
 
+export const localUploadBodySchema = z.union([z.instanceof(Buffer), z.string()])
+
 export const scannedSchema = z.object({
   status: z.enum(['OK', 'INFECTED']).default('OK'),
   scanner: z.string().min(1).max(100).optional(),

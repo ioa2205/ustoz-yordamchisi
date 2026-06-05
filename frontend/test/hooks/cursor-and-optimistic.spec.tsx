@@ -86,7 +86,9 @@ function deferred<T>() {
 }
 
 beforeEach(() => {
-  vi.clearAllMocks()
+  // resetAllMocks (not clearAllMocks) also drains any leftover
+  // mockResolvedValueOnce queue so tests can't bleed into each other.
+  vi.resetAllMocks()
 })
 
 describe('useGradebook (cursor pagination)', () => {
@@ -125,9 +127,13 @@ describe('useGradebook (cursor pagination)', () => {
     })
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(result.current.hasNextPage).toBe(true)
+
     await result.current.fetchNextPage()
 
-    await waitFor(() => expect(result.current.data?.pages).toHaveLength(2))
+    await waitFor(() => expect(result.current.data?.pages).toHaveLength(2), {
+      timeout: 3000,
+    })
 
     // Second request carried the cursor returned by page 1.
     expect(call).toHaveBeenCalledTimes(2)

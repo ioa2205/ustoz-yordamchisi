@@ -5,6 +5,7 @@ import { createTestApp } from '../helpers/create-test-app.js'
 import { purgeAuthState, registerAndLogin, type RegisteredUser } from '../helpers/auth.helpers.js'
 import { MockR2Client, withMockR2 } from '../helpers/mocks/index.js'
 import { RedisService } from '../../src/redis/redis.service.js'
+import { pngBytes } from '../helpers/files.js'
 
 // Mirrors files.service.ts. UPLOAD_TTL_SECONDS = 15m, DOWNLOAD_TTL_SECONDS = 5m.
 const UPLOAD_TTL_SECONDS = 15 * 60
@@ -76,12 +77,13 @@ describe('files signed-URL TTL + token expiry (e2e)', () => {
     expect(signed).toBeDefined()
     expect(upload.uploadUrl).toContain(`exp=${UPLOAD_TTL_SECONDS}`)
     expect(upload.method).toBe('PUT')
+    expect(signed?.contentLengthLimit).toBe(1024)
   })
 
   it('issues a download URL whose expiresAt reflects DOWNLOAD_TTL_SECONDS', async () => {
     const upload = await createUpload(user)
     // getDownloadUrl HEADs the object first, so it must exist in the store.
-    await r2.putObject(upload.key, Buffer.from('x'.repeat(1024)), 'image/png')
+    await r2.putObject(upload.key, pngBytes(), 'image/png')
 
     const before = Date.now()
     const res = await supertest(app.getHttpServer())
@@ -119,7 +121,7 @@ describe('files signed-URL TTL + token expiry (e2e)', () => {
   it('rejects confirmation once the pending-upload token has expired', async () => {
     const upload = await createUpload(user)
     // The object itself uploaded fine and HEAD would pass...
-    await r2.putObject(upload.key, Buffer.from('x'.repeat(1024)), 'image/png')
+    await r2.putObject(upload.key, pngBytes(), 'image/png')
 
     // ...but simulate the upload-token TTL lapsing by evicting the cached entry.
     const pendingKey = `files:pending:${upload.key}`
@@ -135,7 +137,7 @@ describe('files signed-URL TTL + token expiry (e2e)', () => {
 
   it('confirms successfully while the pending-upload token is still live', async () => {
     const upload = await createUpload(user)
-    await r2.putObject(upload.key, Buffer.from('x'.repeat(1024)), 'image/png')
+    await r2.putObject(upload.key, pngBytes(), 'image/png')
 
     await supertest(app.getHttpServer())
       .post('/api/v1/files/uploaded')
@@ -149,11 +151,24 @@ describe('files signed-URL TTL + token expiry (e2e)', () => {
 
   it('denies a download URL for another users key (ownership)', async () => {
     const upload = await createUpload(user)
-    await r2.putObject(upload.key, Buffer.from('x'.repeat(1024)), 'image/png')
+    await r2.putObject(upload.key, pngBytes(), 'image/png')
 
     await supertest(app.getHttpServer())
       .get(`/api/v1/files/${upload.key}/url`)
       .set('authorization', `Bearer ${other.accessToken}`)
       .expect(403)
+  })
+
+  it('deletes an uploaded image when magic bytes do not match the declared MIME', async () => {
+    const upload = await createUpload(user)
+    await r2.putObject(upload.key, Buffer.alloc(1024, 0x78), 'image/png')
+
+    await supertest(app.getHttpServer())
+      .post('/api/v1/files/uploaded')
+      .set('authorization', `Bearer ${user.accessToken}`)
+      .send({ key: upload.key })
+      .expect(415)
+
+    expect(r2.store.has(upload.key)).toBe(false)
   })
 })

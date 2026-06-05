@@ -11,6 +11,7 @@ import type { Paginated } from '@app/types'
 import { api, call } from '@/lib/api/client'
 import { qk } from '@/lib/query/keys'
 import { useJob } from '@/lib/jobs/useJob'
+import { nextCursorParam } from '@/features/_shared/pagination'
 
 export interface UsePresentationsParams {
   q?: string | undefined
@@ -32,7 +33,7 @@ export function usePresentations(params: UsePresentationsParams = {}) {
       if (pageParam) query.cursor = pageParam
       return call(api.GET('/presentations', { params: { query } }))
     },
-    getNextPageParam: (last) => last.pageInfo.nextCursor,
+    getNextPageParam: (last) => nextCursorParam(last),
   })
 }
 

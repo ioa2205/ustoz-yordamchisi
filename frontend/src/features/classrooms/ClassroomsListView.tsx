@@ -82,11 +82,17 @@ export function ClassroomsListView() {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((c) => (
-            <Link key={c.id} href={`/classrooms/${c.id}`} className="block">
-              <Card className="h-full transition-colors hover:border-ring">
-                <CardHeader className="gap-1">
+            <Link
+              key={c.id}
+              href={`/classrooms/${c.id}`}
+              className="block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Card className="h-full border-border transition-all hover:-translate-y-0.5 hover:border-accent-300 hover:shadow-[var(--shadow-panel)]">
+                <CardHeader className="gap-2">
                   <div className="flex items-start justify-between gap-2">
-                    <CardTitle className="text-base">{c.name}</CardTitle>
+                    <CardTitle className="font-display text-lg font-medium tracking-[-0.01em]">
+                      {c.name}
+                    </CardTitle>
                     {c.isArchived || c.archivedAt ? (
                       <Badge variant="secondary">{t('archived')}</Badge>
                     ) : null}
@@ -94,7 +100,7 @@ export function ClassroomsListView() {
                   <p className="text-sm text-muted-foreground">
                     {[c.subject, c.gradeLevel, c.academicYear].filter(Boolean).join(' · ')}
                   </p>
-                  <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                  <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-[0.65rem] uppercase tracking-[0.1em] text-muted-foreground">
                     <Users className="h-3.5 w-3.5" />
                     {t('students', { count: c.studentCount ?? 0 })}
                   </p>

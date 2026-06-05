@@ -10,6 +10,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import { ZodError } from 'zod'
 import { BusinessException } from '../exceptions/business.exception.js'
 import { ErrorCodes, httpStatusToErrorCode, type ErrorCode } from '../errors/error-codes.js'
+import * as Sentry from '@sentry/node'
 
 interface NormalizedError {
   status: number
@@ -25,7 +26,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp()
     const reply = ctx.getResponse<FastifyReply>()
-    const req = ctx.getRequest<FastifyRequest & { id?: string }>()
+    const req = ctx.getRequest<FastifyRequest & { id?: string; user?: { id?: string; sub?: string } }>()
 
     const normalized = this.normalize(exception)
     const requestId = req.id ?? 'unknown'
@@ -53,7 +54,18 @@ export class HttpExceptionFilter implements ExceptionFilter {
         { ...logCtx, err: exception instanceof Error ? exception.stack : exception },
         normalized.message,
       )
-      // TODO: phase 20 — capture to Sentry
+      const userId = req.user?.id ?? req.user?.sub
+      Sentry.captureException(exception, {
+        tags: {
+          errorCode: normalized.code,
+          requestId,
+        },
+        extra: {
+          requestId,
+          route: req.routeOptions?.url ?? req.url,
+          userId,
+        },
+      })
     } else {
       this.logger.warn(logCtx, normalized.message)
     }

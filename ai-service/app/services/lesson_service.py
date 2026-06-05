@@ -60,9 +60,12 @@ _LESSON_PLAN_JSON_SCHEMA: dict[str, Any] = {
                 "required": ["title", "durationMinutes", "description", "interaction"],
             },
         },
-        "homework": {"type": ["string", "null"]},
-        "boardPlan": {"type": ["string", "null"]},
-        "assessment": {"type": ["string", "null"]},
+        # google-genai's response_schema (types.Schema) requires a single `type`
+        # enum value; the JSON-Schema `type: [..., "null"]` nullable form is
+        # rejected. Express optionality via `nullable` instead.
+        "homework": {"type": "string", "nullable": True},
+        "boardPlan": {"type": "string", "nullable": True},
+        "assessment": {"type": "string", "nullable": True},
     },
     "required": [
         "title",

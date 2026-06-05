@@ -63,19 +63,19 @@ export class GoogleCalendarController {
   ): Promise<void> {
     const target = `${this.env.get('FRONTEND_PUBLIC_URL').replace(/\/$/, '')}/settings/integrations/google-calendar`
     if (error) {
-      void reply.redirect(302, `${target}?status=error&code=${encodeURIComponent(error)}`)
+      void reply.redirect(`${target}?status=error&code=${encodeURIComponent(error)}`, 302)
       return
     }
     if (!code || !state) {
-      void reply.redirect(302, `${target}?status=error&code=MISSING_PARAMS`)
+      void reply.redirect(`${target}?status=error&code=MISSING_PARAMS`, 302)
       return
     }
     try {
       await this.gcal.handleCallback(code, state)
-      void reply.redirect(302, `${target}?status=connected`)
+      void reply.redirect(`${target}?status=connected`, 302)
     } catch (err) {
       const errorCode = err instanceof BusinessException ? err.code : 'UNKNOWN'
-      void reply.redirect(302, `${target}?status=error&code=${encodeURIComponent(errorCode)}`)
+      void reply.redirect(`${target}?status=error&code=${encodeURIComponent(errorCode)}`, 302)
     }
   }
 }

@@ -26,6 +26,7 @@ export function ClassroomWorkspace({
   children: ReactNode
 }) {
   const t = useTranslations('classroom.tabs')
+  const tl = useTranslations('classroom.list')
   const pathname = usePathname()
   const { data: classroom } = useClassroom(classroomId)
   const base = `/classrooms/${classroomId}`
@@ -37,9 +38,9 @@ export function ClassroomWorkspace({
 
   return (
     <PageContainer>
-      <PageHeader title={classroom?.name ?? '…'} description={subtitle} />
+      <PageHeader eyebrow={tl('title')} title={classroom?.name ?? '…'} description={subtitle} />
 
-      <nav className="-mt-2 flex gap-1 overflow-x-auto border-b">
+      <nav className="-mt-1 flex gap-1 overflow-x-auto border-b border-border">
         {TABS.map((tab) => {
           const href = tab.seg ? `${base}/${tab.seg}` : base
           const active = tab.seg ? pathname.startsWith(href) : pathname === base
@@ -47,10 +48,11 @@ export function ClassroomWorkspace({
             <Link
               key={tab.key}
               href={href}
+              aria-current={active ? 'page' : undefined}
               className={cn(
-                'whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+                'relative -mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
                 active
-                  ? 'border-primary text-foreground'
+                  ? 'border-accent text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
               )}
             >

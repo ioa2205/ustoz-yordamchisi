@@ -24,6 +24,7 @@ import {
   type RealtimeSocketData,
 } from './realtime.types.js'
 import { SocketThrottleInterceptor } from './throttle.interceptor.js'
+import { recordScribeAudioChunk, recordScribeAudioChunkDrop } from '@app/observability'
 
 interface SessionPayload {
   sessionId?: unknown
@@ -133,6 +134,7 @@ export class ScribeGateway
     if (!user) return { ok: false, error: 'UNAUTHORIZED' }
     const parsed = this.readAudioPayload(payload)
     if (!parsed) return { ok: false, error: 'VALIDATION_ERROR' }
+    recordScribeAudioChunk()
     try {
       const transcript = await this.scribe.handleAudioChunk(user, parsed)
       this.namespace.to(scribeSessionRoom(parsed.sessionId)).emit('transcriptDelta', {
@@ -152,8 +154,10 @@ export class ScribeGateway
           sequence: parsed.sequence,
           reason: 'AI_RATE_LIMITED',
         })
+        recordScribeAudioChunkDrop('AI_RATE_LIMITED')
         return { ok: false, error: 'AI_RATE_LIMITED' }
       }
+      recordScribeAudioChunkDrop(errorCode(err))
       return { ok: false, error: errorCode(err) }
     }
   }

@@ -51,6 +51,7 @@
     }
   },
   "sms": {
+    "authCode": "Код Ustoz Yordamchisi: {code}. Действителен 5 минут.",
     "welcome": "Добро пожаловать в Ustoz Yordamchisi, {name}.",
     "passwordReset": "Сброс пароля Ustoz Yordamchisi: {url}",
     "verifyEmail": "Подтвердите email Ustoz Yordamchisi: {url}",

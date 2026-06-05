@@ -8,6 +8,7 @@ import { UserRepository, type UserWithProfile } from './repositories/user.reposi
 import { PasswordHasher } from './utils/password.js'
 import { SessionService } from './services/session.service.js'
 import { RefreshTokenService } from './services/refresh-token.service.js'
+import { PhoneVerificationService } from './services/phone-verification.service.js'
 import type { AccessTokenClaims, AuthResultUser, TokenPair } from './auth.types.js'
 
 export interface LoginContext {
@@ -39,6 +40,7 @@ export class AuthService {
     private readonly refreshTokens: RefreshTokenService,
     private readonly jwt: JwtService,
     private readonly env: EnvService,
+    private readonly phone: PhoneVerificationService,
   ) {}
 
   /** Public: minted-token TTL in seconds (the `expiresIn` returned to clients). */
@@ -107,6 +109,11 @@ export class AuthService {
       })
     }
     this.assertCanLogin(user)
+    if (this.hasher.isLegacyBcryptHash(user.passwordHash)) {
+      const upgradedHash = await this.hasher.hash(password)
+      await this.users.setPasswordHash(user.id, upgradedHash)
+      this.logger.log(`bcrypt -> argon2 re-hash for userId=${user.id}`)
+    }
     return user
   }
 
@@ -117,6 +124,62 @@ export class AuthService {
   }): Promise<AuthBundle> {
     const user = await this.validateUserCredentials(input.email, input.password)
     return this.issueTokenBundle(user, input.context ?? {})
+  }
+
+  /**
+   * Passwordless phone sign-in / sign-up. Verifies (and burns) the SMS code,
+   * then logs the user in if the phone already has an account, or registers a
+   * new passwordless account when a `fullName` is supplied. Without a name for
+   * an unknown phone we signal PHONE_REGISTRATION_REQUIRED so the client can
+   * collect one and retry.
+   */
+  async phoneAuth(input: {
+    phoneE164: string
+    code: string
+    fullName?: string
+    context?: LoginContext
+  }): Promise<AuthBundle & { isNewUser: boolean }> {
+    await this.phone.consumeCode(input.phoneE164, input.code)
+
+    const existing = await this.users.findByPhone(input.phoneE164)
+    if (existing) {
+      const bundle = await this.issueTokenBundle(existing, input.context ?? {})
+      return { ...bundle, isNewUser: false }
+    }
+
+    if (!input.fullName) {
+      throw new BusinessException({
+        status: 404,
+        code: ErrorCodes.PHONE_REGISTRATION_REQUIRED,
+        message: 'No account for this phone yet',
+      })
+    }
+
+    let user: UserWithProfile
+    try {
+      user = await this.users.createPhoneUser({
+        phoneE164: input.phoneE164,
+        fullName: input.fullName,
+      })
+    } catch (err) {
+      // Race: the phone got registered between the lookup and the insert.
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+        const raced = await this.users.findByPhone(input.phoneE164)
+        if (raced) {
+          const bundle = await this.issueTokenBundle(raced, input.context ?? {})
+          return { ...bundle, isNewUser: false }
+        }
+        throw new BusinessException({
+          status: 409,
+          code: ErrorCodes.PHONE_CONFLICT,
+          message: 'This phone is already registered',
+        })
+      }
+      throw err
+    }
+
+    const bundle = await this.issueTokenBundle(user, input.context ?? {})
+    return { ...bundle, isNewUser: true }
   }
 
   async refresh(presentedRaw: string): Promise<AuthBundle> {
@@ -285,6 +348,7 @@ export class AuthService {
     }
     const accessToken = await this.jwt.signAsync(claims, {
       secret: this.env.get('JWT_ACCESS_SECRET'),
+      keyid: this.env.jwtAccessKeyId,
       expiresIn: input.ttlSeconds,
       issuer: this.env.get('JWT_ISSUER'),
       audience: this.env.get('JWT_AUDIENCE'),
@@ -307,6 +371,7 @@ export class AuthService {
       },
       {
         secret: this.env.wsTokenSecret,
+        keyid: this.env.wsTokenKeyId,
         expiresIn: 60,
         issuer: this.env.get('JWT_ISSUER'),
         audience: this.env.get('JWT_AUDIENCE'),
@@ -317,6 +382,7 @@ export class AuthService {
   private async signAccessToken(claims: AccessTokenClaims): Promise<string> {
     return this.jwt.signAsync(claims, {
       secret: this.env.get('JWT_ACCESS_SECRET'),
+      keyid: this.env.jwtAccessKeyId,
       expiresIn: this.accessTtlSeconds,
       issuer: this.env.get('JWT_ISSUER'),
       audience: this.env.get('JWT_AUDIENCE'),

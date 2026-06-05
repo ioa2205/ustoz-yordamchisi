@@ -11,7 +11,8 @@
       "WebSearch",
       "PowerShell(cd \"d:\\\\Salom2205\\\\Projects\\\\ML Projects\\\\ustoz-yordamchski\"; Get-ChildItem -Path backend/src/modules -Directory | Where-Object { $_.Name -match \"calendar|user|auth|profile\" } | Select-Object Name)",
       "PowerShell(cd \"d:\\\\Salom2205\\\\Projects\\\\ML Projects\\\\ustoz-yordamchisa\" ; Get-ChildItem -Path backend/src/modules -Directory | Where-Object { $_.Name -match \"calendar|user|auth|profile\" } | Select-Object Name)",
-      "PowerShell"
+      "PowerShell",
+      "WebFetch(domain:api.anthropic.com)"
     ]
   }
 }

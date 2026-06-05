@@ -5,7 +5,7 @@ import { OAuth2Client, type Credentials } from 'google-auth-library'
 import { CalendarEventType, IntegrationProvider } from '@prisma/client'
 import { PrismaService } from '../../../prisma/prisma.service.js'
 import { EnvService } from '../../../config/env.service.js'
-import { decryptTokens, encryptTokens } from '../../../../prisma/encryption.js'
+import { decryptTokens, encryptTokens } from '../../../prisma/encryption.js'
 import { QueueName, type SyncGoogleCalendarJob } from '../queues.js'
 
 /** A trimmed view of the Google Calendar `events.list` item shape we consume. */

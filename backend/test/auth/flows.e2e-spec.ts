@@ -47,6 +47,14 @@ describe('auth flows (e2e)', () => {
 
   const server = () => app.getHttpServer()
 
+  // CSRF double-submit: refresh / logout / logout/all / password/change are
+  // mounted behind CsrfMiddleware, which only checks that the `ta_csrf` cookie
+  // equals the `x-csrf-token` header (no session tie), so any matching pair
+  // satisfies it.
+  const CSRF = 'csrf-test-token'
+  const withCsrf = (r: supertest.Test): supertest.Test =>
+    r.set('Cookie', `ta_csrf=${CSRF}`).set('x-csrf-token', CSRF)
+
   // Each test gets a distinct phone so the per-minute Redis throttle
   // (keyed by phone, and not cleared by resetDb) never bleeds across tests.
   let phoneCounter = 0
@@ -125,8 +133,7 @@ describe('auth flows (e2e)', () => {
       const user = await registerAndLogin(app)
       const newPassword = 'BrandNew!Pass987'
 
-      const change = await supertest(server())
-        .post('/api/v1/auth/password/change')
+      const change = await withCsrf(supertest(server()).post('/api/v1/auth/password/change'))
         .set(...authHeader(user.accessToken))
         .send({ currentPassword: user.password, newPassword })
 
@@ -148,8 +155,7 @@ describe('auth flows (e2e)', () => {
     it('rejects an incorrect current password with 401 INVALID_CREDENTIALS', async () => {
       const user = await registerAndLogin(app)
 
-      const res = await supertest(server())
-        .post('/api/v1/auth/password/change')
+      const res = await withCsrf(supertest(server()).post('/api/v1/auth/password/change'))
         .set(...authHeader(user.accessToken))
         .send({ currentPassword: 'WrongCurrent!123', newPassword: 'BrandNew!Pass987' })
 
@@ -160,8 +166,7 @@ describe('auth flows (e2e)', () => {
     it('rejects a weak new password with 400', async () => {
       const user = await registerAndLogin(app)
 
-      const res = await supertest(server())
-        .post('/api/v1/auth/password/change')
+      const res = await withCsrf(supertest(server()).post('/api/v1/auth/password/change'))
         .set(...authHeader(user.accessToken))
         .send({ currentPassword: user.password, newPassword: 'weak' })
 
@@ -169,8 +174,8 @@ describe('auth flows (e2e)', () => {
     })
 
     it('requires authentication (401 without a token)', async () => {
-      const res = await supertest(server())
-        .post('/api/v1/auth/password/change')
+      // CSRF passes (matching pair) so we isolate the missing-auth path.
+      const res = await withCsrf(supertest(server()).post('/api/v1/auth/password/change'))
         .send({ currentPassword: strongPassword(), newPassword: 'BrandNew!Pass987' })
 
       expect(res.status).toBe(401)
@@ -183,8 +188,7 @@ describe('auth flows (e2e)', () => {
     it('returns 204 and revokes every refresh token for the user', async () => {
       const user = await registerAndLogin(app)
 
-      const res = await supertest(server())
-        .post('/api/v1/auth/logout/all')
+      const res = await withCsrf(supertest(server()).post('/api/v1/auth/logout/all'))
         .set(...authHeader(user.accessToken))
       expect(res.status).toBe(204)
 
@@ -197,7 +201,7 @@ describe('auth flows (e2e)', () => {
     })
 
     it('requires authentication (401 without a token)', async () => {
-      const res = await supertest(server()).post('/api/v1/auth/logout/all')
+      const res = await withCsrf(supertest(server()).post('/api/v1/auth/logout/all'))
       expect(res.status).toBe(401)
     })
   })

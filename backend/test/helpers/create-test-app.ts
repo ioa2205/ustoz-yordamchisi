@@ -5,9 +5,7 @@ import {
 } from '@nestjs/platform-fastify'
 import { IoAdapter } from '@nestjs/platform-socket.io'
 import { ThrottlerGuard } from '@nestjs/throttler'
-import helmet from '@fastify/helmet'
 import cookie from '@fastify/cookie'
-import cors from '@fastify/cors'
 import { AppModule } from '../../src/app.module.js'
 import { EnvService } from '../../src/config/env.service.js'
 import { HttpExceptionFilter } from '../../src/common/filters/http-exception.filter.js'
@@ -16,6 +14,7 @@ import {
   genRequestId,
   REQUEST_ID_HEADER,
 } from '../../src/common/middleware/request-id.middleware.js'
+import { registerHttpSecurity } from '../../src/common/security/http-security.js'
 
 export interface TestAppOptions {
   configure?: (builder: TestingModuleBuilder) => TestingModuleBuilder
@@ -55,15 +54,15 @@ export const createTestApp = async (
 
   const app = moduleRef.createNestApplication<NestFastifyApplication>(adapter, {
     logger: false,
+    rawBody: true,
   })
 
   const env = app.get(EnvService)
   app.useWebSocketAdapter(new IoAdapter(app))
   app.useGlobalFilters(new HttpExceptionFilter())
 
-  await app.register(helmet as never, { contentSecurityPolicy: false })
+  await registerHttpSecurity(app, env)
   await app.register(cookie as never, { secret: 'test-cookie-secret' })
-  await app.register(cors as never, { origin: env.corsOrigins, credentials: true })
 
   app.setGlobalPrefix('api/v1', { exclude: ['/health/live'] })
   app.enableShutdownHooks()

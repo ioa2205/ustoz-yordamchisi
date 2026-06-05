@@ -1,6 +1,19 @@
 {
   "brand": "Ustoz Yordamchisi",
   "skipToContent": "Skip to content",
+  "theme": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "hero": {
+    "ctaPrimary": "Start free"
+  },
+  "cta": {
+    "title": "Ready to teach with an AI co-teacher?",
+    "subtitle": "Join the teachers reclaiming hours every week.",
+    "primary": "Start free",
+    "secondary": "Talk to us"
+  },
   "nav": {
     "features": "Features",
     "pricing": "Pricing",
@@ -34,93 +47,102 @@
       "description": "Questions, feedback, or interested in bringing Ustoz Yordamchisi to your school? Get in touch."
     }
   },
-  "hero": {
-    "badge": "Built for Uzbek classrooms",
-    "title": "Plan lessons, grade faster, never miss a struggling student",
-    "subtitle": "Ustoz Yordamchisi is the AI co-teacher that drafts standards-aligned lessons, keeps your gradebook current, and turns every class into actionable notes — in Uzbek, Russian, and English.",
-    "ctaPrimary": "Start free",
-    "ctaSecondary": "See features",
-    "note": "Free to start. No credit card required."
-  },
-  "logos": {
-    "title": "Trusted by educators at schools across Uzbekistan"
-  },
-  "features": {
-    "title": "One assistant for the whole teaching day",
-    "subtitle": "Three tools that work together so you spend less time on paperwork and more time with students.",
-    "copilot": {
-      "name": "Lesson Copilot",
-      "tagline": "From topic to ready-to-teach plan",
-      "description": "Generate standards-aligned lesson plans, slides, worksheets, and quizzes in seconds — then refine them in your own words.",
-      "points": {
-        "a": "Curriculum-aligned objectives",
-        "b": "Slides, handouts & quizzes",
-        "c": "Edit and regenerate any section"
-      }
+  "home": {
+    "hero": {
+      "label": "An AI teaching assistant · Made in Uzbekistan",
+      "title": "Teaching ends at three. <em>The work follows you home.</em>",
+      "subtitle": "Ustoz Yordamchisi quietly takes on the planning, the quizzes, the slides and the grading — the hours that pile up after the last bell — so your evenings belong to you again.",
+      "ctaPrimary": "Start free",
+      "ctaSecondary": "See how it works",
+      "note": "Free to start · Uzbek, Russian & English",
+      "artifactCaption": "A full lesson plan, drafted in under a minute."
     },
-    "gradebook": {
-      "name": "Gradebook",
-      "tagline": "Grades that stay in sync",
-      "description": "A fast, keyboard-first gradebook that tracks assignments, attendance, and trends — without wrestling spreadsheets.",
-      "points": {
-        "a": "Assignments & attendance",
-        "b": "Automatic averages & trends",
-        "c": "Export to share with parents"
-      }
-    },
-    "scribe": {
-      "name": "ClassScribe",
-      "tagline": "Every class, captured",
-      "description": "Record a lesson and ClassScribe turns it into structured notes, key moments, and follow-up tasks for each student.",
-      "points": {
-        "a": "Live transcription",
-        "b": "Structured class notes",
-        "c": "Per-student follow-ups"
-      }
-    }
-  },
-  "stats": {
-    "title": "Made for real classrooms",
-    "subtitle": "Early results from teachers piloting Ustoz Yordamchisi.",
-    "items": {
-      "lessons": "Lessons generated",
-      "students": "Students supported",
-      "schools": "Partner schools",
-      "hours": "Hours saved each week"
-    },
-    "disclaimer": "Figures reflect our ongoing pilot program."
-  },
-  "testimonials": {
-    "title": "Teachers get their evenings back",
-    "subtitle": "What educators say after a few weeks with Ustoz Yordamchisi.",
-    "items": {
-      "t1": {
-        "quote": "I used to spend Sunday nights planning. Now Lesson Copilot drafts the week in minutes and I just tweak it.",
-        "author": "Dilnoza R.",
-        "role": "English teacher, Tashkent"
+    "evening": {
+      "marker": "After the last bell",
+      "title": "Every teacher works <em>a second shift.</em>",
+      "body": "Marking thirty notebooks. Building tomorrow's slides. Writing a quiz that's actually fair. None of it happens in front of students — all of it happens later, at the kitchen table.",
+      "closing": "This is the part we built for.",
+      "timelineLabel": "A weeknight, roughly",
+      "tasks": {
+        "t1": { "time": "19:30", "label": "Plan tomorrow's lesson" },
+        "t2": { "time": "21:00", "label": "Write and check a quiz" },
+        "t3": { "time": "22:30", "label": "Grade the day's notebooks" }
       },
-      "t2": {
-        "quote": "The gradebook finally keeps up with me. Attendance and averages update themselves — no more spreadsheets.",
-        "author": "Akmal T.",
-        "role": "Physics teacher, Samarkand"
-      },
-      "t3": {
-        "quote": "ClassScribe notes mean my new teachers know exactly who needs help after every lesson.",
-        "author": "Gulnora S.",
-        "role": "Head of department, Bukhara"
+      "handled": "Ustoz Yordamchisi takes it from here"
+    },
+    "product": {
+      "marker": "What it does",
+      "title": "Three tools for the work that comes after class.",
+      "subtitle": "Not a suite to learn — three plain tools that hand back the parts of the job that never needed a teacher's judgment.",
+      "items": {
+        "copilot": {
+          "name": "Lesson Copilot",
+          "heading": "From a topic to a plan you'd actually teach.",
+          "body": "Name the topic and the grade. Get objectives mapped to the national curriculum, a timed lesson flow, slides, a worksheet and a quiz — in your language, in minutes. Rewrite any line and it still sounds like you.",
+          "points": {
+            "a": "Objectives aligned to the curriculum",
+            "b": "Slides, worksheets and quizzes together",
+            "c": "Edit or regenerate any section"
+          }
+        },
+        "gradebook": {
+          "name": "Gradebook",
+          "heading": "Grades that keep themselves.",
+          "body": "Attendance, assignments and averages in one fast, keyboard-first view. Numbers update as you type, struggling students surface early, and everything exports cleanly when it's time to talk to parents.",
+          "points": {
+            "a": "Attendance and assignments in one place",
+            "b": "Averages and trends, calculated for you",
+            "c": "One-click export for families"
+          }
+        },
+        "scribe": {
+          "name": "ClassScribe",
+          "heading": "Record the lesson. Leave with the notes.",
+          "body": "ClassScribe listens, transcribes, and hands you structured notes and a short follow-up list — who to check on tomorrow — before you've even left the room.",
+          "points": {
+            "a": "Accurate live transcription",
+            "b": "Structured notes you can share",
+            "c": "Per-student follow-ups, ready to go"
+          }
+        }
       }
+    },
+    "local": {
+      "marker": "Made here, not translated",
+      "title": "Built for Uzbek classrooms, <em>not adapted to them.</em>",
+      "body": "It speaks the languages your room speaks, plans to the curriculum your students are examined on, and understands a class of forty — not a focus group of twelve.",
+      "points": {
+        "p1": { "lead": "Three languages, two scripts", "text": "Uzbek, Russian and English — Latin or Cyrillic — first-class in every lesson and note." },
+        "p2": { "lead": "The curriculum that counts", "text": "Aligned to the national standards and the exams that decide your students' year." },
+        "p3": { "lead": "Real classroom sizes", "text": "Built for forty students and forty-five minutes, not an ideal that doesn't exist." }
+      },
+      "specimenCaption": "One objective, three languages"
+    },
+    "proof": {
+      "marker": "From the pilot",
+      "title": "Early, honest, and growing.",
+      "body": "We're in early access with teachers across the country. The figures below are placeholders from the pilot — we'll keep them current as the numbers grow.",
+      "stats": {
+        "s1": { "value": "12,000+", "label": "Lessons drafted" },
+        "s2": { "value": "320", "label": "Teachers in the pilot" },
+        "s3": { "value": "~6 hrs", "label": "Saved each week" },
+        "s4": { "value": "3", "label": "Languages, fully supported" }
+      },
+      "quotes": {
+        "q1": { "quote": "I used to plan on Sunday nights. Now the week is drafted in minutes and I just make it mine.", "author": "Pilot teacher", "role": "English · Tashkent" },
+        "q2": { "quote": "The gradebook finally keeps up with me. The averages simply stay right.", "author": "Pilot teacher", "role": "Physics · Samarkand" },
+        "q3": { "quote": "After every lesson I know exactly which two students to check on tomorrow.", "author": "Pilot teacher", "role": "Primary · Bukhara" }
+      },
+      "disclaimer": "Placeholder figures and quotes from our pilot program."
+    },
+    "closing": {
+      "marker": "Get started",
+      "title": "Plan tomorrow <em>before your tea goes cold.</em>",
+      "body": "Create a free account and draft your first lesson in a few minutes. No card, no setup, no training day.",
+      "ctaPrimary": "Start free",
+      "ctaSecondary": "Talk to us",
+      "note": "Free while we're in early access"
     }
-  },
-  "pricingTeaser": {
-    "title": "Simple pricing that grows with you",
-    "subtitle": "Start free as a teacher. Upgrade when you need more.",
-    "cta": "See pricing"
-  },
-  "cta": {
-    "title": "Ready to teach with an AI co-teacher?",
-    "subtitle": "Join the teachers reclaiming hours every week.",
-    "primary": "Start free",
-    "secondary": "Talk to us"
   },
   "footer": {
     "tagline": "The AI teaching assistant built for Uzbek classrooms.",

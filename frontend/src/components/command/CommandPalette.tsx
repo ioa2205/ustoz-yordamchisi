@@ -6,21 +6,13 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useQueries } from '@tanstack/react-query'
 import {
   BookOpen,
-  CalendarDays,
-  ChartNoAxesColumnIncreasing,
-  ClipboardCheck,
-  GraduationCap,
-  LayoutDashboard,
-  Library,
   Languages,
-  MessageSquareText,
+  Library,
   Mic,
   Moon,
   Palette,
   Plus,
-  Presentation,
   School,
-  Settings,
   Sparkles,
   Sun,
   Users,
@@ -36,10 +28,33 @@ import {
 } from '@app/ui'
 import { useUiStore } from '@/stores/ui-store'
 import { localeCookieName, locales, type AppLocale } from '@/i18n-config'
+import { navigationSections, settingsNavItem } from '@/config/navigation'
+import { isFeatureEnabled } from '@/config/feature-flags'
 import { api, call } from '@/lib/api/client'
 import { env } from '@/lib/env'
 import { getSession } from 'next-auth/react'
+import { setBrowserCookie } from '@/lib/browser-cookie'
 
+/**
+ * Typed GET for endpoints not yet in the hand-maintained `@app/types`
+ * `ApiPaths` (`/library`, `/classrooms`). Goes through the shared `api`/`call`
+ * client so the full middleware stack still applies; the single contained cast
+ * here replaces the three sprawling inline `api.GET(...) as unknown as Promise`
+ * casts the palette used to carry. Callers supply the response shape via `T`.
+ */
+function looseGet<T>(path: string, query?: Record<string, unknown>): Promise<T> {
+  const get = api.GET as unknown as (
+    p: string,
+    init?: unknown,
+  ) => Promise<{ data?: T; error?: unknown; response: Response }>
+  return call(get(path, query ? { params: { query } } : undefined))
+}
+
+/**
+ * Best-effort authed GET for the `/students` search, which is not yet wired
+ * through the typed client. Failures resolve to `null` (no error toast) —
+ * palette search is ephemeral and should stay quiet.
+ */
 async function rawAuthedFetch<T>(path: string): Promise<T | null> {
   try {
     const session = await getSession()
@@ -52,6 +67,16 @@ async function rawAuthedFetch<T>(path: string): Promise<T | null> {
   } catch {
     return null
   }
+}
+
+interface LibrarySearchResponse {
+  items: Array<{ id: string; title: string; type: string; subject?: string }>
+}
+interface ClassroomSearchResponse {
+  data: Array<{ id: string; name: string; subject: string }>
+}
+interface StudentSearchResponse {
+  data: Array<{ id: string; fullName: string; email?: string | null }>
 }
 
 interface SearchHit {
@@ -94,13 +119,10 @@ export function CommandPalette() {
         enabled,
         staleTime: 30_000,
         queryFn: async () => {
-          const data = await call(
-            api.GET('/library', { params: { query: { q: debounced, limit: 5 } } }) as unknown as Promise<{
-              data?: { items: Array<{ id: string; title: string; type: string; subject?: string }> }
-              error?: unknown
-              response: Response
-            }>,
-          )
+          const data = await looseGet<LibrarySearchResponse>('/library', {
+            q: debounced,
+            limit: 5,
+          })
           return (data?.items ?? []).map<SearchHit>((item) => ({
             id: `lib:${item.id}`,
             label: item.title,
@@ -115,13 +137,10 @@ export function CommandPalette() {
         enabled,
         staleTime: 30_000,
         queryFn: async () => {
-          const data = await call(
-            api.GET('/classrooms', { params: { query: { q: debounced, limit: 5 } } }) as unknown as Promise<{
-              data?: { data: Array<{ id: string; name: string; subject: string }> }
-              error?: unknown
-              response: Response
-            }>,
-          )
+          const data = await looseGet<ClassroomSearchResponse>('/classrooms', {
+            q: debounced,
+            limit: 5,
+          })
           return (data?.data ?? []).map<SearchHit>((item) => ({
             id: `cls:${item.id}`,
             label: item.name,
@@ -136,7 +155,7 @@ export function CommandPalette() {
         enabled,
         staleTime: 30_000,
         queryFn: async () => {
-          const data = await rawAuthedFetch<{ data: Array<{ id: string; fullName: string; email?: string | null }> }>(
+          const data = await rawAuthedFetch<StudentSearchResponse>(
             `/students?q=${encodeURIComponent(debounced)}&limit=5`,
           )
           return (data?.data ?? []).map<SearchHit>((item) => ({
@@ -160,7 +179,7 @@ export function CommandPalette() {
   )
 
   function switchLocale(next: AppLocale): void {
-    document.cookie = `${localeCookieName}=${next}; path=/; max-age=31536000; samesite=lax`
+    setBrowserCookie(localeCookieName, next)
     router.refresh()
   }
 
@@ -168,10 +187,10 @@ export function CommandPalette() {
 
   const actions = useMemo(
     () => [
-      { id: 'new-lesson', icon: Sparkles, label: t('cmd.newLesson'), run: () => router.push('/lesson-copilot') },
+      { id: 'new-lesson', icon: Sparkles, label: t('cmd.newLesson'), run: () => router.push('/lessons') },
       { id: 'new-resource', icon: BookOpen, label: t('cmd.newResource'), run: () => router.push('/resources') },
       { id: 'new-classroom', icon: School, label: t('cmd.newClassroom'), run: () => router.push('/classrooms') },
-      { id: 'start-scribe', icon: Mic, label: t('cmd.startScribe'), run: () => router.push('/class-scribe') },
+      { id: 'start-scribe', icon: Mic, label: t('cmd.startScribe'), run: () => router.push('/live-class') },
       {
         id: 'toggle-theme',
         icon: theme === 'dark' ? Sun : Moon,
@@ -183,23 +202,15 @@ export function CommandPalette() {
     [router, setTheme, t, theme, nextTheme],
   )
 
+  // Derive the navigate group from the single navigation source of truth
+  // (config/navigation.ts) so palette targets can never drift from the sidebar.
+  // Items hidden by a feature flag (e.g. unbuilt /community) are filtered out.
   const navItems = useMemo(
-    () => [
-      { id: 'dashboard', icon: LayoutDashboard, label: tNav('dashboard'), href: '/dashboard' },
-      { id: 'library', icon: Library, label: tNav('library'), href: '/library' },
-      { id: 'calendar', icon: CalendarDays, label: tNav('calendar'), href: '/calendar' },
-      { id: 'community', icon: MessageSquareText, label: tNav('community'), href: '/community' },
-      { id: 'lessonCopilot', icon: Sparkles, label: tNav('lessonCopilot'), href: '/lesson-copilot' },
-      { id: 'resources', icon: BookOpen, label: tNav('resources'), href: '/resources' },
-      { id: 'presentations', icon: Presentation, label: tNav('presentations'), href: '/presentations' },
-      { id: 'assessments', icon: ClipboardCheck, label: tNav('assessments'), href: '/assessments' },
-      { id: 'classScribe', icon: GraduationCap, label: tNav('classScribe'), href: '/class-scribe' },
-      { id: 'classrooms', icon: School, label: tNav('classrooms'), href: '/classrooms' },
-      { id: 'gradebook', icon: ChartNoAxesColumnIncreasing, label: tNav('gradebook'), href: '/gradebook' },
-      { id: 'interventions', icon: Users, label: tNav('interventions'), href: '/interventions' },
-      { id: 'settings', icon: Settings, label: tNav('settings'), href: '/settings/profile' },
-    ],
-    [tNav],
+    () =>
+      [...navigationSections.flatMap((section) => section.items), settingsNavItem].filter((item) =>
+        isFeatureEnabled(item.featureFlag),
+      ),
+    [],
   )
 
   const libraryHits = libraryQ.data ?? []
@@ -254,9 +265,9 @@ export function CommandPalette() {
           {navItems.map((item) => {
             const Icon = item.icon
             return (
-              <CommandItem key={item.id} onSelect={() => run(() => router.push(item.href))}>
+              <CommandItem key={item.key} onSelect={() => run(() => router.push(item.href))}>
                 <Icon className="mr-2 size-4" />
-                {item.label}
+                {tNav(item.key)}
               </CommandItem>
             )
           })}

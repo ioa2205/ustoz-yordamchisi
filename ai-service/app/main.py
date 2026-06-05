@@ -11,6 +11,7 @@ from .middleware.exception_handler import install_exception_handlers
 from .middleware.logging import AccessLogMiddleware
 from .middleware.request_id import RequestIdMiddleware
 from .middleware.shared_secret import SharedSecretMiddleware
+from .observability import init_otel
 from .routers import (
     analytics,
     assessment,
@@ -36,6 +37,7 @@ def create_app() -> FastAPI:
         docs_url="/docs" if not settings.is_production else None,
         redoc_url=None,
     )
+    init_otel(app)
 
     # Middleware order — Starlette runs middleware top-down on request and
     # bottom-up on response, so install access-log first (outermost) and

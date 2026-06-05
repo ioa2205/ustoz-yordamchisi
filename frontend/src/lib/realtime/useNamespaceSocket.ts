@@ -1,0 +1,126 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { useSession } from 'next-auth/react'
+import { io, type Socket } from 'socket.io-client'
+import { env } from '../env'
+import { api, call } from '../api/client'
+
+/**
+ * Shared Socket.IO namespace connection lifecycle.
+ *
+ * Every realtime surface in the app (`/jobs`, `/notifications`, `/scribe`,
+ * `/admin`) used to re-implement the same handshake by hand. This hook owns the
+ * common parts so each consumer only wires its own domain events:
+ *
+ *  - connect only when the session is authenticated (plus an optional `enabled`
+ *    gate, e.g. scribe only connects while recording);
+ *  - mint a short-lived, scoped socket token via `POST /auth/socket-token`
+ *    rather than putting the long-lived bearer on the wire;
+ *  - reconnect with a freshly minted token on `connect_error` /
+ *    `code: 'TOKEN_EXPIRED'` (500 ms backoff);
+ *  - tear everything down on unmount, sign-out, or when `enabled` flips off.
+ *
+ * Consumers attach their listeners in {@link UseNamespaceSocketOptions.registerHandlers}
+ * (called once per created socket) and react to lifecycle via `onConnect` /
+ * `onDisconnect` / `onError`. The hook also tracks a `connected` boolean for the
+ * provider-style consumers that expose it through context.
+ */
+export interface UseNamespaceSocketOptions {
+  /** Namespace path segment, e.g. `'jobs'` → `<origin>/jobs`. */
+  namespace: string
+  /** Extra gate beyond authentication; defaults to `true`. */
+  enabled?: boolean
+  /** Attach domain event listeners. Runs once, right after the socket is created. */
+  registerHandlers?: (socket: Socket) => void
+  /** Runs on every `connect` (after the internal `connected` flag is set). */
+  onConnect?: (socket: Socket) => void
+  /** Runs on every `disconnect` (after the internal `connected` flag is cleared). */
+  onDisconnect?: (socket: Socket) => void
+  /** Runs on `connect_error` (after the TOKEN_EXPIRED re-mint is scheduled) and on a mint failure. */
+  onError?: (err: Error & { data?: { code?: string } }) => void
+}
+
+export interface NamespaceSocket {
+  socket: Socket | null
+  connected: boolean
+}
+
+export function useNamespaceSocket(options: UseNamespaceSocketOptions): NamespaceSocket {
+  const { namespace, enabled = true } = options
+  const { data: session, status } = useSession()
+  const accessToken = session?.accessToken
+
+  const [socket, setSocket] = useState<Socket | null>(null)
+  const [connected, setConnected] = useState(false)
+  const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // Keep the latest callbacks in refs so a consumer passing inline closures
+  // doesn't tear down and re-establish the socket on every render.
+  const registerHandlersRef = useRef(options.registerHandlers)
+  registerHandlersRef.current = options.registerHandlers
+  const onConnectRef = useRef(options.onConnect)
+  onConnectRef.current = options.onConnect
+  const onDisconnectRef = useRef(options.onDisconnect)
+  onDisconnectRef.current = options.onDisconnect
+  const onErrorRef = useRef(options.onError)
+  onErrorRef.current = options.onError
+
+  useEffect(() => {
+    if (status !== 'authenticated' || !accessToken || !enabled) return
+    let cancelled = false
+    let activeSocket: Socket | null = null
+
+    async function connect(): Promise<void> {
+      try {
+        const data = await call(
+          api.POST('/auth/socket-token', {
+            headers: { authorization: `Bearer ${accessToken ?? ''}` },
+          }),
+        )
+        if (cancelled) return
+
+        const s = io(`${env.apiBaseUrl().replace(/\/api\/v1$/, '')}/${namespace}`, {
+          auth: { token: data.token },
+          transports: ['websocket'],
+          reconnection: true,
+        })
+        activeSocket = s
+        setSocket(s)
+        registerHandlersRef.current?.(s)
+
+        s.on('connect', () => {
+          setConnected(true)
+          onConnectRef.current?.(s)
+        })
+        s.on('disconnect', () => {
+          setConnected(false)
+          onDisconnectRef.current?.(s)
+        })
+        s.on('connect_error', (err: Error & { data?: { code?: string } }) => {
+          if (err?.data?.code === 'TOKEN_EXPIRED') {
+            s.disconnect()
+            if (reconnectTimer.current) clearTimeout(reconnectTimer.current)
+            reconnectTimer.current = setTimeout(() => void connect(), 500)
+          }
+          onErrorRef.current?.(err)
+        })
+      } catch (err) {
+        // Mint failure — consumers fall back to polling (jobs/notifications) or
+        // their own reconnecting state (scribe).
+        onErrorRef.current?.(err as Error & { data?: { code?: string } })
+      }
+    }
+
+    void connect()
+    return () => {
+      cancelled = true
+      if (reconnectTimer.current) clearTimeout(reconnectTimer.current)
+      activeSocket?.disconnect()
+      setSocket(null)
+      setConnected(false)
+    }
+  }, [status, accessToken, enabled, namespace])
+
+  return { socket, connected }
+}

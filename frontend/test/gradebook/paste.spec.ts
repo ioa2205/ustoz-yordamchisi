@@ -51,6 +51,29 @@ describe('parsePasteGrid', () => {
   })
 })
 
+describe('parsePastedCell (grade-loss guard)', () => {
+  it('writes a rounded score for numeric cells', async () => {
+    const { parsePastedCell } = await import('@/features/grades/gradebook-paste')
+    expect(parsePastedCell('85')).toEqual({ write: true, score: 85 })
+    expect(parsePastedCell(' 90.7 ')).toEqual({ write: true, score: 91 })
+    expect(parsePastedCell('0')).toEqual({ write: true, score: 0 })
+  })
+
+  it('skips blank cells (never clears an existing grade)', async () => {
+    const { parsePastedCell } = await import('@/features/grades/gradebook-paste')
+    expect(parsePastedCell('')).toEqual({ write: false })
+    expect(parsePastedCell('   ')).toEqual({ write: false })
+  })
+
+  it('skips non-numeric cells instead of overwriting with null', async () => {
+    const { parsePastedCell } = await import('@/features/grades/gradebook-paste')
+    expect(parsePastedCell('absent')).toEqual({ write: false })
+    expect(parsePastedCell('N/A')).toEqual({ write: false })
+    expect(parsePastedCell('—')).toEqual({ write: false })
+    expect(parsePastedCell('Comments')).toEqual({ write: false })
+  })
+})
+
 describe('useBulkGrades', () => {
   it('POSTs the mapped rows as a bare array to /grades/bulk', async () => {
     let url = ''

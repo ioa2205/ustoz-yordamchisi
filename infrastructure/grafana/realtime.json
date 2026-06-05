@@ -1,0 +1,38 @@
+{
+  "title": "Ustoz Yordamchisi - Real-time",
+  "uid": "ustoz-realtime",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Active ClassScribe sessions",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "${MIMIR_DS_UID}" },
+      "targets": [{ "expr": "scribe_active_sessions", "legendFormat": "sessions" }]
+    },
+    {
+      "id": 2,
+      "title": "Audio chunks per second",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${MIMIR_DS_UID}" },
+      "targets": [{ "expr": "rate(scribe_audio_chunk_total[5m])", "legendFormat": "received" }]
+    },
+    {
+      "id": 3,
+      "title": "Audio chunk drop rate",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${MIMIR_DS_UID}" },
+      "targets": [{ "expr": "sum(rate(scribe_audio_chunk_drop_total[5m])) / clamp_min(sum(rate(scribe_audio_chunk_total[5m])), 0.001)", "legendFormat": "drop ratio" }]
+    },
+    {
+      "id": 4,
+      "title": "Presence connections",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${MIMIR_DS_UID}" },
+      "targets": [{ "expr": "presence_count", "legendFormat": "connections" }]
+    }
+  ]
+}

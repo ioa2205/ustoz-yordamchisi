@@ -59,7 +59,7 @@ The route is restricted to `TEACHER`.
 | Event | Limit |
 | --- | --- |
 | `joinSession` | 10/minute per user |
-| `audioChunk` | 50/second per user (placeholder until Phase 10) |
+| `audioChunk` | 100/second per user |
 | default socket events | 120/minute per user |
 
 ## Shutdown

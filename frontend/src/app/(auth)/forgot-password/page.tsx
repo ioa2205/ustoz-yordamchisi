@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
             {form.formState.isSubmitting ? t('sending') : t('sendReset')}
           </AppButton>
           <p className="text-center text-sm text-muted-foreground">
-            <Link href="/login" className="font-medium text-accent-700 hover:underline">
+            <Link href="/login" className="font-medium text-accent hover:underline">
               {t('login')}
             </Link>
           </p>

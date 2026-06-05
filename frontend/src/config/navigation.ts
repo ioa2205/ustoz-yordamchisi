@@ -13,6 +13,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react'
+import type { FeatureFlag } from './feature-flags'
 
 export type NavKey =
   | 'dashboard'
@@ -33,7 +34,7 @@ export interface NavigationItem {
   key: NavKey
   href: string
   icon: typeof LayoutDashboard
-  featureFlag?: string
+  featureFlag?: FeatureFlag
 }
 
 export interface NavigationSection {
@@ -48,7 +49,10 @@ export const navigationSections: NavigationSection[] = [
       { key: 'dashboard', href: '/dashboard', icon: LayoutDashboard },
       { key: 'library', href: '/library', icon: Library },
       { key: 'calendar', href: '/calendar', icon: CalendarDays },
-      { key: 'community', href: '/community', icon: MessageSquareText },
+      // The /community page does not exist yet (only data hooks). Gated off via
+      // the `community` feature flag so the link is hidden until the page ships;
+      // flip the flag in config/feature-flags.ts to re-list it.
+      { key: 'community', href: '/community', icon: MessageSquareText, featureFlag: 'community' },
     ],
   },
   {
@@ -58,7 +62,7 @@ export const navigationSections: NavigationSection[] = [
       { key: 'resources', href: '/resources', icon: BookOpen },
       { key: 'presentations', href: '/presentations', icon: Presentation },
       { key: 'assessments', href: '/quizzes', icon: ClipboardCheck },
-      { key: 'classScribe', href: '/class-scribe', icon: GraduationCap },
+      { key: 'classScribe', href: '/live-class', icon: GraduationCap },
     ],
   },
   {

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import argon2 from 'argon2'
+import bcrypt from 'bcryptjs'
 import { EnvService } from '../../../config/env.service.js'
 
 /**
@@ -26,10 +27,19 @@ export class PasswordHasher {
 
   async verify(hash: string, plain: string): Promise<boolean> {
     try {
+      if (this.isLegacyBcryptHash(hash)) {
+        // Legacy FastAPI passwords were bcrypt hashes without the new
+        // Argon2-only pepper. A successful login upgrades them immediately.
+        return await bcrypt.compare(plain, hash)
+      }
       return await argon2.verify(hash, this.peppered(plain))
     } catch {
       return false
     }
+  }
+
+  isLegacyBcryptHash(hash: string): boolean {
+    return hash.startsWith('$2a$') || hash.startsWith('$2b$')
   }
 
   /** True if the hash was produced by a non-current set of Argon2 parameters. */

@@ -1,18 +1,58 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHook, render, waitFor, act } from '@testing-library/react'
+import { renderHook, waitFor, act } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createElement, type ReactNode } from 'react'
 import type { JobStatus } from '@app/types'
-import { MockSocket } from '../mocks/socket'
 
-// ── Hoisted mocks ────────────────────────────────────────────────────────────
-// A single shared MockSocket instance returned by the mocked `io()`. Using
-// `vi.hoisted` lets the mock factories below reference it.
-const sock = vi.hoisted(() => {
-  // Lazy require inside hoisted so the class is available at factory time.
-  const { MockSocket: MS } = require('../mocks/socket') as typeof import('../mocks/socket')
-  return { socket: new MS() as InstanceType<typeof import('../mocks/socket').MockSocket> }
-})
+// ── Hoisted mock socket ──────────────────────────────────────────────────────
+// A self-contained fake `socket.io-client` Socket (mirrors test/mocks/socket.ts
+// but defined inline so it is available inside the hoisted vi.mock factory — a
+// relative `require` inside vi.hoisted does not resolve under vite). `io()`
+// returns whatever socket `sock.socket` currently points at; `beforeEach` swaps
+// in a fresh one so handlers / emitted events never leak across tests.
+type Handler = (...args: unknown[]) => void
+
+class FakeSocket {
+  connected = false
+  readonly emitted: { event: string; args: unknown[] }[] = []
+  private readonly handlers = new Map<string, Set<Handler>>()
+
+  on = vi.fn((event: string, cb: Handler): this => {
+    if (!this.handlers.has(event)) this.handlers.set(event, new Set())
+    this.handlers.get(event)!.add(cb)
+    return this
+  })
+
+  off = vi.fn((event: string, cb?: Handler): this => {
+    if (!cb) this.handlers.delete(event)
+    else this.handlers.get(event)?.delete(cb)
+    return this
+  })
+
+  emit = vi.fn((event: string, ...args: unknown[]): this => {
+    this.emitted.push({ event, args })
+    return this
+  })
+
+  connect = vi.fn((): this => {
+    this.connected = true
+    this.serverEmit('connect')
+    return this
+  })
+
+  disconnect = vi.fn((): this => {
+    this.connected = false
+    this.serverEmit('disconnect', 'io client disconnect')
+    return this
+  })
+
+  /** Test-only: fire `event` to everything registered via `on`. */
+  serverEmit(event: string, ...args: unknown[]): void {
+    for (const cb of this.handlers.get(event) ?? []) cb(...args)
+  }
+}
+
+const sock = vi.hoisted(() => ({ socket: null as unknown as FakeSocket }))
 
 vi.mock('socket.io-client', () => {
   const io = vi.fn(() => sock.socket)
@@ -59,8 +99,8 @@ function plainWrapper(client: QueryClient) {
 }
 
 beforeEach(() => {
-  // Fresh handler registry / call log on the shared socket.
-  ;(sock.socket as unknown as { reset?: () => void }).reset?.()
+  // Fresh socket each test so handlers / emitted events never leak.
+  sock.socket = new FakeSocket()
   ;(io as unknown as ReturnType<typeof vi.fn>).mockClear()
   ;(api.GET as ReturnType<typeof vi.fn>).mockReset()
   ;(api.POST as ReturnType<typeof vi.fn>).mockReset()

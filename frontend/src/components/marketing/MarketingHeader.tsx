@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { Menu, X } from 'lucide-react'
 import { Logo } from './Logo'
 import { MarketingLocaleSwitcher } from './MarketingLocaleSwitcher'
+import { MarketingThemeToggle } from './MarketingThemeToggle'
 import { MARKETING_NAV } from './config'
 
 export function MarketingHeader() {
@@ -59,6 +60,7 @@ export function MarketingHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <MarketingThemeToggle />
           <MarketingLocaleSwitcher />
           <Link
             href="/login"
@@ -114,7 +116,8 @@ export function MarketingHeader() {
               >
                 {t('nav.signup')}
               </Link>
-              <div className="pt-2">
+              <div className="flex items-center gap-2 pt-2">
+                <MarketingThemeToggle />
                 <MarketingLocaleSwitcher />
               </div>
             </div>

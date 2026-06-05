@@ -4,6 +4,7 @@ import type { Redis } from 'ioredis'
 import { Inject } from '@nestjs/common'
 import { REDIS_CLIENT } from '../../redis/redis.constants.js'
 import { ALL_QUEUE_NAMES, type QueueName } from './queues.js'
+import { recordBullMqDeadLetter, recordBullMqJobDuration } from '@app/observability'
 
 export interface JobCounters {
   bullmq_active_jobs: number
@@ -24,6 +25,7 @@ export interface JobCounters {
 export class JobBookkeepingService implements OnModuleInit, OnApplicationShutdown {
   private readonly logger = new Logger('JobBookkeeping')
   private readonly listeners: QueueEvents[] = []
+  private readonly startedAt = new Map<string, number>()
 
   // Lightweight in-memory counters. Phase 11 (observability) wires these to
   // the Prometheus registry; for now they're exposed for tests + manual debug.
@@ -56,11 +58,13 @@ export class JobBookkeepingService implements OnModuleInit, OnApplicationShutdow
     })
 
     events.on('active', ({ jobId, prev }) => {
+      this.startedAt.set(`${queue}:${jobId}`, Date.now())
       this.counters.bullmq_active_jobs = (this.counters.bullmq_active_jobs ?? 0) + 1
       this.logger.log({ event: 'job.started', queue, jobId, prev }, 'job_started')
     })
 
     events.on('completed', ({ jobId, returnvalue }) => {
+      this.recordDuration(queue, jobId, 'success')
       this.counters.bullmq_active_jobs = Math.max(0, (this.counters.bullmq_active_jobs ?? 0) - 1)
       this.counters.bullmq_completed_total = (this.counters.bullmq_completed_total ?? 0) + 1
       this.logger.log(
@@ -70,6 +74,7 @@ export class JobBookkeepingService implements OnModuleInit, OnApplicationShutdow
     })
 
     events.on('failed', ({ jobId, failedReason, prev }) => {
+      this.recordDuration(queue, jobId, 'error')
       this.counters.bullmq_active_jobs = Math.max(0, (this.counters.bullmq_active_jobs ?? 0) - 1)
       this.counters.bullmq_failed_total = (this.counters.bullmq_failed_total ?? 0) + 1
       // The job moves to the `failed` set only after attempts are exhausted;
@@ -79,6 +84,7 @@ export class JobBookkeepingService implements OnModuleInit, OnApplicationShutdow
       // double-count retried attempts. The downstream alert thresholds are
       // tuned with this in mind. A more precise counter belongs in Phase 11.
       this.counters.bullmq_dead_letter_total = (this.counters.bullmq_dead_letter_total ?? 0) + 1
+      recordBullMqDeadLetter(queue, failedReason)
       this.logger.error(
         { event: 'job.failed', queue, jobId, prev, reason: failedReason },
         'job_failed',
@@ -95,5 +101,12 @@ export class JobBookkeepingService implements OnModuleInit, OnApplicationShutdow
     })
 
     this.listeners.push(events)
+  }
+
+  private recordDuration(queue: QueueName, jobId: string, status: 'success' | 'error'): void {
+    const key = `${queue}:${jobId}`
+    const startedAt = this.startedAt.get(key)
+    this.startedAt.delete(key)
+    if (startedAt) recordBullMqJobDuration(queue, status, Date.now() - startedAt)
   }
 }

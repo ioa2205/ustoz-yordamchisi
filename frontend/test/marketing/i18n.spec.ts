@@ -35,9 +35,11 @@ describe('marketing i18n', () => {
   })
 
   it('switching locale actually changes the rendered copy', () => {
-    expect(en.hero.title).not.toEqual(ru.hero.title)
-    expect(en.hero.title).not.toEqual(uz.hero.title)
-    expect(ru.hero.title).not.toEqual(uz.hero.title)
+    // The hero headline lives at `home.hero.title` (the top-level `hero` key
+    // only holds shared CTA copy). Assert across all three locales.
+    expect(en.home.hero.title).not.toEqual(ru.home.hero.title)
+    expect(en.home.hero.title).not.toEqual(uz.home.hero.title)
+    expect(ru.home.hero.title).not.toEqual(uz.home.hero.title)
     expect(en.nav.features).not.toEqual(ru.nav.features)
     expect(en.pricingPage.tiers.free.cta).not.toEqual(ru.pricingPage.tiers.free.cta)
   })

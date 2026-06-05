@@ -1,0 +1,31 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "schedule": ["before 6am on monday"],
+  "packageRules": [
+    {
+      "description": "Group npm minor and patch updates weekly",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "npm minor and patch updates"
+    },
+    {
+      "description": "Group Python minor and patch updates weekly",
+      "matchManagers": ["pep621"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "python minor and patch updates"
+    },
+    {
+      "description": "Group Docker minor and patch updates weekly",
+      "matchManagers": ["dockerfile", "docker-compose"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "docker minor, patch, and digest updates"
+    },
+    {
+      "description": "Open major updates monthly",
+      "matchUpdateTypes": ["major"],
+      "schedule": ["before 6am on the first monday of the month"],
+      "groupName": "monthly major updates"
+    }
+  ]
+}

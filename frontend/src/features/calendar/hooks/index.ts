@@ -40,10 +40,37 @@ export function useCreateCalendarEvent() {
 
 export function useUpdateCalendarEvent() {
   const queryClient = useQueryClient()
-  return useMutation<CalendarEventItem, Error, { id: string; patch: CalendarEventUpdateInput }>({
+  return useMutation<
+    CalendarEventItem,
+    Error,
+    { id: string; patch: CalendarEventUpdateInput },
+    { previous: Array<[readonly unknown[], CalendarEventsResponse | undefined]> }
+  >({
     mutationFn: async ({ id, patch }) =>
       call(api.PATCH('/calendar/events/{id}', { params: { path: { id } }, body: patch })),
-    onSuccess: () => invalidateCalendar(queryClient),
+    // Optimistically move/resize the event in every cached calendar window so a
+    // drag lands instantly instead of snapping back until the PATCH resolves.
+    onMutate: async ({ id, patch }) => {
+      await queryClient.cancelQueries({ queryKey: ['calendar', 'events'] })
+      const previous = queryClient.getQueriesData<CalendarEventsResponse>({
+        queryKey: ['calendar', 'events'],
+      })
+      for (const [key, data] of previous) {
+        if (!data) continue
+        queryClient.setQueryData<CalendarEventsResponse>(key, {
+          ...data,
+          items: data.items.map((item) =>
+            item.id === id ? { ...item, ...patch } : item,
+          ),
+        })
+      }
+      return { previous }
+    },
+    onError: (_err, _vars, ctx) => {
+      // Roll back to the exact snapshots taken in onMutate.
+      ctx?.previous.forEach(([key, data]) => queryClient.setQueryData(key, data))
+    },
+    onSettled: () => invalidateCalendar(queryClient),
   })
 }
 

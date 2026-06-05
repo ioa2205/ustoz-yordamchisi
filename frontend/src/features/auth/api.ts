@@ -34,6 +34,20 @@ export async function resetPassword(input: {
   return call(api.POST('/auth/password/reset', { body: input }))
 }
 
-export async function googleUrl(): Promise<{ authUrl: string; state: string }> {
-  return call(api.GET('/auth/google/url', {}))
+/** Send a one-time SMS code to begin passwordless phone sign-in / sign-up. */
+export async function phoneStart(phoneE164: string): Promise<{ status: 'sent' }> {
+  return call(api.POST('/auth/phone/start', { body: { phoneE164 } }))
+}
+
+/**
+ * Exchange a phone + code for a session. `fullName` is required only when the
+ * phone has no account yet (first-time registration). Sets the auth cookies and
+ * returns the same shape as email login.
+ */
+export async function phoneComplete(input: {
+  phoneE164: string
+  code: string
+  fullName?: string
+}): Promise<LoginResponse> {
+  return call(api.POST('/auth/phone/complete', { body: input }))
 }

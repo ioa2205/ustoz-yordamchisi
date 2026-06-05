@@ -24,7 +24,7 @@ export function Logo({ label = 'Ustoz Yordamchisi', className, markOnly = false 
           fill="white"
         />
       </svg>
-      {!markOnly && <span className="font-semibold tracking-tight text-foreground">{label}</span>}
+      {!markOnly && <span className="font-serif text-lg tracking-tight text-foreground">{label}</span>}
     </span>
   )
 }

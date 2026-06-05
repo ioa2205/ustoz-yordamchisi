@@ -17,3 +17,20 @@ export function parseScore(raw: string): number | null {
   if (!Number.isFinite(n)) return null
   return Math.round(n)
 }
+
+/**
+ * Decide how a single pasted spreadsheet cell maps to a grade write.
+ *
+ * Critical: a *blank* cell and a *non-numeric* cell are BOTH "skip" — paste must
+ * never write a score. Previously the grid wrote `score: null` for any cell that
+ * failed to parse but wasn't blank, which silently destroyed an existing grade
+ * whenever a pasted region included a header row, free text like "absent"/"N/A",
+ * or a mis-aligned text column. We only ever write a real, finite number.
+ */
+export function parsePastedCell(
+  raw: string,
+): { write: false } | { write: true; score: number } {
+  const score = parseScore(raw)
+  if (score === null) return { write: false }
+  return { write: true, score }
+}

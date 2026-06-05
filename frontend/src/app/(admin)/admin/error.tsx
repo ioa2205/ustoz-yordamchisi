@@ -6,6 +6,7 @@ import { AlertTriangle } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@app/ui'
 import { isApiError } from '@/lib/api/error'
+import * as Sentry from '@sentry/nextjs'
 
 /**
  * Admin-themed error boundary. Surfaces the API `requestId` so an operator can
@@ -24,7 +25,14 @@ export default function AdminError({
   useEffect(() => {
     // eslint-disable-next-line no-console
     console.error('[admin] route error', error)
-  }, [error])
+    Sentry.captureException(error, {
+      tags: {
+        errorCode: isApiError(error) ? error.code : 'ROUTE_ERROR',
+        requestId: requestId ?? error.digest ?? 'unknown',
+      },
+      extra: { requestId: requestId ?? error.digest },
+    })
+  }, [error, requestId])
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-6 text-center">

@@ -3,6 +3,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { api, call } from '@/lib/api/client'
+import { setBrowserCookie } from '@/lib/browser-cookie'
 
 export const accents = ['blue', 'emerald', 'amber', 'rose', 'violet', 'cyan', 'indigo', 'slate'] as const
 export type Accent = (typeof accents)[number]
@@ -47,12 +48,12 @@ export const useUiStore = create<UiState>()(
       notificationsDrawerOpen: false,
       setTheme: (theme) => {
         set({ theme })
-        document.cookie = `app-theme=${theme}; path=/; max-age=31536000; samesite=lax`
+        setBrowserCookie('app-theme', theme)
         mirrorPreferences({ theme })
       },
       setAccent: (accent) => {
         set({ accent })
-        document.cookie = `app-accent=${accent}; path=/; max-age=31536000; samesite=lax`
+        setBrowserCookie('app-accent', accent)
         mirrorPreferences({ accent })
       },
       setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),

@@ -8,8 +8,7 @@ Comparison is constant-time.
 from __future__ import annotations
 
 import hmac
-from collections.abc import Awaitable, Callable
-from typing import Iterable
+from collections.abc import Awaitable, Callable, Iterable
 
 import orjson
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -35,10 +34,7 @@ def _orjson_response(status: int, body: dict, request_id: str | None) -> Respons
 
 def _is_valid(presented: str, accepted: Iterable[str]) -> bool:
     presented_bytes = presented.encode("utf-8")
-    for token in accepted:
-        if hmac.compare_digest(presented_bytes, token.encode("utf-8")):
-            return True
-    return False
+    return any(hmac.compare_digest(presented_bytes, token.encode("utf-8")) for token in accepted)
 
 
 class SharedSecretMiddleware(BaseHTTPMiddleware):

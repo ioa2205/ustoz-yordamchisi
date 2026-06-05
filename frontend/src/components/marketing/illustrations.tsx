@@ -36,36 +36,45 @@ export function HeroPreview() {
   return (
     <div className={frame} aria-hidden>
       <WindowChrome title="Lesson Copilot" />
-      <div className="grid grid-cols-[1.1fr_1.4fr]">
-        <div className="space-y-3 border-r border-border p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-accent-700 dark:text-accent-300">
-            <Sparkles className="size-4" /> New lesson
-          </div>
-          <Bar w="80%" />
-          <Bar w="55%" />
-          <div className="mt-4 space-y-2 rounded-lg bg-secondary/60 p-3">
-            <Bar w="65%" c="bg-accent-200" />
-            <Bar w="90%" />
-            <Bar w="75%" />
-          </div>
+      <div className="p-5">
+        <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-accent-700 dark:text-accent-300">
+          <Sparkles className="size-3.5" /> Lesson plan
         </div>
-        <div className="space-y-3 p-4">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-accent-50 px-2.5 py-1 text-xs font-medium text-accent-700">
-            <Wand2 className="size-3.5" /> Generating…
-          </div>
-          <Bar w="92%" />
-          <Bar w="84%" />
-          <Bar w="70%" />
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-lg border border-border p-2">
-              <FileText className="mb-2 size-4 text-muted-foreground" />
-              <Bar w="80%" />
+        <h3 className="mt-2 font-serif text-lg tracking-tight text-foreground">
+          Photosynthesis · Grade 7
+        </h3>
+        <p className="mt-1 text-xs text-muted-foreground">45 min · Biology · Inquiry-based</p>
+
+        <div className="mt-4 space-y-2 rounded-xl bg-secondary/50 p-3">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+            Objectives
+          </span>
+          {[
+            'Explain how plants convert light to energy',
+            'Label the parts of a chloroplast',
+            'Design a simple light experiment',
+          ].map((line) => (
+            <div key={line} className="flex items-start gap-2">
+              <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-success" />
+              <span className="text-xs leading-snug text-foreground">{line}</span>
             </div>
-            <div className="rounded-lg border border-border p-2">
-              <CheckCircle2 className="mb-2 size-4 text-success" />
-              <Bar w="60%" />
+          ))}
+        </div>
+
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {[
+            { label: 'Slides', icon: FileText },
+            { label: 'Quiz', icon: Wand2 },
+            { label: 'Handout', icon: FileText },
+          ].map(({ label, icon: Icon }) => (
+            <div
+              key={label}
+              className="flex flex-col items-start gap-2 rounded-lg border border-border p-2.5"
+            >
+              <Icon className="size-3.5 text-accent-600 dark:text-accent-300" />
+              <span className="text-[11px] font-medium text-foreground">{label}</span>
             </div>
-          </div>
+          ))}
         </div>
       </div>
     </div>

@@ -47,14 +47,23 @@ pnpm dev
 
 ## Common scripts
 
-| Command           | Purpose                                          |
-|-------------------|--------------------------------------------------|
-| `pnpm dev`        | Start every workspace's dev task via Turborepo   |
-| `pnpm build`      | Build all workspaces                             |
-| `pnpm lint`       | ESLint across the monorepo                       |
-| `pnpm typecheck`  | TypeScript `--noEmit` across the monorepo        |
-| `pnpm test`       | Vitest / Supertest / Playwright as they land     |
-| `pnpm format`     | Prettier write across the monorepo               |
+| Command             | Purpose                                        |
+| ------------------- | ---------------------------------------------- |
+| `pnpm dev`          | Start every workspace's dev task via Turborepo |
+| `pnpm build`        | Build all workspaces                           |
+| `pnpm lint`         | ESLint across the monorepo                     |
+| `pnpm typecheck`    | TypeScript `--noEmit` across the monorepo      |
+| `pnpm test`         | Vitest / Supertest / Playwright as they land   |
+| `pnpm format`       | Prettier write across the monorepo             |
+| `pnpm data:cutover` | Run the rehearsed legacy-to-v2 cutover         |
+| `pnpm dns:cutover`  | Show, verify, or switch Cloudflare launch DNS  |
+
+## Deployment
+
+Start with [`docs/runbook.md`](./docs/runbook.md). Use
+[`docs/deployment-env.md`](./docs/deployment-env.md) to create staging and production environment
+files and obtain provider credentials. The remaining files in [`docs/`](./docs/) are launch,
+rollback, security, observability, and incident-response checklists.
 
 ## Build plan
 

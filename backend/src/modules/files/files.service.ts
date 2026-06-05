@@ -14,6 +14,7 @@ import type { UploadKind, UploadUrlInput } from './files.schemas.js'
 
 const UPLOAD_TTL_SECONDS = 15 * 60
 const DOWNLOAD_TTL_SECONDS = 5 * 60
+const IMAGE_CONTENT_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp'])
 
 const ALLOWLIST: Record<UploadKind, { contentTypes: string[]; maxBytes: number }> = {
   'lesson-image': { contentTypes: ['image/png', 'image/jpeg', 'image/webp'], maxBytes: 8 * 1024 * 1024 },
@@ -100,13 +101,14 @@ export class FilesService {
         message: 'Uploaded content type does not match the signed upload',
       })
     }
-    if (body.byteLength > pending.sizeBytes) {
+    if (body.byteLength !== pending.sizeBytes) {
       throw new BusinessException({
-        status: 413,
-        code: ErrorCodes.PAYLOAD_TOO_LARGE,
-        message: 'Uploaded file exceeds the signed upload size',
+        status: 409,
+        code: ErrorCodes.CONFLICT,
+        message: 'Uploaded size does not match the signed upload request',
       })
     }
+    this.assertImageMagicBytes(pending.contentType, body)
     await this.local.putObject(pending.key, body, pending.contentType)
   }
 
@@ -117,21 +119,30 @@ export class FilesService {
     if (pending.userId !== user.userId) throw forbidden()
     const head = await this.head(key)
     if (head.contentLength !== pending.sizeBytes) {
-      throw new BusinessException({
+      await this.rejectUploadedObject(key, new BusinessException({
         status: 409,
         code: ErrorCodes.CONFLICT,
         message: 'Uploaded size does not match the signed upload request',
         details: { expected: pending.sizeBytes, actual: head.contentLength },
-      })
+      }))
     }
-    if (head.contentType && head.contentType.split(';')[0] !== pending.contentType) {
-      throw new BusinessException({
+    if (head.contentType?.split(';')[0] !== pending.contentType) {
+      await this.rejectUploadedObject(key, new BusinessException({
         status: 409,
         code: ErrorCodes.CONFLICT,
         message: 'Uploaded content type does not match the signed upload request',
-      })
+      }))
+    }
+    if (IMAGE_CONTENT_TYPES.has(pending.contentType)) {
+      const body = await this.readObject(key)
+      try {
+        this.assertImageMagicBytes(pending.contentType, body)
+      } catch (err) {
+        await this.rejectUploadedObject(key, err)
+      }
     }
     await this.virusScan.enqueue({ userId: user.userId, key, ...(sha256 ? { sha256 } : {}) })
+    await this.redis.del(`files:pending:${key}`)
     return { ok: true as const, scanQueued: true as const }
   }
 
@@ -200,6 +211,35 @@ export class FilesService {
     } catch {
       throw notFound('File not found')
     }
+  }
+
+  private async readObject(key: string): Promise<Buffer> {
+    try {
+      if (this.r2.configured) return this.r2.getObject(key)
+      return (await this.local.getObject(key)).body
+    } catch {
+      throw notFound('File not found')
+    }
+  }
+
+  private async rejectUploadedObject(key: string, err: unknown): Promise<never> {
+    try {
+      if (this.r2.configured) await this.r2.deleteObject(key)
+      else await this.local.deleteObject(key)
+    } finally {
+      await this.redis.del(`files:pending:${key}`)
+    }
+    throw err
+  }
+
+  private assertImageMagicBytes(contentType: string, body: Buffer): void {
+    if (!IMAGE_CONTENT_TYPES.has(contentType)) return
+    if (matchesImageSignature(contentType, body)) return
+    throw new BusinessException({
+      status: 415,
+      code: ErrorCodes.UNSUPPORTED_MEDIA_TYPE,
+      message: 'Uploaded image bytes do not match the declared content type',
+    })
   }
 
   private validateUpload(kind: UploadKind, contentType: string, sizeBytes: number): void {
@@ -280,4 +320,17 @@ function notFound(message: string): BusinessException {
 
 function forbidden(): BusinessException {
   return new BusinessException({ status: 403, code: ErrorCodes.FORBIDDEN, message: 'File access denied' })
+}
+
+function matchesImageSignature(contentType: string, body: Buffer): boolean {
+  if (contentType === 'image/png') {
+    return body.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  }
+  if (contentType === 'image/jpeg') {
+    return body.length >= 3 && body[0] === 0xff && body[1] === 0xd8 && body[2] === 0xff
+  }
+  if (contentType === 'image/webp') {
+    return body.subarray(0, 4).toString('ascii') === 'RIFF' && body.subarray(8, 12).toString('ascii') === 'WEBP'
+  }
+  return false
 }

@@ -1,25 +1,31 @@
 import Link from 'next/link'
-import { BookOpen, CalendarClock, ChartNoAxesColumnIncreasing, GraduationCap, Library, School, Sparkles } from 'lucide-react'
-import { getTranslations } from 'next-intl/server'
-import type {
-  CalendarEventItem,
-  CalendarEventsResponse,
-} from '@app/types'
+import type { ComponentType } from 'react'
 import {
-  AppButton,
+  ArrowUpRight,
+  CalendarClock,
+  ChartNoAxesColumnIncreasing,
+  GraduationCap,
+  Library,
+  School,
+  Sparkles,
+} from 'lucide-react'
+import { getLocale, getTranslations } from 'next-intl/server'
+import type { CalendarEventItem, CalendarEventsResponse } from '@app/types'
+import {
   Badge,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   EmptyState,
+  Eyebrow,
   PageContainer,
   PageHeader,
   cn,
 } from '@app/ui'
 import { auth } from '@/lib/auth'
 import { env } from '@/lib/env'
+import { Reveal } from '@/components/motion/Reveal'
 import { CommandPaletteFab } from '@/components/dashboard/CommandPaletteFab'
 
 interface LibrarySummary {
@@ -62,7 +68,11 @@ async function serverFetch<T>(path: string, accessToken: string | undefined): Pr
 }
 
 export default async function DashboardPage() {
-  const [t, session] = await Promise.all([getTranslations('dashboard'), auth()])
+  const [t, locale, session] = await Promise.all([
+    getTranslations('dashboard'),
+    getLocale(),
+    auth(),
+  ])
   const accessToken = session?.accessToken
   const fullName = session?.user?.fullName ?? session?.user?.name ?? null
 
@@ -82,186 +92,256 @@ export default async function DashboardPage() {
   const libraryItems = libraryRes?.items ?? []
   const classrooms = classroomsRes?.data ?? []
 
+  const dateLabel = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(now)
+
+  const quickActions: Array<{ href: string; label: string; icon: ComponentType<{ className?: string }> }> = [
+    { href: '/lessons/new', label: t('lessonCopilot'), icon: Sparkles },
+    { href: '/library', label: t('uploadResource'), icon: Library },
+    { href: '/gradebook', label: t('openGradebook'), icon: ChartNoAxesColumnIncreasing },
+    { href: '/live-class', label: t('openClassScribe'), icon: GraduationCap },
+  ]
+
   return (
     <PageContainer>
-      <PageHeader
-        title={fullName ? t('greeting', { name: fullName }) : t('greetingFallback')}
-        description={t('description')}
-      />
+      <Reveal y={10}>
+        <PageHeader
+          eyebrow={dateLabel}
+          title={fullName ? t('greeting', { name: fullName }) : t('greetingFallback')}
+          description={t('description')}
+        />
+      </Reveal>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>{t('morningBriefing')}</CardTitle>
-              <Badge variant="secondary">{t('comingSoon')}</Badge>
+      {/* Briefing + quick actions — the focal panel of the day. */}
+      <Reveal y={12} delay={0.06}>
+        <section className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-panel)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_120%_at_100%_0%,hsl(var(--accent)/0.10),transparent_60%)]"
+          />
+          <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.05fr_1fr]">
+            <div className="flex flex-col justify-center">
+              <Eyebrow>{t('atAGlance')}</Eyebrow>
+              <p className="mt-4 max-w-md text-pretty font-display text-2xl font-medium leading-snug tracking-[-0.01em] sm:text-[1.75rem]">
+                {t('briefingClasses', { count: todayEvents.length })}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                <Badge variant="secondary" className="font-normal">
+                  {t('libraryStat', { count: libraryItems.length })}
+                </Badge>
+                <Badge variant="secondary" className="font-normal">
+                  {t('classroomStat', { count: classrooms.length })}
+                </Badge>
+              </div>
             </div>
-            <CardDescription>{t('morningBriefingDescription')}</CardDescription>
-          </CardHeader>
-        </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('quickActions')}</CardTitle>
-            <CardDescription>{t('quickActionsDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-2">
-            <AppButton asChild variant="outline" className="justify-start">
-              <Link href="/lesson-copilot">
-                <Sparkles className="size-4" />
-                {t('lessonCopilot')}
-              </Link>
-            </AppButton>
-            <AppButton asChild variant="outline" className="justify-start">
-              <Link href="/library">
-                <Library className="size-4" />
-                {t('uploadResource')}
-              </Link>
-            </AppButton>
-            <AppButton asChild variant="outline" className="justify-start">
-              <Link href="/gradebook">
-                <ChartNoAxesColumnIncreasing className="size-4" />
-                {t('openGradebook')}
-              </Link>
-            </AppButton>
-            <AppButton asChild variant="outline" className="justify-start">
-              <Link href="/class-scribe">
-                <GraduationCap className="size-4" />
-                {t('openClassScribe')}
-              </Link>
-            </AppButton>
-          </CardContent>
-        </Card>
-      </div>
+            <div className="flex flex-col gap-3">
+              <Eyebrow>{t('quickActions')}</Eyebrow>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {quickActions.map((action) => (
+                  <QuickAction key={action.href} {...action} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      </Reveal>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CalendarClock className="size-4 text-muted-foreground" />
-              {t('todayClasses')}
-            </CardTitle>
-            <CardDescription>{t('todayClassesDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent>
+        <Reveal y={12} delay={0.12}>
+          <ListCard
+            icon={CalendarClock}
+            title={t('todayClasses')}
+            description={t('todayClassesDescription')}
+          >
             {todayEvents.length === 0 ? (
-              <EmptyState title={t('noClassesToday')} className="border-0 p-2" />
+              <EmptyState
+                icon={<CalendarClock className="size-5" />}
+                title={t('noClassesToday')}
+                className="border-0 bg-transparent px-2 py-6"
+              />
             ) : (
-              <ul className="space-y-2">
+              <ul className="space-y-1.5">
                 {todayEvents.map((event) => (
                   <li key={event.id}>
-                    <Link
-                      href={event.classroomId ? `/classrooms/${event.classroomId}` : '/calendar'}
-                      className={cn(
-                        'block rounded-md border p-3 text-sm transition-colors',
-                        'hover:bg-accent-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      )}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-medium">{event.title}</span>
-                        <Badge variant="outline">{event.type}</Badge>
+                    <RowLink href={event.classroomId ? `/classrooms/${event.classroomId}` : '/calendar'}>
+                      <div className="min-w-0">
+                        <div className="truncate font-medium">{event.title}</div>
+                        <div className="mt-0.5 font-mono text-[0.7rem] uppercase tracking-[0.1em] text-muted-foreground">
+                          {formatTimeRange(event)}
+                          {event.location ? ` · ${event.location}` : ''}
+                        </div>
                       </div>
-                      <div className="text-xs text-muted-foreground">
-                        {formatTimeRange(event)}
-                        {event.location ? ` · ${event.location}` : ''}
-                      </div>
-                    </Link>
+                      <Badge variant="outline" className="shrink-0">
+                        {event.type}
+                      </Badge>
+                    </RowLink>
                   </li>
                 ))}
               </ul>
             )}
-          </CardContent>
-        </Card>
+          </ListCard>
+        </Reveal>
 
-        <Card className="relative">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2">
-                <Library className="size-4 text-muted-foreground" />
-                {t('recentLibrary')}
-              </CardTitle>
-              <Link href="/library" className="text-xs text-muted-foreground hover:underline">
-                {t('viewAll')}
-              </Link>
-            </div>
-            <CardDescription>{t('recentLibraryDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent>
+        <Reveal y={12} delay={0.18}>
+          <ListCard
+            icon={Library}
+            title={t('recentLibrary')}
+            description={t('recentLibraryDescription')}
+            viewAllHref="/library"
+            viewAllLabel={t('viewAll')}
+            fab={<CommandPaletteFab seed="Create" />}
+          >
             {libraryItems.length === 0 ? (
-              <EmptyState title={t('noLibraryItems')} className="border-0 p-2" />
+              <EmptyState
+                icon={<Library className="size-5" />}
+                title={t('noLibraryItems')}
+                className="border-0 bg-transparent px-2 py-6"
+              />
             ) : (
-              <ul className="space-y-2">
+              <ul className="space-y-1.5">
                 {libraryItems.map((item) => (
                   <li key={item.id}>
-                    <Link
-                      href={`/library`}
-                      className={cn(
-                        'flex items-center justify-between rounded-md border p-3 text-sm transition-colors',
-                        'hover:bg-accent-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      )}
-                    >
+                    <RowLink href="/library">
                       <div className="min-w-0">
                         <div className="truncate font-medium">{item.title}</div>
-                        <div className="text-xs text-muted-foreground">
+                        <div className="mt-0.5 truncate text-xs text-muted-foreground">
                           {item.subject}
                           {item.gradeLevel ? ` · ${item.gradeLevel}` : ''}
                         </div>
                       </div>
-                      <Badge variant="outline">{prettyType(item.type)}</Badge>
-                    </Link>
+                      <Badge variant="outline" className="shrink-0">
+                        {prettyType(item.type)}
+                      </Badge>
+                    </RowLink>
                   </li>
                 ))}
               </ul>
             )}
-          </CardContent>
-          <CommandPaletteFab seed="Create" />
-        </Card>
+          </ListCard>
+        </Reveal>
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2">
-                <School className="size-4 text-muted-foreground" />
-                {t('classrooms')}
-              </CardTitle>
-              <Link href="/classrooms" className="text-xs text-muted-foreground hover:underline">
-                {t('viewAll')}
-              </Link>
-            </div>
-            <CardDescription>{t('classroomsDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent>
+        <Reveal y={12} delay={0.24}>
+          <ListCard
+            icon={School}
+            title={t('classrooms')}
+            description={t('classroomsDescription')}
+            viewAllHref="/classrooms"
+            viewAllLabel={t('viewAll')}
+          >
             {classrooms.length === 0 ? (
-              <EmptyState title={t('noClassrooms')} className="border-0 p-2" />
+              <EmptyState
+                icon={<School className="size-5" />}
+                title={t('noClassrooms')}
+                className="border-0 bg-transparent px-2 py-6"
+              />
             ) : (
-              <ul className="space-y-2">
+              <ul className="space-y-1.5">
                 {classrooms.map((classroom) => (
                   <li key={classroom.id}>
-                    <Link
-                      href={`/classrooms/${classroom.id}`}
-                      className={cn(
-                        'flex items-center justify-between rounded-md border p-3 text-sm transition-colors',
-                        'hover:bg-accent-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      )}
-                    >
+                    <RowLink href={`/classrooms/${classroom.id}`}>
                       <div className="min-w-0">
                         <div className="truncate font-medium">{classroom.name}</div>
-                        <div className="text-xs text-muted-foreground">{classroom.subject}</div>
+                        <div className="mt-0.5 truncate text-xs text-muted-foreground">
+                          {classroom.subject}
+                        </div>
                       </div>
                       {typeof classroom.studentCount === 'number' ? (
-                        <Badge variant="outline">
+                        <Badge variant="outline" className="shrink-0">
                           {t('studentCount', { count: classroom.studentCount })}
                         </Badge>
                       ) : null}
-                    </Link>
+                    </RowLink>
                   </li>
                 ))}
               </ul>
             )}
-          </CardContent>
-        </Card>
+          </ListCard>
+        </Reveal>
       </div>
     </PageContainer>
+  )
+}
+
+function QuickAction({
+  href,
+  label,
+  icon: Icon,
+}: {
+  href: string
+  label: string
+  icon: ComponentType<{ className?: string }>
+}) {
+  return (
+    <Link
+      href={href}
+      className="group flex items-center gap-3 rounded-xl border border-border bg-background/60 p-3 transition-colors hover:border-accent-300 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-100 text-accent-700 transition-colors dark:bg-accent-900/40 dark:text-accent-200">
+        <Icon className="size-4" />
+      </span>
+      <span className="min-w-0 flex-1 truncate text-sm font-medium">{label}</span>
+      <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
+    </Link>
+  )
+}
+
+function ListCard({
+  icon: Icon,
+  title,
+  description,
+  viewAllHref,
+  viewAllLabel,
+  fab,
+  children,
+}: {
+  icon: ComponentType<{ className?: string }>
+  title: string
+  description: string
+  viewAllHref?: string
+  viewAllLabel?: string
+  fab?: React.ReactNode
+  children: React.ReactNode
+}) {
+  return (
+    <Card className="relative flex h-full flex-col">
+      <CardHeader className="space-y-1.5 pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Icon className="size-4 text-accent" />
+            {title}
+          </CardTitle>
+          {viewAllHref && viewAllLabel ? (
+            <Link
+              href={viewAllHref}
+              className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {viewAllLabel}
+            </Link>
+          ) : null}
+        </div>
+        <p className="text-xs text-muted-foreground">{description}</p>
+      </CardHeader>
+      <CardContent className="flex-1">{children}</CardContent>
+      {fab}
+    </Card>
+  )
+}
+
+function RowLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        'flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors',
+        'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      )}
+    >
+      {children}
+    </Link>
   )
 }
 

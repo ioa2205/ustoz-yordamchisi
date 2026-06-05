@@ -77,6 +77,7 @@ export function QuizWizard() {
   return (
     <PageContainer>
       <PageHeader
+        eyebrow={t('title')}
         title={t('wizardTitle')}
         description={t('description')}
         actions={

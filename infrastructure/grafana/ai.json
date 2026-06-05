@@ -1,0 +1,52 @@
+{
+  "title": "Ustoz Yordamchisi - AI",
+  "uid": "ustoz-ai",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Estimated AI cost per hour",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${MIMIR_DS_UID}" },
+      "targets": [{ "expr": "sum by (feature) (rate(ai_estimated_cost_usd_total[5m])) * 3600", "legendFormat": "{{feature}}" }]
+    },
+    {
+      "id": 2,
+      "title": "Tokens per hour",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${MIMIR_DS_UID}" },
+      "targets": [{ "expr": "sum by (feature, kind) (rate(ai_tokens_consumed_total[5m])) * 3600", "legendFormat": "{{feature}} {{kind}}" }]
+    },
+    {
+      "id": 3,
+      "title": "AI latency p50 / p95 by model",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${MIMIR_DS_UID}" },
+      "targets": [
+        { "expr": "histogram_quantile(0.50, sum by (le, model) (rate(ai_request_duration_ms_bucket[5m])))", "legendFormat": "p50 {{model}}" },
+        { "expr": "histogram_quantile(0.95, sum by (le, model) (rate(ai_request_duration_ms_bucket[5m])))", "legendFormat": "p95 {{model}}" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "AI requests by model",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${MIMIR_DS_UID}" },
+      "targets": [{ "expr": "sum by (model) (rate(ai_request_duration_ms_count[5m]))", "legendFormat": "{{model}}" }]
+    },
+    {
+      "id": 5,
+      "title": "AI error breakdown",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${MIMIR_DS_UID}" },
+      "targets": [
+        { "expr": "sum by (feature, model) (rate(ai_request_duration_ms_count{status=\"error\"}[5m]))", "legendFormat": "{{feature}} {{model}}" },
+        { "expr": "sum by (model, reason) (rate(gemini_retry_total[5m]))", "legendFormat": "retry {{model}} {{reason}}" },
+        { "expr": "rate(gemini_content_filtered_total[5m])", "legendFormat": "content filtered" }
+      ]
+    }
+  ]
+}

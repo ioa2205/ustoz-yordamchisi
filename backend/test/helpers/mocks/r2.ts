@@ -14,7 +14,7 @@ interface StoredObject {
  */
 export class MockR2Client {
   readonly store = new Map<string, StoredObject>()
-  readonly signed: { kind: 'upload' | 'download'; key: string; expiresAt: Date }[] = []
+  readonly signed: { kind: 'upload' | 'download'; key: string; expiresAt: Date; contentLengthLimit?: number }[] = []
 
   get configured(): boolean {
     return true
@@ -27,7 +27,7 @@ export class MockR2Client {
     expiresIn: number
   }): Promise<SignedUrlResult> {
     const expiresAt = new Date(Date.now() + args.expiresIn * 1000)
-    this.signed.push({ kind: 'upload', key: args.key, expiresAt })
+    this.signed.push({ kind: 'upload', key: args.key, expiresAt, contentLengthLimit: args.contentLengthLimit })
     return {
       url: `https://mock-r2.local/upload/${encodeURIComponent(args.key)}?exp=${args.expiresIn}`,
       headers: { 'content-type': args.contentType },

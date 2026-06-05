@@ -306,7 +306,7 @@ model UserIntegration {
   user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   provider        IntegrationProvider
   externalId      String?
-  // AES-GCM ciphertext layout: [12B iv][16B authTag][N B ciphertext]; see prisma/encryption.ts
+  // AES-GCM ciphertext layout: [12B iv][16B authTag][N B ciphertext]; see src/prisma/encryption.ts
   encryptedTokens Bytes
   metadata        Json                @default("{}")
   isConnected     Boolean             @default(true)
@@ -1158,6 +1158,33 @@ model PhoneVerification {
 }
 
 // ─── Admin & RBAC ─────────────────────────────────────────────────────────
+
+/// Rows that could not be migrated safely from the legacy database. Operators
+/// review this table before cutover; migration scripts never silently discard
+/// malformed rows or foreign-key failures.
+model MigrationQuarantine {
+  id          String   @id @default(cuid())
+  sourceTable String
+  sourceId    String
+  reason      String
+  payload     Json
+  createdAt   DateTime @default(now())
+
+  @@index([sourceTable, sourceId])
+  @@index([createdAt])
+}
+
+/// Operational checkpoint state for the one-shot legacy migration runner.
+/// The snake_case mapping is intentional: this table is easy to inspect from
+/// psql during a cutover.
+model MigrationState {
+  sourceTable      String    @id @map("source_table")
+  lastSuccessfulId String?   @map("last_successful_id")
+  completedAt      DateTime? @map("completed_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  @@map("migration_state")
+}
 
 model Permission {
   key         String   @id

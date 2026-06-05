@@ -79,6 +79,7 @@ export function ResourceWizard() {
   return (
     <PageContainer>
       <PageHeader
+        eyebrow={t('title')}
         title={t('wizardTitle')}
         description={t('description')}
         actions={
@@ -113,7 +114,7 @@ export function ResourceWizard() {
             </Select>
           </div>
           <div className="space-y-1">
-            <Label htmlFor="subject">{t('subject') ?? tc('subjectFilter')}</Label>
+            <Label htmlFor="subject">{t('subjectLabel')}</Label>
             <Input
               id="subject"
               value={form.subject}
@@ -145,7 +146,7 @@ export function ResourceWizard() {
             </Select>
           </div>
           <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="title">Title</Label>
+            <Label htmlFor="title">{t('titleLabel')}</Label>
             <Input
               id="title"
               value={form.title}
@@ -154,7 +155,7 @@ export function ResourceWizard() {
             />
           </div>
           <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="topic">Topic</Label>
+            <Label htmlFor="topic">{t('topicLabel')}</Label>
             <Input
               id="topic"
               value={form.topic}
@@ -162,7 +163,7 @@ export function ResourceWizard() {
             />
           </div>
           <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="extra">Notes</Label>
+            <Label htmlFor="extra">{t('notesLabel')}</Label>
             <Textarea
               id="extra"
               rows={3}

@@ -37,7 +37,8 @@
     "languageLabel": "Language",
     "languageEnglish": "English",
     "languageRussian": "Russian",
-    "languageUzbek": "Uzbek"
+    "languageUzbek": "Uzbek",
+    "items": "items"
   },
   "lessons": {
     "title": "Lessons",
@@ -100,7 +101,11 @@
     "body": "Content",
     "answerKey": "Answer key",
     "answerKeyPlaceholder": "Notes for the teacher only…",
-    "generateButton": "Generate resource"
+    "generateButton": "Generate resource",
+    "subjectLabel": "Subject",
+    "topicLabel": "Topic",
+    "titleLabel": "Title",
+    "notesLabel": "Notes"
   },
   "presentations": {
     "title": "Presentations",

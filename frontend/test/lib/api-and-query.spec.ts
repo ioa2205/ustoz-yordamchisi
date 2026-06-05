@@ -225,9 +225,9 @@ describe('applyServerValidationErrors', () => {
       },
     })
     expect(applyServerValidationErrors(form.current, err)).toBe(true)
-    expect(form.current.formState.errors.email?.message).toBe('Email is required')
-    expect(form.current.formState.errors.email?.type).toBe('server')
-    expect(form.current.formState.errors.password?.message).toBe('Too short')
+    expect(form.current.getFieldState('email').error?.message).toBe('Email is required')
+    expect(form.current.getFieldState('email').error?.type).toBe('server')
+    expect(form.current.getFieldState('password').error?.message).toBe('Too short')
   })
 
   it('accepts a bare array of issues as details', () => {
@@ -239,7 +239,7 @@ describe('applyServerValidationErrors', () => {
       details: [{ path: ['email'], message: 'Bad email' }],
     })
     expect(applyServerValidationErrors(form.current, err)).toBe(true)
-    expect(form.current.formState.errors.email?.message).toBe('Bad email')
+    expect(form.current.getFieldState('email').error?.message).toBe('Bad email')
   })
 
   it('joins nested path tuples with dots and skips empty paths', () => {
@@ -256,7 +256,7 @@ describe('applyServerValidationErrors', () => {
       },
     })
     expect(applyServerValidationErrors(form.current, err)).toBe(true)
-    expect(form.current.formState.errors.email?.message).toBe('kept')
+    expect(form.current.getFieldState('email').error?.message).toBe('kept')
   })
 
   it('returns false when issues resolve to an empty list', () => {

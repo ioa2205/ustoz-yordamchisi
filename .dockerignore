@@ -1,0 +1,15 @@
+.git
+.github
+.turbo
+**/.next
+**/.turbo
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/coverage
+**/node_modules
+**/playwright-report
+**/test-results
+**/.env
+**/.env.*
+*.log

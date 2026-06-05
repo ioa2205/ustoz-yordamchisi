@@ -1,12 +1,20 @@
-import { describe, expect, it, beforeAll } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { randomBytes } from 'node:crypto'
 
-import { encryptTokens, decryptTokens } from '../prisma/encryption.js'
+import { encryptTokens, decryptTokens } from '../src/prisma/encryption.js'
 
 describe('encryption', () => {
+  let activeKey: string
+
   beforeAll(() => {
     process.env.NODE_ENV = 'test'
-    process.env.TOKEN_ENCRYPTION_KEY = randomBytes(32).toString('base64')
+    activeKey = randomBytes(32).toString('base64')
+    process.env.TOKEN_ENCRYPTION_KEY = activeKey
+  })
+
+  afterEach(() => {
+    process.env.TOKEN_ENCRYPTION_KEY = activeKey
+    delete process.env.TOKEN_ENCRYPTION_KEY_PREVIOUS
   })
 
   it('round-trips a token payload', () => {
@@ -50,5 +58,19 @@ describe('encryption', () => {
     } finally {
       process.env.TOKEN_ENCRYPTION_KEY = original
     }
+  })
+
+  it('decrypts with the previous key during rollover and encrypts with the active key', () => {
+    const previous = randomBytes(32).toString('base64')
+    process.env.TOKEN_ENCRYPTION_KEY = previous
+    const oldCipher = encryptTokens({ accessToken: 'old' })
+
+    process.env.TOKEN_ENCRYPTION_KEY = activeKey
+    process.env.TOKEN_ENCRYPTION_KEY_PREVIOUS = previous
+    expect(decryptTokens(oldCipher)).toEqual({ accessToken: 'old' })
+
+    const newCipher = encryptTokens({ accessToken: 'new' })
+    delete process.env.TOKEN_ENCRYPTION_KEY_PREVIOUS
+    expect(decryptTokens(newCipher)).toEqual({ accessToken: 'new' })
   })
 })

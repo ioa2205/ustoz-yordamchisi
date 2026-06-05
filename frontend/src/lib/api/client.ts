@@ -4,6 +4,7 @@ import type { ApiPaths } from '@app/types'
 import { env } from '../env'
 import { toApiError } from './error'
 import { getImpersonationToken } from './impersonation-token'
+import * as Sentry from '@sentry/nextjs'
 
 const REQUEST_ID_HEADER = 'x-request-id'
 
@@ -24,9 +25,7 @@ type TelemetryHook = (crumb: Breadcrumb) => void
  */
 const telemetry: TelemetryHook = (crumb) => {
   if (typeof window === 'undefined') return
-  const sentry = (window as unknown as { Sentry?: { addBreadcrumb: (b: unknown) => void } }).Sentry
-  if (!sentry?.addBreadcrumb) return
-  sentry.addBreadcrumb({
+  Sentry.addBreadcrumb({
     category: 'fetch',
     type: 'http',
     level: crumb.status >= 500 ? 'error' : crumb.status >= 400 ? 'warning' : 'info',

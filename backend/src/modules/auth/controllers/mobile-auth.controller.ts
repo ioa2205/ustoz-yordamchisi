@@ -6,7 +6,6 @@ import {
   Post,
   Req,
   UseGuards,
-  UsePipes,
 } from '@nestjs/common'
 import { ApiTags } from '@nestjs/swagger'
 import { Throttle } from '@nestjs/throttler'
@@ -47,9 +46,8 @@ export class MobileAuthController {
   @Throttle({ auth: { limit: 10, ttl: 60_000 } })
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ZodValidationPipe(mobileLoginSchema))
   async login(
-    @Body() body: MobileLoginInput,
+    @Body(new ZodValidationPipe(mobileLoginSchema)) body: MobileLoginInput,
     @Req() req: FastifyRequest,
   ): Promise<MobileTokenResponse> {
     const context = extractLoginContext(req)
@@ -66,21 +64,23 @@ export class MobileAuthController {
   }
 
   @Public()
-  @Throttle({ auth: { limit: 30, ttl: 60_000 } })
+  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ZodValidationPipe(mobileRefreshSchema))
-  async refresh(@Body() body: MobileRefreshInput): Promise<MobileTokenResponse> {
+  async refresh(
+    @Body(new ZodValidationPipe(mobileRefreshSchema)) body: MobileRefreshInput,
+  ): Promise<MobileTokenResponse> {
     const bundle = await this.auth.refresh(body.refreshToken)
     return this.shape(bundle)
   }
 
   @Public()
-  @Throttle({ auth: { limit: 30, ttl: 60_000 } })
+  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @UsePipes(new ZodValidationPipe(mobileLogoutSchema))
-  async logout(@Body() body: MobileLogoutInput): Promise<void> {
+  async logout(
+    @Body(new ZodValidationPipe(mobileLogoutSchema)) body: MobileLogoutInput,
+  ): Promise<void> {
     // The refresh token alone identifies the session to revoke. We don't
     // require an access token here because mobile clients may have already
     // discarded it.

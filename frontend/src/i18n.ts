@@ -25,6 +25,7 @@ const namespaces = [
   'auth',
   'nav',
   'dashboard',
+  'onboarding',
   'settings',
   'lesson',
   'library',

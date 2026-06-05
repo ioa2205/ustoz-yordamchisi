@@ -29,7 +29,6 @@ export default defineConfig({
       reportsDirectory: './coverage',
       // Count every source file, not just imported ones — an untested module
       // (e.g. calendar) should read as 0 %, not be silently omitted.
-      all: true,
       include: ['src/**/*.ts'],
       exclude: [
         'src/**/*.module.ts',
@@ -53,13 +52,13 @@ export default defineConfig({
     },
     // `WORKER_MODE=both` boots BullMQ processors in-process so queue specs can
     // observe job lifecycle. AppModule reads this at module-decoration time;
-    // since the suite shares one fork (`singleFork: true`) the value must be
+    // since the suite shares one worker the value must be
     // set here rather than per-spec.
     env: { NODE_ENV: 'test', WORKER_MODE: 'both' },
     // Test suites share one Postgres + one Redis; running them in parallel
     // races on auth tables and throttler keys. Force serial execution.
     pool: 'forks',
-    poolOptions: { forks: { singleFork: true } },
+    maxWorkers: 1,
     fileParallelism: false,
   },
 })

@@ -50,6 +50,22 @@ export const phoneVerifySchema = z.object({
 })
 export type PhoneVerifyInput = z.infer<typeof phoneVerifySchema>
 
+// ─── Passwordless phone (OTP) sign-up / sign-in ────────────────────────────
+// `start` sends a one-time code over SMS; `complete` exchanges the code for a
+// session. A `fullName` is required only when the phone has no account yet
+// (first-time registration); for an existing user it is ignored.
+export const phoneStartSchema = z.object({
+  phoneE164: z.string().regex(E164, { message: 'Phone must be in E.164 format' }),
+})
+export type PhoneStartInput = z.infer<typeof phoneStartSchema>
+
+export const phoneCompleteSchema = z.object({
+  phoneE164: z.string().regex(E164, { message: 'Phone must be in E.164 format' }),
+  code: z.string().regex(/^\d{6}$/, { message: 'Code must be 6 digits' }),
+  fullName: z.string().trim().min(1).max(120).optional(),
+})
+export type PhoneCompleteInput = z.infer<typeof phoneCompleteSchema>
+
 export const mobileLoginSchema = z.union([
   z.object({
     email: z.string().trim().toLowerCase().email().max(255),
@@ -60,6 +76,14 @@ export const mobileLoginSchema = z.union([
   }),
 ])
 export type MobileLoginInput = z.infer<typeof mobileLoginSchema>
+
+// Web Google sign-in: Auth.js (NextAuth) runs the Google OAuth flow on the
+// Next.js side, then posts the resulting Google ID token here to exchange it
+// for a backend session. Mobile uses `mobileLoginSchema`'s googleIdToken arm.
+export const googleTokenSchema = z.object({
+  idToken: z.string().min(1),
+})
+export type GoogleTokenInput = z.infer<typeof googleTokenSchema>
 
 export const mobileRefreshSchema = z.object({
   refreshToken: z.string().min(1),

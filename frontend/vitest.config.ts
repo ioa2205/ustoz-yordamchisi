@@ -22,11 +22,12 @@ export default defineConfig({
     // the jsdom suite comparable head-room so coverage runs stay deterministic.
     testTimeout: 15_000,
     hookTimeout: 15_000,
+    // Keep jsdom transforms from starving render-heavy specs on larger hosts.
+    maxWorkers: 4,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json-summary', 'json', 'html'],
       reportsDirectory: './coverage',
-      all: true,
       // Scope the gate to the unit-testable LOGIC surface: lib utilities, the
       // zustand stores, and the per-feature data hooks. Deliberately excluded:
       //  - `app/**` (Next.js App Router server/route files) and large feature

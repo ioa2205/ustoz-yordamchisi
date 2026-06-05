@@ -9,7 +9,6 @@ import {
   Req,
   Res,
   UseGuards,
-  UsePipes,
 } from '@nestjs/common'
 import { ApiTags } from '@nestjs/swagger'
 import { Throttle } from '@nestjs/throttler'
@@ -19,14 +18,20 @@ import {
   passwordChangeSchema,
   passwordResetRequestSchema,
   passwordResetSchema,
+  googleTokenSchema,
+  phoneCompleteSchema,
   phoneSendCodeSchema,
+  phoneStartSchema,
   phoneVerifySchema,
   registerSchema,
+  type GoogleTokenInput,
   type LoginInput,
   type PasswordChangeInput,
   type PasswordResetInput,
   type PasswordResetRequestInput,
+  type PhoneCompleteInput,
   type PhoneSendCodeInput,
+  type PhoneStartInput,
   type PhoneVerifyInput,
   type RegisterInput,
 } from '@app/zod-schemas/auth'
@@ -76,9 +81,8 @@ export class AuthController {
   @Throttle({ auth: { limit: 10, ttl: 60_000 } })
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
-  @UsePipes(new ZodValidationPipe(registerSchema))
   async register(
-    @Body() body: RegisterInput,
+    @Body(new ZodValidationPipe(registerSchema)) body: RegisterInput,
     @Req() req: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<LoginResponse> {
@@ -100,9 +104,8 @@ export class AuthController {
   @Throttle({ auth: { limit: 10, ttl: 60_000 } })
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ZodValidationPipe(loginSchema))
   async login(
-    @Body() body: LoginInput,
+    @Body(new ZodValidationPipe(loginSchema)) body: LoginInput,
     @Req() req: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<LoginResponse> {
@@ -122,7 +125,7 @@ export class AuthController {
   // ─── Refresh ─────────────────────────────────────────────────────────
   // Public + cookie + CSRF (enforced by middleware mounted in AuthModule).
   @Public()
-  @Throttle({ auth: { limit: 30, ttl: 60_000 } })
+  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   async refresh(
@@ -188,11 +191,12 @@ export class AuthController {
   // ─── Password reset (stubs; Phase 11 finishes email send) ────────────
 
   @Public()
-  @Throttle({ auth: { limit: 5, ttl: 60_000 } })
+  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
   @Post('password/forgot')
   @HttpCode(HttpStatus.ACCEPTED)
-  @UsePipes(new ZodValidationPipe(passwordResetRequestSchema))
-  async passwordForgot(@Body() body: PasswordResetRequestInput): Promise<{ status: 'queued' }> {
+  async passwordForgot(
+    @Body(new ZodValidationPipe(passwordResetRequestSchema)) body: PasswordResetRequestInput,
+  ): Promise<{ status: 'queued' }> {
     const user = await this.prisma.user.findFirst({
       where: { email: body.email.toLowerCase(), deletedAt: null },
       include: { profile: true },
@@ -213,10 +217,12 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
   @Post('password/reset')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ZodValidationPipe(passwordResetSchema))
-  async passwordReset(@Body() _body: PasswordResetInput): Promise<{ status: 'ok' }> {
+  async passwordReset(
+    @Body(new ZodValidationPipe(passwordResetSchema)) _body: PasswordResetInput,
+  ): Promise<{ status: 'ok' }> {
     // Phase 11 implements the token verification path.
     throw new BusinessException({
       status: 503,
@@ -227,34 +233,75 @@ export class AuthController {
 
   @DenyDuringImpersonation()
   @UseGuards(DenyDuringImpersonationGuard)
+  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
   @Post('password/change')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @UsePipes(new ZodValidationPipe(passwordChangeSchema))
   async passwordChange(
     @CurrentUser() user: AuthUser,
-    @Body() body: PasswordChangeInput,
+    @Body(new ZodValidationPipe(passwordChangeSchema)) body: PasswordChangeInput,
   ): Promise<void> {
     await this.auth.changePassword(user.userId, body.currentPassword, body.newPassword)
   }
 
   // ─── Phone verification ──────────────────────────────────────────────
 
+  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
   @Post('phone/send-code')
   @HttpCode(HttpStatus.ACCEPTED)
-  @UsePipes(new ZodValidationPipe(phoneSendCodeSchema))
-  async phoneSendCode(@Body() body: PhoneSendCodeInput): Promise<{ status: 'sent' }> {
+  async phoneSendCode(
+    @Body(new ZodValidationPipe(phoneSendCodeSchema)) body: PhoneSendCodeInput,
+  ): Promise<{ status: 'sent' }> {
     await this.phone.sendCode(body.phoneE164)
     return { status: 'sent' }
   }
 
+  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
   @Post('phone/verify')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @UsePipes(new ZodValidationPipe(phoneVerifySchema))
   async phoneVerify(
     @CurrentUser() user: AuthUser,
-    @Body() body: PhoneVerifyInput,
+    @Body(new ZodValidationPipe(phoneVerifySchema)) body: PhoneVerifyInput,
   ): Promise<void> {
     await this.phone.verifyAndLink(user.userId, body.phoneE164, body.code)
+  }
+
+  // ─── Passwordless phone (OTP) sign-up / sign-in ──────────────────────
+  // Public counterparts to the authenticated linking endpoints above: `start`
+  // sends a code to any phone; `complete` exchanges the code for a session,
+  // registering a new account when a name is supplied.
+
+  @Public()
+  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
+  @Post('phone/start')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async phoneStart(
+    @Body(new ZodValidationPipe(phoneStartSchema)) body: PhoneStartInput,
+  ): Promise<{ status: 'sent' }> {
+    await this.phone.sendCode(body.phoneE164)
+    return { status: 'sent' }
+  }
+
+  @Public()
+  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
+  @Post('phone/complete')
+  @HttpCode(HttpStatus.OK)
+  async phoneComplete(
+    @Body(new ZodValidationPipe(phoneCompleteSchema)) body: PhoneCompleteInput,
+    @Req() req: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<LoginResponse> {
+    const bundle = await this.auth.phoneAuth({
+      phoneE164: body.phoneE164,
+      code: body.code,
+      ...(body.fullName ? { fullName: body.fullName } : {}),
+      context: extractLoginContext(req),
+    })
+    setAuthCookies(reply, this.env, bundle.tokens, this.refreshTtlSeconds)
+    return {
+      user: this.auth.serializeUser(bundle.user),
+      accessToken: bundle.tokens.accessToken,
+      expiresIn: bundle.tokens.expiresIn,
+    }
   }
 
   // ─── Google OAuth (web flow) ─────────────────────────────────────────
@@ -263,6 +310,29 @@ export class AuthController {
   @Get('google/url')
   async googleUrl(): Promise<{ authUrl: string; state: string }> {
     return this.google.getAuthUrl()
+  }
+
+  // Web Google sign-in exchange. Auth.js owns the Google OAuth flow on the
+  // Next.js side and posts the Google ID token here for a backend session.
+  @Public()
+  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
+  @Post('google/token')
+  @HttpCode(HttpStatus.OK)
+  async googleToken(
+    @Body(new ZodValidationPipe(googleTokenSchema)) body: GoogleTokenInput,
+    @Req() req: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<LoginResponse> {
+    const result = await this.google.loginWithIdToken(
+      body.idToken,
+      extractLoginContext(req),
+    )
+    setAuthCookies(reply, this.env, result.bundle.tokens, this.refreshTtlSeconds)
+    return {
+      user: this.auth.serializeUser(result.bundle.user),
+      accessToken: result.bundle.tokens.accessToken,
+      expiresIn: result.bundle.tokens.expiresIn,
+    }
   }
 
   @Public()
@@ -276,11 +346,11 @@ export class AuthController {
   ): Promise<void> {
     const target = `${this.env.get('FRONTEND_PUBLIC_URL')}/auth/callback`
     if (error) {
-      void reply.redirect(302, `${target}?status=error&code=${encodeURIComponent(error)}`)
+      void reply.redirect(`${target}?status=error&code=${encodeURIComponent(error)}`, 302)
       return
     }
     if (!code || !state) {
-      void reply.redirect(302, `${target}?status=error&code=MISSING_PARAMS`)
+      void reply.redirect(`${target}?status=error&code=MISSING_PARAMS`, 302)
       return
     }
     try {
@@ -291,10 +361,10 @@ export class AuthController {
       })
       setAuthCookies(reply, this.env, result.bundle.tokens, this.refreshTtlSeconds)
       const status = result.isNewUser ? 'ok&new=1' : 'ok'
-      void reply.redirect(302, `${target}?status=${status}`)
+      void reply.redirect(`${target}?status=${status}`, 302)
     } catch (err) {
       const code = err instanceof BusinessException ? err.code : 'UNKNOWN'
-      void reply.redirect(302, `${target}?status=error&code=${encodeURIComponent(code)}`)
+      void reply.redirect(`${target}?status=error&code=${encodeURIComponent(code)}`, 302)
     }
   }
 

@@ -225,7 +225,7 @@ Source of truth: `packages/db/prisma/schema.prisma`. Sketch below — phase 1 wr
 
 model User {
   id              String   @id @default(cuid())
-  email           String   @unique
+  email           String   @unique  // non-null; phone-only users get a reserved synthetic address `<digits>@phone.ustozyordamchisi.uz` (avoids a nullable-email migration rippling through ~21 email-handling files)
   emailVerifiedAt DateTime?
   passwordHash    String?  // null for OAuth-only users
   googleId        String?  @unique
@@ -679,7 +679,7 @@ model ContactMessage {
 model PhoneVerification {
   id          String   @id @default(cuid())
   phoneE164   String
-  codeHash    String   // bcrypt of 6-digit code
+  codeHash    String   // SHA-256 of 6-digit code (sufficient for short-TTL numeric OTP)
   expiresAt   DateTime
   attempts    Int      @default(0)
   verifiedAt  DateTime?
@@ -1147,7 +1147,8 @@ data: {"requestId": "..."}
 ## 8. Auth Architecture
 
 ### Frontend: Auth.js v5
-- Handles Google OAuth flow end-to-end on Next.js; exchanges Google ID-token for our backend's `/auth/google/exchange` endpoint, which mints our access + refresh.
+- Handles Google OAuth flow end-to-end on Next.js; exchanges Google ID-token for our backend's `/auth/google/exchange` endpoint, which mints our access + refresh. Google sign-up/sign-in is offered on both `/login` and `/register`.
+- Two Credentials providers establish a session identically: `credentials` (email + password) and `phone` (phone + OTP, whose `authorize` calls `/auth/phone/complete`). Phone and email auth share one session/JWT shape downstream.
 - Stores our access token in memory only (React context); refresh lives in an HttpOnly cookie set by the API.
 - Server Components read auth via `auth()` from `next-auth` (re-exporting our session shape).
 
@@ -1156,6 +1157,7 @@ data: {"requestId": "..."}
 - **JWT strategy**: validates `Bearer` access tokens. Access token is HS256 (we move to RS256 only when we have an external SDK consumer).
 - **Refresh strategy**: validates the refresh-token cookie, hashed against `RefreshToken.tokenHash`. Implements **refresh-token rotation** with reuse detection: each refresh issues a new token and revokes the old one; using a revoked token marks the entire `family` revoked (force-logout on theft).
 - **Google strategy** (server-side companion to Auth.js): receives an ID-token from the FE, verifies signature against Google JWKS, links or creates the user.
+- **Phone OTP (passwordless)**: a two-step flow that does *not* use a Passport strategy. `POST /auth/phone/start { phoneE164 }` issues a 6-digit code (SHA-256-hashed in `PhoneVerification`, 5-min TTL, 5-attempt cap, 1/min throttle) and sends it via the **Eskiz SMS pipeline** (`SmsService` → `auth-code` template → BullMQ; dev-logs the code when `ESKIZ_*` env is unset). `POST /auth/phone/complete { phoneE164, code, fullName? }` consumes-and-burns the code, then logs in an existing phone user or — when `fullName` is supplied — registers a new one, minting the same access + refresh tokens as email login. Both endpoints are `@Public`.
 
 ### Token model
 - Access token (15 min), signed payload:

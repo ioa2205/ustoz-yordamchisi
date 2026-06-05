@@ -1,0 +1,56 @@
+app = "ta-backend"
+primary_region = "fra"
+kill_signal = "SIGTERM"
+kill_timeout = "30s"
+
+[build]
+  dockerfile = "backend/Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  BACKEND_PORT = "3001"
+
+[processes]
+  api = "node dist/main.js"
+  worker = "node dist/main.worker.js"
+
+[deploy]
+  release_command = "node dist/release.js"
+  release_command_timeout = "10m"
+  strategy = "bluegreen"
+
+[[services]]
+  internal_port = 3001
+  protocol = "tcp"
+  processes = ["api"]
+
+  [[services.ports]]
+    handlers = ["http"]
+    port = 80
+    force_https = true
+
+  [[services.ports]]
+    handlers = ["tls", "http"]
+    port = 443
+
+  [services.concurrency]
+    type = "requests"
+    hard_limit = 200
+    soft_limit = 150
+
+  [[services.http_checks]]
+    interval = "15s"
+    timeout = "2s"
+    grace_period = "15s"
+    method = "GET"
+    path = "/api/v1/health/ready"
+
+[[vm]]
+  processes = ["api"]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+
+[[vm]]
+  processes = ["worker"]
+  size = "shared-cpu-1x"
+  memory = "512mb"

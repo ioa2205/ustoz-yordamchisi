@@ -1,0 +1,37 @@
+name: Scheduled staging smoke
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    env:
+      SMOKE_API_URL: ${{ vars.SMOKE_API_URL || 'https://ta-backend-staging.fly.dev/api/v1' }}
+      E2E_BASE_URL: ${{ vars.SMOKE_FRONTEND_URL || 'https://staging.ustoz-yordamchisi.uz' }}
+      SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+      SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Probe API
+        run: node scripts/smoke-api.mjs
+      - name: Install Chromium
+        run: pnpm --filter e2e install:browsers
+      - name: Open dashboard through login flow
+        run: pnpm --filter e2e test -- scheduled-smoke.spec.ts

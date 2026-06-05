@@ -38,8 +38,19 @@ class ThrottlerStorageModule {}
         return {
           throttlers: [
             { name: 'default', limit: isTest ? TEST_LIMIT : 60, ttl: ONE_MINUTE_MS },
-            { name: 'auth', limit: isTest ? TEST_LIMIT : 10, ttl: ONE_MINUTE_MS },
-            { name: 'ai', limit: isTest ? TEST_LIMIT : 30, ttl: ONE_MINUTE_MS },
+            {
+              name: 'auth',
+              limit: isTest ? TEST_LIMIT : 10,
+              ttl: ONE_MINUTE_MS,
+              skipIf: (context) => !isAuthRequest(context.switchToHttp().getRequest()),
+            },
+            {
+              name: 'ai',
+              limit: isTest ? TEST_LIMIT : 30,
+              ttl: ONE_MINUTE_MS,
+              skipIf: (context) => !isAiRequest(context.switchToHttp().getRequest()),
+              getTracker: async (req) => req.user?.userId ?? req.user?.id ?? req.ip,
+            },
           ],
           storage,
         }
@@ -49,3 +60,21 @@ class ThrottlerStorageModule {}
   exports: [ThrottlerModule],
 })
 export class AppThrottlerModule {}
+
+function requestPath(req: { routeOptions?: { url?: string }; url?: string }): string {
+  return (req.routeOptions?.url ?? req.url ?? '').split('?')[0] ?? ''
+}
+
+function isAuthRequest(req: { routeOptions?: { url?: string }; url?: string }): boolean {
+  return /^\/(?:api\/v1\/)?auth\//.test(requestPath(req))
+}
+
+function isAiRequest(req: { routeOptions?: { url?: string }; url?: string }): boolean {
+  const path = requestPath(req)
+  return (
+    /^\/(?:api\/v1\/)?ai\//.test(path) ||
+    /^\/(?:api\/v1\/)?lessons\/generate$/.test(path) ||
+    path.endsWith('/refine') ||
+    path.endsWith('/scan')
+  )
+}

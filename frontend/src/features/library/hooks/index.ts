@@ -4,6 +4,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import type { Paginated } from '@app/types'
 import { api, call } from '@/lib/api/client'
 import { qk } from '@/lib/query/keys'
+import { nextCursorParam } from '@/features/_shared/pagination'
 
 export type LibraryItemType = 'LESSON_PLAN' | 'RESOURCE' | 'PRESENTATION' | 'QUIZ'
 
@@ -40,7 +41,7 @@ export function useLibrary(params: UseLibraryParams = {}) {
       if (pageParam) query.cursor = pageParam
       return call(api.GET('/library', { params: { query } }))
     },
-    getNextPageParam: (last) => last.pageInfo.nextCursor,
+    getNextPageParam: (last) => nextCursorParam(last),
   })
 }
 

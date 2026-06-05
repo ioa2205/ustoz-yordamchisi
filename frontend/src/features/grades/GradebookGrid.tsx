@@ -40,7 +40,7 @@ import { useRiskScores } from '@/features/interventions/hooks'
 import { AssignmentDialog } from '@/features/assignments/AssignmentDialog'
 import { RiskScoreBadge } from '@/features/_shared/RiskScoreBadge'
 import { getFromCacheList } from '@/features/_shared/format'
-import { parsePasteGrid, parseScore } from './gradebook-paste'
+import { parsePasteGrid, parsePastedCell, parseScore } from './gradebook-paste'
 import {
   buildGradeMap,
   classifyEdit,
@@ -285,15 +285,17 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
     if (!text) return
     e.preventDefault()
     const matrix = parsePasteGrid(text)
-    const rows: Array<{ assignmentId: string; studentId: string; score: number | null }> = []
+    const rows: Array<{ assignmentId: string; studentId: string; score: number }> = []
     matrix.forEach((line, dr) => {
       line.forEach((cell, dc) => {
         const a = visibleAssignments[active.c + dc]
         const s = orderedStudents[active.r + dr]
         if (!a || !s) return
-        const score = parseScore(cell)
-        if (score === null && cell.trim() === '') return
-        rows.push({ assignmentId: a.id, studentId: s.id, score })
+        // Skip blank AND non-numeric cells — paste never writes a score from
+        // garbage (header rows, "absent"/"N/A"), which would overwrite a grade.
+        const parsed = parsePastedCell(cell)
+        if (!parsed.write) return
+        rows.push({ assignmentId: a.id, studentId: s.id, score: parsed.score })
       })
     })
     if (rows.length) bulk.mutate(rows)

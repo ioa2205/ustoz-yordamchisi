@@ -1,0 +1,104 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: critical-slos
+    folder: Ustoz Yordamchisi
+    interval: 1m
+    rules:
+      - uid: ustoz-5xx-rate
+        title: Backend 5xx rate above 1%
+        condition: C
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "5xx rate exceeded 1% for 5 minutes" }
+        data:
+          - refId: A
+            datasourceUid: ${MIMIR_DS_UID}
+            model: { expr: "sum(rate(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_server_request_duration_seconds_count[5m])), 0.001)", instant: true, refId: A }
+          - refId: B
+            datasourceUid: __expr__
+            model: { expression: A, reducer: last, type: reduce, refId: B }
+          - refId: C
+            datasourceUid: __expr__
+            model: { expression: B, type: threshold, refId: C, conditions: [{ evaluator: { params: [0.01], type: gt }, operator: { type: and }, query: { params: [C] }, reducer: { params: [], type: last }, type: query }] }
+      - uid: ustoz-ai-p95
+        title: AI request p95 above 30 seconds
+        condition: C
+        for: 10m
+        labels: { severity: warn }
+        annotations: { summary: "AI p95 latency exceeded 30 seconds for 10 minutes" }
+        data:
+          - refId: A
+            datasourceUid: ${MIMIR_DS_UID}
+            model: { expr: "histogram_quantile(0.95, sum by (le) (rate(ai_request_duration_ms_bucket[5m])))", instant: true, refId: A }
+          - refId: B
+            datasourceUid: __expr__
+            model: { expression: A, reducer: last, type: reduce, refId: B }
+          - refId: C
+            datasourceUid: __expr__
+            model: { expression: B, type: threshold, refId: C, conditions: [{ evaluator: { params: [30000], type: gt }, operator: { type: and }, query: { params: [C] }, reducer: { params: [], type: last }, type: query }] }
+      - uid: ustoz-bullmq-dlq
+        title: BullMQ dead letter detected
+        condition: C
+        for: 0m
+        labels: { severity: warn }
+        annotations: { summary: "At least one BullMQ job failed in the last 5 minutes" }
+        data:
+          - refId: A
+            datasourceUid: ${MIMIR_DS_UID}
+            model: { expr: "sum(increase(bullmq_dead_letter_total[5m]))", instant: true, refId: A }
+          - refId: B
+            datasourceUid: __expr__
+            model: { expression: A, reducer: last, type: reduce, refId: B }
+          - refId: C
+            datasourceUid: __expr__
+            model: { expression: B, type: threshold, refId: C, conditions: [{ evaluator: { params: [0], type: gt }, operator: { type: and }, query: { params: [C] }, reducer: { params: [], type: last }, type: query }] }
+      - uid: ustoz-ai-cost
+        title: AI estimated cost above $50 per hour
+        condition: C
+        for: 5m
+        labels: { severity: warn }
+        annotations: { summary: "AI cost rate exceeded $50/hour" }
+        data:
+          - refId: A
+            datasourceUid: ${MIMIR_DS_UID}
+            model: { expr: "sum(rate(ai_estimated_cost_usd_total[5m])) * 3600", instant: true, refId: A }
+          - refId: B
+            datasourceUid: __expr__
+            model: { expression: A, reducer: last, type: reduce, refId: B }
+          - refId: C
+            datasourceUid: __expr__
+            model: { expression: B, type: threshold, refId: C, conditions: [{ evaluator: { params: [50], type: gt }, operator: { type: and }, query: { params: [C] }, reducer: { params: [], type: last }, type: query }] }
+      - uid: ustoz-db-pool
+        title: Database pool use above 80%
+        condition: C
+        for: 5m
+        labels: { severity: warn }
+        annotations: { summary: "Database pool use exceeded 80% for 5 minutes" }
+        data:
+          - refId: A
+            datasourceUid: ${MIMIR_DS_UID}
+            model: { expr: "max(db_pool_in_use) / clamp_min(max(db_pool_limit), 1)", instant: true, refId: A }
+          - refId: B
+            datasourceUid: __expr__
+            model: { expression: A, reducer: last, type: reduce, refId: B }
+          - refId: C
+            datasourceUid: __expr__
+            model: { expression: B, type: threshold, refId: C, conditions: [{ evaluator: { params: [0.8], type: gt }, operator: { type: and }, query: { params: [C] }, reducer: { params: [], type: last }, type: query }] }
+      - uid: ustoz-scribe-drop-rate
+        title: ClassScribe audio chunk drop rate above 1%
+        condition: C
+        for: 5m
+        labels: { severity: warn }
+        annotations: { summary: "ClassScribe audio chunk drop rate exceeded 1% for 5 minutes" }
+        data:
+          - refId: A
+            datasourceUid: ${MIMIR_DS_UID}
+            model: { expr: "sum(rate(scribe_audio_chunk_drop_total[5m])) / clamp_min(sum(rate(scribe_audio_chunk_total[5m])), 0.001)", instant: true, refId: A }
+          - refId: B
+            datasourceUid: __expr__
+            model: { expression: A, reducer: last, type: reduce, refId: B }
+          - refId: C
+            datasourceUid: __expr__
+            model: { expression: B, type: threshold, refId: C, conditions: [{ evaluator: { params: [0.01], type: gt }, operator: { type: and }, query: { params: [C] }, reducer: { params: [], type: last }, type: query }] }

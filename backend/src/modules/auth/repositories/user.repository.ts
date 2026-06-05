@@ -31,6 +31,35 @@ export class UserRepository {
     })
   }
 
+  findByPhone(phoneE164: string): Promise<UserWithProfile | null> {
+    return this.prisma.user.findFirst({
+      where: { phoneE164, deletedAt: null },
+      include: { profile: true },
+    })
+  }
+
+  /**
+   * Create a passwordless, phone-verified account. `email` is a required unique
+   * column, so phone-only users get a stable reserved synthetic address derived
+   * from their digits; they can set a real email later from their profile.
+   */
+  async createPhoneUser(input: { phoneE164: string; fullName: string }): Promise<UserWithProfile> {
+    const digits = input.phoneE164.replace(/\D/g, '')
+    return this.prisma.user.create({
+      data: {
+        email: `${digits}@phone.ustozyordamchisi.uz`,
+        passwordHash: null,
+        authProvider: AuthProvider.PHONE,
+        phoneE164: input.phoneE164,
+        phoneVerifiedAt: new Date(),
+        status: UserStatus.ACTIVE,
+        profile: { create: { fullName: input.fullName } },
+        preferences: { create: {} },
+      },
+      include: { profile: true },
+    })
+  }
+
   async createWithProfile(input: {
     email: string
     passwordHash: string | null

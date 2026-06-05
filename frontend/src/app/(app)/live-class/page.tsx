@@ -12,6 +12,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  LoadingState,
   Tabs,
   TabsContent,
   TabsList,
@@ -37,7 +38,7 @@ export const dynamic = 'force-dynamic'
 
 export default function LiveClassPage() {
   return (
-    <Suspense fallback={<div className="p-page-x py-page-y text-muted-foreground">Loading…</div>}>
+    <Suspense fallback={<div className="px-page-x py-page-y"><LoadingState /></div>}>
       <LiveClass />
     </Suspense>
   )

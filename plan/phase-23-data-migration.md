@@ -20,12 +20,12 @@ Legacy Postgres schema (from old `backend/`) has ~35 SQLAlchemy tables with snak
 ## Deliverables (checklist)
 
 ### Tooling
-- [ ] [`scripts/data-migration/`](../scripts/data-migration/) — TypeScript scripts; run via `tsx`.
+- [x] [`scripts/data-migration/`](../scripts/data-migration/) — TypeScript scripts; run via `tsx`.
   - `src/index.ts` — CLI entry: `migrate users`, `migrate classrooms`, `migrate all`, with `--dry-run`, `--resume`, `--batch-size`, `--from-id` flags.
   - `src/legacy-client.ts` — connection to the legacy DB (`pg` library).
   - `src/transforms/` — one file per table mapping legacy → new.
   - `src/checkpoint.ts` — checkpoints to `migration_state` table (in target DB) per source-table, last successful id.
-- [ ] Per-table transforms in dependency order:
+- [x] Per-table transforms in dependency order:
   1. `User` + `UserProfile` → `User`, `Profile`, `UserPreferences`. `passwordHash` (legacy `hashed_password`) carried verbatim — flag bcrypt vs argon2 via prefix detection. `phone_number` → `phoneE164` (validate format; reject invalid).
   2. `UserProfile.google_calendar_config` + `emaktab_config` → `UserIntegration` rows. **Encrypt tokens on insert** using Phase 1's `encryptTokens()`. Legacy JSON with `accessToken` and `refreshToken` mandatory; rows missing either are skipped with a warning.
   3. `Community`, `CommunityMembership`, `CommunityPost`, `PostVote`, `CommunityComment`, `SavedPost`.
@@ -45,17 +45,17 @@ Legacy Postgres schema (from old `backend/`) has ~35 SQLAlchemy tables with snak
   17. `PhoneVerification` — copy only unexpired rows.
 
 ### Order-of-operations
-- [ ] Transform order is dependency-driven. The script enforces it via a DAG; refusing to run a child before its parent.
-- [ ] Each table writes in batches (default 500 rows), with `prisma.$transaction` per batch for atomicity.
-- [ ] Foreign-key violations surface as quarantine rows, not aborts; an end-of-run report lists how many.
+- [x] Transform order is dependency-driven. The script enforces it via a DAG; refusing to run a child before its parent.
+- [x] Each table writes in batches (default 500 rows), with `prisma.$transaction` per batch for atomicity.
+- [x] Foreign-key violations surface as quarantine rows, not aborts; an end-of-run report lists how many.
 
 ### Bcrypt → Argon2 re-hash on login
-- [ ] [`backend/src/modules/auth/services/password.service.ts`](../backend/src/modules/auth/services/password.service.ts) — augment login:
+- [x] [`backend/src/modules/auth/utils/password.ts`](../backend/src/modules/auth/utils/password.ts) and [`backend/src/modules/auth/auth.service.ts`](../backend/src/modules/auth/auth.service.ts) — augment login:
   - If `passwordHash.startsWith('$2b$') || .startsWith('$2a$')`: verify with `bcrypt.compare`; on success, re-hash with Argon2id and `UPDATE user SET passwordHash = $1 WHERE id = $2`. The user never notices.
-- [ ] Add unit tests for both bcrypt and Argon2 paths.
+- [x] Add unit tests for both bcrypt and Argon2 paths.
 
 ### Quarantine table
-- [ ] [`backend/prisma/migrations/<n>_add_migration_quarantine/`](../backend/prisma/migrations/) — adds:
+- [x] [`backend/prisma/migrations/<n>_add_migration_quarantine/`](../backend/prisma/migrations/) — adds:
   ```prisma
   model MigrationQuarantine {
     id           String   @id @default(cuid())
@@ -66,14 +66,14 @@ Legacy Postgres schema (from old `backend/`) has ~35 SQLAlchemy tables with snak
     createdAt    DateTime @default(now())
   }
   ```
-- [ ] Migration runs that hit FK violations or schema mismatches write to quarantine. The team reviews after cutover.
+- [x] Migration runs that hit FK violations or schema mismatches write to quarantine. The team reviews after cutover.
 
 ### Reconciliation
-- [ ] [`scripts/data-migration/reconcile.ts`](../scripts/data-migration/reconcile.ts) — compares per-table row counts between source and target; spot-checks (random 100 rows per table) by primary key; emits a JSON report.
+- [x] [`scripts/data-migration/reconcile.ts`](../scripts/data-migration/reconcile.ts) — compares per-table row counts between source and target; spot-checks (random 100 rows per table) by primary key; emits a JSON report.
 - [ ] Run reconcile in `--dry-run` mode against staging before cutover.
 
 ### Cutover script
-- [ ] [`scripts/data-migration/cutover.ts`](../scripts/data-migration/cutover.ts) — orchestrates:
+- [x] [`scripts/data-migration/cutover.ts`](../scripts/data-migration/cutover.ts) — orchestrates:
   1. Enable read-only mode on legacy (no new writes).
   2. Run final delta migration (only new rows since last full run).
   3. Run reconcile; fail-loud on mismatches.
@@ -82,10 +82,10 @@ Legacy Postgres schema (from old `backend/`) has ~35 SQLAlchemy tables with snak
   6. Re-enable writes on the new system; legacy stays read-only as a safety net for 7 days.
 
 ### Dual-write fallback (optional)
-- [ ] [`scripts/data-migration/dual-write.md`](../scripts/data-migration/dual-write.md) — design doc; if cutover is too risky, we instead run dual-write for a week before flipping reads. Requires implementing a write-side proxy in the legacy backend that forwards mutations to the new API. Acceptable only if we have time; otherwise stick with the read-only cutover.
+- [x] [`scripts/data-migration/dual-write.md`](../scripts/data-migration/dual-write.md) — design doc; if cutover is too risky, we instead run dual-write for a week before flipping reads. Requires implementing a write-side proxy in the legacy backend that forwards mutations to the new API. Acceptable only if we have time; otherwise stick with the read-only cutover.
 
 ### Testing
-- [ ] [`scripts/data-migration/test/transforms.spec.ts`](../scripts/data-migration/test/transforms.spec.ts) — unit tests per transform, with fixture inputs.
+- [x] [`scripts/data-migration/test/transforms.spec.ts`](../scripts/data-migration/test/transforms.spec.ts) — unit tests per transform, with fixture inputs.
 - [ ] Stage rehearsal: 24h before production cutover, run the full migration against staging using a recent prod DB snapshot. Time it. Fix any issues.
 
 ## Implementation guidance

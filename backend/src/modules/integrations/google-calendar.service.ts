@@ -9,7 +9,7 @@ import { EnvService } from '../../config/env.service.js'
 import { RedisService } from '../../redis/redis.service.js'
 import { PrismaService } from '../../prisma/prisma.service.js'
 import { SyncGoogleCalendarProducer } from '../jobs/producers/sync-google-calendar.producer.js'
-import { encryptTokens } from '../../../prisma/encryption.js'
+import { encryptTokens } from '../../prisma/encryption.js'
 
 const STATE_TTL_SECONDS = 10 * 60
 const STATE_PREFIX = 'oauth:gcal:state:'

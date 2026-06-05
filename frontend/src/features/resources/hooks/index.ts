@@ -11,6 +11,7 @@ import type { Paginated } from '@app/types'
 import { api, call } from '@/lib/api/client'
 import { qk } from '@/lib/query/keys'
 import { useJob } from '@/lib/jobs/useJob'
+import { nextCursorParam } from '@/features/_shared/pagination'
 
 export interface UseResourcesParams {
   q?: string | undefined
@@ -34,7 +35,7 @@ export function useResources(params: UseResourcesParams = {}) {
       if (pageParam) query.cursor = pageParam
       return call(api.GET('/resources', { params: { query } }))
     },
-    getNextPageParam: (last) => last.pageInfo.nextCursor,
+    getNextPageParam: (last) => nextCursorParam(last),
   })
 }
 

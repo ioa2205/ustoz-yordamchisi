@@ -28,8 +28,11 @@ export const envSchema = z.object({
 
   // Auth — Phase 3 promotes JWT secrets to required (16+ chars).
   JWT_ACCESS_SECRET: z.string().min(16),
+  JWT_ACCESS_SECRET_PREVIOUS: optionalSecret(16),
   JWT_REFRESH_SECRET: z.string().min(16),
+  JWT_REFRESH_SECRET_PREVIOUS: optionalSecret(16),
   WS_TOKEN_SECRET: optionalSecret(16),
+  WS_TOKEN_SECRET_PREVIOUS: optionalSecret(16),
   JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive().default(900),
   JWT_REFRESH_TTL_DAYS: z.coerce.number().int().positive().default(30),
   JWT_ISSUER: z.string().default('ustoz-yordamchisi'),
@@ -41,6 +44,7 @@ export const envSchema = z.object({
   COOKIE_DOMAIN: z.string().default('localhost'),
   CSRF_SECRET: z.string().min(16),
   TOKEN_ENCRYPTION_KEY: optionalSecret(),
+  TOKEN_ENCRYPTION_KEY_PREVIOUS: optionalSecret(),
 
   // Google OAuth (optional; routes 503 when unset)
   GOOGLE_CLIENT_ID: optionalSecret(),
@@ -77,6 +81,7 @@ export const envSchema = z.object({
 
   // Notifications
   RESEND_API_KEY: optionalSecret(),
+  RESEND_WEBHOOK_SECRET: optionalSecret(16),
   EMAIL_FROM: z.string().default('Ustoz Yordamchisi <no-reply@ustoz-yordamchisi.uz>'),
   MAILCATCHER_SMTP_URL: z.string().url().default('smtp://localhost:1025'),
   ESKIZ_EMAIL: optionalSecret(),
@@ -96,11 +101,18 @@ export const envSchema = z.object({
   // Observability
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   SENTRY_DSN: z.string().optional(),
+  SENTRY_RELEASE: z.string().optional(),
   OTEL_EXPORTER_OTLP_ENDPOINT: z.string().optional(),
+  OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: z.string().optional(),
+  OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: z.string().optional(),
   OTEL_EXPORTER_OTLP_HEADERS: z.string().optional(),
+  GRAFANA_LOKI_URL: z.string().optional(),
+  GRAFANA_LOKI_USERNAME: optionalSecret(),
+  GRAFANA_LOKI_API_KEY: optionalSecret(),
 
   // Swagger toggle (defaults: on in dev, off in prod).
   SWAGGER_ENABLED: booleanString.optional(),
+  CSP_REPORT_ONLY: booleanString.default('false'),
 
   // Job runtime mode. `off` → API only (producers, no processors).
   // `on` → worker only (producers + processors, no HTTP). `both` → in-process

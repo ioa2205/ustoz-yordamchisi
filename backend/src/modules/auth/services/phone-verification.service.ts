@@ -4,6 +4,7 @@ import { BusinessException } from '../../../common/exceptions/business.exception
 import { ErrorCodes } from '../../../common/errors/error-codes.js'
 import { PrismaService } from '../../../prisma/prisma.service.js'
 import { RedisService } from '../../../redis/redis.service.js'
+import { SmsService } from '../../notifications/sms/sms.service.js'
 import { UserRepository } from '../repositories/user.repository.js'
 
 const CODE_TTL_SECONDS = 5 * 60
@@ -19,6 +20,7 @@ export class PhoneVerificationService {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly users: UserRepository,
+    private readonly sms: SmsService,
   ) {}
 
   async sendCode(phoneE164: string): Promise<{ sentAt: string }> {
@@ -39,12 +41,24 @@ export class PhoneVerificationService {
       data: { phoneE164, codeHash, expiresAt },
     })
 
-    // Phase 11/notifications swaps this for the Eskiz adapter.
-    this.logger.log({ phoneE164, code }, 'phone verification code (dev stub)')
+    // Delivered through the SMS pipeline (Eskiz in prod; dev-logs the body when
+    // ESKIZ creds are unset — see SmsService.deliver). `topic: undefined` keeps
+    // it out of the user-preference opt-out path: a verification code is
+    // transactional, not a notification.
+    await this.sms.send('auth-code', {
+      to: phoneE164,
+      props: { code },
+      topic: undefined,
+    })
     return { sentAt: new Date().toISOString() }
   }
 
-  async verifyAndLink(userId: string, phoneE164: string, code: string): Promise<void> {
+  /**
+   * Verify a code for a phone and burn it. Throws on missing/expired/incorrect
+   * codes. Shared by the authenticated "link a phone" flow and the public
+   * passwordless sign-in flow.
+   */
+  async consumeCode(phoneE164: string, code: string): Promise<void> {
     const codeHash = this.hashCode(code)
     const now = new Date()
     const row = await this.prisma.phoneVerification.findFirst({
@@ -86,6 +100,10 @@ export class PhoneVerificationService {
       where: { id: row.id },
       data: { verifiedAt: now, usedAt: now },
     })
+  }
+
+  async verifyAndLink(userId: string, phoneE164: string, code: string): Promise<void> {
+    await this.consumeCode(phoneE164, code)
     await this.users.linkPhone(userId, phoneE164)
   }
 

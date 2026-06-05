@@ -2,6 +2,8 @@
 
 import { useEffect } from 'react'
 import { ErrorState, PageContainer } from '@app/ui'
+import * as Sentry from '@sentry/nextjs'
+import { isApiError } from '@/lib/api/error'
 
 export function RouteError({
   error,
@@ -14,6 +16,14 @@ export function RouteError({
 }) {
   useEffect(() => {
     console.error(error)
+    const requestId = isApiError(error) ? error.requestId : error.digest
+    Sentry.captureException(error, {
+      tags: {
+        errorCode: isApiError(error) ? error.code : 'ROUTE_ERROR',
+        requestId: requestId ?? 'unknown',
+      },
+      extra: { requestId },
+    })
   }, [error])
 
   return (

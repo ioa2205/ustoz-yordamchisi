@@ -24,7 +24,7 @@ The new system is deployed to staging. Data migration is rehearsed. Observabilit
 - [ ] Confirm Grafana dashboards on the new system show realistic traffic (synthetic load).
 - [ ] Confirm Sentry release for `v1.0.0` is wired, source maps uploaded.
 - [ ] Confirm all secrets present in Fly production app secrets.
-- [ ] DNS TTL reduced to 60s on `api.ustoz-yordamchisi.uz`, `ustoz-yordamchisi.uz`, `www.*` — at least 48h ahead so the cached low TTL propagates.
+- [ ] Confirm `api.ustoz-yordamchisi.uz`, `ustoz-yordamchisi.uz`, and `www.*` stay Cloudflare-proxied. Proxied records use Cloudflare's uneditable automatic 300s TTL; budget five minutes for public verification.
 - [ ] Beta announcement email sent to existing teachers: "We're upgrading … expect a 30-min downtime on <date>."
 - [ ] On-call rotation defined for the cutover window + 72h after.
 
@@ -52,11 +52,11 @@ The new system is deployed to staging. Data migration is rehearsed. Observabilit
 - [ ] Cloudflare proxy not serving → NO-GO.
 
 ### Rollback path
-- [ ] [`docs/rollback.md`](../docs/rollback.md):
+- [x] [`docs/rollback.md`](../docs/rollback.md):
   1. Flip Cloudflare DNS back to the legacy app.
-  2. Wait for DNS propagation (60 s with our reduced TTL).
+  2. Verify the legacy path every 15 s for up to five minutes. Cloudflare-proxied records use automatic 300 s TTL.
   3. Re-enable writes on the legacy app.
-  4. Communicate "we hit a snag, fully reverted, will reattempt next week."
+  4. Communicate "we hit a snag and fully reverted; we will investigate before rescheduling."
   5. Forensics: snapshot the new system's state for diagnosis; do not delete.
 - [ ] Time to rollback target: ≤ 15 minutes from decision.
 
@@ -70,7 +70,7 @@ The new system is deployed to staging. Data migration is rehearsed. Observabilit
 
 ### Post-launch hardening (T + 1 week)
 - [ ] Legacy backend taken offline. Snapshot retained for 90 days.
-- [ ] DNS TTL raised back to normal (300–3600 s).
+- [ ] Keep Cloudflare records proxied with automatic TTL.
 - [ ] Post-mortem doc: what went well, what didn't, action items.
 - [ ] Update [`docs/runbook.md`](../docs/runbook.md) with anything learned.
 

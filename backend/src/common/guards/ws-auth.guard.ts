@@ -37,11 +37,7 @@ export class WsAuthGuard implements CanActivate {
     const token = this.extractToken(socket)
     if (!token) throw new Error('UNAUTHORIZED')
 
-    const claims = await this.jwt.verifyAsync<WsTokenClaims>(token, {
-      secret: this.env.wsTokenSecret,
-      issuer: this.env.get('JWT_ISSUER'),
-      audience: this.env.get('JWT_AUDIENCE'),
-    })
+    const claims = await this.verifyToken(token)
     if (
       claims.purpose !== 'socket' ||
       !claims.userId ||
@@ -68,5 +64,21 @@ export class WsAuthGuard implements CanActivate {
   private extractToken(socket: Socket): string | null {
     const auth = socket.handshake.auth as { token?: unknown } | undefined
     return typeof auth?.token === 'string' && auth.token.length > 0 ? auth.token : null
+  }
+
+  private async verifyToken(token: string): Promise<WsTokenClaims> {
+    let lastError: unknown
+    for (const secret of this.env.wsTokenSecrets) {
+      try {
+        return await this.jwt.verifyAsync<WsTokenClaims>(token, {
+          secret,
+          issuer: this.env.get('JWT_ISSUER'),
+          audience: this.env.get('JWT_AUDIENCE'),
+        })
+      } catch (err) {
+        lastError = err
+      }
+    }
+    throw lastError ?? new Error('UNAUTHORIZED')
   }
 }

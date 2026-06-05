@@ -51,6 +51,7 @@
     }
   },
   "sms": {
+    "authCode": "Ustoz Yordamchisi code: {code}. It expires in 5 minutes.",
     "welcome": "Welcome to Ustoz Yordamchisi, {name}.",
     "passwordReset": "Reset your Ustoz Yordamchisi password: {url}",
     "verifyEmail": "Verify your Ustoz Yordamchisi email: {url}",

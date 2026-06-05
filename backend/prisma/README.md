@@ -122,7 +122,7 @@ live rows.
 
 `UserIntegration.encryptedTokens` stores AES-256-GCM ciphertext for OAuth
 access + refresh tokens. Use `encryptTokens(...)` / `decryptTokens(...)` from
-`prisma/encryption.ts`. Buffer layout: `[12B iv][16B authTag][N B ciphertext]`.
+`src/prisma/encryption.ts`. Buffer layout: `[12B iv][16B authTag][N B ciphertext]`.
 
 In production, `TOKEN_ENCRYPTION_KEY` must be set to base64 of exactly 32
 bytes. The helpers throw on absence in production and fall back to a

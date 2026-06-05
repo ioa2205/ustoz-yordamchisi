@@ -1,6 +1,0 @@
-[
-  { "id": "lessons", "value": 12000, "suffix": "+" },
-  { "id": "students", "value": 48000, "suffix": "+" },
-  { "id": "schools", "value": 120, "suffix": "+" },
-  { "id": "hours", "value": 6, "suffix": "h" }
-]

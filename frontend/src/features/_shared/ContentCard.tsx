@@ -44,12 +44,12 @@ export function ContentCard({
   const tc = useTranslations('content.common')
 
   return (
-    <Card className="group relative h-full transition-shadow hover:shadow-md">
+    <Card className="group relative h-full border-border transition-all hover:-translate-y-0.5 hover:border-accent-300 hover:shadow-[var(--shadow-panel)]">
       <CardContent className="flex h-full flex-col gap-3 p-4">
         <div className="flex items-start justify-between gap-2">
           <Link
             href={href}
-            className="line-clamp-2 flex-1 text-sm font-semibold leading-snug outline-none transition-colors hover:text-accent-700 focus-visible:ring-2 focus-visible:ring-ring"
+            className="line-clamp-2 flex-1 font-display text-base font-medium leading-snug tracking-[-0.01em] outline-none transition-colors hover:text-accent focus-visible:ring-2 focus-visible:ring-ring"
           >
             {title || tc('untitled')}
           </Link>
@@ -126,7 +126,7 @@ export function ContentCard({
             ))}
           </div>
           {updatedAt ? (
-            <span className="shrink-0 text-xs text-muted-foreground">
+            <span className="shrink-0 font-mono text-[0.65rem] uppercase tracking-[0.08em] text-muted-foreground">
               {tc('updatedAt', { date: formatRelativeTime(updatedAt) })}
             </span>
           ) : null}

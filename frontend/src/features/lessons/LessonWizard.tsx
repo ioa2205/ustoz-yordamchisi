@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import {
   AppButton,
@@ -76,24 +76,32 @@ export function LessonWizard() {
   }, [generate.job, router, tc])
 
   const canAdvance =
-    (step === 1 && form.subject.trim() && form.topic.trim()) ||
+    (step === 1 && form.subject.trim() && form.topic.trim() && form.gradeLevel.trim()) ||
     step === 2 ||
     step === 3
 
   const handleSubmit = () => {
-    if (!form.subject.trim() || !form.topic.trim()) {
+    if (!form.subject.trim() || !form.topic.trim() || !form.gradeLevel.trim()) {
       toast.error(t('subject'))
       return
     }
+    // `/lessons/generate` validates the nested `{ language, input, options? }`
+    // envelope (strict). Send only the supported fields; the syllabus topic
+    // picked in step 2 is folded into the free-text notes since the endpoint
+    // has no first-class topicId/classroomId binding.
+    const topicLabel = topicList.find((tp) => tp.id === form.topicId)?.label
+    const notes = [form.extraContext.trim(), topicLabel ? `Syllabus: ${topicLabel}` : '']
+      .filter(Boolean)
+      .join('\n')
     generate.enqueue({
-      subject: form.subject.trim(),
-      gradeLevel: form.gradeLevel.trim() || undefined,
-      topic: form.topic.trim(),
       language: form.language,
-      durationMinutes: form.durationMinutes,
-      classroomId: form.classroomId || undefined,
-      topicId: form.topicId || undefined,
-      extraContext: form.extraContext.trim() || undefined,
+      input: {
+        subject: form.subject.trim(),
+        gradeLevel: form.gradeLevel.trim(),
+        topic: form.topic.trim(),
+        durationMinutes: form.durationMinutes,
+        ...(notes ? { notes } : {}),
+      },
     })
   }
 
@@ -115,6 +123,7 @@ export function LessonWizard() {
   return (
     <PageContainer>
       <PageHeader
+        eyebrow={t('title')}
         title={t('wizardTitle')}
         description={t('description')}
         actions={
@@ -125,28 +134,44 @@ export function LessonWizard() {
         }
       />
 
-      <ol className="flex items-center gap-4 text-sm">
-        {[1, 2, 3].map((n) => (
-          <li
-            key={n}
-            className={cn(
-              'flex items-center gap-2',
-              step === n ? 'text-foreground font-medium' : 'text-muted-foreground',
-            )}
-          >
-            <span
-              className={cn(
-                'flex size-6 items-center justify-center rounded-full border text-xs',
-                step >= n
-                  ? 'border-accent bg-accent text-accent-foreground'
-                  : 'border-input',
-              )}
-            >
-              {n}
-            </span>
-            {n === 1 ? t('wizardStep1') : n === 2 ? t('wizardStep2') : t('wizardStep3')}
-          </li>
-        ))}
+      <ol className="flex items-center gap-2 sm:gap-3">
+        {[1, 2, 3].map((n, i) => {
+          const state = step > n ? 'done' : step === n ? 'current' : 'upcoming'
+          const label = n === 1 ? t('wizardStep1') : n === 2 ? t('wizardStep2') : t('wizardStep3')
+          return (
+            <li key={n} className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span
+                  className={cn(
+                    'flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-xs transition-colors',
+                    state === 'done' && 'border-accent bg-accent text-accent-foreground',
+                    state === 'current' && 'border-accent text-accent',
+                    state === 'upcoming' && 'border-border text-muted-foreground',
+                  )}
+                >
+                  {state === 'done' ? <Check className="size-3.5" aria-hidden="true" /> : n}
+                </span>
+                <span
+                  className={cn(
+                    'hidden truncate text-sm sm:inline',
+                    state === 'upcoming' ? 'text-muted-foreground' : 'font-medium text-foreground',
+                  )}
+                >
+                  {label}
+                </span>
+              </div>
+              {i < 2 ? (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'h-px flex-1 transition-colors',
+                    step > n ? 'bg-accent' : 'bg-border',
+                  )}
+                />
+              ) : null}
+            </li>
+          )
+        })}
       </ol>
 
       {step === 1 ? (

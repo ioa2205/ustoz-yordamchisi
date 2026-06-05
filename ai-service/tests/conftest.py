@@ -13,6 +13,7 @@ import pytest
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("AI_INTERNAL_TOKEN", "test-internal-token")
 os.environ.setdefault("GEMINI_API_KEY", "test-key-not-used")
+os.environ.setdefault("OTEL_SDK_DISABLED", "true")
 
 from app.config import get_settings  # noqa: E402
 

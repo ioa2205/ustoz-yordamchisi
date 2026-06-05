@@ -38,6 +38,12 @@ from ..middleware.exception_handler import (
     AiServiceError,
     AiUpstreamTimeoutError,
 )
+from ..observability import (
+    gemini_span,
+    record_gemini_call,
+    record_gemini_content_filtered,
+    record_gemini_retry,
+)
 from .cost import cost_from_usage_metadata
 
 logger = get_logger(__name__)
@@ -66,9 +72,7 @@ def _is_retryable(exc: BaseException) -> bool:
     if code in (429, 503):
         return True
     msg = str(exc)
-    if "429" in msg or "503" in msg or "Resource exhausted" in msg:
-        return True
-    return False
+    return "429" in msg or "503" in msg or "Resource exhausted" in msg
 
 
 class GeminiClient:
@@ -148,11 +152,14 @@ class GeminiClient:
             ):
                 with attempt:
                     attempt_count += 1
-                    last_response = await self._client.aio.models.generate_content(
-                        model=model,
-                        contents=contents,
-                        config=config or None,
-                    )
+                    if attempt_count > 1:
+                        record_gemini_retry(model, "retryable_upstream_error")
+                    with gemini_span(model, "generate_content"):
+                        last_response = await self._client.aio.models.generate_content(
+                            model=model,
+                            contents=contents,
+                            config=config or None,
+                        )
         except RetryError as e:
             raise AiUpstreamTimeoutError("Gemini call exhausted retries") from e
         except httpx.TimeoutException as e:
@@ -171,6 +178,7 @@ class GeminiClient:
         # Content-filter detection. SDK exposes `prompt_feedback.block_reason`.
         block_reason = _extract_block_reason(response)
         if block_reason:
+            record_gemini_content_filtered()
             raise AiContentFilteredError(
                 "Prompt was filtered by Gemini content policy",
                 details={"reason": block_reason},
@@ -189,6 +197,7 @@ class GeminiClient:
 
         usage = getattr(response, "usage_metadata", None)
         input_tokens, output_tokens, cost = cost_from_usage_metadata(model, usage)
+        record_gemini_call(model, "generate_content", duration_ms)
 
         cache_hit_ratio: float | None = None
         cached = getattr(usage, "cached_content_token_count", None) if usage else None
@@ -243,13 +252,20 @@ class GeminiClient:
             config["response_mime_type"] = response_mime_type
 
         try:
-            stream = self._client.aio.models.generate_content_stream(
-                model=model,
-                contents=contents,
-                config=config or None,
+            started = time.perf_counter()
+            with gemini_span(model, "generate_content_stream"):
+                stream = self._client.aio.models.generate_content_stream(
+                    model=model,
+                    contents=contents,
+                    config=config or None,
+                )
+                async for chunk in stream:
+                    yield chunk
+            record_gemini_call(
+                model,
+                "generate_content_stream",
+                int((time.perf_counter() - started) * 1000),
             )
-            async for chunk in stream:
-                yield chunk
         except httpx.TimeoutException as e:
             raise AiUpstreamTimeoutError("Gemini streaming call timed out") from e
 

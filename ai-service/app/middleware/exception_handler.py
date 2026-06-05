@@ -69,7 +69,12 @@ class AiValidationError(AiServiceError):
     status_code = 400
 
 
-def _envelope(code: str, message: str, request_id: str | None, details: object | None = None) -> dict:
+def _envelope(
+    code: str,
+    message: str,
+    request_id: str | None,
+    details: object | None = None,
+) -> dict:
     body: dict = {
         "code": code,
         "message": message,

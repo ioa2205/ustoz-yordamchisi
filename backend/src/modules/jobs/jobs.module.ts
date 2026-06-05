@@ -1,5 +1,6 @@
 import { DynamicModule, Module, type Provider } from '@nestjs/common'
 import { BullModule } from '@nestjs/bullmq'
+import { createBullMqTelemetry } from '@app/observability'
 import { ConfigModule } from '../../config/config.module.js'
 import { EnvService } from '../../config/env.service.js'
 import { RedisModule } from '../../redis/redis.module.js'
@@ -78,6 +79,7 @@ export class JobsModule {
         useFactory: (env: EnvService) => ({
           connection: { url: env.get('REDIS_URL') },
           defaultJobOptions: QUEUE_POLICIES[name].jobOptions,
+          telemetry: createBullMqTelemetry(),
         }),
       })),
     )
@@ -87,6 +89,7 @@ export class JobsModule {
       inject: [EnvService],
       useFactory: (env: EnvService) => ({
         connection: { url: env.get('REDIS_URL') },
+        telemetry: createBullMqTelemetry(),
       }),
     })
 

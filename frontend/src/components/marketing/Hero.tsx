@@ -2,51 +2,85 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { ArrowRight } from 'lucide-react'
 import { Reveal } from './Reveal'
-import { HeroPreview } from './illustrations'
+import { MarginNote } from './editorial'
+import { LessonPlanArtifact } from './artifacts'
 
+/**
+ * Opening spread (01). An asymmetric editorial composition: a literary serif
+ * headline hanging on the left, the real lesson-plan artifact sitting calmly to
+ * the right behind a faint editorial gutter rule. No tilt, no float, no blob.
+ */
 export async function Hero() {
   const t = await getTranslations('marketing')
 
   return (
     <section className="relative overflow-hidden">
-      {/* Soft accent wash — decorative, behind content. */}
+      {/* Faint ledger lines — a printed-page texture, not a glowing blob. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 -top-32 h-96 bg-[radial-gradient(60%_60%_at_50%_0%,hsl(var(--accent)/0.12),transparent)]"
+        className="pointer-events-none absolute inset-0 opacity-[0.35] [mask-image:linear-gradient(to_bottom,black,transparent_75%)]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px)',
+          backgroundSize: '8.333% 100%',
+        }}
       />
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
-        <Reveal>
-          <div className="inline-flex items-center gap-2 rounded-full border border-accent-200 bg-accent-50 px-3 py-1 text-xs font-medium text-accent-700">
-            <span className="size-1.5 rounded-full bg-accent-500" />
-            {t('hero.badge')}
-          </div>
-          <h1 className="mt-5 text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
-            {t('hero.title')}
-          </h1>
-          <p className="mt-5 max-w-xl text-pretty text-lg text-muted-foreground">
-            {t('hero.subtitle')}
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/register"
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground shadow-sm transition-colors hover:bg-accent-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              {t('hero.ctaPrimary')}
-              <ArrowRight className="size-4" />
-            </Link>
-            <Link
-              href="/features"
-              className="inline-flex items-center justify-center rounded-md border border-border bg-background px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {t('hero.ctaSecondary')}
-            </Link>
-          </div>
-          <p className="mt-4 text-sm text-muted-foreground">{t('hero.note')}</p>
-        </Reveal>
 
-        <Reveal delay={0.1} className="lg:pl-6">
-          <HeroPreview />
-        </Reveal>
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="grid items-center gap-x-12 gap-y-14 py-20 lg:grid-cols-[1.08fr_0.92fr] lg:py-28">
+          <div>
+            <Reveal y={12}>
+              <MarginNote>{t('home.hero.label')}</MarginNote>
+            </Reveal>
+
+            <Reveal y={16} delay={0.06}>
+              <h1 className="mt-6 text-balance text-[2.6rem] leading-[1.04] tracking-[-0.02em] text-foreground sm:text-6xl lg:text-[4.25rem]">
+                {t.rich('home.hero.title', {
+                  em: (chunks) => <em className="font-normal italic text-accent">{chunks}</em>,
+                })}
+              </h1>
+            </Reveal>
+
+            <Reveal y={16} delay={0.12}>
+              <p className="mt-7 max-w-[34rem] text-pretty text-lg leading-relaxed text-muted-foreground">
+                {t('home.hero.subtitle')}
+              </p>
+            </Reveal>
+
+            <Reveal y={16} delay={0.18}>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Link
+                  href="/register"
+                  className="group inline-flex items-center justify-center gap-2 rounded-md bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground shadow-[var(--shadow-panel)] transition-colors hover:bg-accent-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                >
+                  {t('home.hero.ctaPrimary')}
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+                <a
+                  href="#what-it-does"
+                  className="inline-flex items-center justify-center gap-2 px-2 py-3 text-sm font-semibold text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-md"
+                >
+                  {t('home.hero.ctaSecondary')}
+                </a>
+              </div>
+            </Reveal>
+
+            <Reveal y={12} delay={0.24}>
+              <p className="mt-7 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
+                {t('home.hero.note')}
+              </p>
+            </Reveal>
+          </div>
+
+          <Reveal y={20} delay={0.16} className="lg:border-l lg:border-border lg:pl-12">
+            <div className="mx-auto max-w-md">
+              <LessonPlanArtifact />
+              <MarginNote className="mt-4 text-center lg:text-left">
+                {t('home.hero.artifactCaption')}
+              </MarginNote>
+            </div>
+          </Reveal>
+        </div>
       </div>
     </section>
   )

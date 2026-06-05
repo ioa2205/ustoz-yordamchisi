@@ -1,4 +1,5 @@
 import Script from 'next/script'
+import { headers } from 'next/headers'
 import { env } from '@/lib/env'
 
 /**
@@ -9,15 +10,21 @@ import { env } from '@/lib/env'
  * CSP note: the marketing Content-Security-Policy must allow `plausible.io`
  * (script-src + connect-src) and nothing else. Phase 21 finalizes CSP headers.
  */
-export function MarketingAnalytics() {
+export async function MarketingAnalytics() {
   const domain = env.plausibleDomain()
-  if (!domain) return null
+  const src = env.plausibleScriptSrc()
+  const integrity = env.plausibleScriptIntegrity()
+  if (!domain || !integrity) return null
+  const nonce = (await headers()).get('x-nonce') ?? undefined
 
   return (
     <Script
       defer
       data-domain={domain}
-      src="https://plausible.io/js/script.js"
+      integrity={integrity}
+      crossOrigin="anonymous"
+      nonce={nonce}
+      src={src}
       strategy="afterInteractive"
     />
   )

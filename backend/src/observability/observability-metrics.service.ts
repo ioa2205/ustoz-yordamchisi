@@ -1,0 +1,96 @@
+import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common'
+import { ClassSessionStatus } from '@prisma/client'
+import { setBackendGaugeValues } from '@app/observability'
+import { PrismaService } from '../prisma/prisma.service.js'
+import { RedisService } from '../redis/redis.service.js'
+
+const POLL_INTERVAL_MS = 30_000
+
+@Injectable()
+export class ObservabilityMetricsService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(ObservabilityMetricsService.name)
+  private interval?: NodeJS.Timeout
+  private previousRedisCommands?: { value: number; at: number }
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
+  ) {}
+
+  onModuleInit(): void {
+    void this.collect()
+    this.interval = setInterval(() => void this.collect(), POLL_INTERVAL_MS)
+    this.interval.unref()
+  }
+
+  onModuleDestroy(): void {
+    if (this.interval) clearInterval(this.interval)
+  }
+
+  private async collect(): Promise<void> {
+    try {
+      const [scribeActiveSessions, dbPoolInUse, redisInfo, presenceCount] = await Promise.all([
+        this.prisma.classSession.count({ where: { status: ClassSessionStatus.IN_PROGRESS } }),
+        this.activeDatabaseConnections(),
+        this.redis.client.info('stats'),
+        this.countPresence(),
+      ])
+      setBackendGaugeValues({
+        scribeActiveSessions,
+        dbPoolInUse,
+        dbPoolLimit: databasePoolLimit(),
+        redisOpsPerSecond: this.redisOpsPerSecond(redisInfo),
+        presenceCount,
+      })
+    } catch (err) {
+      this.logger.warn(
+        { err: err instanceof Error ? err.message : String(err) },
+        'observability_metrics_poll_failed',
+      )
+    }
+  }
+
+  private async activeDatabaseConnections(): Promise<number> {
+    const rows = await this.prisma.$queryRaw<Array<{ count: bigint }>>`
+      SELECT COUNT(*)::bigint AS count
+      FROM pg_stat_activity
+      WHERE datname = current_database() AND state = 'active'
+    `
+    return Number(rows[0]?.count ?? 0)
+  }
+
+  private async countPresence(): Promise<number> {
+    let cursor = '0'
+    let count = 0
+    const now = Date.now()
+    do {
+      const [next, keys] = await this.redis.client.scan(cursor, 'MATCH', 'user:*:devices', 'COUNT', 100)
+      cursor = next
+      if (keys.length > 0) {
+        const pipeline = this.redis.client.pipeline()
+        for (const key of keys) pipeline.zcount(key, now, '+inf')
+        const results = await pipeline.exec()
+        for (const result of results ?? []) count += Number(result[1] ?? 0)
+      }
+    } while (cursor !== '0')
+    return count
+  }
+
+  private redisOpsPerSecond(info: string): number {
+    const total = Number(/^total_commands_processed:(\d+)$/m.exec(info)?.[1] ?? 0)
+    const now = Date.now()
+    const previous = this.previousRedisCommands
+    this.previousRedisCommands = { value: total, at: now }
+    if (!previous || now <= previous.at) return 0
+    return Math.max(0, (total - previous.value) / ((now - previous.at) / 1_000))
+  }
+}
+
+function databasePoolLimit(): number {
+  try {
+    const configured = new URL(process.env.DATABASE_URL ?? '').searchParams.get('connection_limit')
+    return configured ? Math.max(1, Number(configured)) : 10
+  } catch {
+    return 10
+  }
+}

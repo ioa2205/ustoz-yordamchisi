@@ -25,6 +25,15 @@ export interface paths {
       LoginResponse
     >
   }
+  '/auth/phone/start': {
+    post: Operation<{ phoneE164: string }, { status: 'sent' }>
+  }
+  '/auth/phone/complete': {
+    post: Operation<
+      { phoneE164: string; code: string; fullName?: string },
+      LoginResponse
+    >
+  }
   '/auth/password/forgot': {
     post: Operation<{ email: string }, { status: 'queued' }>
   }

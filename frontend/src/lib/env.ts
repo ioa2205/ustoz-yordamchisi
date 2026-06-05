@@ -31,4 +31,10 @@ export const env = {
   turnstileSiteKey: (): string => process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '',
   /** Plausible analytics domain, e.g. "ustozyordamchisi.uz". Empty disables. */
   plausibleDomain: (): string => process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ?? '',
+  /** Exact script URL copied from the Plausible site's installation snippet. */
+  plausibleScriptSrc: (): string =>
+    process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_SRC ?? 'https://plausible.io/js/script.js',
+  /** SHA-384 SRI value for the deployed Plausible script. Empty disables it. */
+  plausibleScriptIntegrity: (): string =>
+    process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_INTEGRITY ?? '',
 }

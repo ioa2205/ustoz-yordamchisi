@@ -38,6 +38,8 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard.js'
 import { PermissionGuard } from './common/guards/permission.guard.js'
 import { DenyDuringImpersonationGuard } from './common/guards/deny-during-impersonation.guard.js'
 import { RolesGuard } from './common/guards/roles.guard.js'
+import { SocketTracingInterceptor } from './observability/socket-tracing.interceptor.js'
+import { ObservabilityModule } from './observability/observability.module.js'
 
 // `WORKER_MODE` is read here pre-validation; the EnvService validates it
 // once ConfigModule loads. `on` and `both` both enable processors; `off`
@@ -77,10 +79,12 @@ const enableProcessors = workerMode === 'on' || workerMode === 'both'
     RealtimeModule,
     ContactModule,
     AdminModule.forRoot({ enableProcessors }),
+    ObservabilityModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: HttpExceptionFilter },
     { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: SocketTracingInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TransformInterceptor },
     { provide: APP_GUARD, useClass: AppThrottlerGuard },
     // Order matters: JwtAuthGuard runs first so subsequent guards see `req.user`.

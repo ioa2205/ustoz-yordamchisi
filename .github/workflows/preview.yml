@@ -1,0 +1,130 @@
+name: Preview environment
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  deploy:
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event.pull_request.labels.*.name, 'preview')
+    runs-on: ubuntu-latest
+    environment: preview
+    concurrency:
+      group: preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      FLY_PREVIEW_ENV: ${{ secrets.FLY_PREVIEW_ENV }}
+      SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+      SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+      PLAUSIBLE_DOMAIN: ${{ vars.NEXT_PUBLIC_PLAUSIBLE_DOMAIN }}
+      PLAUSIBLE_SCRIPT_SRC: ${{ vars.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_SRC }}
+      PLAUSIBLE_SCRIPT_INTEGRITY: ${{ vars.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_INTEGRITY }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Name preview apps
+        run: |
+          {
+            echo "BACKEND_APP=ta-backend-pr-$PR_NUMBER"
+            echo "FRONTEND_APP=ta-frontend-pr-$PR_NUMBER"
+            echo "AI_APP=ta-ai-pr-$PR_NUMBER"
+          } >> "$GITHUB_ENV"
+
+      - name: Create preview apps
+        run: |
+          flyctl apps create "$BACKEND_APP" || true
+          flyctl apps create "$FRONTEND_APP" || true
+          flyctl apps create "$AI_APP" || true
+
+      - name: Stage preview secrets
+        run: |
+          printf '%s\n' "$FLY_PREVIEW_ENV" > "$RUNNER_TEMP/preview.env"
+          git show "${{ github.event.pull_request.base.sha }}:scripts/sync-secrets.sh" > "$RUNNER_TEMP/sync-secrets.sh"
+          chmod +x "$RUNNER_TEMP/sync-secrets.sh"
+          "$RUNNER_TEMP/sync-secrets.sh" "$RUNNER_TEMP/preview.env" ai "$AI_APP"
+          "$RUNNER_TEMP/sync-secrets.sh" "$RUNNER_TEMP/preview.env" backend "$BACKEND_APP"
+          "$RUNNER_TEMP/sync-secrets.sh" "$RUNNER_TEMP/preview.env" frontend "$FRONTEND_APP"
+          flyctl secrets set --stage --app "$BACKEND_APP" \
+            BACKEND_PUBLIC_URL="https://$BACKEND_APP.fly.dev" \
+            FRONTEND_PUBLIC_URL="https://$FRONTEND_APP.fly.dev" \
+            CORS_ALLOWED_ORIGINS="https://$FRONTEND_APP.fly.dev" \
+            AI_SERVICE_URL="https://$AI_APP.fly.dev"
+          flyctl secrets set --stage --app "$FRONTEND_APP" \
+            AUTH_URL="https://$FRONTEND_APP.fly.dev"
+
+      - name: Deploy AI service
+        run: flyctl deploy . --config ai-service/fly.toml --app "$AI_APP" --remote-only --build-arg GIT_SHA="$GITHUB_SHA"
+
+      - name: Deploy backend and worker
+        run: flyctl deploy . --config backend/fly.toml --app "$BACKEND_APP" --remote-only --build-arg GIT_SHA="$GITHUB_SHA"
+
+      - name: Deploy frontend
+        run: >-
+          flyctl deploy . --config frontend/fly.toml --app "$FRONTEND_APP" --remote-only
+          --build-arg GIT_SHA="$GITHUB_SHA"
+          --build-arg NEXT_PUBLIC_SENTRY_RELEASE="$GITHUB_SHA"
+          --build-arg NEXT_PUBLIC_ENV=preview
+          --build-arg NEXT_PUBLIC_SITE_URL="https://$FRONTEND_APP.fly.dev"
+          --build-arg NEXT_PUBLIC_API_BASE_URL="https://$BACKEND_APP.fly.dev/api/v1"
+          --build-arg NEXT_PUBLIC_SOCKET_URL="https://$BACKEND_APP.fly.dev"
+          --build-arg NEXT_PUBLIC_TURNSTILE_SITE_KEY="$TURNSTILE_SITE_KEY"
+          --build-arg NEXT_PUBLIC_PLAUSIBLE_DOMAIN="$PLAUSIBLE_DOMAIN"
+          --build-arg NEXT_PUBLIC_PLAUSIBLE_SCRIPT_SRC="$PLAUSIBLE_SCRIPT_SRC"
+          --build-arg NEXT_PUBLIC_PLAUSIBLE_SCRIPT_INTEGRITY="$PLAUSIBLE_SCRIPT_INTEGRITY"
+          --build-arg SENTRY_ORG="$SENTRY_ORG"
+          --build-arg SENTRY_PROJECT="$SENTRY_PROJECT"
+          --build-secret SENTRY_AUTH_TOKEN="$SENTRY_AUTH_TOKEN"
+
+      - name: Verify preview
+        run: |
+          curl --fail --silent --show-error --max-time 5 "https://$AI_APP.fly.dev/v1/health/ready"
+          curl --fail --silent --show-error --max-time 5 "https://$BACKEND_APP.fly.dev/api/v1/health/ready"
+          curl --fail --silent --show-error --max-time 5 "https://$FRONTEND_APP.fly.dev/"
+
+      - name: Comment preview URLs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const marker = '<!-- fly-preview -->'
+            const body = `${marker}
+            Preview environment is ready:
+
+            - Frontend: https://${process.env.FRONTEND_APP}.fly.dev
+            - Backend: https://${process.env.BACKEND_APP}.fly.dev/api/v1/health/ready
+            - AI service: https://${process.env.AI_APP}.fly.dev/v1/health/ready`
+            const { owner, repo } = context.repo
+            const issue_number = context.issue.number
+            const comments = await github.rest.issues.listComments({ owner, repo, issue_number })
+            const existing = comments.data.find((comment) => comment.body?.includes(marker))
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body })
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body })
+            }
+
+  destroy:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    environment: preview
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Destroy preview apps
+        run: |
+          flyctl apps destroy "ta-backend-pr-$PR_NUMBER" --yes || true
+          flyctl apps destroy "ta-frontend-pr-$PR_NUMBER" --yes || true
+          flyctl apps destroy "ta-ai-pr-$PR_NUMBER" --yes || true

@@ -20,6 +20,7 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import type { AuthUser } from '../../common/types/auth.types.js'
 import { FilesService } from './files.service.js'
 import {
+  localUploadBodySchema,
   scannedSchema,
   uploadedSchema,
   uploadUrlSchema,
@@ -55,7 +56,7 @@ export class FilesController {
   async localUpload(
     @Param('token') token: string,
     @Req() req: FastifyRequest,
-    @Body() body: Buffer | string,
+    @Body(new ZodValidationPipe(localUploadBodySchema)) body: Buffer | string,
   ): Promise<void> {
     await this.files.receiveLocalUpload(
       token,

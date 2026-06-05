@@ -51,6 +51,7 @@
     }
   },
   "sms": {
+    "authCode": "Ustoz Yordamchisi kodi: {code}. 5 daqiqadan keyin amal qilmaydi.",
     "welcome": "Ustoz Yordamchisiga xush kelibsiz, {name}.",
     "passwordReset": "Ustoz Yordamchisi parolini tiklash: {url}",
     "verifyEmail": "Ustoz Yordamchisi emailini tasdiqlash: {url}",

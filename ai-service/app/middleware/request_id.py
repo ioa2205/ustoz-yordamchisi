@@ -11,6 +11,7 @@ import secrets
 import time
 from collections.abc import Awaitable, Callable
 
+from opentelemetry import trace
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
@@ -47,6 +48,7 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
         incoming = request.headers.get(REQUEST_ID_HEADER)
         request_id = incoming if incoming else _ulid_like()
         request.state.request_id = request_id
+        trace.get_current_span().set_attribute("request.id", request_id)
 
         clear_contextvars()
         bind_contextvars(

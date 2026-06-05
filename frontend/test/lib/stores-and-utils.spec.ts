@@ -170,8 +170,11 @@ describe('useUiStore — setTheme', () => {
     ;(call as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('401'))
 
     useUiStore.getState().setTheme('light')
-    // advanceTimersByTimeAsync flushes the microtask; .catch() absorbs the reject.
-    await expect(vi.advanceTimersByTimeAsync(500)).resolves.toBeUndefined()
+    // advanceTimersByTimeAsync flushes the debounce + the rejected microtask;
+    // the production code's .catch(() => undefined) absorbs it, so awaiting here
+    // must not throw an unhandled rejection.
+    await vi.advanceTimersByTimeAsync(500)
+    expect(call).toHaveBeenCalledTimes(1)
     expect(useUiStore.getState().theme).toBe('light')
   })
 })

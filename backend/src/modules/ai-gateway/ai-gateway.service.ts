@@ -12,6 +12,7 @@ import { PrismaService } from '../../prisma/prisma.service.js'
 import { AiGatewayClient } from './ai-gateway.client.js'
 import { budgetExceededException } from './ai-gateway.errors.js'
 import type { AiLessonPlanRequest } from './ai-gateway.types.js'
+import { recordAiRequest } from '@app/observability'
 
 const LESSON_PLAN_PATH = '/v1/lesson-plan'
 const LESSON_CHAT_PATH = '/v1/chat'
@@ -282,6 +283,15 @@ export class AiGatewayService {
       errorCode: args.errorCode ?? null,
       requestId: args.requestId,
     }
+    recordAiRequest({
+      feature: args.feature,
+      model: data.model,
+      status: args.success ? 'success' : 'error',
+      durationMs: data.durationMs,
+      inputTokens: data.inputTokens,
+      outputTokens: data.outputTokens,
+      estimatedCostUsd: Number(data.estimatedCostUsd),
+    })
     try {
       await this.prisma.aiUsageEvent.create({ data })
     } catch (err) {

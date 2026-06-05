@@ -7,7 +7,7 @@ import { resetDb } from '../helpers/test-db.js'
 import { registerAndLogin, authHeader } from '../helpers/auth.js'
 import { PrismaService } from '../../src/prisma/prisma.service.js'
 import { GoogleCalendarService } from '../../src/modules/integrations/google-calendar.service.js'
-import { encryptTokens } from '../../prisma/encryption.js'
+import { encryptTokens } from '../../src/prisma/encryption.js'
 
 const BASE = '/api/v1/integrations/google-calendar'
 

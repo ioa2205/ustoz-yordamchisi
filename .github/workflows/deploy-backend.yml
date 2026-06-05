@@ -1,0 +1,41 @@
+name: Deploy backend
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging
+    concurrency: deploy-backend-staging
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      FLY_APP: ${{ vars.STAGING_BACKEND_APP || 'ta-backend-staging' }}
+      HEALTH_URL: ${{ vars.STAGING_BACKEND_URL || 'https://ta-backend-staging.fly.dev' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy . --config backend/fly.toml --app "$FLY_APP" --remote-only --build-arg GIT_SHA="$GITHUB_SHA"
+      - run: curl --fail --silent --show-error --max-time 5 "$HEALTH_URL/api/v1/health/ready"
+
+  production:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: deploy-backend-production
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      FLY_APP: ${{ vars.PRODUCTION_BACKEND_APP || 'ta-backend' }}
+      HEALTH_URL: ${{ vars.PRODUCTION_BACKEND_URL || 'https://api.ustoz-yordamchisi.uz' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy . --config backend/fly.toml --app "$FLY_APP" --remote-only --build-arg GIT_SHA="$GITHUB_SHA"
+      - run: curl --fail --silent --show-error --max-time 5 "$HEALTH_URL/api/v1/health/ready"

@@ -85,7 +85,11 @@ class TranscriptionSession:
 
 
 class TranscriptionAdapter:
-    def __init__(self, settings: Settings | None = None, gemini: GeminiClient | None = None) -> None:
+    def __init__(
+        self,
+        settings: Settings | None = None,
+        gemini: GeminiClient | None = None,
+    ) -> None:
         self.settings = settings or get_settings()
         self.gemini = gemini or get_gemini_client()
 
@@ -232,7 +236,9 @@ async def _summary(request: SummaryRequest, audience: str) -> dict[str, Any]:
     content = {
         "summary": " ".join(lines[:3]) if lines else "No transcript was captured.",
         "highlights": lines[:5],
-        "nextSteps": [] if audience == "student" else ["Review generated transcript before sharing."],
+        "nextSteps": (
+            [] if audience == "student" else ["Review generated transcript before sharing."]
+        ),
     }
     return {
         "content": content,

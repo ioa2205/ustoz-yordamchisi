@@ -1,6 +1,19 @@
 {
   "brand": "Ustoz Yordamchisi",
   "skipToContent": "Asosiy qismga o'tish",
+  "theme": {
+    "toLight": "Yorug' rejimga o'tish",
+    "toDark": "Tungi rejimga o'tish"
+  },
+  "hero": {
+    "ctaPrimary": "Bepul boshlash"
+  },
+  "cta": {
+    "title": "Sun'iy intellektli hamkor bilan dars berishga tayyormisiz?",
+    "subtitle": "Har hafta soatlab vaqtini qaytarib olayotgan o'qituvchilarga qo'shiling.",
+    "primary": "Bepul boshlash",
+    "secondary": "Biz bilan gaplashing"
+  },
   "nav": {
     "features": "Imkoniyatlar",
     "pricing": "Narxlar",
@@ -34,93 +47,102 @@
       "description": "Savollar, fikr-mulohazalar yoki maktabingizga Ustoz Yordamchisini ulashni xohlaysizmi? Biz bilan bog'laning."
     }
   },
-  "hero": {
-    "badge": "O'zbek sinflari uchun yaratilgan",
-    "title": "Darslarni rejalashtiring, tezroq baholang, birorta o'quvchini e'tibordan chetda qoldirmang",
-    "subtitle": "Ustoz Yordamchisi — bu standartlarga mos darslarni tayyorlaydigan, baholar jurnalini yangilab turadigan va har bir darsni amaliy eslatmalarga aylantiradigan sun'iy intellektli hamkor o'qituvchi — o'zbek, rus va ingliz tillarida.",
-    "ctaPrimary": "Bepul boshlash",
-    "ctaSecondary": "Imkoniyatlarni ko'rish",
-    "note": "Bepul boshlanadi. Bank kartasi shart emas."
-  },
-  "logos": {
-    "title": "O'zbekiston bo'ylab maktab o'qituvchilari bizga ishonadi"
-  },
-  "features": {
-    "title": "Butun o'quv kuni uchun yagona yordamchi",
-    "subtitle": "Birgalikda ishlaydigan uchta vosita — qog'ozbozlikka kamroq, o'quvchilarga ko'proq vaqt ajratishingiz uchun.",
-    "copilot": {
-      "name": "Lesson Copilot",
-      "tagline": "Mavzudan tayyor darsgacha",
-      "description": "Standartlarga mos dars rejalari, slaydlar, tarqatma materiallar va testlarni soniyalarda yarating — so'ng ularni o'z so'zlaringiz bilan sayqallang.",
-      "points": {
-        "a": "O'quv dasturiga mos maqsadlar",
-        "b": "Slaydlar, materiallar va testlar",
-        "c": "Istalgan bo'limni tahrirlash va qayta yaratish"
-      }
+  "home": {
+    "hero": {
+      "label": "Sun'iy intellektli o'qituvchi yordamchisi · O'zbekistonda yaratilgan",
+      "title": "Dars soat uchda tugaydi. <em>Ish esa siz bilan uyga ketadi.</em>",
+      "subtitle": "Ustoz Yordamchisi rejalashtirish, testlar, slaydlar va baholashni — oxirgi qo'ng'iroqdan keyin to'planib qoladigan soatlarni — beozor o'z zimmasiga oladi. Shunda kechalaringiz yana o'zingizniki bo'ladi.",
+      "ctaPrimary": "Bepul boshlash",
+      "ctaSecondary": "Qanday ishlashini ko'ring",
+      "note": "Bepul boshlanadi · O'zbek, rus va ingliz tillarida",
+      "artifactCaption": "To'liq dars rejasi — bir daqiqadan kamroq vaqtda."
     },
-    "gradebook": {
-      "name": "Baholar jurnali",
-      "tagline": "Baholar doim tartibda",
-      "description": "Topshiriqlar, davomat va dinamikani kuzatadigan, klaviatura uchun qulay tezkor jurnal — jadvallar bilan ovora bo'lmasdan.",
-      "points": {
-        "a": "Topshiriqlar va davomat",
-        "b": "Avtomatik o'rtacha va tendensiyalar",
-        "c": "Ota-onalar uchun eksport"
-      }
-    },
-    "scribe": {
-      "name": "ClassScribe",
-      "tagline": "Har bir dars yozib olinadi",
-      "description": "Darsni yozib oling — ClassScribe uni tuzilgan eslatmalar, asosiy lahzalar va har bir o'quvchi uchun vazifalarga aylantiradi.",
-      "points": {
-        "a": "Jonli transkripsiya",
-        "b": "Tuzilgan dars eslatmalari",
-        "c": "Har bir o'quvchi bo'yicha vazifalar"
-      }
-    }
-  },
-  "stats": {
-    "title": "Haqiqiy sinflar uchun yaratilgan",
-    "subtitle": "Ustoz Yordamchisini sinab ko'rayotgan o'qituvchilarning dastlabki natijalari.",
-    "items": {
-      "lessons": "Yaratilgan darslar",
-      "students": "Qamrab olingan o'quvchilar",
-      "schools": "Hamkor maktablar",
-      "hours": "Haftasiga tejalgan soatlar"
-    },
-    "disclaimer": "Raqamlar davom etayotgan sinov dasturimizni aks ettiradi."
-  },
-  "testimonials": {
-    "title": "O'qituvchilar kechalarini qaytarib oladi",
-    "subtitle": "O'qituvchilar Ustoz Yordamchisi bilan bir necha hafta ishlagach nima deydi.",
-    "items": {
-      "t1": {
-        "quote": "Avval yakshanba kechalari reja tuzardim. Endi Lesson Copilot bir haftani daqiqalarda tayyorlaydi, men esa shunchaki sayqallayman.",
-        "author": "Dilnoza R.",
-        "role": "Ingliz tili o'qituvchisi, Toshkent"
+    "evening": {
+      "marker": "Oxirgi qo'ng'iroqdan keyin",
+      "title": "Har bir o'qituvchi <em>ikkinchi smenada</em> ishlaydi.",
+      "body": "O'ttizta daftarni tekshirish. Ertangi slaydlarni tayyorlash. Haqiqatan adolatli test tuzish. Bularning birortasi o'quvchilar oldida bo'lmaydi — hammasi keyinroq, oshxona stoli ortida sodir bo'ladi.",
+      "closing": "Biz aynan mana shu qism uchun yaratganmiz.",
+      "timelineLabel": "Oddiy ish kuni kechasi",
+      "tasks": {
+        "t1": { "time": "19:30", "label": "Ertangi darsni rejalashtirish" },
+        "t2": { "time": "21:00", "label": "Test tuzish va tekshirish" },
+        "t3": { "time": "22:30", "label": "Kun daftarlarini baholash" }
       },
-      "t2": {
-        "quote": "Jurnal nihoyat menga yetishadi. Davomat va o'rtacha baholar o'zi yangilanadi — jadvallar yo'q.",
-        "author": "Akmal T.",
-        "role": "Fizika o'qituvchisi, Samarqand"
-      },
-      "t3": {
-        "quote": "ClassScribe eslatmalari yangi o'qituvchilarimga har bir darsdan so'ng kimga yordam kerakligini aniq biladi.",
-        "author": "Gulnora S.",
-        "role": "Kafedra mudiri, Buxoro"
+      "handled": "Bu yog'ini Ustoz Yordamchisi oladi"
+    },
+    "product": {
+      "marker": "U nima qiladi",
+      "title": "Darsdan keyingi ish uchun uchta vosita.",
+      "subtitle": "O'rganib chiqiladigan murakkab tizim emas — o'qituvchining mulohazasini talab qilmaydigan ishlarni qaytarib beradigan uchta sodda vosita.",
+      "items": {
+        "copilot": {
+          "name": "Lesson Copilot",
+          "heading": "Mavzudan — siz dars beradigan tayyor rejagacha.",
+          "body": "Mavzu va sinfni ayting. O'quv dasturiga bog'langan maqsadlar, vaqt bo'yicha taqsimlangan dars borishi, slaydlar, tarqatma va test — o'z tilingizda, bir necha daqiqada. Istalgan qatorni qayta yozing, baribir sizning ohangingizda qoladi.",
+          "points": {
+            "a": "O'quv dasturiga mos maqsadlar",
+            "b": "Slaydlar, materiallar va testlar birga",
+            "c": "Istalgan bo'limni tahrirlash yoki qayta yaratish"
+          }
+        },
+        "gradebook": {
+          "name": "Baholar jurnali",
+          "heading": "O'zini o'zi yuritadigan baholar.",
+          "body": "Davomat, topshiriqlar va o'rtacha baholar — bitta tezkor, klaviatura uchun qulay oynada. Raqamlar yozayotganingizda yangilanadi, qiynalayotgan o'quvchilar erta ko'rinadi, ota-onalar bilan suhbat vaqti kelganda hammasi bemalol eksport bo'ladi.",
+          "points": {
+            "a": "Davomat va topshiriqlar bir joyda",
+            "b": "O'rtacha va tendensiyalar — siz uchun hisoblangan",
+            "c": "Oilalar uchun bir bosishda eksport"
+          }
+        },
+        "scribe": {
+          "name": "ClassScribe",
+          "heading": "Darsni yozib oling. Eslatmalar bilan chiqing.",
+          "body": "ClassScribe tinglaydi, matnga aylantiradi va tuzilgan eslatmalar bilan qisqa vazifalar ro'yxatini beradi — ertaga kimni nazoratga olishni — siz hali sinfdan chiqmasingizdan oldin.",
+          "points": {
+            "a": "Aniq jonli transkripsiya",
+            "b": "Ulashsa bo'ladigan tuzilgan eslatmalar",
+            "c": "Har bir o'quvchi uchun tayyor vazifalar"
+          }
+        }
       }
+    },
+    "local": {
+      "marker": "Shu yerda yaratilgan, tarjima qilingan emas",
+      "title": "O'zbek sinflari uchun yaratilgan, <em>ularga moslashtirilgan emas.</em>",
+      "body": "U sinfingiz gapiradigan tillarda gapiradi, o'quvchilaringiz imtihon topshiradigan dastur bo'yicha rejalashtiradi va o'n ikki kishilik fokus-guruhni emas, qirq kishilik sinfni tushunadi.",
+      "points": {
+        "p1": { "lead": "Uch til, ikki yozuv", "text": "O'zbek, rus va ingliz — lotin yoki kirill — har bir darsda va eslatmada teng huquqli." },
+        "p2": { "lead": "Ahamiyatli o'quv dasturi", "text": "Davlat standartlariga va o'quvchilaringiz yilini hal qiladigan imtihonlarga mos." },
+        "p3": { "lead": "Haqiqiy sinf o'lchamlari", "text": "Mavjud bo'lmagan ideal uchun emas, qirq o'quvchi va qirq besh daqiqa uchun yaratilgan." }
+      },
+      "specimenCaption": "Bitta maqsad, uch tilda"
+    },
+    "proof": {
+      "marker": "Sinov dasturidan",
+      "title": "Erta bosqichda, halol va o'smoqda.",
+      "body": "Biz mamlakat bo'ylab o'qituvchilar bilan erta foydalanish bosqichidamiz. Quyidagi raqamlar sinovdan olingan namunaviy ko'rsatkichlar — o'sgani sari ularni yangilab boramiz.",
+      "stats": {
+        "s1": { "value": "12 000+", "label": "Tayyorlangan darslar" },
+        "s2": { "value": "320", "label": "Sinovdagi o'qituvchilar" },
+        "s3": { "value": "~6 soat", "label": "Haftasiga tejaladi" },
+        "s4": { "value": "3", "label": "To'liq qo'llab-quvvatlanadigan til" }
+      },
+      "quotes": {
+        "q1": { "quote": "Avval yakshanba kechalari reja tuzardim. Endi bir hafta daqiqalarda tayyorlanadi, men esa uni o'zimnikiga aylantiraman.", "author": "Sinov o'qituvchisi", "role": "Ingliz tili · Toshkent" },
+        "q2": { "quote": "Jurnal nihoyat menga yetishadi. O'rtacha baholar shunchaki to'g'ri turaveradi.", "author": "Sinov o'qituvchisi", "role": "Fizika · Samarqand" },
+        "q3": { "quote": "Har darsdan keyin ertaga qaysi ikki o'quvchini nazoratga olishni aniq bilaman.", "author": "Sinov o'qituvchisi", "role": "Boshlang'ich sinf · Buxoro" }
+      },
+      "disclaimer": "Sinov dasturimizdan olingan namunaviy raqamlar va iqtiboslar."
+    },
+    "closing": {
+      "marker": "Boshlash",
+      "title": "Choyingiz sovumasdan <em>ertangi darsni rejalang.</em>",
+      "body": "Bepul hisob yarating va birinchi darsingizni bir necha daqiqada tuzing. Kartasiz, sozlashsiz, o'quv kunisiz.",
+      "ctaPrimary": "Bepul boshlash",
+      "ctaSecondary": "Biz bilan bog'laning",
+      "note": "Erta foydalanish davrida bepul"
     }
-  },
-  "pricingTeaser": {
-    "title": "Siz bilan birga o'sadigan oddiy narxlar",
-    "subtitle": "O'qituvchi sifatida bepul boshlang. Ko'proq kerak bo'lganda yuqoriroq tarifga o'ting.",
-    "cta": "Narxlarni ko'rish"
-  },
-  "cta": {
-    "title": "Sun'iy intellektli hamkor bilan dars berishga tayyormisiz?",
-    "subtitle": "Har hafta soatlab vaqtini qaytarib olayotgan o'qituvchilarga qo'shiling.",
-    "primary": "Bepul boshlash",
-    "secondary": "Biz bilan gaplashing"
   },
   "footer": {
     "tagline": "O'zbek sinflari uchun yaratilgan sun'iy intellektli o'qituvchi yordamchisi.",
@@ -237,9 +259,18 @@
     },
     "faqTitle": "Ko'p so'raladigan savollar",
     "faq": {
-      "q1": { "q": "Bu rostdan ham bepul boshlanadimi?", "a": "Ha. Erta kirish davrida o'qituvchilar hisob yaratib, asosiy vositalardan bepul foydalanishi mumkin." },
-      "q2": { "q": "Pullik tariflar qachon ishga tushadi?", "a": "To'lovlar hali ulanmagan. O'zgarishlardan oldin yetarlicha xabar beramiz, erta o'qituvchilar esa keng kirishni saqlab qoladi." },
-      "q3": { "q": "O'zbek va rus tillarini qo'llab-quvvatlaysizmi?", "a": "Ha — butun mahsulot, jumladan yaratilgan darslar va eslatmalar, o'zbek, rus va ingliz tillarida ishlaydi." }
+      "q1": {
+        "q": "Bu rostdan ham bepul boshlanadimi?",
+        "a": "Ha. Erta kirish davrida o'qituvchilar hisob yaratib, asosiy vositalardan bepul foydalanishi mumkin."
+      },
+      "q2": {
+        "q": "Pullik tariflar qachon ishga tushadi?",
+        "a": "To'lovlar hali ulanmagan. O'zgarishlardan oldin yetarlicha xabar beramiz, erta o'qituvchilar esa keng kirishni saqlab qoladi."
+      },
+      "q3": {
+        "q": "O'zbek va rus tillarini qo'llab-quvvatlaysizmi?",
+        "a": "Ha — butun mahsulot, jumladan yaratilgan darslar va eslatmalar, o'zbek, rus va ingliz tillarida ishlaydi."
+      }
     }
   },
   "aboutPage": {
@@ -249,16 +280,34 @@
     "mission": "O'zbekistondagi har bir o'qituvchiga kundalik mayda ishlarni — rejalashtirish, baholash va eslatma yozishni — o'z zimmasiga oladigan sun'iy intellektli hamkor berish, toki ular faqat insongina uddalay oladigan ishga — dars berishga — e'tibor qarata olsin.",
     "valuesTitle": "Biz nimaga ishonamiz",
     "values": {
-      "v1": { "title": "Avvalo o'qituvchi", "body": "Har bir imkoniyat haqiqiy o'qituvchining haqiqiy vaqtini tejashi shart. Aks holda biz uni chiqarmaymiz." },
-      "v2": { "title": "Tillarimiz uchun yaratilgan", "body": "O'zbek, rus va ingliz — birinchi darajali, keyin qo'shib qo'yilgan narsa emas." },
-      "v3": { "title": "Standart bo'yicha ishonch", "body": "O'quvchi ma'lumotlari maxfiy va xavfsiz qoladi. O'qituvchi sun'iy intellekt yaratadigan hamma narsani nazorat qiladi." }
+      "v1": {
+        "title": "Avvalo o'qituvchi",
+        "body": "Har bir imkoniyat haqiqiy o'qituvchining haqiqiy vaqtini tejashi shart. Aks holda biz uni chiqarmaymiz."
+      },
+      "v2": {
+        "title": "Tillarimiz uchun yaratilgan",
+        "body": "O'zbek, rus va ingliz — birinchi darajali, keyin qo'shib qo'yilgan narsa emas."
+      },
+      "v3": {
+        "title": "Standart bo'yicha ishonch",
+        "body": "O'quvchi ma'lumotlari maxfiy va xavfsiz qoladi. O'qituvchi sun'iy intellekt yaratadigan hamma narsani nazorat qiladi."
+      }
     },
     "teamTitle": "Jamoa",
     "teamNote": "Toshkentda joylashgan kichik o'qituvchilar va muhandislar guruhi.",
     "team": {
-      "m1": { "name": "Jamoa a'zosi", "role": "Asoschi va o'qituvchi" },
-      "m2": { "name": "Jamoa a'zosi", "role": "Muhandislik" },
-      "m3": { "name": "Jamoa a'zosi", "role": "Mahsulot va dizayn" }
+      "m1": {
+        "name": "Jamoa a'zosi",
+        "role": "Asoschi va o'qituvchi"
+      },
+      "m2": {
+        "name": "Jamoa a'zosi",
+        "role": "Muhandislik"
+      },
+      "m3": {
+        "name": "Jamoa a'zosi",
+        "role": "Mahsulot va dizayn"
+      }
     }
   },
   "contactPage": {

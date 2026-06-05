@@ -7,6 +7,12 @@
     "node": ">=22",
     "pnpm": ">=9"
   },
+  "pnpm": {
+    "overrides": {
+      "glob@>=10.2.0 <10.5.0": "10.5.0",
+      "postcss@<8.5.10": "8.5.15"
+    }
+  },
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
@@ -14,15 +20,28 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "codegen:api": "tsx scripts/codegen-api.ts",
+    "data:migrate": "tsx scripts/data-migration/src/index.ts",
+    "data:reconcile": "tsx scripts/data-migration/reconcile.ts",
+    "data:cutover": "tsx scripts/data-migration/cutover.ts",
+    "dns:cutover": "node scripts/cloudflare-dns.mjs",
+    "cutover:hook": "node scripts/run-cutover-hook.mjs",
+    "data:migration:test": "vitest run scripts/data-migration/test",
+    "security:audit": "node scripts/security-audit.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml}\" --ignore-path .gitignore",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml}\" --ignore-path .gitignore",
     "clean": "turbo run clean && rm -rf node_modules .turbo"
   },
   "devDependencies": {
+    "@prisma/client": "6.1.0",
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.15.2",
     "openapi-typescript": "^7.4.4",
+    "pg": "^8.16.3",
     "prettier": "^3.3.3",
+    "prisma": "6.1.0",
     "tsx": "^4.19.2",
     "turbo": "^2.3.3",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "vitest": "^4.1.7"
   }
 }

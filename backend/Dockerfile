@@ -1,78 +1,83 @@
 # syntax=docker/dockerfile:1.7
 
-# Single image, two entrypoints — the API Fly app and the worker Fly app both
-# pull this image and select the right entrypoint via the target stage
-# (`api` vs `worker`). See `.fly/api.toml` and `.fly/worker.toml`.
-#
-# Build a stage explicitly:
-#   docker build -t backend:api    --target=api    -f backend/Dockerfile .
-#   docker build -t backend:worker --target=worker -f backend/Dockerfile .
+ARG NODE_IMAGE=node:22-bookworm-slim
 
-ARG NODE_VERSION=20.18.1
-
-# ─── deps ──────────────────────────────────────────────────────────────────
-FROM node:${NODE_VERSION}-bookworm-slim AS deps
+FROM ${NODE_IMAGE} AS deps
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@9.12.3 --activate
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends openssl \
+ && rm -rf /var/lib/apt/lists/*
 
-# Copy workspace metadata first so the pnpm fetch step caches separately from
-# the source tree.
-COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
-COPY backend/package.json backend/
-COPY packages/zod-schemas/package.json packages/zod-schemas/
-COPY packages/types/package.json packages/types/ 2>/dev/null || true
-COPY packages/observability/package.json packages/observability/ 2>/dev/null || true
-COPY packages/config/package.json packages/config/ 2>/dev/null || true
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY backend/package.json backend/package.json
+COPY frontend/package.json frontend/package.json
+COPY e2e/package.json e2e/package.json
+COPY packages/config/package.json packages/config/package.json
+COPY packages/i18n/package.json packages/i18n/package.json
+COPY packages/observability/package.json packages/observability/package.json
+COPY packages/types/package.json packages/types/package.json
+COPY packages/ui/package.json packages/ui/package.json
+COPY packages/zod-schemas/package.json packages/zod-schemas/package.json
 
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile
 
-# ─── build ─────────────────────────────────────────────────────────────────
 FROM deps AS build
 WORKDIR /app
 
 COPY . .
 
-# Generate Prisma client + compile TS for the backend package and the
-# workspace packages it imports.
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    pnpm --filter backend... build
+    pnpm --filter backend db:generate \
+ && pnpm --filter backend build \
+ && for package in observability i18n zod-schemas; do \
+      mkdir -p "/runtime-packages/$package/src"; \
+      pnpm exec tsc -p "packages/$package/tsconfig.json" \
+        --noEmit false \
+        --outDir "/runtime-packages/$package/src" \
+        --declaration false \
+        --declarationMap false \
+        --sourceMap false; \
+      sed 's/\.ts"/.js"/g' "packages/$package/package.json" \
+        > "/runtime-packages/$package/package.json"; \
+    done \
+ && cp packages/i18n/src/*.json /runtime-packages/i18n/src/ \
+ && pnpm --filter backend deploy --prod /prod/backend \
+ && cd /prod/backend \
+ && node node_modules/prisma/build/index.js generate --schema prisma/schema.prisma
 
-# Strip dev deps so the runtime stage is small. `--prod` won't work cleanly
-# across the workspace, so prune in-place.
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    pnpm prune --prod || true
+FROM ${NODE_IMAGE} AS runtime
+WORKDIR /app/backend
 
-# ─── runtime base ──────────────────────────────────────────────────────────
-FROM node:${NODE_VERSION}-bookworm-slim AS runtime-base
-WORKDIR /app
-
+ARG GIT_SHA=dev
 ENV NODE_ENV=production \
-    NODE_OPTIONS=--enable-source-maps
+    NODE_OPTIONS=--enable-source-maps \
+    GIT_SHA=${GIT_SHA}
 
-# `dumb-init` reaps zombies + forwards SIGTERM cleanly so Fly's grace period
-# actually lets BullMQ workers drain.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends dumb-init openssl ca-certificates \
+ && apt-get install -y --no-install-recommends ca-certificates curl dumb-init openssl \
  && rm -rf /var/lib/apt/lists/*
 
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/packages ./packages
-COPY --from=build /app/backend/dist ./backend/dist
-COPY --from=build /app/backend/package.json ./backend/package.json
-COPY --from=build /app/backend/prisma ./backend/prisma
+COPY --from=build /prod/backend/node_modules ./node_modules
+COPY --from=build /runtime-packages /runtime-packages
+COPY --from=build /app/backend/dist ./dist
+COPY --from=build /app/backend/package.json ./package.json
+COPY --from=build /app/backend/prisma ./prisma
+
+RUN for package in observability i18n zod-schemas; do \
+      target="$(readlink -f "node_modules/@app/$package")"; \
+      rm -rf "$target/src"; \
+      cp -R "/runtime-packages/$package/." "$target/"; \
+    done \
+ && rm -rf /runtime-packages
 
 USER node
 ENTRYPOINT ["dumb-init", "--"]
 
-# ─── api ───────────────────────────────────────────────────────────────────
-FROM runtime-base AS api
-ENV WORKER_MODE=off
 EXPOSE 3001
-CMD ["node", "backend/dist/main.js"]
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+    CMD curl -fsS http://localhost:3001/health/live || exit 1
 
-# ─── worker ────────────────────────────────────────────────────────────────
-FROM runtime-base AS worker
-ENV WORKER_MODE=on
-CMD ["node", "backend/dist/main.worker.js"]
+CMD ["node", "dist/main.js"]

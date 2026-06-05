@@ -25,7 +25,13 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
         },
       ]),
       ignoreExpiration: false,
-      secretOrKey: env.get('JWT_ACCESS_SECRET'),
+      secretOrKeyProvider: (_req, rawToken, done) => {
+        try {
+          done(null, env.jwtAccessSecretForToken(rawToken))
+        } catch (err) {
+          done(err as Error)
+        }
+      },
       issuer: env.get('JWT_ISSUER'),
       audience: env.get('JWT_AUDIENCE'),
     })

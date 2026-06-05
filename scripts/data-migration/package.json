@@ -1,0 +1,5 @@
+{
+  "name": "@app/data-migration",
+  "private": true,
+  "type": "module"
+}

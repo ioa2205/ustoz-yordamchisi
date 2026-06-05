@@ -3,6 +3,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import supertest from 'supertest'
 import { createTestApp } from '../helpers/create-test-app.js'
 import { purgeAuthState, registerAndLogin, type RegisteredUser } from '../helpers/auth.helpers.js'
+import { pngBytes } from '../helpers/files.js'
 
 describe('files signed upload URLs', () => {
   let app: NestFastifyApplication
@@ -20,7 +21,7 @@ describe('files signed upload URLs', () => {
   })
 
   it('issues an upload URL, accepts a PUT, and confirms the upload', async () => {
-    const body = Buffer.from('test content')
+    const body = pngBytes(1024)
     const upload = await supertest(app.getHttpServer())
       .post('/api/v1/files/upload-url')
       .set('authorization', `Bearer ${user.accessToken}`)

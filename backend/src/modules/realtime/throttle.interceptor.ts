@@ -18,7 +18,7 @@ const DEFAULT_LIMIT: SocketRateLimit = { limit: 120, windowMs: 60_000 }
 const MESSAGE_METADATA = 'message'
 const EVENT_LIMITS: Record<string, SocketRateLimit> = {
   joinSession: { limit: 10, windowMs: 60_000 },
-  audioChunk: { limit: 50, windowMs: 1_000 },
+  audioChunk: { limit: 100, windowMs: 1_000 },
 }
 
 @Injectable()

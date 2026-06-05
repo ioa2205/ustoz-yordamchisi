@@ -8,9 +8,12 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { AppButton, Button, Form, Input, Label } from '@app/ui'
-import { googleUrl } from '@/features/auth/api'
+import { AppButton, Form, Input, Label } from '@app/ui'
 import { AuthShell } from '@/components/auth/AuthShell'
+import { GoogleButton } from '@/components/auth/GoogleButton'
+import { AuthMethodTabs, type AuthMethod } from '@/components/auth/AuthMethodTabs'
+import { PhoneAuthForm } from '@/components/auth/PhoneAuthForm'
+import { safeNext } from '@/lib/safe-next'
 
 const schema = z.object({
   email: z.string().email(),
@@ -23,9 +26,11 @@ function LoginForm() {
   const t = useTranslations('auth')
   const router = useRouter()
   const params = useSearchParams()
-  const next = params.get('next') ?? '/dashboard'
+  // Sanitize `next` to a same-origin path so `?next=https://evil.com` can't turn
+  // a successful login into an open redirect (phishing). See lib/safe-next.
+  const next = safeNext(params.get('next'))
+  const [method, setMethod] = useState<AuthMethod>('email')
   const [error, setError] = useState<string | null>(null)
-  const [googlePending, setGooglePending] = useState(false)
   const form = useForm<LoginInput>({
     resolver: zodResolver(schema),
     defaultValues: { email: '', password: '' },
@@ -46,44 +51,49 @@ function LoginForm() {
     router.refresh()
   }
 
-  async function onGoogle() {
-    setGooglePending(true)
-    const result = await googleUrl().catch(() => null)
-    if (result?.authUrl) window.location.href = result.authUrl
-    else setGooglePending(false)
-  }
-
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="email">{t('email')}</Label>
-          <Input id="email" type="email" autoComplete="email" {...form.register('email')} />
-        </div>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="password">{t('password')}</Label>
-            <Link href="/forgot-password" className="text-xs font-medium text-accent-700 hover:underline">
-              {t('forgotPassword')}
-            </Link>
-          </div>
-          <Input id="password" type="password" autoComplete="current-password" {...form.register('password')} />
-        </div>
-        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-        <AppButton type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? t('loggingIn') : t('login')}
-        </AppButton>
-        <Button type="button" variant="outline" className="w-full" onClick={onGoogle} disabled={googlePending}>
-          {t('continueGoogle')}
-        </Button>
-        <p className="text-center text-sm text-muted-foreground">
-          {t('noAccount')}{' '}
-          <Link href="/register" className="font-medium text-accent-700 hover:underline">
-            {t('createAccount')}
-          </Link>
-        </p>
-      </form>
-    </Form>
+    <div className="space-y-6">
+      <AuthMethodTabs value={method} onChange={setMethod} />
+
+      {method === 'email' ? (
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">{t('email')}</Label>
+              <Input id="email" type="email" autoComplete="email" {...form.register('email')} />
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">{t('password')}</Label>
+                <Link href="/forgot-password" className="text-xs font-medium text-accent hover:underline">
+                  {t('forgotPassword')}
+                </Link>
+              </div>
+              <Input id="password" type="password" autoComplete="current-password" {...form.register('password')} />
+            </div>
+            {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+            <AppButton type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+              {form.formState.isSubmitting ? t('loggingIn') : t('login')}
+            </AppButton>
+          </form>
+        </Form>
+      ) : (
+        <PhoneAuthForm mode="login" redirectTo={next} />
+      )}
+
+      <div className="flex items-center gap-3 py-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        <span className="h-px flex-1 bg-border" />
+        {t('or')}
+        <span className="h-px flex-1 bg-border" />
+      </div>
+      <GoogleButton />
+      <p className="pt-2 text-center text-sm text-muted-foreground">
+        {t('noAccount')}{' '}
+        <Link href="/register" className="font-medium text-accent hover:underline">
+          {t('createAccount')}
+        </Link>
+      </p>
+    </div>
   )
 }
 

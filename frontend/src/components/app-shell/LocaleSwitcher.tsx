@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@app/ui'
 import { localeCookieName, locales, type AppLocale } from '@/i18n-config'
+import { setBrowserCookie } from '@/lib/browser-cookie'
 
 const labels: Record<AppLocale, string> = {
   en: 'English',
@@ -17,7 +18,7 @@ export function LocaleSwitcher() {
   const t = useTranslations('common')
 
   function onChange(nextLocale: string) {
-    document.cookie = `${localeCookieName}=${nextLocale}; path=/; max-age=31536000; samesite=lax`
+    setBrowserCookie(localeCookieName, nextLocale)
     router.refresh()
   }
 

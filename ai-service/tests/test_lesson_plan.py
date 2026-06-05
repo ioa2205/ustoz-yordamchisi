@@ -51,7 +51,9 @@ VALID_PLAN: dict[str, Any] = {
         {
             "title": "Warm-up: sharing a pizza",
             "durationMinutes": 5,
-            "description": "Pose the question of how to share a pizza fairly among 4 kids; collect ideas.",
+            "description": (
+                "Pose the question of how to share a pizza fairly among 4 kids; collect ideas."
+            ),
             "interaction": "discussion",
         },
         {

@@ -65,7 +65,22 @@ export async function resetDb(
   const tables = (await discoverTables(prisma)).filter((t) => !preserved.has(t))
   if (tables.length === 0) return
   const quoted = tables.map((t) => `"${t}"`).join(', ')
-  await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${quoted} RESTART IDENTITY CASCADE`)
+  const sql = `TRUNCATE TABLE ${quoted} RESTART IDENTITY CASCADE`
+  // Under `WORKER_MODE=both` an in-process BullMQ job (risk recompute, export,
+  // …) from a prior test may still be mid-transaction. TRUNCATE needs ACCESS
+  // EXCLUSIVE locks and can briefly deadlock (Postgres 40P01) against it. Retry
+  // with a short backoff so the reset is deterministic rather than flaky.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await prisma.$executeRawUnsafe(sql)
+      return
+    } catch (err) {
+      const message = String((err as Error)?.message ?? '')
+      const retriable = message.includes('deadlock') || message.includes('40P01')
+      if (attempt >= 5 || !retriable) throw err
+      await new Promise((resolve) => setTimeout(resolve, 100 * attempt))
+    }
+  }
 }
 
 /** Convenience accessor mirroring the other helpers' style. */

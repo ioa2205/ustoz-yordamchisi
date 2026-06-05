@@ -1,0 +1,55 @@
+{
+  "title": "Ustoz Yordamchisi - System",
+  "uid": "ustoz-system",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Requests per second by service",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${MIMIR_DS_UID}" },
+      "targets": [{ "expr": "sum by (service_name) (rate(http_server_request_duration_seconds_count[5m]))", "legendFormat": "{{service_name}}" }]
+    },
+    {
+      "id": 2,
+      "title": "HTTP latency p50 / p95 / p99",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${MIMIR_DS_UID}" },
+      "targets": [
+        { "expr": "histogram_quantile(0.50, sum by (le, service_name) (rate(http_server_request_duration_seconds_bucket[5m])))", "legendFormat": "p50 {{service_name}}" },
+        { "expr": "histogram_quantile(0.95, sum by (le, service_name) (rate(http_server_request_duration_seconds_bucket[5m])))", "legendFormat": "p95 {{service_name}}" },
+        { "expr": "histogram_quantile(0.99, sum by (le, service_name) (rate(http_server_request_duration_seconds_bucket[5m])))", "legendFormat": "p99 {{service_name}}" }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "HTTP 4xx / 5xx rate",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${MIMIR_DS_UID}" },
+      "targets": [
+        { "expr": "sum by (service_name) (rate(http_server_request_duration_seconds_count{http_response_status_code=~\"4..\"}[5m])) / clamp_min(sum by (service_name) (rate(http_server_request_duration_seconds_count[5m])), 0.001)", "legendFormat": "4xx {{service_name}}" },
+        { "expr": "sum by (service_name) (rate(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[5m])) / clamp_min(sum by (service_name) (rate(http_server_request_duration_seconds_count[5m])), 0.001)", "legendFormat": "5xx {{service_name}}" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Database pool in use",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${MIMIR_DS_UID}" },
+      "targets": [
+        { "expr": "db_pool_in_use", "legendFormat": "in use" },
+        { "expr": "db_pool_limit", "legendFormat": "limit" }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Redis operations per second",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${MIMIR_DS_UID}" },
+      "targets": [{ "expr": "redis_ops_per_second", "legendFormat": "{{service_name}}" }]
+    }
+  ]
+}

@@ -3,22 +3,59 @@ import type { ReactNode } from 'react'
 import { cookies } from 'next/headers'
 import { getLocale, getMessages } from 'next-intl/server'
 import { NextIntlClientProvider } from 'next-intl'
-import { Inter, JetBrains_Mono } from 'next/font/google'
-import { Toaster } from '@app/ui'
+import {
+  Inter,
+  Lora,
+  Plus_Jakarta_Sans,
+  Newsreader,
+  Space_Mono,
+} from 'next/font/google'
 import { Providers } from './providers'
 import { ImpersonationBanner } from '@/features/admin/impersonation/ImpersonationBanner'
 import { env } from '@/lib/env'
 import '../styles/globals.css'
 
-const inter = Inter({
-  subsets: ['latin', 'cyrillic'],
-  variable: '--font-inter',
+// "Warm Studio" type system. Plus Jakarta (UI), Newsreader (display serif) and
+// Space Mono cover Latin only, so Inter stays loaded as the Cyrillic fallback
+// for Uzbek/Russian — referenced last in every font stack in tokens.css.
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-jakarta',
   display: 'swap',
 })
 
-const jetBrainsMono = JetBrains_Mono({
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  style: ['normal', 'italic'],
+  variable: '--font-newsreader',
+  display: 'swap',
+})
+
+// Newsreader ships no Cyrillic glyphs on Google Fonts, so Russian /
+// Cyrillic-Uzbek headings used to fall through to Inter (sans) and lose the
+// editorial feel. Lora is a warm literary serif *with* Cyrillic — it sits in
+// the --font-display stack right after Newsreader, so Latin still renders in
+// Newsreader while Cyrillic glyphs render in a matching serif instead of sans.
+const lora = Lora({
   subsets: ['latin', 'cyrillic'],
-  variable: '--font-jetbrains-mono',
+  weight: ['500', '600'],
+  style: ['normal', 'italic'],
+  variable: '--font-lora',
+  display: 'swap',
+})
+
+const spaceMono = Space_Mono({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-space-mono',
+  display: 'swap',
+})
+
+const inter = Inter({
+  subsets: ['latin', 'cyrillic'],
+  variable: '--font-inter',
   display: 'swap',
 })
 
@@ -45,13 +82,14 @@ export default async function RootLayout({
       className={theme === 'dark' ? 'dark' : undefined}
       suppressHydrationWarning
     >
-      <body className={`${inter.variable} ${jetBrainsMono.variable} min-h-screen antialiased`}>
+      <body
+        className={`${jakarta.variable} ${newsreader.variable} ${lora.variable} ${spaceMono.variable} ${inter.variable} min-h-screen antialiased`}
+      >
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>
             <ImpersonationBanner />
             {children}
           </Providers>
-          <Toaster richColors position="top-right" />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -73,6 +73,7 @@ export function StudentProfile({
   classroomId?: string | undefined
 }) {
   const t = useTranslations('classroom.profile')
+  const ts = useTranslations('students')
   const tt = useTranslations('classroom.profile.tabs')
   const ta = useTranslations('classroom.attendance')
   const tc = useTranslations('classroom.common')
@@ -95,10 +96,13 @@ export function StudentProfile({
   return (
     <PageContainer>
       <PageHeader
+        eyebrow={ts('student')}
         title={
-          <span className="flex items-center gap-3">
-            <Avatar>
-              <AvatarFallback>{initials(s.fullName)}</AvatarFallback>
+          <span className="flex items-center gap-3.5">
+            <Avatar className="size-12 border border-border">
+              <AvatarFallback className="bg-accent-100 font-display text-base font-medium text-accent-700 dark:bg-accent-900/40 dark:text-accent-200">
+                {initials(s.fullName)}
+              </AvatarFallback>
             </Avatar>
             {s.fullName}
           </span>
@@ -202,11 +206,11 @@ function AttendanceTab({
   const records = q.data ?? []
   if (records.length === 0) return <EmptyState title={emptyLabel} />
   return (
-    <div className="divide-y rounded-lg border">
+    <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
       {records.map((r) => (
-        <div key={r.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-          <span className="text-muted-foreground">{r.date}</span>
-          <span className={cn('rounded px-2 py-0.5 text-xs font-medium', attClass[r.status])}>
+        <div key={r.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
+          <span className="font-mono text-[0.7rem] uppercase tracking-[0.1em] text-muted-foreground">{r.date}</span>
+          <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium', attClass[r.status])}>
             {statusLabel(r.status)}
           </span>
         </div>

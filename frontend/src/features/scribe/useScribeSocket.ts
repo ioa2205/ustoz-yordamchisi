@@ -1,10 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useRef } from 'react'
-import { useSession } from 'next-auth/react'
-import { io, type Socket } from 'socket.io-client'
-import { env } from '@/lib/env'
-import { api, call } from '@/lib/api/client'
+import type { Socket } from 'socket.io-client'
+import { useNamespaceSocket } from '@/lib/realtime/useNamespaceSocket'
 import { ChunkQueue } from './ChunkQueue'
 import { getLastAckedSequence, setLastAckedSequence } from './sequence-store'
 import { useScribeStore } from './scribe-store'
@@ -34,11 +32,13 @@ export interface ScribeSocketControls {
 }
 
 /**
- * Owns the `/scribe` socket for an active session. Mirrors the app's socket
- * pattern (short-lived minted token, TOKEN_EXPIRED re-mint) and layers in:
+ * Owns the `/scribe` socket for an active session. The connection lifecycle
+ * (scoped-token handshake, TOKEN_EXPIRED re-mint, teardown) is delegated to the
+ * shared {@link useNamespaceSocket}; this hook layers on the scribe-specific
+ * behavior:
  *  - a {@link ChunkQueue} so chunks emitted while offline replay in order on
  *    reconnect (the server dedupes by `sequence`, so this never duplicates);
- *  - last-acked-sequence persistence in IndexedDB;
+ *  - join-on-connect with an ack, and last-acked-sequence persistence in IndexedDB;
  *  - a 30 s offline grace timer that ends the session via `onForceEnd`.
  */
 export function useScribeSocket(args: {
@@ -47,13 +47,10 @@ export function useScribeSocket(args: {
   onForceEnd: (reason: 'offline') => void
 }): ScribeSocketControls {
   const { sessionId, active, onForceEnd } = args
-  const { data: session, status } = useSession()
-  const accessToken = session?.accessToken
 
   const socketRef = useRef<Socket | null>(null)
   const queueRef = useRef(new ChunkQueue())
   const offlineTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const joinedRef = useRef(false)
 
   const setConnection = useScribeStore((s) => s.setConnection)
@@ -88,92 +85,70 @@ export function useScribeSocket(args: {
     [flush],
   )
 
+  const enabled = active && Boolean(sessionId)
+
+  // Reflect 'connecting'/'idle' around the socket's lifetime and resume the
+  // chunk backlog from the last acknowledged sequence after a reload. The socket
+  // lifecycle itself is owned by useNamespaceSocket below; this effect's cleanup
+  // runs after that hook's teardown, so it clears any offline timer the
+  // disconnect handler started and lands the connection state back on 'idle'.
   useEffect(() => {
-    if (!active || !sessionId || status !== 'authenticated' || !accessToken) return
-    let cancelled = false
-    const queue = queueRef.current
-
-    async function connect(): Promise<void> {
-      try {
-        const data = await call(
-          api.POST('/auth/socket-token', {
-            headers: { authorization: `Bearer ${accessToken ?? ''}` },
-          }),
-        )
-        if (cancelled) return
-        setConnection('connecting')
-
-        const s = io(`${env.apiBaseUrl().replace(/\/api\/v1$/, '')}/scribe`, {
-          auth: { token: data.token },
-          transports: ['websocket'],
-          reconnection: true,
-        })
-        socketRef.current = s
-
-        s.on('connect', () => {
-          joinedRef.current = false
-          s.emit('joinSession', { sessionId }, (ack: Ack | undefined) => {
-            if (ack?.ok) {
-              joinedRef.current = true
-              clearOfflineTimer()
-              setConnection('live')
-              flush()
-            } else {
-              setConnection('reconnecting')
-            }
-          })
-        })
-
-        s.on('disconnect', () => {
-          joinedRef.current = false
-          setConnection('reconnecting')
-          clearOfflineTimer()
-          offlineTimerRef.current = setTimeout(() => {
-            setConnection('offline')
-            onForceEndRef.current('offline')
-          }, OFFLINE_GRACE_MS)
-        })
-
-        s.on('connect_error', (err: Error & { data?: { code?: string } }) => {
-          if (err?.data?.code === 'TOKEN_EXPIRED') {
-            s.disconnect()
-            if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current)
-            reconnectTimerRef.current = setTimeout(() => void connect(), 500)
-          }
-        })
-
-        s.on('transcriptDelta', (delta: TranscriptDelta) => {
-          if (delta.sessionId !== sessionId) return
-          appendTranscript({
-            sequence: delta.sequence,
-            text: delta.text,
-            isFinal: delta.isFinal,
-            startMs: delta.startMs,
-            endMs: delta.endMs,
-            speakerLabel: delta.speakerLabel ?? 'unknown',
-          })
-        })
-      } catch {
-        setConnection('reconnecting')
-      }
-    }
-
-    // Resume from the last acknowledged sequence after a reload.
+    if (!enabled || !sessionId) return
+    setConnection('connecting')
     void getLastAckedSequence(sessionId).then((seq) => {
-      if (seq !== null) queue.ackThrough(seq)
+      if (seq !== null) queueRef.current.ackThrough(seq)
     })
-    void connect()
-
     return () => {
-      cancelled = true
       clearOfflineTimer()
-      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current)
-      socketRef.current?.disconnect()
-      socketRef.current = null
       joinedRef.current = false
       setConnection('idle')
     }
-  }, [active, sessionId, status, accessToken, appendTranscript, setConnection, clearOfflineTimer, flush])
+  }, [enabled, sessionId, setConnection, clearOfflineTimer])
+
+  const { socket } = useNamespaceSocket({
+    namespace: 'scribe',
+    enabled,
+    registerHandlers: (s) => {
+      s.on('transcriptDelta', (delta: TranscriptDelta) => {
+        if (delta.sessionId !== sessionId) return
+        appendTranscript({
+          sequence: delta.sequence,
+          text: delta.text,
+          isFinal: delta.isFinal,
+          startMs: delta.startMs,
+          endMs: delta.endMs,
+          speakerLabel: delta.speakerLabel ?? 'unknown',
+        })
+      })
+    },
+    onConnect: (s) => {
+      joinedRef.current = false
+      s.emit('joinSession', { sessionId }, (ack: Ack | undefined) => {
+        if (ack?.ok) {
+          joinedRef.current = true
+          clearOfflineTimer()
+          setConnection('live')
+          flush()
+        } else {
+          setConnection('reconnecting')
+        }
+      })
+    },
+    onDisconnect: () => {
+      joinedRef.current = false
+      setConnection('reconnecting')
+      clearOfflineTimer()
+      offlineTimerRef.current = setTimeout(() => {
+        setConnection('offline')
+        onForceEndRef.current('offline')
+      }, OFFLINE_GRACE_MS)
+    },
+    onError: () => setConnection('reconnecting'),
+  })
+
+  // Keep the ref that the synchronous flush/sendChunk path reads in sync with
+  // the socket owned by useNamespaceSocket.
+  socketRef.current = socket
 
   return { sendChunk }
 }

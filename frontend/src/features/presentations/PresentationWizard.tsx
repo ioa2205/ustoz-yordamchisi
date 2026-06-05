@@ -77,6 +77,7 @@ export function PresentationWizard() {
   return (
     <PageContainer>
       <PageHeader
+        eyebrow={t('title')}
         title={t('wizardTitle')}
         description={t('description')}
         actions={
