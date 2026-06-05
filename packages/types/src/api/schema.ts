@@ -458,6 +458,7 @@ export interface AuthResultUser {
 export interface LoginResponse {
   user: AuthResultUser
   accessToken: string
+  refreshToken: string
   expiresIn: number
 }
 

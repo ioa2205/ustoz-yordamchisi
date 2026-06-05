@@ -4,6 +4,7 @@ import Google from 'next-auth/providers/google'
 import { ApiError } from './api/error'
 import { env } from './env'
 import { login as backendLogin, phoneComplete } from '@/features/auth/api'
+import { needsRefresh, refreshAccessToken } from './auth-refresh'
 
 /**
  * Exchange a Google ID token (obtained by Auth.js's Google provider) for a
@@ -13,6 +14,7 @@ import { login as backendLogin, phoneComplete } from '@/features/auth/api'
 async function exchangeGoogleIdToken(idToken: string): Promise<{
   user: { id: string; role: string; fullName: string }
   accessToken: string
+  refreshToken: string
   expiresIn: number
 }> {
   const res = await fetch(`${env.serverApiBaseUrl()}/auth/google/token`, {
@@ -27,6 +29,7 @@ async function exchangeGoogleIdToken(idToken: string): Promise<{
   return res.json() as Promise<{
     user: { id: string; role: string; fullName: string }
     accessToken: string
+    refreshToken: string
     expiresIn: number
   }>
 }
@@ -50,6 +53,7 @@ declare module 'next-auth' {
 
 interface AppJWT {
   accessToken?: string
+  refreshToken?: string
   accessTokenExpiresAt?: number
   userId?: string
   role?: string
@@ -109,6 +113,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
             email: result.user.email,
             name: result.user.fullName,
             accessToken: result.accessToken,
+            refreshToken: result.refreshToken,
             accessTokenExpiresAt: Date.now() + result.expiresIn * 1000,
             role: result.user.role,
             fullName: result.user.fullName,
@@ -148,6 +153,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
             email: result.user.email,
             name: result.user.fullName,
             accessToken: result.accessToken,
+            refreshToken: result.refreshToken,
             accessTokenExpiresAt: Date.now() + result.expiresIn * 1000,
             role: result.user.role,
             fullName: result.user.fullName,
@@ -173,6 +179,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         if (typeof idToken === 'string' && idToken) {
           const result = await exchangeGoogleIdToken(idToken)
           t.accessToken = result.accessToken
+          t.refreshToken = result.refreshToken
           t.accessTokenExpiresAt = Date.now() + result.expiresIn * 1000
           t.userId = result.user.id
           t.role = result.user.role
@@ -181,21 +188,38 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       } else if (user) {
         const u = user as unknown as {
           accessToken: string
+          refreshToken: string
           accessTokenExpiresAt: number
           role: string
           fullName: string
           id: string
         }
         t.accessToken = u.accessToken
+        t.refreshToken = u.refreshToken
         t.accessTokenExpiresAt = u.accessTokenExpiresAt
         t.userId = u.id
         t.role = u.role
         t.fullName = u.fullName
       }
-      if (
+      // Rotate the access token before it expires so an active session is never
+      // force-logged-out at the 15-minute mark. Refresh is deduped and any
+      // failure degrades to the prior "force re-login" behaviour (no worse).
+      if (t.refreshToken && needsRefresh(t.accessTokenExpiresAt, Date.now())) {
+        try {
+          const refreshed = await refreshAccessToken(t.refreshToken)
+          t.accessToken = refreshed.accessToken
+          t.refreshToken = refreshed.refreshToken
+          t.accessTokenExpiresAt = Date.now() + refreshed.expiresIn * 1000
+          delete t.error
+        } catch {
+          t.error = 'RefreshFailed'
+        }
+      } else if (
+        !t.refreshToken &&
         typeof t.accessTokenExpiresAt === 'number' &&
         Date.now() >= t.accessTokenExpiresAt
       ) {
+        // Legacy session with no stored refresh token → expire as before.
         t.error = 'RefreshFailed'
       }
       return t

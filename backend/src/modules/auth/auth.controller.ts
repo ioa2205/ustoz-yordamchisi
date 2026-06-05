@@ -60,6 +60,7 @@ import type { AuthResultUser } from './auth.types.js'
 interface LoginResponse {
   user: AuthResultUser
   accessToken: string
+  refreshToken: string
   expiresIn: number
 }
 
@@ -96,6 +97,7 @@ export class AuthController {
     return {
       user: this.auth.serializeUser(bundle.user),
       accessToken: bundle.tokens.accessToken,
+      refreshToken: bundle.tokens.refreshToken,
       expiresIn: bundle.tokens.expiresIn,
     }
   }
@@ -118,6 +120,7 @@ export class AuthController {
     return {
       user: this.auth.serializeUser(bundle.user),
       accessToken: bundle.tokens.accessToken,
+      refreshToken: bundle.tokens.refreshToken,
       expiresIn: bundle.tokens.expiresIn,
     }
   }
@@ -145,6 +148,7 @@ export class AuthController {
     return {
       user: this.auth.serializeUser(bundle.user),
       accessToken: bundle.tokens.accessToken,
+      refreshToken: bundle.tokens.refreshToken,
       expiresIn: bundle.tokens.expiresIn,
     }
   }
@@ -300,6 +304,7 @@ export class AuthController {
     return {
       user: this.auth.serializeUser(bundle.user),
       accessToken: bundle.tokens.accessToken,
+      refreshToken: bundle.tokens.refreshToken,
       expiresIn: bundle.tokens.expiresIn,
     }
   }
@@ -331,6 +336,7 @@ export class AuthController {
     return {
       user: this.auth.serializeUser(result.bundle.user),
       accessToken: result.bundle.tokens.accessToken,
+      refreshToken: result.bundle.tokens.refreshToken,
       expiresIn: result.bundle.tokens.expiresIn,
     }
   }
