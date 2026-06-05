@@ -87,6 +87,10 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
   session: { strategy: 'jwt' },
   pages: {
     signIn: '/login',
+    // Send auth errors (e.g. a Google sign-in that conflicts with an existing
+    // password account) back to the login page with a readable message, rather
+    // than Auth.js's bare "Server error / Configuration" card.
+    error: '/login',
   },
   providers: [
     Google({

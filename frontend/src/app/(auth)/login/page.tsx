@@ -29,6 +29,10 @@ function LoginForm() {
   // Sanitize `next` to a same-origin path so `?next=https://evil.com` can't turn
   // a successful login into an open redirect (phishing). See lib/safe-next.
   const next = safeNext(params.get('next'))
+  // Auth.js redirects failed sign-ins here with `?error=...` (e.g. a Google
+  // sign-in that collides with an existing password account). Surface a clear,
+  // actionable message instead of leaving the user staring at a blank form.
+  const oauthError = params.get('error') ? t('oauthSignInProblem') : null
   const [method, setMethod] = useState<AuthMethod>('email')
   const [error, setError] = useState<string | null>(null)
   const form = useForm<LoginInput>({
@@ -53,6 +57,9 @@ function LoginForm() {
 
   return (
     <div className="space-y-6">
+      {oauthError ? (
+        <p role="alert" className="text-sm text-destructive">{oauthError}</p>
+      ) : null}
       <AuthMethodTabs value={method} onChange={setMethod} />
 
       {method === 'email' ? (
