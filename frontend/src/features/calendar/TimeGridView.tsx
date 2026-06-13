@@ -77,17 +77,17 @@ export function TimeGridView({
   return (
     <div className="flex h-full flex-col">
       {/* Day headers */}
-      <div className="grid border-b" style={{ gridTemplateColumns: `3rem repeat(${days.length}, 1fr)` }}>
+      <div className="grid border-b border-border" style={{ gridTemplateColumns: `3rem repeat(${days.length}, 1fr)` }}>
         <div />
         {days.map((day) => (
           <div key={day.toISOString()} className="py-2 text-center text-xs">
-            <div className="text-muted-foreground">
+            <div className="font-mono text-[0.65rem] uppercase tracking-[0.12em] text-muted-foreground">
               {day.toLocaleDateString(undefined, { weekday: 'short' })}
             </div>
             <div
               className={cn(
-                'mx-auto mt-0.5 inline-flex size-6 items-center justify-center rounded-full',
-                isSameDay(day, today) && 'bg-accent-600 font-semibold text-white',
+                'mx-auto mt-0.5 inline-flex size-6 items-center justify-center rounded-full tabular-nums',
+                isSameDay(day, today) && 'bg-accent-600 font-semibold text-accent-foreground',
               )}
             >
               {day.getDate()}
@@ -118,7 +118,7 @@ export function TimeGridView({
             return (
               <div
                 key={day.toISOString()}
-                className="relative border-l"
+                className="relative border-l border-border"
                 style={{ height: HOUR_HEIGHT * 24 }}
                 onClick={(e) => {
                   const offsetY = e.nativeEvent.offsetY
@@ -154,7 +154,7 @@ export function TimeGridView({
                       }}
                       onPointerDown={(e) => beginDrag('move', event, e)}
                       className={cn(
-                        'absolute inset-x-1 overflow-hidden rounded border px-1 py-0.5 text-[11px] shadow-sm',
+                        'absolute inset-x-1 overflow-hidden rounded-md border-l-[3px] px-1.5 py-0.5 text-[11px] shadow-soft',
                         event.type !== 'GOOGLE' && 'cursor-grab active:cursor-grabbing',
                         eventClass(event),
                       )}

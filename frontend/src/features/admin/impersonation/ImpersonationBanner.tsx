@@ -63,12 +63,15 @@ export function ImpersonationBanner() {
   const remainingMs = expiresMs - now
   const remainingMin = remainingMs / 60_000
 
+  // Loud, unmistakable warning treatment using semantic tokens (NOT the coral
+  // AI accent). Escalates as the session nears expiry: danger → caution amber
+  // < 5 min → danger with an inset urgency ring < 1 min.
   const tone =
     remainingMin < 1
-      ? 'bg-red-700 text-white'
+      ? 'bg-destructive text-destructive-foreground ring-2 ring-inset ring-destructive-foreground/50'
       : remainingMin < 5
-        ? 'bg-amber-500 text-black'
-        : 'bg-red-600 text-white'
+        ? 'bg-warning text-warning-foreground'
+        : 'bg-destructive text-destructive-foreground'
 
   return (
     <div
@@ -94,7 +97,7 @@ export function ImpersonationBanner() {
       <Button
         size="sm"
         variant="outline"
-        className="border-white/70 bg-transparent text-current hover:bg-white/15 hover:text-current"
+        className="border-current/40 bg-transparent text-current hover:bg-current/15 hover:text-current"
         onClick={() => end.mutate()}
         disabled={end.isPending}
       >

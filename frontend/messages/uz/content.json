@@ -38,7 +38,13 @@
     "languageEnglish": "English",
     "languageRussian": "Russian",
     "languageUzbek": "Uzbek",
-    "items": "element"
+    "items": "element",
+    "thinking": "O'ylanmoqda…",
+    "streaming": "Yozilmoqda…",
+    "generationHint": "AI buni siz uchun tayyorlamoqda — odatda bir necha soniya oladi.",
+    "tryAgain": "Qayta urinish",
+    "regenerate": "Qayta yaratish",
+    "moreActions": "Boshqa amallar"
   },
   "lessons": {
     "title": "Lessons",
@@ -164,18 +170,29 @@
     "scanPaperCancel": "Cancel"
   },
   "library": {
-    "title": "Library",
-    "description": "Everything you've created — searchable and filterable.",
-    "tabAll": "All",
-    "tabLessons": "Lessons",
-    "tabResources": "Resources",
-    "tabPresentations": "Presentations",
-    "tabQuizzes": "Quizzes",
-    "favoritesOnly": "Favorites only",
-    "type": "Type",
-    "typeLESSON_PLAN": "Lesson",
-    "typeRESOURCE": "Resource",
-    "typePRESENTATION": "Presentation",
-    "typeQUIZ": "Quiz"
+    "title": "Kutubxona",
+    "eyebrow": "Ishlaringiz",
+    "description": "Siz yaratgan hamma narsa — qidiruv va filtrlar bilan.",
+    "createWithCopilot": "Copilot bilan yaratish",
+    "tabAll": "Hammasi",
+    "tabLessons": "Darslar",
+    "tabResources": "Resurslar",
+    "tabPresentations": "Taqdimotlar",
+    "tabQuizzes": "Testlar",
+    "favoritesOnly": "Faqat sevimlilar",
+    "favorites": "Sevimlilar",
+    "resultCount": "{count, plural, =0 {Element yo'q} one {# element} other {# element}}",
+    "emptyTitle": "Kutubxonangiz kutmoqda",
+    "emptyBody": "Siz yaratgan darslar, resurslar, slaydlar va testlar shu yerda paydo bo'ladi — qidirish va qayta ishlatishga tayyor.",
+    "noResultsTitle": "Hech narsa topilmadi",
+    "noResultsBody": "Boshqa so'rovni sinab ko'ring yoki hammasini ko'rish uchun filtrlarni tozalang.",
+    "clearFilters": "Filtrlarni tozalash",
+    "errorTitle": "Kutubxonani yuklab bo'lmadi",
+    "errorBody": "Materiallarni yuklashda xatolik yuz berdi. Qayta urinib ko'ring.",
+    "type": "Turi",
+    "typeLESSON_PLAN": "Dars",
+    "typeRESOURCE": "Resurs",
+    "typePRESENTATION": "Taqdimot",
+    "typeQUIZ": "Test"
   }
 }

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { Reveal } from './Reveal'
+import { Atmosphere } from './Atmosphere'
 
 interface CtaBlockProps {
   title: string
@@ -11,6 +12,11 @@ interface CtaBlockProps {
   secondaryLabel?: string
 }
 
+/**
+ * Shared closing CTA for the sub-pages — the same luminous liquid-glass finale
+ * the home page ends on, so every marketing page closes on daylight. Cobalt CTA,
+ * ghost secondary; coral never appears here (this isn't an AI surface).
+ */
 export function CtaBlock({
   title,
   subtitle,
@@ -21,31 +27,32 @@ export function CtaBlock({
 }: CtaBlockProps) {
   return (
     <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <Reveal>
-        <div className="relative overflow-hidden rounded-3xl bg-accent px-6 py-14 text-center text-accent-foreground sm:px-12">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_80%_at_50%_-20%,hsl(0_0%_100%/0.18),transparent)]"
-          />
+      <Reveal y={20}>
+        <div className="relative overflow-hidden rounded-[2.25rem] glass-strong px-6 py-14 text-center sm:px-12 sm:py-16">
+          <Atmosphere variant="hero" grain={false} />
           <div className="relative mx-auto max-w-2xl">
-            <h2 className="font-serif text-3xl tracking-tight sm:text-[2.5rem]">{title}</h2>
-            <p className="mt-4 text-lg text-accent-foreground/85">{subtitle}</p>
+            <h2 className="text-balance font-serif text-3xl leading-[1.06] tracking-[-0.02em] text-foreground sm:text-[2.5rem]">
+              {title}
+            </h2>
+            <p className="mx-auto mt-4 max-w-[44ch] text-pretty text-lg leading-relaxed text-muted-foreground">
+              {subtitle}
+            </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 href={primaryHref}
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-background px-5 py-3 text-sm font-semibold text-foreground shadow-sm transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-accent"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-panel)] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {primaryLabel}
-                <ArrowRight className="size-4" />
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
-              {secondaryHref && secondaryLabel && (
+              {secondaryHref && secondaryLabel ? (
                 <Link
                   href={secondaryHref}
-                  className="inline-flex items-center justify-center rounded-md border border-accent-foreground/30 px-5 py-3 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background"
+                  className="inline-flex items-center justify-center rounded-full border border-border bg-background/40 px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {secondaryLabel}
                 </Link>
-              )}
+              ) : null}
             </div>
           </div>
         </div>

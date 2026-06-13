@@ -6,8 +6,8 @@ export default async function CalendarPage() {
   const t = await getTranslations('calendar')
   return (
     <div>
-      <div className="px-page-x pt-page-y">
-        <PageHeader title={t('title')} />
+      <div className="px-page-x pb-1 pt-page-y">
+        <PageHeader eyebrow={t('eyebrow')} title={t('title')} />
       </div>
       <CalendarBoard />
     </div>

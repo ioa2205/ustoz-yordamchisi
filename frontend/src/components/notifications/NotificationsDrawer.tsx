@@ -96,9 +96,9 @@ export function NotificationsDrawer() {
                     type="button"
                     onClick={() => handleClick(item)}
                     className={cn(
-                      'flex w-full flex-col gap-1 rounded-md border p-3 text-left transition-colors',
-                      'hover:bg-accent-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      !item.readAt && 'border-accent-300 bg-accent-50/40',
+                      'flex w-full flex-col gap-1 rounded-lg border border-border p-3 text-left transition-colors',
+                      'hover:border-border-strong hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      !item.readAt && 'border-accent-200 bg-accent-50 hover:border-accent-300',
                     )}
                   >
                     <div className="flex items-start justify-between gap-2">

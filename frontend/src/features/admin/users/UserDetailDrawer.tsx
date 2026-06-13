@@ -24,11 +24,13 @@ import type { UserTimelineKind } from '../api/types'
 import { StatusPill, RoleBadge } from './badges'
 import { UserActions } from './UserActions'
 
+// Categorical timeline dots mapped onto the Daylight palette (kept visually
+// distinct). `ai_call` uses coral on purpose — coral means intelligence (§2).
 const KIND_TONE: Record<UserTimelineKind, string> = {
-  session: 'bg-blue-500',
-  ai_call: 'bg-purple-500',
-  content: 'bg-emerald-500',
-  audit: 'bg-red-500',
+  session: 'bg-primary',
+  ai_call: 'bg-ai',
+  content: 'bg-tertiary',
+  audit: 'bg-destructive',
 }
 
 export function UserDetailDrawer({
@@ -207,7 +209,7 @@ function SessionsTab({ userId, open }: { userId: string; open: boolean }) {
           <div className="flex items-center justify-between">
             <span className="font-medium">{s.ipAddress ?? t('drawer.sessions.unknownIp')}</span>
             {s.live ? (
-              <span className="text-xs text-emerald-600">{t('drawer.sessions.live')}</span>
+              <span className="text-xs font-medium text-success">{t('drawer.sessions.live')}</span>
             ) : (
               <span className="text-xs text-muted-foreground">{t('drawer.sessions.revoked')}</span>
             )}

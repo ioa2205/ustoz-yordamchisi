@@ -80,3 +80,24 @@ export const settingsNavItem: NavigationItem = {
   href: '/settings/profile',
   icon: Settings,
 }
+
+/**
+ * Primary destinations surfaced as fixed tabs in the mobile glass bottom tab
+ * bar (§2.7). The remaining sections live behind the "More" sheet. Order = tab
+ * order, left→right. These are *references into* `navigationSections` (resolved
+ * by `mobileTabItems` below) so the tab bar can never drift from the sidebar,
+ * and feature-flag gating still applies at render time.
+ */
+export const mobilePrimaryNavKeys: NavKey[] = [
+  'dashboard',
+  'lessonCopilot',
+  'classrooms',
+  'library',
+]
+
+const allNavItems: NavigationItem[] = navigationSections.flatMap((section) => section.items)
+
+/** The bottom-tab-bar items, resolved (and ordered) from `mobilePrimaryNavKeys`. */
+export const mobileTabItems: NavigationItem[] = mobilePrimaryNavKeys
+  .map((key) => allNavItems.find((item) => item.key === key))
+  .filter((item): item is NavigationItem => Boolean(item))

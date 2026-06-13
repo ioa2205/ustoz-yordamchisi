@@ -4,7 +4,8 @@
     "searchTrigger": "Hammasini qidirish…",
     "live": "Onlayn",
     "offline": "Oflayn",
-    "backToApp": "Ilovaga qaytish"
+    "backToApp": "Ilovaga qaytish",
+    "more": "Yana"
   },
   "nav": {
     "sidebarLabel": "Admin navigatsiyasi",
@@ -89,6 +90,7 @@
   },
   "overview": {
     "title": "Umumiy ko‘rinish",
+    "subtitle": "Platforma bo‘yicha jonli ko‘rsatkichlar — foydalanuvchilar, faollik, AI xarajati va tizim holati.",
     "delta24h": "24s",
     "delta7d": "7k",
     "mtd": "Oy boshidan",
@@ -218,6 +220,10 @@
     "export": "Eksport",
     "exportTitle": "Audit jurnali eksporti",
     "reason": "Sabab",
+    "requestId": "So‘rov ID",
+    "ip": "IP",
+    "copyRequestId": "So‘rov ID sini nusxalash",
+    "copyIp": "IP manzilini nusxalash",
     "empty": "Ushbu filtrlarga mos yozuv yo‘q."
   },
   "permissionsPage": {
@@ -282,6 +288,8 @@
   },
   "ops": {
     "queuesTitle": "Navbatlar",
+    "autoRefresh": "Avto-yangilanmoqda",
+    "copyJobId": "Vazifa ID sini nusxalash",
     "drain": "Tozalash",
     "drainTitle": "Navbatni tozalaysizmi?",
     "drainDescription": "Bu «{name}» dagi barcha kutilayotgan vazifalarni o‘chiradi. Qaytarib bo‘lmaydi.",
@@ -309,6 +317,7 @@
     "dbTitle": "Ma'lumotlar bazasi",
     "slowQueries": "Sekin so‘rovlar",
     "pgStatUnavailable": "pg_stat_statements mavjud emas.",
+    "noSlowQueries": "Sekin so‘rovlar yo‘q.",
     "query": "So‘rov",
     "meanMs": "O‘rtacha ms",
     "calls": "Chaqiruvlar",
@@ -333,6 +342,7 @@
     "filterStatus": "Holat",
     "allStatuses": "Barcha holatlar",
     "requested": "So‘ralgan",
+    "copyUserId": "Foydalanuvchi ID sini nusxalash",
     "scheduled": "Rejalashtirilgan",
     "cancel": "O‘chirishni bekor qilish",
     "cancelTitle": "Rejalashtirilgan o‘chirishni bekor qilasizmi?",

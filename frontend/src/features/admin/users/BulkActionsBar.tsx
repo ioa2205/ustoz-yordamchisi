@@ -51,10 +51,10 @@ export function BulkActionsBar({
 
   return (
     <>
-      <div className="sticky bottom-4 z-20 mx-auto flex w-fit items-center gap-2 rounded-full border bg-background px-4 py-2 shadow-soft">
+      <div className="glass sticky bottom-20 z-20 mx-auto flex w-fit max-w-[calc(100vw-2rem)] flex-wrap items-center justify-center gap-1.5 rounded-full px-4 py-2 lg:bottom-4">
         <span className="text-sm font-medium">{t('users.selectedCount', { count })}</span>
         {count > 50 && (
-          <span className="text-xs text-amber-600">{t('users.bulkAsync')}</span>
+          <span className="text-xs text-warning">{t('users.bulkAsync')}</span>
         )}
         <Can permission="users:suspend">
           <Button variant="ghost" size="sm" onClick={() => setActive('suspend')}>

@@ -19,5 +19,8 @@
   "appearance": "Внешний вид",
   "integrations": "Интеграции",
   "notifications": "Уведомления",
-  "security": "Безопасность"
+  "security": "Безопасность",
+  "more": "Ещё",
+  "menu": "Меню",
+  "preferences": "Параметры"
 }

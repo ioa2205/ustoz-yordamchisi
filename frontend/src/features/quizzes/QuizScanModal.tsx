@@ -13,7 +13,9 @@ import {
   DialogTitle,
   Input,
   Label,
+  Progress,
   toast,
+  cn,
 } from '@app/ui'
 import { api, call } from '@/lib/api/client'
 import { useScanQuiz } from './hooks'
@@ -124,13 +126,29 @@ export function QuizScanModal({ quizId, open, onOpenChange }: QuizScanModalProps
           </div>
 
           {scan.job ? (
-            <p className="text-xs text-muted-foreground" aria-live="polite">
-              {scan.job.status === 'queued' || scan.job.status === 'active'
-                ? t('scanPaperGrading')
-                : scan.job.status === 'completed'
-                  ? tc('saved')
-                  : scan.job.error?.message ?? tc('saveFailed')}
-            </p>
+            <div className="space-y-2" aria-live="polite">
+              {scan.job.status === 'queued' || scan.job.status === 'active' ? (
+                <Progress
+                  value={scan.job.progress ?? 8}
+                  aria-label={t('scanPaperGrading')}
+                />
+              ) : null}
+              <p
+                className={cn(
+                  'flex items-center gap-2 text-xs',
+                  scan.job.status === 'completed' && 'text-success',
+                  scan.job.status === 'failed' && 'text-destructive',
+                  (scan.job.status === 'queued' || scan.job.status === 'active') &&
+                    'text-ai-strong dark:text-ai',
+                )}
+              >
+                {scan.job.status === 'queued' || scan.job.status === 'active'
+                  ? t('scanPaperGrading')
+                  : scan.job.status === 'completed'
+                    ? tc('saved')
+                    : scan.job.error?.message ?? tc('saveFailed')}
+              </p>
+            </div>
           ) : null}
         </div>
 
@@ -138,7 +156,7 @@ export function QuizScanModal({ quizId, open, onOpenChange }: QuizScanModalProps
           <AppButton variant="ghost" onClick={() => onOpenChange(false)} disabled={running}>
             {t('scanPaperCancel')}
           </AppButton>
-          <AppButton onClick={handleUpload} disabled={!file || running}>
+          <AppButton variant="ai" onClick={handleUpload} disabled={!file || running}>
             {uploading ? (
               <Upload className="size-4" />
             ) : (

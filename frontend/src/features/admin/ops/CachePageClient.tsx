@@ -15,6 +15,10 @@ import {
 } from '@app/ui'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { useCacheStats, useOpsMutations } from '../hooks'
+import { Reveal } from '@/lib/motion'
+import { AdminPageHeader } from '../components/AdminPageHeader'
+import { StatTile, type StatTone } from '../components/StatTile'
+import { LivePill } from '../components/LivePill'
 
 /** Client guard mirroring the backend rule: must contain ':' and not be a bare '*'. */
 function isValidPattern(p: string): boolean {
@@ -32,41 +36,38 @@ export function CachePageClient() {
 
   const valid = isValidPattern(pattern)
 
-  return (
-    <div className="space-y-6 p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('ops.cacheTitle')}</h1>
+  const pct = stats.data?.usedMemoryPercent
+  const memTone: StatTone = pct == null ? 'default' : pct >= 90 ? 'danger' : pct >= 75 ? 'warning' : 'default'
+  const hit = stats.data?.hitRate
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm">{t('ops.cacheStats')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {stats.isLoading ? (
-            <Skeleton className="h-24 w-full" />
-          ) : (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <Stat label={t('ops.memory')} value={stats.data?.usedMemory ?? '—'} />
-              <Stat
-                label={t('ops.memoryPct')}
-                value={
-                  stats.data?.usedMemoryPercent != null
-                    ? `${format.number(stats.data.usedMemoryPercent, { maximumFractionDigits: 1 })}%`
-                    : '—'
-                }
-              />
-              <Stat label={t('ops.clients')} value={format.number(stats.data?.connectedClients ?? 0)} />
-              <Stat
-                label={t('ops.hitRate')}
-                value={
-                  stats.data?.hitRate != null
-                    ? `${format.number(stats.data.hitRate * 100, { maximumFractionDigits: 1 })}%`
-                    : '—'
-                }
-              />
-            </div>
-          )}
-        </CardContent>
-      </Card>
+  return (
+    <div className="space-y-6 p-4 sm:p-6">
+      <Reveal>
+        <AdminPageHeader
+          eyebrow={t('navGroups.infra')}
+          title={t('ops.cacheTitle')}
+          actions={<LivePill />}
+        />
+      </Reveal>
+
+      {stats.isLoading ? (
+        <Skeleton className="h-24 w-full rounded-lg" />
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatTile label={t('ops.memory')} value={stats.data?.usedMemory ?? '—'} />
+          <StatTile
+            label={t('ops.memoryPct')}
+            tone={memTone}
+            value={pct != null ? `${format.number(pct, { maximumFractionDigits: 1 })}%` : '—'}
+          />
+          <StatTile label={t('ops.clients')} value={format.number(stats.data?.connectedClients ?? 0)} />
+          <StatTile
+            label={t('ops.hitRate')}
+            tone={hit != null ? (hit >= 0.9 ? 'success' : 'default') : 'default'}
+            value={hit != null ? `${format.number(hit * 100, { maximumFractionDigits: 1 })}%` : '—'}
+          />
+        </div>
+      )}
 
       <Card>
         <CardHeader className="pb-2">
@@ -102,15 +103,6 @@ export function CachePageClient() {
           setPattern('')
         }}
       />
-    </div>
-  )
-}
-
-function Stat({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div>
-      <p className="text-lg font-semibold">{value}</p>
-      <p className="text-xs text-muted-foreground">{label}</p>
     </div>
   )
 }

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Plus, Trash2, Upload } from 'lucide-react'
+import { Plus, Trash2, Upload, Users } from 'lucide-react'
 import type { RiskScore, Student } from '@app/types'
 import {
   AppButton,
@@ -30,6 +30,24 @@ import { useRiskScores } from '@/features/interventions/hooks'
 import { BulkAddStudentsDialog } from './BulkAddStudentsDialog'
 import { RiskScoreBadge } from '@/features/_shared/RiskScoreBadge'
 import { getFromCacheList } from '@/features/_shared/format'
+
+function studentInitials(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0] ?? '')
+    .join('')
+    .toUpperCase()
+}
+
+function Avatar({ name }: { name: string }) {
+  return (
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold uppercase text-muted-foreground">
+      {studentInitials(name)}
+    </span>
+  )
+}
 
 function AddStudentDialog({
   classroomId,
@@ -131,7 +149,7 @@ export function RosterView({ classroomId }: { classroomId: string }) {
         <div className="flex items-center gap-2">
           <AppButton variant="outline" onClick={() => setBulkOpen(true)}>
             <Upload className="mr-1.5 h-4 w-4" />
-            {t('addBulk')}
+            <span className="hidden sm:inline">{t('addBulk')}</span>
           </AppButton>
           <AppButton onClick={() => setAddOpen(true)}>
             <Plus className="mr-1.5 h-4 w-4" />
@@ -145,49 +163,97 @@ export function RosterView({ classroomId }: { classroomId: string }) {
       ) : query.isError ? (
         <ErrorState title={tc('loadFailed')} onRetry={() => query.refetch()} />
       ) : students.length === 0 ? (
-        <EmptyState title={t('empty')} />
+        <EmptyState
+          icon={<Users className="size-5" />}
+          title={t('empty')}
+          action={
+            <AppButton onClick={() => setAddOpen(true)}>
+              <Plus className="mr-1.5 h-4 w-4" />
+              {t('add')}
+            </AppButton>
+          }
+        />
       ) : (
-        <div className="rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('name')}</TableHead>
-                <TableHead>{t('email')}</TableHead>
-                <TableHead>{t('parent')}</TableHead>
-                <TableHead className="w-24">{t('risk')}</TableHead>
-                <TableHead className="w-16 text-right">{t('actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {students.map((s) => (
-                <TableRow key={s.id}>
-                  <TableCell className="font-medium">
-                    <Link href={`/students/${s.id}?classroomId=${classroomId}`} className="hover:underline">
-                      {s.fullName}
-                    </Link>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">{s.email ?? '—'}</TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {s.parentEmail ?? s.parentPhoneE164 ?? '—'}
-                  </TableCell>
-                  <TableCell>
-                    <RiskScoreBadge score={riskByStudent.get(s.id)} size="sm" />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <AppButton
-                      variant="ghost"
-                      size="icon"
-                      aria-label={t('remove')}
-                      onClick={() => onRemove(s)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </AppButton>
-                  </TableCell>
+        <>
+          {/* Desktop table */}
+          <div className="hidden overflow-hidden rounded-lg border border-border md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('name')}</TableHead>
+                  <TableHead>{t('email')}</TableHead>
+                  <TableHead>{t('parent')}</TableHead>
+                  <TableHead className="w-24">{t('risk')}</TableHead>
+                  <TableHead className="w-16 text-right">{t('actions')}</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {students.map((s) => (
+                  <TableRow key={s.id}>
+                    <TableCell className="font-medium">
+                      <Link
+                        href={`/students/${s.id}?classroomId=${classroomId}`}
+                        className="flex items-center gap-3 hover:underline"
+                      >
+                        <Avatar name={s.fullName} />
+                        <span className="truncate">{s.fullName}</span>
+                      </Link>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{s.email ?? '—'}</TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {s.parentEmail ?? s.parentPhoneE164 ?? '—'}
+                    </TableCell>
+                    <TableCell>
+                      <RiskScoreBadge score={riskByStudent.get(s.id)} size="sm" />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <AppButton
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t('remove')}
+                        onClick={() => onRemove(s)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </AppButton>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* Mobile card list */}
+          <ul className="space-y-2 md:hidden">
+            {students.map((s) => (
+              <li
+                key={s.id}
+                className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-3"
+              >
+                <Avatar name={s.fullName} />
+                <Link
+                  href={`/students/${s.id}?classroomId=${classroomId}`}
+                  className="min-w-0 flex-1"
+                >
+                  <span className="block truncate text-sm font-medium">{s.fullName}</span>
+                  {s.email || s.parentEmail || s.parentPhoneE164 ? (
+                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                      {s.email ?? s.parentEmail ?? s.parentPhoneE164}
+                    </span>
+                  ) : null}
+                </Link>
+                <RiskScoreBadge score={riskByStudent.get(s.id)} size="sm" />
+                <AppButton
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t('remove')}
+                  onClick={() => onRemove(s)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </AppButton>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       {query.hasNextPage ? (

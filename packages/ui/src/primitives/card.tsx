@@ -6,7 +6,9 @@ export const Card = React.forwardRef<HTMLDivElement, React.ComponentProps<'div'>
     <div
       ref={ref}
       className={cn(
-        'rounded-lg border bg-card text-card-foreground shadow-panel',
+        // Daylight elevation: color-block first, shadow rare — a hairline-bordered
+        // surface, not a floating shadowed panel. Pass `shadow-pop` for true float.
+        'rounded-lg border border-border bg-card text-card-foreground',
         className,
       )}
       {...props}

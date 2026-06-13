@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import { ChevronLeft, Download, Loader2, Trash2 } from 'lucide-react'
+import { ChevronLeft, Download, Loader2, MoreVertical, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import {
   AppButton,
@@ -13,6 +13,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   ErrorState,
   Input,
@@ -30,6 +31,8 @@ import {
 } from './hooks'
 import { InlineList } from '@/features/_shared/InlineList'
 import { useEntityDraft } from '@/features/_shared/useEntityDraft'
+import { StickyActionBar } from '@/features/_shared/StickyActionBar'
+import { Reveal } from '@/lib/motion'
 
 interface ResourceContent {
   kind: string
@@ -86,6 +89,16 @@ export function ResourceEditor({ resourceId }: { resourceId: string }) {
     )
   }
 
+  const handleDelete = () => {
+    if (typeof window !== 'undefined' && !window.confirm(tc('delete'))) return
+    del.mutate(resourceId, {
+      onSuccess: () => {
+        toast.success(tc('saved'))
+        if (typeof window !== 'undefined') window.location.assign('/resources')
+      },
+    })
+  }
+
   if (isLoading) return <LoadingState />
   if (isError) return <ErrorState title={tc('saveFailed')} onRetry={() => refetch()} />
 
@@ -112,7 +125,7 @@ export function ResourceEditor({ resourceId }: { resourceId: string }) {
         }
         description={[resource.subject, resource.gradeLevel].filter(Boolean).join(' · ')}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 lg:flex">
             <AppButton variant="ghost" asChild>
               <Link href="/resources">
                 <ChevronLeft className="size-4" />
@@ -145,24 +158,14 @@ export function ResourceEditor({ resourceId }: { resourceId: string }) {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <AppButton
-              variant="ghost"
-              onClick={() => {
-                if (typeof window !== 'undefined' && !window.confirm(tc('delete'))) return
-                del.mutate(resourceId, {
-                  onSuccess: () => {
-                    toast.success(tc('saved'))
-                    if (typeof window !== 'undefined') window.location.assign('/resources')
-                  },
-                })
-              }}
-            >
+            <AppButton variant="ghost" onClick={handleDelete}>
               <Trash2 className="size-4" />
             </AppButton>
           </div>
         }
       />
 
+      <Reveal as="div" className="space-y-4">
       <Card>
         <CardHeader>
           <CardTitle className="text-base">{t('body')}</CardTitle>
@@ -229,6 +232,52 @@ export function ResourceEditor({ resourceId }: { resourceId: string }) {
           />
         </CardContent>
       </Card>
+      </Reveal>
+
+      <StickyActionBar>
+        <AppButton variant="ghost" size="icon" asChild>
+          <Link href="/resources" aria-label={tc('back')}>
+            <ChevronLeft className="size-5" />
+          </Link>
+        </AppButton>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <AppButton variant="outline" className="flex-1" disabled={exportRunning}>
+              {exportRunning ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Download className="size-4" />
+              )}
+              {exportRunning ? tc('exporting') : tc('exportButton')}
+            </AppButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" side="top">
+            <DropdownMenuItem
+              onSelect={() => exportJob.exportAs({ format: 'pdf' })}
+              disabled={exportRunning}
+            >
+              <Download className="size-4" />
+              {tc('exportPdf')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => exportJob.exportAs({ format: 'docx' })}
+              disabled={exportRunning}
+            >
+              <Download className="size-4" />
+              {tc('exportDocx')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <AppButton
+          variant="outline"
+          size="icon"
+          onClick={handleDelete}
+          aria-label={tc('delete')}
+          className="text-destructive"
+        >
+          <Trash2 className="size-5" />
+        </AppButton>
+      </StickyActionBar>
     </PageContainer>
   )
 }

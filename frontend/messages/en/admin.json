@@ -4,7 +4,8 @@
     "searchTrigger": "Search anything…",
     "live": "Live",
     "offline": "Offline",
-    "backToApp": "Back to app"
+    "backToApp": "Back to app",
+    "more": "More"
   },
   "nav": {
     "sidebarLabel": "Admin navigation",
@@ -89,6 +90,7 @@
   },
   "overview": {
     "title": "Overview",
+    "subtitle": "A live read on the platform — users, activity, AI spend, and system health.",
     "delta24h": "24h",
     "delta7d": "7d",
     "mtd": "Month to date",
@@ -218,6 +220,10 @@
     "export": "Export",
     "exportTitle": "Audit log export",
     "reason": "Reason",
+    "requestId": "Request ID",
+    "ip": "IP",
+    "copyRequestId": "Copy request ID",
+    "copyIp": "Copy IP address",
     "empty": "No audit entries match these filters."
   },
   "permissionsPage": {
@@ -282,6 +288,8 @@
   },
   "ops": {
     "queuesTitle": "Queues",
+    "autoRefresh": "Auto-refreshing",
+    "copyJobId": "Copy job ID",
     "drain": "Drain",
     "drainTitle": "Drain queue?",
     "drainDescription": "This removes all waiting jobs from \"{name}\". This cannot be undone.",
@@ -309,6 +317,7 @@
     "dbTitle": "Database",
     "slowQueries": "Slow queries",
     "pgStatUnavailable": "pg_stat_statements is not available.",
+    "noSlowQueries": "No slow queries recorded.",
     "query": "Query",
     "meanMs": "Mean ms",
     "calls": "Calls",
@@ -333,6 +342,7 @@
     "filterStatus": "Status",
     "allStatuses": "All statuses",
     "requested": "Requested",
+    "copyUserId": "Copy user ID",
     "scheduled": "Scheduled",
     "cancel": "Cancel deletion",
     "cancelTitle": "Cancel scheduled deletion?",

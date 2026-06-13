@@ -22,6 +22,8 @@ import { Can } from '../auth/Can'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { useFlagMutations, useFlags } from '../hooks'
 import type { AdminFeatureFlag, FeatureFlagCohort, Role } from '../api/types'
+import { Reveal } from '@/lib/motion'
+import { AdminPageHeader } from '../components/AdminPageHeader'
 
 const COHORT_ROLES: Role[] = ['TEACHER', 'STUDENT', 'SUPPORT', 'OPS', 'PRODUCT_VIEWER', 'SECURITY', 'ADMIN', 'SUPERADMIN']
 
@@ -30,18 +32,20 @@ export function FlagsPageClient() {
   const flags = useFlags()
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('nav.flags')}</h1>
+    <div className="space-y-4 p-4 sm:p-6">
+      <Reveal>
+        <AdminPageHeader eyebrow={t('navGroups.product')} title={t('nav.flags')} />
+      </Reveal>
       {flags.isLoading ? (
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-64 w-full" />
+            <Skeleton key={i} className="h-64 w-full rounded-lg" />
           ))}
         </div>
       ) : (flags.data ?? []).length === 0 ? (
         <p className="mt-10 text-center text-sm text-muted-foreground">{t('flags.empty')}</p>
       ) : (
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {(flags.data ?? []).map((flag) => (
             <FlagCard key={flag.key} flag={flag} />
           ))}
@@ -92,12 +96,12 @@ function FlagCard({ flag }: { flag: AdminFeatureFlag }) {
   }
 
   return (
-    <Card className={flag.killSwitch ? 'border-red-300' : undefined}>
+    <Card className={flag.killSwitch ? 'border-destructive/40' : undefined}>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center justify-between gap-2 text-sm">
           <span className="font-mono">{flag.key}</span>
           {flag.killSwitch && (
-            <Badge variant="outline" className="border-red-400 text-red-600">
+            <Badge variant="outline" className="border-destructive/50 text-destructive">
               {t('flags.killed')}
             </Badge>
           )}

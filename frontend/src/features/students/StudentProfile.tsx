@@ -1,11 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState, type ComponentType } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Mail, MessageSquarePlus, Phone, Plus } from 'lucide-react'
+import { Mail, MessageSquarePlus, Phone, Plus, School, Users } from 'lucide-react'
 import { studentNoteCategories } from '@app/zod-schemas/academic'
-import type { AttendanceStatus, LearningGoal, StudentNote } from '@app/types'
+import type {
+  AttendanceStatus,
+  LearningGoal,
+  RiskScore,
+  StudentNote,
+} from '@app/types'
 import {
   AppButton,
   AppFormField,
@@ -32,9 +37,13 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-  Textarea,
   cn,
 } from '@app/ui'
+import { Stagger, StaggerItem } from '@/lib/motion'
+import { RiskScoreBadge } from '@/features/_shared/RiskScoreBadge'
+import { getFromCacheList } from '@/features/_shared/format'
+import { useClassroom } from '@/features/classrooms/hooks'
+import { useRiskScores } from '@/features/interventions/hooks'
 import {
   useCreateStudentNote,
   useStudent,
@@ -46,11 +55,12 @@ import {
 } from './hooks'
 import { LogContactDialog } from './LogContactDialog'
 
+// Attendance status → semantic tone (warning/danger scale, never coral) per §2.2.
 const ATT_CLASS: Record<AttendanceStatus, string> = {
-  PRESENT: 'bg-success/20 text-success-foreground',
-  ABSENT: 'bg-destructive/20 text-destructive',
+  PRESENT: 'bg-success/15 text-success-foreground',
+  ABSENT: 'bg-destructive/15 text-destructive',
   LATE: 'bg-warning/20 text-warning-foreground',
-  EXCUSED: 'bg-info/20 text-info-foreground',
+  EXCUSED: 'bg-info/15 text-info-foreground',
 }
 
 function titleCase(s: string): string {
@@ -78,10 +88,23 @@ export function StudentProfile({
   const ta = useTranslations('classroom.attendance')
   const tc = useTranslations('classroom.common')
   const student = useStudent(studentId)
+  const classroom = useClassroom(classroomId)
+  const riskQuery = useRiskScores(classroomId)
   const [contactOpen, setContactOpen] = useState(false)
 
+  const risk = useMemo<RiskScore | undefined>(() => {
+    if (!classroomId) return undefined
+    return getFromCacheList<RiskScore>(riskQuery.data?.pages).find(
+      (r) => r.studentId === studentId,
+    )
+  }, [riskQuery.data, classroomId, studentId])
+
   if (student.isLoading)
-    return <PageContainer><LoadingState /></PageContainer>
+    return (
+      <PageContainer>
+        <LoadingState />
+      </PageContainer>
+    )
   if (student.isError || !student.data)
     return (
       <PageContainer>
@@ -92,91 +115,121 @@ export function StudentProfile({
   const s = student.data
   const phone = s.phoneE164 ?? s.phone
   const parent = s.parentEmail ?? s.parentPhoneE164 ?? s.parentPhone
+  const classroomName = classroom.data?.name
 
   return (
     <PageContainer>
-      <PageHeader
-        eyebrow={ts('student')}
-        title={
-          <span className="flex items-center gap-3.5">
-            <Avatar className="size-12 border border-border">
-              <AvatarFallback className="bg-accent-100 font-display text-base font-medium text-accent-700 dark:bg-accent-900/40 dark:text-accent-200">
-                {initials(s.fullName)}
-              </AvatarFallback>
-            </Avatar>
-            {s.fullName}
-          </span>
-        }
-        description={
-          <span className="flex flex-wrap items-center gap-3 text-sm">
-            {s.email ? (
-              <span className="inline-flex items-center gap-1">
-                <Mail className="h-3.5 w-3.5" />
-                {s.email}
+      <Stagger className="space-y-6">
+        <StaggerItem>
+          <PageHeader
+            eyebrow={ts('student')}
+            title={
+              <span className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+                <Avatar className="size-12 border border-border">
+                  <AvatarFallback className="bg-accent-100 font-display text-base font-medium text-accent-700 dark:bg-accent-900/40 dark:text-accent-200">
+                    {initials(s.fullName)}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="min-w-0">{s.fullName}</span>
+                {risk ? <RiskScoreBadge score={risk} /> : null}
               </span>
-            ) : null}
-            {phone ? (
-              <span className="inline-flex items-center gap-1">
-                <Phone className="h-3.5 w-3.5" />
-                {phone}
-              </span>
-            ) : null}
-            <span className="text-muted-foreground">
-              {t('parentContact')}: {parent ?? t('noParent')}
-            </span>
-          </span>
-        }
-        actions={
-          <AppButton variant="outline" onClick={() => setContactOpen(true)}>
-            <MessageSquarePlus className="mr-1.5 h-4 w-4" />
-            {t('logContact')}
-          </AppButton>
-        }
-      />
-
-      <Tabs defaultValue="attendance">
-        <TabsList className="flex-wrap">
-          <TabsTrigger value="grades">{tt('grades')}</TabsTrigger>
-          <TabsTrigger value="attendance">{tt('attendance')}</TabsTrigger>
-          <TabsTrigger value="notes">{tt('notes')}</TabsTrigger>
-          <TabsTrigger value="communication">{tt('communication')}</TabsTrigger>
-          <TabsTrigger value="interventions">{tt('interventions')}</TabsTrigger>
-          <TabsTrigger value="standards">{tt('standards')}</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="grades">
-          <EmptyState title={t('gradesNote')} />
-        </TabsContent>
-
-        <TabsContent value="attendance">
-          <AttendanceTab studentId={studentId} attClass={ATT_CLASS} statusLabel={(st) => ta(st.toLowerCase())} emptyLabel={t('noAttendance')} dateLabel={t('date')} />
-        </TabsContent>
-
-        <TabsContent value="notes">
-          <NotesTab studentId={studentId} classroomId={classroomId} />
-        </TabsContent>
-
-        <TabsContent value="communication">
-          <CommunicationTab studentId={studentId} onLog={() => setContactOpen(true)} />
-        </TabsContent>
-
-        <TabsContent value="interventions">
-          <EmptyState
-            title={t('interventionsNote')}
-            action={
-              classroomId ? (
-                <AppButton asChild variant="outline">
-                  <Link href={`/classrooms/${classroomId}/interventions`}>{tt('interventions')}</Link>
-                </AppButton>
-              ) : undefined
+            }
+            actions={
+              <AppButton variant="outline" onClick={() => setContactOpen(true)}>
+                <MessageSquarePlus className="mr-1.5 h-4 w-4" />
+                {t('logContact')}
+              </AppButton>
             }
           />
-        </TabsContent>
+        </StaggerItem>
 
-        <TabsContent value="standards">
-          <StandardsTab studentId={studentId} />
-        </TabsContent>
-      </Tabs>
+        {/* Key facts — a calm hairline-divided panel (Linear/Stripe density). */}
+        <StaggerItem>
+          <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+            <Fact icon={Mail} label={t('email')} value={s.email} />
+            <Fact icon={Phone} label={t('phone')} value={phone} />
+            <Fact icon={Users} label={t('parentContact')} value={parent} />
+            <Fact icon={School} label={t('classroom')} value={classroomName} />
+          </dl>
+        </StaggerItem>
+
+        <StaggerItem>
+          <Tabs defaultValue="attendance">
+            {/* Mobile: the tab rail scrolls horizontally (swipeable) instead of
+                wrapping; the hairline spans the full width on the wrapper. */}
+            <div className="overflow-x-auto border-b border-border">
+              <TabsList className="w-max border-b-0">
+                <TabsTrigger value="grades">{tt('grades')}</TabsTrigger>
+                <TabsTrigger value="attendance">{tt('attendance')}</TabsTrigger>
+                <TabsTrigger value="standards">{tt('standards')}</TabsTrigger>
+                <TabsTrigger value="goals">{tt('goals')}</TabsTrigger>
+                <TabsTrigger value="notes">{tt('notes')}</TabsTrigger>
+                <TabsTrigger value="communication">{tt('communication')}</TabsTrigger>
+                <TabsTrigger value="interventions">{tt('interventions')}</TabsTrigger>
+              </TabsList>
+            </div>
+
+            <TabsContent value="grades" className="pt-2">
+              <EmptyState
+                title={t('gradesNote')}
+                description={t('gradesNoteDescription')}
+                action={
+                  classroomId ? (
+                    <AppButton asChild variant="outline">
+                      <Link href={`/classrooms/${classroomId}/gradebook`}>
+                        {t('openGradebook')}
+                      </Link>
+                    </AppButton>
+                  ) : undefined
+                }
+              />
+            </TabsContent>
+
+            <TabsContent value="attendance" className="pt-2">
+              <AttendanceTab
+                studentId={studentId}
+                attClass={ATT_CLASS}
+                statusLabel={(st) => ta(st.toLowerCase())}
+                rateLabel={(rate) => t('presentRate', { rate })}
+                countLabel={(count) => t('records', { count })}
+                emptyLabel={t('noAttendance')}
+                dateLabel={t('date')}
+              />
+            </TabsContent>
+
+            <TabsContent value="standards" className="pt-2">
+              <StandardsTab studentId={studentId} />
+            </TabsContent>
+
+            <TabsContent value="goals" className="pt-2">
+              <GoalsTab studentId={studentId} />
+            </TabsContent>
+
+            <TabsContent value="notes" className="pt-2">
+              <NotesTab studentId={studentId} classroomId={classroomId} />
+            </TabsContent>
+
+            <TabsContent value="communication" className="pt-2">
+              <CommunicationTab studentId={studentId} onLog={() => setContactOpen(true)} />
+            </TabsContent>
+
+            <TabsContent value="interventions" className="pt-2">
+              <EmptyState
+                title={t('interventionsNote')}
+                action={
+                  classroomId ? (
+                    <AppButton asChild variant="outline">
+                      <Link href={`/classrooms/${classroomId}/interventions`}>
+                        {tt('interventions')}
+                      </Link>
+                    </AppButton>
+                  ) : undefined
+                }
+              />
+            </TabsContent>
+          </Tabs>
+        </StaggerItem>
+      </Stagger>
 
       <LogContactDialog
         studentId={studentId}
@@ -188,34 +241,94 @@ export function StudentProfile({
   )
 }
 
+function Fact({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: ComponentType<{ className?: string }>
+  label: string
+  value?: string | null | undefined
+}) {
+  return (
+    <div className="flex items-start gap-2.5 bg-card px-3.5 py-3">
+      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <div className="min-w-0">
+        <dt className="font-mono text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+          {label}
+        </dt>
+        <dd className="mt-0.5 truncate text-sm">{value || '—'}</dd>
+      </div>
+    </div>
+  )
+}
+
 function AttendanceTab({
   studentId,
   attClass,
   statusLabel,
+  rateLabel,
+  countLabel,
   emptyLabel,
   dateLabel,
 }: {
   studentId: string
   attClass: Record<AttendanceStatus, string>
   statusLabel: (s: AttendanceStatus) => string
+  rateLabel: (rate: number) => string
+  countLabel: (count: number) => string
   emptyLabel: string
   dateLabel: string
 }) {
   const q = useStudentAttendance(studentId)
+  const records = useMemo(() => q.data ?? [], [q.data])
+  const rate = useMemo(() => {
+    if (records.length === 0) return 0
+    const present = records.filter((r) => r.status === 'PRESENT').length
+    return Math.round((present / records.length) * 100)
+  }, [records])
+
   if (q.isLoading) return <LoadingState />
-  const records = q.data ?? []
   if (records.length === 0) return <EmptyState title={emptyLabel} />
+
   return (
-    <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
-      {records.map((r) => (
-        <div key={r.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
-          <span className="font-mono text-[0.7rem] uppercase tracking-[0.1em] text-muted-foreground">{r.date}</span>
-          <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium', attClass[r.status])}>
-            {statusLabel(r.status)}
-          </span>
-        </div>
-      ))}
-      <span className="sr-only">{dateLabel}</span>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <span
+          className={cn(
+            'inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold tabular-nums',
+            rate >= 90
+              ? 'bg-success/15 text-success-foreground'
+              : rate >= 75
+                ? 'bg-warning/20 text-warning-foreground'
+                : 'bg-destructive/15 text-destructive',
+          )}
+        >
+          {rateLabel(rate)}
+        </span>
+        <span className="text-xs text-muted-foreground">{countLabel(records.length)}</span>
+      </div>
+      <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
+        {records.map((r) => (
+          <div
+            key={r.id}
+            className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm"
+          >
+            <span className="font-mono text-[0.7rem] uppercase tracking-[0.1em] text-muted-foreground">
+              {r.date}
+            </span>
+            <span
+              className={cn(
+                'rounded-full px-2.5 py-0.5 text-xs font-medium',
+                attClass[r.status],
+              )}
+            >
+              {statusLabel(r.status)}
+            </span>
+          </div>
+        ))}
+        <span className="sr-only">{dateLabel}</span>
+      </div>
     </div>
   )
 }
@@ -247,14 +360,18 @@ function NotesTab({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-end gap-2">
-        <div className="w-40">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <div className="sm:w-40">
           <AppFormField id="note-cat" label={t('noteCategory')}>
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger id="note-cat"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="note-cat">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 {studentNoteCategories.map((c) => (
-                  <SelectItem key={c} value={c}>{titleCase(c)}</SelectItem>
+                  <SelectItem key={c} value={c}>
+                    {titleCase(c)}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -266,7 +383,11 @@ function NotesTab({
           onKeyDown={(e) => e.key === 'Enter' && add()}
           placeholder={t('noteBody')}
         />
-        <AppButton onClick={add} disabled={!body.trim() || create.isPending}>
+        <AppButton
+          onClick={add}
+          disabled={!body.trim() || create.isPending}
+          aria-label={t('addNote')}
+        >
           <Plus className="h-4 w-4" />
         </AppButton>
       </div>
@@ -331,33 +452,60 @@ function CommunicationTab({ studentId, onLog }: { studentId: string; onLog: () =
 function StandardsTab({ studentId }: { studentId: string }) {
   const t = useTranslations('classroom.profile')
   const standardsQ = useStudentStandards(studentId)
-  const goalsQ = useStudentGoals(studentId)
-  if (standardsQ.isLoading || goalsQ.isLoading) return <LoadingState />
+  if (standardsQ.isLoading) return <LoadingState />
   const standards = standardsQ.data ?? []
-  const goals: LearningGoal[] = goalsQ.data ?? []
 
-  if (standards.length === 0 && goals.length === 0)
-    return <EmptyState title={t('noStandards')} />
+  if (standards.length === 0) return <EmptyState title={t('noStandards')} />
 
   return (
-    <div className="space-y-3">
+    <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
       {standards.map((raw, i) => {
         const st = raw as { id?: string; code?: string; title?: string; masteryLevel?: string }
         return (
-          <div key={st.id ?? i} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
-            <span>{[st.code, st.title].filter(Boolean).join(' · ') || `#${i + 1}`}</span>
-            {st.masteryLevel ? <Badge variant="outline">{titleCase(st.masteryLevel)}</Badge> : null}
+          <div
+            key={st.id ?? i}
+            className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm"
+          >
+            <span className="min-w-0 truncate">
+              {[st.code, st.title].filter(Boolean).join(' · ') || `#${i + 1}`}
+            </span>
+            {st.masteryLevel ? (
+              <Badge variant="outline" className="shrink-0">
+                {titleCase(st.masteryLevel)}
+              </Badge>
+            ) : null}
           </div>
         )
       })}
+    </div>
+  )
+}
+
+function GoalsTab({ studentId }: { studentId: string }) {
+  const t = useTranslations('classroom.profile')
+  const goalsQ = useStudentGoals(studentId)
+  if (goalsQ.isLoading) return <LoadingState />
+  const goals: LearningGoal[] = goalsQ.data ?? []
+
+  if (goals.length === 0) return <EmptyState title={t('noGoals')} />
+
+  return (
+    <div className="space-y-2.5">
       {goals.map((g) => (
-        <div key={g.id} className="space-y-1 rounded-md border px-3 py-2">
-          <div className="flex items-center justify-between text-sm">
-            <span>{g.title}</span>
-            <span className="tabular-nums text-muted-foreground">{g.progressPercentage}%</span>
-          </div>
-          <Progress value={g.progressPercentage} />
-        </div>
+        <Card key={g.id}>
+          <CardContent className="space-y-2 py-3.5">
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span className="min-w-0 font-medium">{g.title}</span>
+              <span className="shrink-0 tabular-nums text-muted-foreground">
+                {g.progressPercentage}%
+              </span>
+            </div>
+            <Progress value={g.progressPercentage} />
+            {g.description ? (
+              <p className="text-xs leading-relaxed text-muted-foreground">{g.description}</p>
+            ) : null}
+          </CardContent>
+        </Card>
       ))}
     </div>
   )

@@ -1,9 +1,24 @@
 {
   "title": "Calendar",
+  "eyebrow": "Your schedule",
   "today": "Today",
   "day": "Day",
   "week": "Week",
   "month": "Month",
+  "agenda": "Agenda",
+  "viewLabel": "View",
+  "previous": "Previous",
+  "next": "Next",
+  "legend": "Categories",
+  "noEvents": "Nothing scheduled",
+  "noEventsBody": "Your calendar is clear for this range. Add an event or sync your Google Calendar.",
+  "loadError": "We couldn't load your calendar.",
+  "retry": "Try again",
+  "connectGoogle": "Connect Google",
+  "synced": "Synced",
+  "syncedAgo": "Synced {time}",
+  "syncing": "Syncing…",
+  "syncNow": "Sync now",
   "addEvent": "Add event",
   "newEvent": "New event",
   "editEvent": "Edit event",
@@ -26,6 +41,7 @@
     "LESSON": "Lesson",
     "MEETING": "Meeting",
     "PERSONAL": "Personal",
-    "OTHER": "Other"
+    "OTHER": "Other",
+    "GOOGLE": "Google"
   }
 }

@@ -1,8 +1,33 @@
 {
   "start": "Sessiyani boshlash",
+  "eyebrow": "ClassScribe",
+  "level": "Ovoz darajasi",
   "recording": {
     "title": "Yozib olinmoqda",
-    "paused": "To'xtatildi"
+    "paused": "To'xtatildi",
+    "ready": "Tayyor"
+  },
+  "controls": {
+    "bookmark": "Xatcho'p",
+    "pause": "To'xtatish",
+    "resume": "Davom ettirish",
+    "end": "Sessiyani yakunlash"
+  },
+  "connection": {
+    "idle": "Kutilmoqda",
+    "connecting": "Ulanmoqda",
+    "live": "Ulangan",
+    "reconnecting": "Qayta ulanmoqda",
+    "offline": "Aloqa yo'q"
+  },
+  "transcript": {
+    "empty": "Siz gapira boshlaganingizda transkript shu yerda paydo bo'ladi.",
+    "ariaLabel": "Jonli transkript",
+    "bookmarkMoment": "Ushbu lahzani belgilash",
+    "live": "jonli"
+  },
+  "summary": {
+    "empty": "Xulosa mazmuni hali yo'q."
   },
   "consent": {
     "title": "Ushbu darsni ClassScribe bilan yozib olamizmi?",
@@ -25,6 +50,8 @@
   },
   "complete": {
     "title": "Sessiya yakunlandi",
+    "subtitle": "O'qituvchi va o'quvchi xulosalari tayyor.",
+    "aiBadge": "AI tomonidan yaratilgan",
     "teacher": "O'qituvchi xulosasi",
     "student": "O'quvchi xulosasi",
     "download": "Ovozni yuklab olish",
@@ -33,8 +60,13 @@
   },
   "liveClass": {
     "title": "Jonli dars",
+    "readyTitle": "Tayyor bo'lsangiz, boshlaymiz",
+    "readyBody": "Jonli transkriptni olish, muhim lahzalarni xatcho'p bilan belgilash va yakunlaganda AI o'qituvchi hamda o'quvchi xulosalarini olish uchun yozishni boshlang.",
+    "consentHint": "Avval yozib olish bildirishnomasini ko'rib chiqib, tasdiqlaysiz.",
+    "aiSummaryEyebrow": "AI xulosalari",
     "lessonPlanTitle": "Dars rejasi",
     "noLessonPlan": "Bu sessiyaga dars rejasi bog'lanmagan.",
+    "noLessonPlanBody": "Rejani transkript yonida ko'rish uchun darsdan jonli darsni oching.",
     "transcriptTitle": "Jonli transkript",
     "askTitle": "Ushbu dars haqida so'rang",
     "askPlaceholder": "Ushbu dars haqida istalgan narsani so'rang…",

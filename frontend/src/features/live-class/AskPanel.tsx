@@ -94,13 +94,13 @@ export function AskPanel({ lessonContext }: { lessonContext: string }) {
         )}
       </section>
 
-      {/* Chat */}
-      <section className="flex min-h-0 flex-1 flex-col rounded-lg border">
-        <h3 className="flex items-center gap-1.5 border-b p-3 text-sm font-semibold">
-          <Sparkles className="size-4 text-accent-600" />
+      {/* Chat — an AI surface, so the accent here is coral (§2: coral = intelligence). */}
+      <section className="flex min-h-0 flex-1 flex-col rounded-lg border border-border">
+        <h3 className="flex items-center gap-1.5 border-b border-border p-3 text-sm font-semibold">
+          <Sparkles className="size-4 text-ai-strong" />
           {t('liveClass.askTitle')}
         </h3>
-        <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+        <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3" aria-live="polite">
           {messages.length === 0 ? (
             <p className="py-6 text-center text-xs text-muted-foreground">{t('liveClass.askEmpty')}</p>
           ) : (
@@ -109,7 +109,9 @@ export function AskPanel({ lessonContext }: { lessonContext: string }) {
                 key={i}
                 className={cn(
                   'rounded-lg px-3 py-2 text-sm',
-                  m.role === 'user' ? 'bg-accent-50 text-foreground' : 'bg-muted',
+                  m.role === 'user'
+                    ? 'ml-6 bg-secondary text-foreground'
+                    : 'mr-6 border border-ai/20 bg-ai-soft/50 dark:bg-ai-soft/30',
                 )}
               >
                 {m.role === 'assistant' ? <Markdown source={m.content} /> : <p>{m.content}</p>}
@@ -117,13 +119,13 @@ export function AskPanel({ lessonContext }: { lessonContext: string }) {
             ))
           )}
           {chat.isPending ? (
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Loader2 className="size-3 animate-spin" />
+            <div className="mr-6 flex items-center gap-2 rounded-lg border border-ai/20 bg-ai-soft/40 px-3 py-2 text-xs text-ai-strong dark:bg-ai-soft/20">
+              <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
               {t('liveClass.thinking')}
             </div>
           ) : null}
         </div>
-        <div className="flex items-end gap-2 border-t p-2">
+        <div className="flex items-end gap-2 border-t border-border p-2">
           <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -137,7 +139,13 @@ export function AskPanel({ lessonContext }: { lessonContext: string }) {
             placeholder={t('liveClass.askPlaceholder')}
             className="min-h-0 resize-none"
           />
-          <Button size="icon" onClick={send} disabled={!input.trim() || chat.isPending} aria-label={t('liveClass.ask')}>
+          <Button
+            variant="ai"
+            size="icon"
+            onClick={send}
+            disabled={!input.trim() || chat.isPending}
+            aria-label={t('liveClass.ask')}
+          >
             <Send className="size-4" />
           </Button>
         </div>

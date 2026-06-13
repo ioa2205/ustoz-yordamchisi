@@ -1,9 +1,24 @@
 {
   "title": "Taqvim",
+  "eyebrow": "Jadvalingiz",
   "today": "Bugun",
   "day": "Kun",
   "week": "Hafta",
   "month": "Oy",
+  "agenda": "Ro'yxat",
+  "viewLabel": "Ko'rinish",
+  "previous": "Oldingi",
+  "next": "Keyingi",
+  "legend": "Toifalar",
+  "noEvents": "Hech narsa rejalashtirilmagan",
+  "noEventsBody": "Bu oraliqda taqvimingiz bo'sh. Tadbir qo'shing yoki Google Taqvimni sinxronlang.",
+  "loadError": "Taqvimni yuklab bo'lmadi.",
+  "retry": "Qayta urinish",
+  "connectGoogle": "Google'ni ulash",
+  "synced": "Sinxronlandi",
+  "syncedAgo": "Sinxronlandi {time}",
+  "syncing": "Sinxronlanmoqda…",
+  "syncNow": "Sinxronlash",
   "addEvent": "Tadbir qo'shish",
   "newEvent": "Yangi tadbir",
   "editEvent": "Tadbirni tahrirlash",
@@ -26,6 +41,7 @@
     "LESSON": "Dars",
     "MEETING": "Uchrashuv",
     "PERSONAL": "Shaxsiy",
-    "OTHER": "Boshqa"
+    "OTHER": "Boshqa",
+    "GOOGLE": "Google"
   }
 }

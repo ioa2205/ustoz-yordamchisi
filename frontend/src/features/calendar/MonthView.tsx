@@ -6,7 +6,11 @@ import { cn } from '@app/ui'
 import { buildMonthMatrix, formatTime, isSameDay, isSameMonth } from './date-utils'
 import { dayKey, eventClass, groupEventsByDay } from './event-style'
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+// Monday-first, localized short weekday labels (fixed reference week: 2024-01-01
+// is a Monday). Computed once at import — no clock dependency.
+const WEEKDAYS = Array.from({ length: 7 }, (_, i) =>
+  new Date(2024, 0, 1 + i).toLocaleDateString(undefined, { weekday: 'short' }),
+)
 
 /**
  * Month grid with native HTML5 drag-and-drop: drag an event chip onto another
@@ -33,7 +37,7 @@ export function MonthView({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="grid grid-cols-7 border-b text-center text-xs font-medium text-muted-foreground">
+      <div className="grid grid-cols-7 border-b border-border text-center font-mono text-[0.65rem] uppercase tracking-[0.12em] text-muted-foreground">
         {WEEKDAYS.map((d) => (
           <div key={d} className="py-2">
             {d}
@@ -44,6 +48,8 @@ export function MonthView({
         {weeks.flat().map((day) => {
           const key = dayKey(day)
           const dayEvents = byDay.get(key) ?? []
+          const outside = !isSameMonth(day, anchor)
+          const isToday = isSameDay(day, today)
           return (
             <div
               key={key}
@@ -58,14 +64,14 @@ export function MonthView({
               }}
               onClick={() => onSelectSlot(day)}
               className={cn(
-                'min-h-0 cursor-pointer border-b border-r p-1 text-left',
-                !isSameMonth(day, anchor) && 'bg-muted/30 text-muted-foreground',
+                'group min-h-0 cursor-pointer border-b border-r border-border p-1 text-left transition-colors hover:bg-secondary/60',
+                outside && 'bg-surface-sunken/40 text-muted-foreground',
               )}
             >
               <div
                 className={cn(
-                  'mb-1 inline-flex size-6 items-center justify-center rounded-full text-xs',
-                  isSameDay(day, today) && 'bg-accent-600 font-semibold text-white',
+                  'mb-1 inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums',
+                  isToday && 'bg-accent-600 font-semibold text-accent-foreground',
                 )}
               >
                 {day.getDate()}
@@ -85,15 +91,17 @@ export function MonthView({
                       onSelectEvent(event)
                     }}
                     className={cn(
-                      'block w-full truncate rounded border px-1 py-0.5 text-left text-[11px]',
+                      'flex w-full items-center gap-1 truncate rounded-[5px] border-l-[3px] px-1.5 py-0.5 text-left text-[11px] leading-tight transition-opacity hover:opacity-80',
                       eventClass(event),
                     )}
                     title={event.title}
                   >
                     {!event.allDay ? (
-                      <span className="mr-1 opacity-70">{formatTime(new Date(event.startsAt))}</span>
+                      <span className="shrink-0 font-mono text-[10px] tabular-nums opacity-70">
+                        {formatTime(new Date(event.startsAt))}
+                      </span>
                     ) : null}
-                    {event.title}
+                    <span className="truncate">{event.title}</span>
                   </button>
                 ))}
                 {dayEvents.length > 3 ? (

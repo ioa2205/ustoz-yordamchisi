@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from '@app/ui'
 import { SavedViewsMenu } from '../saved-views/SavedViewsMenu'
+import { AdminFilterBar } from '../components/AdminFilterBar'
 import { useDebounce } from '../lib/use-debounce'
 import type { Role, UserListQuery, UserStatus } from '../api/types'
 
@@ -54,7 +55,7 @@ export function UsersFilterBar({
   }, [filters.q])
 
   return (
-    <div className="sticky top-14 z-20 flex flex-wrap items-center gap-2 border-b border-border/60 bg-background/80 px-1 py-3 backdrop-blur">
+    <AdminFilterBar>
       <div className="relative min-w-48 flex-1">
         <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -105,6 +106,6 @@ export function UsersFilterBar({
         currentFilter={filters as Record<string, unknown>}
         onLoad={(f) => onChange(f as UserListQuery)}
       />
-    </div>
+    </AdminFilterBar>
   )
 }

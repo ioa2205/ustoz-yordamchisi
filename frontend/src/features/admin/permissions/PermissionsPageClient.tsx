@@ -27,14 +27,18 @@ import {
   useRoleMatrix,
 } from '../hooks'
 import { PERMISSION_KEYS, type Role } from '../api/types'
+import { Reveal } from '@/lib/motion'
+import { AdminPageHeader } from '../components/AdminPageHeader'
 import { NewGrantDialog } from './NewGrantDialog'
 
 export function PermissionsPageClient() {
   const t = useTranslations('admin')
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('nav.permissions')}</h1>
-      <Tabs defaultValue="roles" className="mt-4">
+    <div className="space-y-4 p-4 sm:p-6">
+      <Reveal>
+        <AdminPageHeader eyebrow={t('navGroups.people')} title={t('nav.permissions')} />
+      </Reveal>
+      <Tabs defaultValue="roles">
         <TabsList>
           <TabsTrigger value="roles">{t('permissionsPage.rolesTab')}</TabsTrigger>
           <TabsTrigger value="grants">{t('permissionsPage.grantsTab')}</TabsTrigger>
@@ -94,61 +98,67 @@ function RoleMatrix() {
     )
 
   return (
-    <Card className="overflow-x-auto">
+    <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm">{t('permissionsPage.matrixTitle')}</CardTitle>
       </CardHeader>
-      <CardContent>
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <tr>
-              <th className="sticky left-0 bg-card px-2 py-1 text-left font-medium">
-                {t('permissionsPage.permission')}
-              </th>
-              {roles.map((role) => (
-                <th key={role} className="px-2 py-1 text-center font-medium">
-                  {t.has(`roles.${role}`) ? t(`roles.${role}`) : role}
-                  {isSuperadmin && isDirty(role) && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="ml-1 size-6"
-                      aria-label={t('permissionsPage.saveRole')}
-                      onClick={() => save(role)}
-                      disabled={updateRole.isPending}
-                    >
-                      {updateRole.isPending ? (
-                        <Loader2 className="size-3.5 animate-spin" />
-                      ) : (
-                        <Save className="size-3.5 text-amber-600" />
-                      )}
-                    </Button>
-                  )}
+      <CardContent className="px-0">
+        <div className="max-h-[62vh] overflow-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr>
+                <th className="sticky left-0 top-0 z-20 border-b border-border bg-card px-3 py-2.5 text-left text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+                  {t('permissionsPage.permission')}
                 </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {PERMISSION_KEYS.map((key) => (
-              <tr key={key} className="border-t">
-                <td className="sticky left-0 bg-card px-2 py-1 font-mono text-xs">{key}</td>
                 {roles.map((role) => (
-                  <td key={role} className="px-2 py-1 text-center">
-                    <input
-                      type="checkbox"
-                      checked={draft[role]?.has(key) ?? false}
-                      disabled={!isSuperadmin || role === 'SUPERADMIN'}
-                      onChange={() => toggle(role, key)}
-                      aria-label={`${role} ${key}`}
-                    />
-                  </td>
+                  <th
+                    key={role}
+                    className="sticky top-0 z-10 whitespace-nowrap border-b border-border bg-card px-2 py-2.5 text-center text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground"
+                  >
+                    {t.has(`roles.${role}`) ? t(`roles.${role}`) : role}
+                    {isSuperadmin && isDirty(role) && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="ml-1 size-6"
+                        aria-label={t('permissionsPage.saveRole')}
+                        onClick={() => save(role)}
+                        disabled={updateRole.isPending}
+                      >
+                        {updateRole.isPending ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <Save className="size-3.5 text-warning" />
+                        )}
+                      </Button>
+                    )}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {PERMISSION_KEYS.map((key) => (
+                <tr key={key} className="border-t border-border hover:bg-secondary/40">
+                  <td className="sticky left-0 z-10 bg-card px-3 py-1.5 font-mono text-xs">{key}</td>
+                  {roles.map((role) => (
+                    <td key={role} className="px-2 py-1.5 text-center">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-[hsl(var(--accent))]"
+                        checked={draft[role]?.has(key) ?? false}
+                        disabled={!isSuperadmin || role === 'SUPERADMIN'}
+                        onChange={() => toggle(role, key)}
+                        aria-label={`${role} ${key}`}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         {!isSuperadmin && (
-          <p className="mt-3 text-xs text-muted-foreground">{t('permissionsPage.readOnly')}</p>
+          <p className="mt-3 px-3 text-xs text-muted-foreground">{t('permissionsPage.readOnly')}</p>
         )}
       </CardContent>
     </Card>
@@ -224,7 +234,7 @@ function ActiveGrants() {
                   className={cn(
                     'shrink-0 text-xs',
                     new Date(g.expiresAt).getTime() - Date.now() < 3_600_000
-                      ? 'text-amber-600'
+                      ? 'text-warning'
                       : 'text-muted-foreground',
                   )}
                 >

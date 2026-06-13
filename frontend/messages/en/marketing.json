@@ -142,6 +142,44 @@
       "ctaPrimary": "Start free",
       "ctaSecondary": "Talk to us",
       "note": "Free while we're in early access"
+    },
+    "bento": {
+      "marker": "The whole teaching day",
+      "title": "One assistant, from the first bell to the last grade.",
+      "subtitle": "Everything that used to live in a stack of browser tabs and a pile of notebooks — drafted, recorded, and kept in sync, in your language.",
+      "tiles": {
+        "copilot": { "tag": "Draft a full, standards-aligned lesson in under a minute." },
+        "gradebook": { "tag": "Averages, attendance and trends that keep themselves." },
+        "scribe": { "tag": "Walk out of every class with the notes already written." }
+      }
+    },
+    "how": {
+      "marker": "From blank page to taught lesson",
+      "title": "Three steps, about a minute.",
+      "subtitle": "No setup and no training day — you describe it, the assistant drafts it, and you make it yours.",
+      "steps": {
+        "s1": { "name": "Ask", "title": "Name the topic and the grade", "body": "Type “photosynthesis, grade 7” in Uzbek, Russian or English. That’s the whole brief." },
+        "s2": { "name": "Generate", "title": "Get a plan, slides, a worksheet and a quiz", "body": "Objectives mapped to the national curriculum, a timed flow and every handout — drafted together in seconds." },
+        "s3": { "name": "Make it yours", "title": "Rewrite any line; it still sounds like you", "body": "Edit a sentence, regenerate a section, or keep it as is. Nothing is locked, and nothing leaves your hands." }
+      }
+    },
+    "faq": {
+      "marker": "On the record",
+      "title": "The questions teachers actually ask.",
+      "subtitle": "Straight answers, in the same honest voice we use everywhere else.",
+      "items": {
+        "q1": { "q": "Is my students’ data private?", "a": "Yes. Student data stays private and secure, and you stay in control of everything the AI produces — nothing is shared or sold." },
+        "q2": { "q": "Does it really work in Uzbek and Russian?", "a": "Fully. The whole product — generated lessons, quizzes and notes — works in Uzbek, Russian and English, in both Latin and Cyrillic." },
+        "q3": { "q": "Will it run on the devices and connection we have?", "a": "It runs in any modern browser on a phone or a laptop, and it’s built to stay usable on a normal school connection — not just fast office Wi-Fi." },
+        "q4": { "q": "What does it cost to start?", "a": "Nothing. Teachers create an account and use the core tools for free while we’re in early access." }
+      }
+    },
+    "pricingPeek": {
+      "marker": "Simple pricing",
+      "title": "Free for your first class. Room to grow when you’re ready.",
+      "body": "Start free as a teacher, upgrade for the full toolkit, or bring Ustoz Yordamchisi to your whole school. Payments aren’t live yet — early access is free.",
+      "cta": "See the plans",
+      "note": "No card required"
     }
   },
   "footer": {

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { Reveal } from '@/lib/motion'
+import { AdminPageHeader } from '../components/AdminPageHeader'
 import { useAdminUsers } from '../hooks'
 import type { UserListQuery } from '../api/types'
 import { UsersFilterBar } from './UsersFilterBar'
@@ -41,12 +43,14 @@ export function UsersPageClient() {
     })
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('users.title')}</h1>
+    <div className="space-y-4 p-4 sm:p-6">
+      <Reveal>
+        <AdminPageHeader eyebrow={t('navGroups.people')} title={t('users.title')} />
+      </Reveal>
 
       <UsersFilterBar filters={filters} onChange={(next) => setFilters(next)} />
 
-      <div className="mt-4">
+      <div>
         <UsersTable
           rows={rows}
           selected={selected}

@@ -5,11 +5,11 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useHotkeys } from 'react-hotkeys-hook'
+import { motion, useReducedMotion } from 'framer-motion'
 import { ChevronDown, Keyboard, Plus, SlidersHorizontal } from 'lucide-react'
-import type { Assignment, RiskScore, Student } from '@app/types'
+import type { RiskScore, Student } from '@app/types'
 import {
   AppButton,
-  Badge,
   Dialog,
   DialogContent,
   DialogHeader,
@@ -28,6 +28,7 @@ import {
   PopoverTrigger,
   cn,
 } from '@app/ui'
+import { spring } from '@/lib/motion'
 import {
   flattenGradebook,
   useBulkGrades,
@@ -40,6 +41,7 @@ import { useRiskScores } from '@/features/interventions/hooks'
 import { AssignmentDialog } from '@/features/assignments/AssignmentDialog'
 import { RiskScoreBadge } from '@/features/_shared/RiskScoreBadge'
 import { getFromCacheList } from '@/features/_shared/format'
+import { GradebookCards } from './GradebookCards'
 import { parsePasteGrid, parsePastedCell, parseScore } from './gradebook-paste'
 import {
   buildGradeMap,
@@ -56,6 +58,7 @@ const STUDENT_COL = 224
 const COL = 104
 const TOTAL_COL = 88
 const ROW_H = 40
+const GROUP_H = 26
 
 // Identify the active cell by stable ids, never by row/column index: sorting a
 // column or hiding one reorders `orderedStudents`/`visibleAssignments`, so an
@@ -73,6 +76,7 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
   const t = useTranslations('classroom.gradebook')
   const tc = useTranslations('classroom.common')
   const tabs = useTranslations('classroom.tabs')
+  const reduce = useReducedMotion()
   const gradebook = useGradebook(classroomId)
   const categoriesQuery = useGradeCategories(classroomId)
   const riskQuery = useRiskScores(classroomId)
@@ -90,7 +94,7 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
     [gradebook.data],
   )
   const gradeMap = useMemo(() => buildGradeMap(grades), [grades])
-  const categories = categoriesQuery.data ?? []
+  const categories = useMemo(() => categoriesQuery.data ?? [], [categoriesQuery.data])
   const riskByStudent = useMemo(() => {
     const m = new Map<string, RiskScore>()
     for (const r of getFromCacheList<RiskScore>(riskQuery.data?.pages)) m.set(r.studentId, r)
@@ -104,6 +108,7 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [failed, setFailed] = useState<Set<string>>(new Set())
+  const [saved, setSaved] = useState<Set<string>>(new Set())
   const [helpOpen, setHelpOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
   const [reason, setReason] = useState<ReasonState>(null)
@@ -131,10 +136,40 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
     }
   }
 
-  const visibleAssignments = useMemo(
-    () => assignments.filter((a) => !hidden.has(a.id)),
-    [assignments, hidden],
+  // Visible columns, grouped by grade category (uncategorized last) so the
+  // header can band them. Identity stays by id, so grouping reorders columns
+  // safely for every consumer (header, body, paste anchor, keyboard nav).
+  const visibleAssignments = useMemo(() => {
+    const visible = assignments.filter((a) => !hidden.has(a.id))
+    if (categories.length === 0) return visible
+    const order = new Map(categories.map((c, i) => [c.id, i]))
+    const UNCAT = Number.MAX_SAFE_INTEGER
+    return visible
+      .map((a, i) => ({ a, i }))
+      .sort((x, y) => {
+        const cx = x.a.categoryId != null ? order.get(x.a.categoryId) ?? UNCAT - 1 : UNCAT
+        const cy = y.a.categoryId != null ? order.get(y.a.categoryId) ?? UNCAT - 1 : UNCAT
+        return cx - cy || x.i - y.i
+      })
+      .map(({ a }) => a)
+  }, [assignments, hidden, categories])
+
+  const hasCategoryRow = useMemo(
+    () => visibleAssignments.some((a) => a.categoryId),
+    [visibleAssignments],
   )
+  const groups = useMemo(() => {
+    const byId = new Map(categories.map((c) => [c.id, c.name]))
+    const out: Array<{ id: string; name: string; span: number }> = []
+    for (const a of visibleAssignments) {
+      const id = a.categoryId ?? '__none__'
+      const name = a.categoryId ? byId.get(a.categoryId) ?? t('uncategorized') : t('uncategorized')
+      const last = out[out.length - 1]
+      if (last && last.id === id) last.span += 1
+      else out.push({ id, name, span: 1 })
+    }
+    return out
+  }, [visibleAssignments, categories, t])
 
   const orderedStudents = useMemo(() => {
     if (!sort) return students
@@ -165,8 +200,41 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
     })
   }
 
+  // Brief green confirmation pulse on a saved cell (color-only → reduced-motion safe).
+  function flashSaved(key: string) {
+    setSaved((prev) => new Set(prev).add(key))
+    setTimeout(() => {
+      setSaved((prev) => {
+        const next = new Set(prev)
+        next.delete(key)
+        return next
+      })
+    }, 900)
+  }
+
   function focusGrid() {
     requestAnimationFrame(() => scrollRef.current?.focus())
+  }
+
+  /**
+   * The single commit primitive, shared by the desktop grid and the mobile
+   * cards. Always addressed by stable ids: an empty cell upserts (no reason); a
+   * changed existing grade opens the reason modal → PATCH; unchanged is a no-op.
+   */
+  function commitCell(assignmentId: string, studentId: string, score: number | null) {
+    const key = gradeKey(assignmentId, studentId)
+    const existing = gradeMap.get(key)
+    const kind = classifyEdit(existing?.score, score)
+    if (kind === 'noop') return
+    if (kind === 'reason' && existing) {
+      setReason({ gradeId: existing.id, assignmentId, studentId, newScore: score })
+      return
+    }
+    markFailed(key, false)
+    upsert.mutate(
+      { assignmentId, studentId, score },
+      { onError: () => markFailed(key, true), onSuccess: () => flashSaved(key) },
+    )
   }
 
   function startEdit(seed?: string) {
@@ -187,24 +255,7 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
     const s = orderedStudents.find((x) => x.id === active.studentId)
     setEditing(false)
     if (!a || !s) return
-    const key = gradeKey(a.id, s.id)
-    const score = parseScore(rawValue)
-    const existing = gradeMap.get(key)
-    const kind = classifyEdit(existing?.score, score)
-
-    if (kind === 'reason' && existing) {
-      // Editing an existing grade requires a reason → modal → PATCH.
-      setReason({ gradeId: existing.id, assignmentId: a.id, studentId: s.id, newScore: score })
-      return
-    }
-    if (kind === 'upsert') {
-      // New / previously-empty cell → upsert, no reason.
-      markFailed(key, false)
-      upsert.mutate(
-        { assignmentId: a.id, studentId: s.id, score },
-        { onError: () => markFailed(key, true) },
-      )
-    }
+    commitCell(a.id, s.id, parseScore(rawValue))
     if (move) moveActive(move === 'down' ? { r: 1, c: 0 } : { r: 0, c: 1 })
     focusGrid()
   }
@@ -334,7 +385,7 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
         feedback: result.note || undefined,
         reason: result.reason,
       },
-      { onError: () => markFailed(key, true) },
+      { onError: () => markFailed(key, true), onSuccess: () => flashSaved(key) },
     )
     setReason(null)
     focusGrid()
@@ -368,8 +419,8 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
   return (
     <div className="space-y-3 pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs text-muted-foreground">{t('shortcutsHint')}</span>
-        <div className="flex items-center gap-2">
+        <span className="hidden text-xs text-muted-foreground sm:inline">{t('shortcutsHint')}</span>
+        <div className="flex flex-1 items-center justify-end gap-2">
           <Popover>
             <PopoverTrigger asChild>
               <AppButton variant="outline" size="sm">
@@ -384,9 +435,7 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
                   id="th-low"
                   type="number"
                   value={thresholds.low}
-                  onChange={(e) =>
-                    updateThresholds({ ...thresholds, low: Number(e.target.value) })
-                  }
+                  onChange={(e) => updateThresholds({ ...thresholds, low: Number(e.target.value) })}
                 />
               </div>
               <div className="space-y-1">
@@ -395,14 +444,18 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
                   id="th-mid"
                   type="number"
                   value={thresholds.mid}
-                  onChange={(e) =>
-                    updateThresholds({ ...thresholds, mid: Number(e.target.value) })
-                  }
+                  onChange={(e) => updateThresholds({ ...thresholds, mid: Number(e.target.value) })}
                 />
               </div>
             </PopoverContent>
           </Popover>
-          <AppButton variant="outline" size="sm" onClick={() => setHelpOpen(true)} aria-label={t('shortcuts')}>
+          <AppButton
+            variant="outline"
+            size="sm"
+            onClick={() => setHelpOpen(true)}
+            aria-label={t('shortcuts')}
+            className="hidden sm:inline-flex"
+          >
             <Keyboard className="h-4 w-4" />
           </AppButton>
           <AppButton size="sm" onClick={() => setAddOpen(true)}>
@@ -423,129 +476,174 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
           }
         />
       ) : (
-        <div
-          ref={scrollRef}
-          tabIndex={0}
-          onKeyDown={onGridKeyDown}
-          onPaste={onPaste}
-          className="h-[62vh] overflow-auto rounded-lg border outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {/* Header */}
+        <>
+          {/* Desktop: dense calm matrix (Linear/Stripe) — hairline grid, sticky
+              header + sticky student column, keyboard + paste editing. */}
           <div
-            className="sticky top-0 z-20 flex border-b bg-muted/60 backdrop-blur"
-            style={{ width: gridWidth }}
+            ref={scrollRef}
+            tabIndex={0}
+            onKeyDown={onGridKeyDown}
+            onPaste={onPaste}
+            className="hidden h-[62vh] overflow-auto rounded-lg border border-border outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:block"
           >
-            <div
-              className="sticky left-0 z-30 flex items-center bg-muted/60 px-3 py-2 text-xs font-medium"
-              style={{ width: STUDENT_COL }}
-            >
-              {t('student')}
-            </div>
-            {visibleAssignments.map((a) => (
-              <div
-                key={a.id}
-                className="flex flex-col justify-center border-l px-2 py-1"
-                style={{ width: COL }}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="truncate text-xs font-medium" title={a.title}>
-                    {a.title}
-                  </span>
-                  <ColumnMenu
-                    onSort={() =>
-                      setSort((s) =>
-                        s?.assignmentId === a.id && s.dir === 'desc'
-                          ? { assignmentId: a.id, dir: 'asc' }
-                          : { assignmentId: a.id, dir: 'desc' },
-                      )
-                    }
-                    onHide={() => setHidden((h) => new Set(h).add(a.id))}
-                    onAdd={() => setAddOpen(true)}
+            {/* Header */}
+            <div className="sticky top-0 z-20" style={{ width: gridWidth }}>
+              {hasCategoryRow ? (
+                <div className="flex border-b border-border bg-secondary" style={{ width: gridWidth, height: GROUP_H }}>
+                  <div
+                    className="sticky left-0 z-30 border-r border-border bg-secondary"
+                    style={{ width: STUDENT_COL }}
                   />
+                  {groups.map((g, i) => (
+                    <div
+                      key={`${g.id}-${i}`}
+                      className="flex items-center border-l border-border px-2"
+                      style={{ width: g.span * COL }}
+                    >
+                      <span className="truncate font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted-foreground">
+                        {g.name}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="border-l border-border" style={{ width: TOTAL_COL }} />
                 </div>
-                <span className="text-[10px] text-muted-foreground">{t('max', { max: a.maxScore })}</span>
+              ) : null}
+
+              <div className="flex border-b border-border bg-secondary" style={{ width: gridWidth }}>
+                <div
+                  className="sticky left-0 z-30 flex items-center border-r border-border bg-secondary px-3 py-2 text-xs font-medium"
+                  style={{ width: STUDENT_COL }}
+                >
+                  {t('student')}
+                </div>
+                {visibleAssignments.map((a) => (
+                  <div
+                    key={a.id}
+                    className="flex flex-col justify-center border-l border-border px-2 py-1.5"
+                    style={{ width: COL }}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="truncate text-xs font-medium" title={a.title}>
+                        {a.title}
+                      </span>
+                      <ColumnMenu
+                        sorted={sort?.assignmentId === a.id ? sort.dir : undefined}
+                        onSort={() =>
+                          setSort((s) =>
+                            s?.assignmentId === a.id && s.dir === 'desc'
+                              ? { assignmentId: a.id, dir: 'asc' }
+                              : { assignmentId: a.id, dir: 'desc' },
+                          )
+                        }
+                        onHide={() => setHidden((h) => new Set(h).add(a.id))}
+                        onAdd={() => setAddOpen(true)}
+                      />
+                    </div>
+                    <span className="font-mono text-[0.6rem] text-muted-foreground">
+                      {t('max', { max: a.maxScore })}
+                    </span>
+                  </div>
+                ))}
+                <div
+                  className="flex items-center justify-center border-l border-border px-2 py-2 text-xs font-medium"
+                  style={{ width: TOTAL_COL }}
+                >
+                  {t('total')}
+                </div>
               </div>
-            ))}
-            <div
-              className="flex items-center justify-center border-l px-2 py-2 text-xs font-medium"
-              style={{ width: TOTAL_COL }}
-            >
-              {t('total')}
+            </div>
+
+            {/* Body (virtualized rows) */}
+            <div style={{ height: rowVirtualizer.getTotalSize(), width: gridWidth, position: 'relative' }}>
+              {rowVirtualizer.getVirtualItems().map((vr) => {
+                const student = orderedStudents[vr.index]
+                if (!student) return null
+                const total = weightedAverage(student.id, assignments, gradeMap, categories)
+                return (
+                  <div
+                    key={student.id}
+                    className="group absolute left-0 flex border-b border-border transition-colors hover:bg-secondary/40"
+                    style={{ top: vr.start, height: ROW_H, width: gridWidth }}
+                  >
+                    <StudentCell
+                      student={student}
+                      classroomId={classroomId}
+                      risk={riskByStudent.get(student.id)}
+                    />
+                    {visibleAssignments.map((a) => {
+                      const g = gradeMap.get(gradeKey(a.id, student.id))
+                      const key = gradeKey(a.id, student.id)
+                      const isActive =
+                        active?.studentId === student.id && active?.assignmentId === a.id
+                      const isEditing = isActive && editing
+                      return (
+                        <div
+                          key={a.id}
+                          onMouseDown={() => setActive({ studentId: student.id, assignmentId: a.id })}
+                          onDoubleClick={() => {
+                            setActive({ studentId: student.id, assignmentId: a.id })
+                            startEdit()
+                          }}
+                          className={cn(
+                            'relative flex items-center justify-center border-l border-border text-sm tabular-nums transition-colors',
+                            heatClass(g?.score, a.maxScore, thresholds),
+                            saved.has(key) && 'ring-2 ring-inset ring-success/70',
+                            isActive && 'ring-2 ring-inset ring-ring',
+                            failed.has(key) && 'ring-2 ring-inset ring-destructive',
+                          )}
+                          style={{ width: COL }}
+                        >
+                          {isEditing ? (
+                            <motion.input
+                              autoFocus
+                              initial={reduce ? false : { scale: 0.9 }}
+                              animate={{ scale: 1 }}
+                              transition={spring.snappy}
+                              value={draft}
+                              onChange={(e) => setDraft(e.target.value)}
+                              onKeyDown={onCellInputKeyDown}
+                              onBlur={onCellInputBlur}
+                              className="h-full w-full bg-background px-2 text-center outline-none ring-2 ring-inset ring-ring"
+                            />
+                          ) : g?.score !== null && g?.score !== undefined ? (
+                            g.score
+                          ) : (
+                            <span className="text-muted-foreground">·</span>
+                          )}
+                          {failed.has(key) ? (
+                            <span className="absolute right-0.5 top-0 text-[9px] text-destructive">!</span>
+                          ) : null}
+                        </div>
+                      )
+                    })}
+                    <div
+                      className="flex items-center justify-center border-l border-border bg-secondary/50 text-sm font-medium tabular-nums"
+                      style={{ width: TOTAL_COL }}
+                    >
+                      {total === null ? <span className="text-muted-foreground">—</span> : `${total}%`}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
           </div>
 
-          {/* Body (virtualized rows) */}
-          <div style={{ height: rowVirtualizer.getTotalSize(), width: gridWidth, position: 'relative' }}>
-            {rowVirtualizer.getVirtualItems().map((vr) => {
-              const student = orderedStudents[vr.index]
-              if (!student) return null
-              const total = weightedAverage(student.id, assignments, gradeMap, categories)
-              return (
-                <div
-                  key={student.id}
-                  className="absolute left-0 flex border-b"
-                  style={{ top: vr.start, height: ROW_H, width: gridWidth }}
-                >
-                  <StudentCell
-                    student={student}
-                    classroomId={classroomId}
-                    risk={riskByStudent.get(student.id)}
-                  />
-                  {visibleAssignments.map((a) => {
-                    const g = gradeMap.get(gradeKey(a.id, student.id))
-                    const key = gradeKey(a.id, student.id)
-                    const isActive =
-                      active?.studentId === student.id && active?.assignmentId === a.id
-                    const isEditing = isActive && editing
-                    return (
-                      <div
-                        key={a.id}
-                        onMouseDown={() => {
-                          setActive({ studentId: student.id, assignmentId: a.id })
-                        }}
-                        onDoubleClick={() => {
-                          setActive({ studentId: student.id, assignmentId: a.id })
-                          startEdit()
-                        }}
-                        className={cn(
-                          'relative flex items-center justify-center border-l text-sm tabular-nums',
-                          heatClass(g?.score, a.maxScore, thresholds),
-                          isActive && 'ring-2 ring-inset ring-ring',
-                          failed.has(key) && 'ring-2 ring-inset ring-destructive',
-                        )}
-                        style={{ width: COL }}
-                      >
-                        {isEditing ? (
-                          <input
-                            autoFocus
-                            value={draft}
-                            onChange={(e) => setDraft(e.target.value)}
-                            onKeyDown={onCellInputKeyDown}
-                            onBlur={onCellInputBlur}
-                            className="h-full w-full bg-background px-2 text-center outline-none ring-2 ring-inset ring-ring"
-                          />
-                        ) : g?.score !== null && g?.score !== undefined ? (
-                          g.score
-                        ) : (
-                          <span className="text-muted-foreground">·</span>
-                        )}
-                        {failed.has(key) ? (
-                          <span className="absolute right-0.5 top-0 text-[9px] text-destructive">!</span>
-                        ) : null}
-                      </div>
-                    )
-                  })}
-                  <div
-                    className="flex items-center justify-center border-l bg-muted/30 text-sm font-medium tabular-nums"
-                    style={{ width: TOTAL_COL }}
-                  >
-                    {total === null ? <span className="text-muted-foreground">—</span> : `${total}%`}
-                  </div>
-                </div>
-              )
-            })}
+          {/* Mobile: per-student card drill-down (genuinely usable at 360px). */}
+          <div className="md:hidden">
+            <GradebookCards
+              students={students}
+              assignments={visibleAssignments}
+              categories={categories}
+              gradeMap={gradeMap}
+              riskByStudent={riskByStudent}
+              thresholds={thresholds}
+              classroomId={classroomId}
+              saved={saved}
+              failed={failed}
+              onCommit={commitCell}
+            />
           </div>
-        </div>
+        </>
       )}
 
       <AssignmentDialog classroomId={classroomId} open={addOpen} onOpenChange={setAddOpen} />
@@ -581,7 +679,7 @@ function StudentCell({
 }) {
   return (
     <div
-      className="sticky left-0 z-10 flex items-center justify-between gap-2 border-r bg-background px-3"
+      className="sticky left-0 z-10 flex items-center justify-between gap-2 border-r border-border bg-card px-3 transition-colors group-hover:bg-secondary"
       style={{ width: STUDENT_COL }}
     >
       <Link
@@ -596,10 +694,12 @@ function StudentCell({
 }
 
 function ColumnMenu({
+  sorted,
   onSort,
   onHide,
   onAdd,
 }: {
+  sorted?: 'asc' | 'desc' | undefined
   onSort: () => void
   onHide: () => void
   onAdd: () => void
@@ -607,8 +707,13 @@ function ColumnMenu({
   const t = useTranslations('classroom.gradebook')
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="rounded p-0.5 text-muted-foreground hover:bg-accent-50 hover:text-foreground">
-        <ChevronDown className="h-3.5 w-3.5" />
+      <DropdownMenuTrigger
+        className={cn(
+          'rounded p-0.5 text-muted-foreground outline-none transition-colors hover:bg-accent-50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+          sorted && 'text-accent',
+        )}
+      >
+        <ChevronDown className={cn('h-3.5 w-3.5', sorted === 'asc' && 'rotate-180')} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={onSort}>{t('sortByScore')}</DropdownMenuItem>
@@ -623,7 +728,7 @@ function ShortcutRow({ keys, label }: { keys: string; label: string }) {
   return (
     <li className="flex items-center justify-between gap-4">
       <span className="text-muted-foreground">{label}</span>
-      <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">{keys}</kbd>
+      <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs">{keys}</kbd>
     </li>
   )
 }

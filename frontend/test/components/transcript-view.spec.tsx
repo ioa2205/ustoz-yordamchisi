@@ -1,6 +1,20 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render as rtlRender, screen, fireEvent } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import type { ReactElement } from 'react'
+import scribeMessages from '../../messages/en/scribe.json'
 import type { TranscriptEntry } from '@/features/scribe/types'
+
+// TranscriptView reads its default empty / bookmark strings via
+// `useTranslations('scribe')`, so every render needs the intl context. The
+// asserted English text below matches messages/en/scribe.json exactly.
+function render(ui: ReactElement) {
+  return rtlRender(
+    <NextIntlClientProvider locale="en" messages={{ scribe: scribeMessages }}>
+      {ui}
+    </NextIntlClientProvider>,
+  )
+}
 
 // ── Mock the zustand store ───────────────────────────────────────────────────
 // TranscriptView reads only `s.transcript` via a selector, so we back the mock

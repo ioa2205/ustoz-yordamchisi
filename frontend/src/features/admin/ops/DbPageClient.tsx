@@ -7,14 +7,12 @@ import {
   CardHeader,
   CardTitle,
   Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
 } from '@app/ui'
 import { useDbConnections, useSlowQueries } from '../hooks'
+import { Reveal } from '@/lib/motion'
+import { AdminPageHeader } from '../components/AdminPageHeader'
+import { StatTile } from '../components/StatTile'
+import { LivePill } from '../components/LivePill'
 
 export function DbPageClient() {
   const t = useTranslations('admin')
@@ -23,67 +21,83 @@ export function DbPageClient() {
   const conns = useDbConnections()
 
   return (
-    <div className="space-y-6 p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('ops.dbTitle')}</h1>
+    <div className="space-y-6 p-4 sm:p-6">
+      <Reveal>
+        <AdminPageHeader
+          eyebrow={t('navGroups.infra')}
+          title={t('ops.dbTitle')}
+          actions={<LivePill />}
+        />
+      </Reveal>
+
+      {/* Connections — at-a-glance, then a by-state breakdown. */}
+      {conns.isLoading ? (
+        <Skeleton className="h-24 w-full rounded-lg" />
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatTile
+            label={t('ops.totalConnections')}
+            value={format.number(conns.data?.total ?? 0)}
+            tone="accent"
+          />
+          {Object.entries(conns.data?.byState ?? {})
+            .slice(0, 3)
+            .map(([state, count]) => (
+              <StatTile key={state} label={state} value={format.number(count)} />
+            ))}
+        </div>
+      )}
 
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm">{t('ops.slowQueries')}</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-0">
           {slow.isLoading ? (
-            <Skeleton className="h-48 w-full" />
+            <Skeleton className="mx-6 h-48 w-[calc(100%-3rem)]" />
           ) : !slow.data?.available ? (
-            <p className="text-sm text-muted-foreground">{t('ops.pgStatUnavailable')}</p>
+            <p className="px-6 text-sm text-muted-foreground">{t('ops.pgStatUnavailable')}</p>
+          ) : slow.data.queries.length === 0 ? (
+            <p className="px-6 py-6 text-center text-sm text-muted-foreground">{t('ops.noSlowQueries')}</p>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('ops.query')}</TableHead>
-                  <TableHead className="text-right">{t('ops.meanMs')}</TableHead>
-                  <TableHead className="text-right">{t('ops.calls')}</TableHead>
-                  <TableHead className="text-right">{t('ops.totalMs')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {slow.data.queries.map((q, i) => (
-                  <TableRow key={i}>
-                    <TableCell className="max-w-md truncate font-mono text-xs">{q.query}</TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {format.number(q.meanExecMs, { maximumFractionDigits: 1 })}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">{format.number(q.calls)}</TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {format.number(q.totalExecMs, { maximumFractionDigits: 0 })}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm">{t('ops.connections')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {conns.isLoading ? (
-            <Skeleton className="h-24 w-full" />
-          ) : (
-            <div className="space-y-2">
-              <p className="text-sm">
-                {t('ops.totalConnections')}:{' '}
-                <span className="font-semibold">{conns.data?.total ?? 0}</span>
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {Object.entries(conns.data?.byState ?? {}).map(([state, count]) => (
-                  <span key={state} className="rounded border px-2 py-1 text-xs">
-                    {state}: <span className="font-medium">{count}</span>
-                  </span>
-                ))}
-              </div>
+            // Horizontal scroll on narrow viewports; the numeric columns keep
+            // their width and the query column flexes.
+            <div className="max-h-[60vh] overflow-auto">
+              <table className="w-full min-w-[640px] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="sticky top-0 z-10 bg-card px-6 py-2.5 text-left text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+                      {t('ops.query')}
+                    </th>
+                    {[t('ops.meanMs'), t('ops.calls'), t('ops.totalMs')].map((h) => (
+                      <th
+                        key={h}
+                        className="sticky top-0 z-10 whitespace-nowrap bg-card px-3 py-2.5 text-right text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground"
+                      >
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {slow.data.queries.map((q, i) => (
+                    <tr key={i} className="border-b border-border hover:bg-secondary/40">
+                      <td className="max-w-md truncate px-6 py-2 font-mono text-xs" title={q.query}>
+                        {q.query}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+                        {format.number(q.meanExecMs, { maximumFractionDigits: 1 })}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+                        {format.number(q.calls)}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+                        {format.number(q.totalExecMs, { maximumFractionDigits: 0 })}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </CardContent>

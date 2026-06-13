@@ -27,6 +27,8 @@ import {
 import { useDeleteQuiz, useQuiz, useUpdateQuiz } from './hooks'
 import { QuizScanModal } from './QuizScanModal'
 import { useEntityDraft } from '@/features/_shared/useEntityDraft'
+import { StickyActionBar } from '@/features/_shared/StickyActionBar'
+import { Reveal } from '@/lib/motion'
 
 const QUESTION_TYPES = [
   'MULTIPLE_CHOICE',
@@ -79,6 +81,16 @@ export function QuizEditor({ quizId }: { quizId: string }) {
     )
   }
 
+  const handleDelete = () => {
+    if (typeof window !== 'undefined' && !window.confirm(tc('delete'))) return
+    del.mutate(quizId, {
+      onSuccess: () => {
+        toast.success(tc('saved'))
+        if (typeof window !== 'undefined') window.location.assign('/quizzes')
+      },
+    })
+  }
+
   const updateQuestion = (idx: number, patch: Partial<QuizQuestion>) => {
     const next = (draft.questions ?? []).map((q, i) =>
       i === idx ? { ...q, ...patch } : q,
@@ -115,36 +127,25 @@ export function QuizEditor({ quizId }: { quizId: string }) {
         }
         description={[quiz.subject, quiz.gradeLevel].filter(Boolean).join(' · ')}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 lg:flex">
             <AppButton variant="ghost" asChild>
               <Link href="/quizzes">
                 <ChevronLeft className="size-4" />
                 {tc('back')}
               </Link>
             </AppButton>
-            <AppButton variant="secondary" onClick={() => setScanOpen(true)}>
+            <AppButton variant="ai" onClick={() => setScanOpen(true)}>
               <ScanLine className="size-4" />
               {t('scanPaperTitle')}
             </AppButton>
-            <AppButton
-              variant="ghost"
-              onClick={() => {
-                if (typeof window !== 'undefined' && !window.confirm(tc('delete'))) return
-                del.mutate(quizId, {
-                  onSuccess: () => {
-                    toast.success(tc('saved'))
-                    if (typeof window !== 'undefined') window.location.assign('/quizzes')
-                  },
-                })
-              }}
-            >
+            <AppButton variant="ghost" onClick={handleDelete}>
               <Trash2 className="size-4" />
             </AppButton>
           </div>
         }
       />
 
-      <div className="space-y-3">
+      <Reveal as="div" className="space-y-3">
         {questions.length === 0 ? (
           <Card>
             <CardContent className="flex items-center justify-between py-6">
@@ -319,7 +320,28 @@ export function QuizEditor({ quizId }: { quizId: string }) {
             </AppButton>
           </div>
         ) : null}
-      </div>
+      </Reveal>
+
+      <StickyActionBar>
+        <AppButton variant="ghost" size="icon" asChild>
+          <Link href="/quizzes" aria-label={tc('back')}>
+            <ChevronLeft className="size-5" />
+          </Link>
+        </AppButton>
+        <AppButton variant="ai" className="flex-1" onClick={() => setScanOpen(true)}>
+          <ScanLine className="size-4" />
+          {t('scanPaperTitle')}
+        </AppButton>
+        <AppButton
+          variant="outline"
+          size="icon"
+          onClick={handleDelete}
+          aria-label={tc('delete')}
+          className="text-destructive"
+        >
+          <Trash2 className="size-5" />
+        </AppButton>
+      </StickyActionBar>
 
       <QuizScanModal quizId={quizId} open={scanOpen} onOpenChange={setScanOpen} />
     </PageContainer>

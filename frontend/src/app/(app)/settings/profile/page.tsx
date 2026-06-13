@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import { auth } from '@/lib/auth'
-import { SettingsCard, SettingsPageShell } from '@/components/settings/SettingsCard'
+import { SettingsPageShell } from '@/components/settings/SettingsCard'
 import { ProfileSettingsForm } from '@/components/settings/ProfileSettingsForm'
 
 export default async function ProfileSettingsPage() {
@@ -10,9 +10,7 @@ export default async function ProfileSettingsPage() {
 
   return (
     <SettingsPageShell title={t('profileTitle')} description={t('profileDescription')}>
-      <SettingsCard title={t('profileTitle')}>
-        <ProfileSettingsForm initialName={name} />
-      </SettingsCard>
+      <ProfileSettingsForm initialName={name} />
     </SettingsPageShell>
   )
 }

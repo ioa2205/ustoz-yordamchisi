@@ -19,6 +19,9 @@ import {
 import { Can } from '../auth/Can'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { useCancelDsr, useDsrRequests } from '../hooks'
+import { Reveal } from '@/lib/motion'
+import { AdminPageHeader } from '../components/AdminPageHeader'
+import { CopyId } from '../components/CopyId'
 import type { DSRStatus, DsrInfo, GdprRequestsQuery } from '../api/types'
 
 const ALL = '__all__'
@@ -31,11 +34,11 @@ const STATUS_FILTERS: NonNullable<GdprRequestsQuery['status']>[] = [
 ]
 
 const STATUS_TONE: Record<DSRStatus, string> = {
-  PENDING: 'bg-amber-100 text-amber-800',
-  IN_PROGRESS: 'bg-blue-100 text-blue-800',
-  COMPLETED: 'bg-emerald-100 text-emerald-800',
-  CANCELLED: 'bg-zinc-200 text-zinc-700',
-  FAILED: 'bg-red-100 text-red-800',
+  PENDING: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+  IN_PROGRESS: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+  COMPLETED: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+  CANCELLED: 'bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
+  FAILED: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
 }
 
 export function GdprPageClient() {
@@ -47,28 +50,35 @@ export function GdprPageClient() {
   const [cancelTarget, setCancelTarget] = useState<DsrInfo | null>(null)
 
   return (
-    <div className="p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('nav.gdpr')}</h1>
-        <Select
-          value={status ?? ALL}
-          onValueChange={(v) => setStatus(v === ALL ? undefined : (v as GdprRequestsQuery['status']))}
-        >
-          <SelectTrigger className="w-44" aria-label={t('gdpr.filterStatus')}>
-            <SelectValue placeholder={t('gdpr.filterStatus')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>{t('gdpr.allStatuses')}</SelectItem>
-            {STATUS_FILTERS.map((s) => (
-              <SelectItem key={s} value={s}>
-                {t(`gdpr.status.${s}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+    <div className="space-y-4 p-4 sm:p-6">
+      <Reveal>
+        <AdminPageHeader
+          eyebrow={t('navGroups.infra')}
+          title={t('nav.gdpr')}
+          actions={
+            <Select
+              value={status ?? ALL}
+              onValueChange={(v) =>
+                setStatus(v === ALL ? undefined : (v as GdprRequestsQuery['status']))
+              }
+            >
+              <SelectTrigger className="w-44" aria-label={t('gdpr.filterStatus')}>
+                <SelectValue placeholder={t('gdpr.filterStatus')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>{t('gdpr.allStatuses')}</SelectItem>
+                {STATUS_FILTERS.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {t(`gdpr.status.${s}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          }
+        />
+      </Reveal>
 
-      <Card className="mt-4">
+      <Card>
         <CardContent className="p-0">
           {requests.isLoading ? (
             <div className="space-y-2 p-4">
@@ -83,28 +93,47 @@ export function GdprPageClient() {
               {(requests.data ?? []).map((r) => {
                 const canCancel = r.status === 'PENDING' && r.kind === 'DELETE'
                 return (
-                  <li key={r.id} className="flex items-center gap-3 px-4 py-3 text-sm">
-                    <Badge variant="outline">{t(`gdpr.kind.${r.kind}`)}</Badge>
-                    <span
-                      className={cn(
-                        'rounded-full px-2 py-0.5 text-xs font-medium',
-                        STATUS_TONE[r.status],
-                      )}
-                    >
-                      {t(`gdpr.statusEnum.${r.status}`)}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate font-mono text-xs">{r.userId}</span>
-                    <span className="hidden text-xs text-muted-foreground sm:inline">
-                      {t('gdpr.requested')}: {format.dateTime(new Date(r.requestedAt), { dateStyle: 'short' })}
-                    </span>
-                    {r.scheduledFor && (
-                      <span className="hidden text-xs text-amber-600 md:inline">
-                        {t('gdpr.scheduled')}: {format.dateTime(new Date(r.scheduledFor), { dateStyle: 'short' })}
+                  <li
+                    key={r.id}
+                    className="flex flex-col gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center sm:gap-3"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline">{t(`gdpr.kind.${r.kind}`)}</Badge>
+                      <span
+                        className={cn(
+                          'rounded-full px-2 py-0.5 text-xs font-medium',
+                          STATUS_TONE[r.status],
+                        )}
+                      >
+                        {t(`gdpr.statusEnum.${r.status}`)}
                       </span>
-                    )}
+                    </div>
+                    <CopyId
+                      value={r.userId}
+                      copyLabel={t('gdpr.copyUserId')}
+                      truncate
+                      className="min-w-0 sm:flex-1"
+                    />
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs text-muted-foreground sm:ml-auto sm:justify-end">
+                      <span>
+                        {t('gdpr.requested')}:{' '}
+                        {format.dateTime(new Date(r.requestedAt), { dateStyle: 'short' })}
+                      </span>
+                      {r.scheduledFor && (
+                        <span className="text-warning">
+                          {t('gdpr.scheduled')}:{' '}
+                          {format.dateTime(new Date(r.scheduledFor), { dateStyle: 'short' })}
+                        </span>
+                      )}
+                    </div>
                     {canCancel && (
                       <Can permission="gdpr:delete">
-                        <Button variant="outline" size="sm" onClick={() => setCancelTarget(r)}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="self-start sm:self-auto"
+                          onClick={() => setCancelTarget(r)}
+                        >
                           {t('gdpr.cancel')}
                         </Button>
                       </Can>

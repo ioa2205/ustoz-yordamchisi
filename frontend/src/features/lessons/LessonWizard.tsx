@@ -27,6 +27,7 @@ import { useGenerateLesson } from './hooks'
 import { useClassrooms } from '@/features/classrooms/hooks'
 import { useClassroomSyllabus } from '@/features/syllabus/hooks'
 import { JobProgressCard } from '@/features/_shared/JobProgressCard'
+import { Reveal } from '@/lib/motion'
 
 type Step = 1 | 2 | 3
 
@@ -175,6 +176,7 @@ export function LessonWizard() {
       </ol>
 
       {step === 1 ? (
+        <Reveal as="div">
         <Card>
           <CardHeader>
             <CardTitle>{t('wizardStep1')}</CardTitle>
@@ -240,9 +242,11 @@ export function LessonWizard() {
             </div>
           </CardContent>
         </Card>
+        </Reveal>
       ) : null}
 
       {step === 2 ? (
+        <Reveal as="div">
         <Card>
           <CardHeader>
             <CardTitle>{t('wizardStep2')}</CardTitle>
@@ -309,16 +313,17 @@ export function LessonWizard() {
             </div>
           </CardContent>
         </Card>
+        </Reveal>
       ) : null}
 
       {step === 3 ? (
-        <div className="space-y-4">
-          <Card>
+        <Reveal as="div" className="space-y-4">
+          <Card className="border-ai/30 bg-ai-soft/40">
             <CardHeader>
               <CardTitle>{t('wizardStep3')}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <dl className="grid gap-2 sm:grid-cols-2">
+            <CardContent className="space-y-4 text-sm">
+              <dl className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <dt className="text-xs text-muted-foreground">{t('subject')}</dt>
                   <dd className="font-medium">{form.subject || '—'}</dd>
@@ -337,9 +342,11 @@ export function LessonWizard() {
                 </div>
               </dl>
               <AppButton
+                variant="ai"
+                size="lg"
                 onClick={handleSubmit}
                 disabled={generate.isPending || isStreaming}
-                className="w-full sm:w-auto"
+                className="w-full transition-transform active:scale-[0.98] sm:w-auto"
               >
                 <Sparkles className="size-4" />
                 {generate.isPending || isStreaming
@@ -353,15 +360,15 @@ export function LessonWizard() {
             <JobProgressCard
               job={generate.job}
               previewText={streamingPreview}
-              activeTitle={t('generating')}
               doneTitle={tc('saved')}
               failedTitle={tc('saveFailed')}
+              onRetry={handleSubmit}
             />
           ) : null}
-        </div>
+        </Reveal>
       ) : null}
 
-      <div className="flex items-center justify-between pt-2">
+      <div className="sticky bottom-0 z-20 flex items-center justify-between gap-3 border-t border-border bg-background/85 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:py-2 lg:backdrop-blur-none">
         <AppButton
           variant="ghost"
           onClick={() => setStep((s) => (s > 1 ? ((s - 1) as Step) : s))}

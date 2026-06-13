@@ -47,6 +47,8 @@ import {
 import { SlidePreview, type SlideShape } from './SlidePreview'
 import { SLIDE_THEME_IDS, type SlideThemeId } from './themes'
 import { useEntityDraft } from '@/features/_shared/useEntityDraft'
+import { StickyActionBar } from '@/features/_shared/StickyActionBar'
+import { Reveal } from '@/lib/motion'
 
 interface PresentationShape {
   id?: string
@@ -107,6 +109,16 @@ export function PresentationEditor({ presentationId }: { presentationId: string 
     )
   }
 
+  const handleDelete = () => {
+    if (typeof window !== 'undefined' && !window.confirm(tc('delete'))) return
+    del.mutate(presentationId, {
+      onSuccess: () => {
+        toast.success(tc('saved'))
+        if (typeof window !== 'undefined') window.location.assign('/presentations')
+      },
+    })
+  }
+
   const updateSlide = (idx: number, patch: Partial<SlideShape>) => {
     const next = slides.map((s, i) => (i === idx ? { ...s, ...patch } : s))
     setDraft({ ...draft, slides: next })
@@ -143,7 +155,7 @@ export function PresentationEditor({ presentationId }: { presentationId: string 
           .filter(Boolean)
           .join(' · ')}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 lg:flex">
             <AppButton variant="ghost" asChild>
               <Link href="/presentations">
                 <ChevronLeft className="size-4" />
@@ -176,27 +188,14 @@ export function PresentationEditor({ presentationId }: { presentationId: string 
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <AppButton
-              variant="ghost"
-              onClick={() => {
-                if (typeof window !== 'undefined' && !window.confirm(tc('delete'))) return
-                del.mutate(presentationId, {
-                  onSuccess: () => {
-                    toast.success(tc('saved'))
-                    if (typeof window !== 'undefined') {
-                      window.location.assign('/presentations')
-                    }
-                  },
-                })
-              }}
-            >
+            <AppButton variant="ghost" onClick={handleDelete}>
               <Trash2 className="size-4" />
             </AppButton>
           </div>
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-[14rem_1fr_18rem]">
+      <Reveal as="div" className="grid gap-4 lg:grid-cols-[14rem_1fr_18rem]">
         {/* Left rail: slide thumbnails */}
         <Card className="overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -390,7 +389,52 @@ export function PresentationEditor({ presentationId }: { presentationId: string 
             ) : null}
           </CardContent>
         </Card>
-      </div>
+      </Reveal>
+
+      <StickyActionBar>
+        <AppButton variant="ghost" size="icon" asChild>
+          <Link href="/presentations" aria-label={tc('back')}>
+            <ChevronLeft className="size-5" />
+          </Link>
+        </AppButton>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <AppButton variant="outline" className="flex-1" disabled={exportRunning}>
+              {exportRunning ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Download className="size-4" />
+              )}
+              {exportRunning ? tc('exporting') : tc('exportButton')}
+            </AppButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" side="top">
+            <DropdownMenuItem
+              onSelect={() => exportJob.exportAs({ format: 'pptx' })}
+              disabled={exportRunning}
+            >
+              <Download className="size-4" />
+              {tc('exportPptx')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => exportJob.exportAs({ format: 'pdf' })}
+              disabled={exportRunning}
+            >
+              <Download className="size-4" />
+              {tc('exportPdf')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <AppButton
+          variant="outline"
+          size="icon"
+          onClick={handleDelete}
+          aria-label={tc('delete')}
+          className="text-destructive"
+        >
+          <Trash2 className="size-5" />
+        </AppButton>
+      </StickyActionBar>
     </PageContainer>
   )
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import {
   Input,
@@ -72,9 +72,19 @@ export function ContentFilters({
           value={value.q}
           onChange={(e) => onChange({ ...value, q: e.target.value })}
           placeholder={tc('searchPlaceholder')}
-          className="pl-9"
+          className="pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
           aria-label={tc('searchPlaceholder')}
         />
+        {value.q ? (
+          <button
+            type="button"
+            onClick={() => onChange({ ...value, q: '' })}
+            aria-label={tc('filtersClear')}
+            className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <X className="size-3.5" />
+          </button>
+        ) : null}
       </div>
 
       <Select

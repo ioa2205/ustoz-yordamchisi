@@ -19,33 +19,68 @@ import {
   SelectTrigger,
   SelectValue,
   Skeleton,
+  cn,
   toast,
 } from '@app/ui'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { useOpsMutations, useQueueJobs, useQueues } from '../hooks'
+import { Reveal } from '@/lib/motion'
+import { AdminPageHeader } from '../components/AdminPageHeader'
+import { StatTile } from '../components/StatTile'
+import { CopyId } from '../components/CopyId'
+import { LivePill } from '../components/LivePill'
 import type { QueueJobState, QueueSummary } from '../api/types'
 
 const STATES: QueueJobState[] = ['failed', 'active', 'delayed', 'completed', 'waiting']
 
 export function QueuesPageClient() {
   const t = useTranslations('admin')
+  const format = useFormatter()
   const queues = useQueues()
   const [openQueue, setOpenQueue] = useState<string | null>(null)
   const [drainQueueName, setDrainQueueName] = useState<string | null>(null)
   const { drainQueue } = useOpsMutations()
 
+  const all = queues.data ?? []
+  const sum = (pick: (q: QueueSummary) => number) => all.reduce((acc, q) => acc + pick(q), 0)
+  const totalFailed = sum((q) => q.failed)
+  const totalDeadLetter = sum((q) => q.deadLetter)
+
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('ops.queuesTitle')}</h1>
+    <div className="space-y-6 p-4 sm:p-6">
+      <Reveal>
+        <AdminPageHeader
+          eyebrow={t('navGroups.infra')}
+          title={t('ops.queuesTitle')}
+          actions={<LivePill />}
+        />
+      </Reveal>
+
+      {/* Aggregate status row — the at-a-glance health of all queues. */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile label={t('ops.depth')} value={format.number(sum((q) => q.depth))} />
+        <StatTile label={t('ops.active')} value={format.number(sum((q) => q.active))} tone="accent" />
+        <StatTile
+          label={t('ops.failed')}
+          value={format.number(totalFailed)}
+          tone={totalFailed ? 'danger' : 'default'}
+        />
+        <StatTile
+          label={t('ops.deadLetter')}
+          value={format.number(totalDeadLetter)}
+          tone={totalDeadLetter ? 'danger' : 'default'}
+        />
+      </div>
+
       {queues.isLoading ? (
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-40 w-full" />
+            <Skeleton key={i} className="h-40 w-full rounded-lg" />
           ))}
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {(queues.data ?? []).map((q) => (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {all.map((q) => (
             <QueueCard
               key={q.name}
               queue={q}
@@ -94,10 +129,20 @@ function QueueCard({
   onDrain: () => void
 }) {
   const t = useTranslations('admin')
+  const unhealthy = queue.failed > 0 || queue.deadLetter > 0
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm">{queue.name}</CardTitle>
+        <CardTitle className="flex items-center gap-2 text-sm">
+          <span
+            className={cn(
+              'size-2 shrink-0 rounded-full',
+              queue.paused ? 'bg-muted-foreground/50' : unhealthy ? 'bg-destructive' : 'bg-success',
+            )}
+            aria-hidden
+          />
+          <span className="font-mono">{queue.name}</span>
+        </CardTitle>
         {queue.paused && <Badge variant="outline">{t('ops.paused')}</Badge>}
       </CardHeader>
       <CardContent className="space-y-3">
@@ -105,12 +150,12 @@ function QueueCard({
           <Metric label={t('ops.depth')} value={queue.depth} />
           <Metric label={t('ops.active')} value={queue.active} />
           <Metric label={t('ops.completed')} value={queue.completed} />
-          <Metric label={t('ops.failed')} value={queue.failed} tone={queue.failed ? 'text-red-600' : ''} />
+          <Metric label={t('ops.failed')} value={queue.failed} tone={queue.failed ? 'text-destructive' : ''} />
           <Metric label={t('ops.delayed')} value={queue.delayed} />
           <Metric
             label={t('ops.deadLetter')}
             value={queue.deadLetter}
-            tone={queue.deadLetter ? 'text-red-600' : ''}
+            tone={queue.deadLetter ? 'text-destructive' : ''}
           />
         </div>
         <div className="flex gap-2">
@@ -167,13 +212,13 @@ function QueueJobsDialog({
               {(jobs.data ?? []).map((job) => (
                 <li key={job.id} className="flex items-center gap-2 py-2">
                   <span className="min-w-0 flex-1">
-                    <span className="font-mono text-xs">{job.id}</span>
+                    <CopyId value={job.id} copyLabel={t('ops.copyJobId')} truncate />
                     <span className="block truncate text-xs text-muted-foreground">
                       {job.name} · {t('ops.attempts', { n: job.attemptsMade })} ·{' '}
                       {format.relativeTime(new Date(job.timestamp))}
                     </span>
                     {job.failedReason && (
-                      <span className="block truncate text-xs text-red-600">{job.failedReason}</span>
+                      <span className="block truncate text-xs text-destructive">{job.failedReason}</span>
                     )}
                   </span>
                   {name && (state === 'failed' || state === 'delayed') && (

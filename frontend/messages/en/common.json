@@ -47,5 +47,10 @@
       "ru": "Русский",
       "uz": "O'zbek"
     }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "We couldn't find that page. It may have moved or no longer exists.",
+    "cta": "Back to dashboard"
   }
 }

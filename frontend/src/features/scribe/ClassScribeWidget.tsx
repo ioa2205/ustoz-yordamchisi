@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { AlertTriangle, Download, Loader2, Mic, X } from 'lucide-react'
+import { AlertTriangle, Download, Loader2, Mic, Sparkles, X } from 'lucide-react'
 import {
   Button,
   Checkbox,
@@ -29,7 +29,10 @@ import { useScribe } from './ScribeProvider'
 import { useScribeStore } from './scribe-store'
 import { useSessionAudioUrl, useSessionSummaries } from './hooks'
 
-const FLOATING = 'fixed bottom-4 right-4 z-40 w-[22rem] max-w-[calc(100vw-2rem)] rounded-xl border bg-background p-4 shadow-panel'
+// Below lg the glass bottom tab bar occupies the bottom edge, so the floating
+// widget sits above it (+ safe area); at lg the rail frees the bottom corner.
+const FLOATING =
+  'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 w-[22rem] max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-pop)] lg:bottom-4'
 
 /**
  * Floating ClassScribe widget, mounted once globally. Renders by phase:
@@ -120,12 +123,12 @@ export function ClassScribeWidget() {
     return (
       <>
         {consentModal}
-        <div className={FLOATING} role="status">
-          <div className="flex items-center gap-2">
-            <Loader2 className="size-4 animate-spin text-accent-600" />
-            <p className="text-sm font-medium">{t('processing.title')}</p>
+        <div className={FLOATING} role="status" aria-live="polite">
+          <div className="ai-shimmer -mx-4 -mt-4 mb-3 flex items-center gap-2 rounded-t-xl px-4 py-3">
+            <Loader2 className="size-4 animate-spin text-ai-strong motion-reduce:animate-none" />
+            <p className="text-sm font-semibold text-ai-strong">{t('processing.title')}</p>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">{t('processing.body')}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{t('processing.body')}</p>
         </div>
       </>
     )
@@ -139,28 +142,35 @@ export function ClassScribeWidget() {
       <>
         {consentModal}
         <div className={cn(FLOATING, 'w-[26rem]')}>
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold">{t('complete.title')}</p>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Sparkles className="size-4 text-ai-strong" aria-hidden />
+              <p className="text-sm font-semibold">{t('complete.title')}</p>
+            </div>
             <Button variant="ghost" size="icon" aria-label={t('complete.close')} onClick={() => reset()}>
               <X className="size-4" />
             </Button>
           </div>
           <ScrollArea className="mt-3 max-h-[55vh] pr-3">
-            <div className="space-y-4">
+            <div className="space-y-3">
               {teacher ? (
-                <section>
-                  <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-accent-700">
+                <section className="overflow-hidden rounded-lg border border-border">
+                  <h3 className="flex items-center gap-2 border-b border-border bg-ai-soft/60 px-3 py-2 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-ai-strong dark:bg-ai-soft/40">
                     {t('complete.teacher')}
                   </h3>
-                  <SummaryContent content={teacher.content} />
+                  <div className="p-3">
+                    <SummaryContent content={teacher.content} />
+                  </div>
                 </section>
               ) : null}
               {student ? (
-                <section>
-                  <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-accent-700">
+                <section className="overflow-hidden rounded-lg border border-border">
+                  <h3 className="flex items-center gap-2 border-b border-border bg-ai-soft/60 px-3 py-2 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-ai-strong dark:bg-ai-soft/40">
                     {t('complete.student')}
                   </h3>
-                  <SummaryContent content={student.content} />
+                  <div className="p-3">
+                    <SummaryContent content={student.content} />
+                  </div>
                 </section>
               ) : null}
             </div>
@@ -225,7 +235,12 @@ export function ClassScribeWidget() {
         <div className={FLOATING}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className={cn('size-2.5 rounded-full', phase === 'recording' ? 'bg-destructive animate-pulse' : 'bg-warning')} />
+              <span
+                className={cn(
+                  'size-2.5 rounded-full',
+                  phase === 'recording' ? 'bg-destructive animate-pulse motion-reduce:animate-none' : 'bg-warning',
+                )}
+              />
               <span className="text-sm font-semibold">
                 {phase === 'paused' ? t('recording.paused') : t('recording.title')}
               </span>
@@ -257,7 +272,7 @@ export function ClassScribeWidget() {
       {consentModal}
       <Button
         onClick={() => requestStart()}
-        className="fixed bottom-4 right-4 z-40 h-12 gap-2 rounded-full shadow-panel"
+        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 h-12 gap-2 rounded-full shadow-panel lg:bottom-4"
         aria-label={t('start')}
       >
         <Mic className="size-5" />

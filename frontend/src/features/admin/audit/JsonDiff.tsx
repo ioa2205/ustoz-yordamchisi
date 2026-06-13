@@ -34,7 +34,7 @@ export function JsonDiff({ before, after }: { before: unknown; after: unknown })
         const inB = k in b
         const inA = k in a
         const changed = inB && inA && JSON.stringify(b[k]) !== JSON.stringify(a[k])
-        const tone = !inB ? 'text-emerald-600' : !inA ? 'text-red-600' : changed ? 'text-amber-600' : 'text-muted-foreground'
+        const tone = !inB ? 'text-success' : !inA ? 'text-destructive' : changed ? 'text-warning' : 'text-muted-foreground'
         return (
           <div key={k} className={tone}>
             <span className="font-medium">{k}</span>:{' '}

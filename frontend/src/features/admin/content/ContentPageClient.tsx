@@ -3,13 +3,14 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
-import { EyeOff, Eye, Trash2 } from 'lucide-react'
+import { EyeOff, Eye, ShieldCheck, Trash2 } from 'lucide-react'
 import {
   Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
+  EmptyState,
   Input,
   Label,
   Skeleton,
@@ -23,12 +24,16 @@ import { Can } from '../auth/Can'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { adminApi } from '../api/client'
 import { useContentAiFlags, useContentReports } from '../hooks'
+import { Reveal } from '@/lib/motion'
+import { AdminPageHeader } from '../components/AdminPageHeader'
 
 export function ContentPageClient() {
   const t = useTranslations('admin')
   return (
-    <div className="space-y-6 p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('nav.content')}</h1>
+    <div className="space-y-6 p-4 sm:p-6">
+      <Reveal>
+        <AdminPageHeader eyebrow={t('navGroups.product')} title={t('nav.content')} />
+      </Reveal>
       <Tabs defaultValue="reports">
         <TabsList>
           <TabsTrigger value="reports">{t('content.reportsTab')}</TabsTrigger>
@@ -55,17 +60,23 @@ function ReportsList({ kind }: { kind: 'reports' | 'ai-flags' }) {
   const aiFlags = useContentAiFlags()
   const query = kind === 'reports' ? reports : aiFlags
 
-  if (query.isLoading) return <Skeleton className="mt-4 h-40 w-full" />
+  if (query.isLoading) return <Skeleton className="mt-4 h-40 w-full rounded-xl" />
 
   const items = query.data?.data ?? []
+  if (items.length === 0) {
+    return (
+      <EmptyState
+        icon={<ShieldCheck className="size-5" aria-hidden />}
+        title={t('content.empty')}
+        description={query.data?.note ?? undefined}
+        className="mt-4"
+      />
+    )
+  }
   return (
     <Card className="mt-4">
       <CardContent className="py-10 text-center">
-        {items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{query.data?.note ?? t('content.empty')}</p>
-        ) : (
-          <p className="text-sm">{t('content.count', { n: items.length })}</p>
-        )}
+        <p className="text-sm">{t('content.count', { n: items.length })}</p>
       </CardContent>
     </Card>
   )

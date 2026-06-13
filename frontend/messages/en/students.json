@@ -5,5 +5,12 @@
   "student": "Student",
   "status": "Status",
   "risk": "Risk",
-  "attendance": "Attendance"
+  "attendance": "Attendance",
+  "selectClassroom": "Classroom",
+  "selectClassroomPlaceholder": "Select a classroom",
+  "noClassrooms": "No classrooms yet",
+  "noClassroomsDescription": "Create a classroom to start tracking grades and interventions.",
+  "createClassroom": "New classroom",
+  "gradebookDescription": "Grades across your classrooms — choose a class to view and edit its gradebook.",
+  "interventionsDescription": "Spot at-risk students and manage support across your classrooms."
 }

@@ -5,51 +5,55 @@ import { getLocale, getMessages } from 'next-intl/server'
 import { NextIntlClientProvider } from 'next-intl'
 import {
   Inter,
-  Lora,
-  Plus_Jakarta_Sans,
-  Newsreader,
-  Space_Mono,
+  Fraunces,
+  Onest,
+  Source_Serif_4,
+  JetBrains_Mono,
 } from 'next/font/google'
 import { Providers } from './providers'
 import { ImpersonationBanner } from '@/features/admin/impersonation/ImpersonationBanner'
 import { env } from '@/lib/env'
 import '../styles/globals.css'
 
-// "Warm Studio" type system. Plus Jakarta (UI), Newsreader (display serif) and
-// Space Mono cover Latin only, so Inter stays loaded as the Cyrillic fallback
-// for Uzbek/Russian — referenced last in every font stack in tokens.css.
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-jakarta',
-  display: 'swap',
-})
-
-const newsreader = Newsreader({
+// "Daylight" type system (plan.md §2.3). The app is trilingual — Uzbek Latin +
+// Russian / Uzbek Cyrillic — so every script must be covered, by the font or a
+// per-script fallback. Coverage verified against Google Fonts subset listings:
+//
+//   • Fraunces       (display serif) — Latin + Latin-ext only, NO Cyrillic.
+//   • Source Serif 4 (serif)         — Cyrillic ✓  → Cyrillic-serif fallback for
+//     Fraunces, so Russian / Cyrillic-Uzbek headings keep a serif voice rather
+//     than falling through to a sans. It sits right after Fraunces in
+//     --font-display, so Latin renders in Fraunces and Cyrillic in Source Serif 4.
+//   • Onest          (UI sans)       — Cyrillic ✓  → covers all three locales.
+//   • JetBrains Mono (mono)          — Cyrillic ✓  → IDs / request-ids in any script.
+//   • Inter          (sans)          — Cyrillic ✓  → last-resort sans fallback.
+const fraunces = Fraunces({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   style: ['normal', 'italic'],
-  variable: '--font-newsreader',
+  variable: '--font-fraunces',
   display: 'swap',
 })
 
-// Newsreader ships no Cyrillic glyphs on Google Fonts, so Russian /
-// Cyrillic-Uzbek headings used to fall through to Inter (sans) and lose the
-// editorial feel. Lora is a warm literary serif *with* Cyrillic — it sits in
-// the --font-display stack right after Newsreader, so Latin still renders in
-// Newsreader while Cyrillic glyphs render in a matching serif instead of sans.
-const lora = Lora({
+const sourceSerif = Source_Serif_4({
   subsets: ['latin', 'cyrillic'],
-  weight: ['500', '600'],
+  weight: ['400', '500', '600'],
   style: ['normal', 'italic'],
-  variable: '--font-lora',
+  variable: '--font-source-serif',
   display: 'swap',
 })
 
-const spaceMono = Space_Mono({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-space-mono',
+const onest = Onest({
+  subsets: ['latin', 'cyrillic'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-onest',
+  display: 'swap',
+})
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin', 'cyrillic'],
+  weight: ['400', '500', '700'],
+  variable: '--font-jetbrains',
   display: 'swap',
 })
 
@@ -83,7 +87,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body
-        className={`${jakarta.variable} ${newsreader.variable} ${lora.variable} ${spaceMono.variable} ${inter.variable} min-h-screen antialiased`}
+        className={`${onest.variable} ${fraunces.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} ${inter.variable} min-h-screen antialiased`}
       >
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>

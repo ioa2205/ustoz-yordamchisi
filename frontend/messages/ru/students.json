@@ -5,5 +5,12 @@
   "student": "Ученик",
   "status": "Статус",
   "risk": "Риск",
-  "attendance": "Посещаемость"
+  "attendance": "Посещаемость",
+  "selectClassroom": "Класс",
+  "selectClassroomPlaceholder": "Выберите класс",
+  "noClassrooms": "Пока нет классов",
+  "noClassroomsDescription": "Создайте класс, чтобы отслеживать оценки и меры поддержки.",
+  "createClassroom": "Новый класс",
+  "gradebookDescription": "Оценки по всем вашим классам — выберите класс, чтобы открыть и изменить журнал.",
+  "interventionsDescription": "Находите учеников из группы риска и управляйте поддержкой во всех классах."
 }

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { ClipboardList, Pencil, Plus, Trash2 } from 'lucide-react'
 import { assignmentTypes } from '@app/zod-schemas/academic'
 import type { Assignment } from '@app/types'
 import {
@@ -85,41 +85,77 @@ export function AssignmentsTable({ classroomId }: { classroomId: string }) {
       ) : query.isError ? (
         <ErrorState title={tc('loadFailed')} onRetry={() => query.refetch()} />
       ) : items.length === 0 ? (
-        <EmptyState title={t('empty')} action={<AppButton onClick={openCreate}>{t('create')}</AppButton>} />
+        <EmptyState
+          icon={<ClipboardList className="size-5" />}
+          title={t('empty')}
+          action={
+            <AppButton onClick={openCreate}>
+              <Plus className="mr-1.5 h-4 w-4" />
+              {t('create')}
+            </AppButton>
+          }
+        />
       ) : (
-        <div className="rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('title')}</TableHead>
-                <TableHead className="w-28">{t('filterType')}</TableHead>
-                <TableHead className="w-20">{t('maxScore')}</TableHead>
-                <TableHead className="w-32">{tad('dueAt')}</TableHead>
-                <TableHead className="w-28">{t('published')}</TableHead>
-                <TableHead className="w-24 text-right" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((a) => (
-                <TableRow key={a.id}>
-                  <TableCell className="font-medium">{a.title}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{tType(a.type)}</Badge>
-                  </TableCell>
-                  <TableCell className="tabular-nums">{a.maxScore}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {a.dueAt ? a.dueAt.slice(0, 10) : t('noDue')}
-                  </TableCell>
-                  <TableCell>
-                    <Switch
-                      checked={a.isPublished}
-                      onCheckedChange={(checked) =>
-                        setPublished.mutate({ id: a.id, published: checked })
-                      }
-                      aria-label={t('publish')}
-                    />
-                  </TableCell>
-                  <TableCell className="text-right">
+        <>
+          {/* Desktop table */}
+          <div className="hidden overflow-hidden rounded-lg border border-border md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('title')}</TableHead>
+                  <TableHead className="w-28">{t('filterType')}</TableHead>
+                  <TableHead className="w-20">{t('maxScore')}</TableHead>
+                  <TableHead className="w-32">{tad('dueAt')}</TableHead>
+                  <TableHead className="w-28">{t('published')}</TableHead>
+                  <TableHead className="w-24 text-right" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((a) => (
+                  <TableRow key={a.id}>
+                    <TableCell className="font-medium">{a.title}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="font-normal">
+                        {tType(a.type)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="font-mono tabular-nums">{a.maxScore}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {a.dueAt ? a.dueAt.slice(0, 10) : t('noDue')}
+                    </TableCell>
+                    <TableCell>
+                      <Switch
+                        checked={a.isPublished}
+                        onCheckedChange={(checked) => setPublished.mutate({ id: a.id, published: checked })}
+                        aria-label={t('publish')}
+                      />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <AppButton size="icon" variant="ghost" onClick={() => openEdit(a)} aria-label="edit">
+                        <Pencil className="h-4 w-4" />
+                      </AppButton>
+                      <AppButton
+                        size="icon"
+                        variant="ghost"
+                        aria-label={t('delete')}
+                        onClick={() => confirm(t('confirmDelete')) && remove.mutate(a.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </AppButton>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* Mobile card list */}
+          <ul className="space-y-2 md:hidden">
+            {items.map((a) => (
+              <li key={a.id} className="rounded-lg border border-border bg-card p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="min-w-0 flex-1 text-sm font-medium">{a.title}</p>
+                  <div className="flex shrink-0 -mr-1">
                     <AppButton size="icon" variant="ghost" onClick={() => openEdit(a)} aria-label="edit">
                       <Pencil className="h-4 w-4" />
                     </AppButton>
@@ -131,12 +167,31 @@ export function AssignmentsTable({ classroomId }: { classroomId: string }) {
                     >
                       <Trash2 className="h-4 w-4" />
                     </AppButton>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                  </div>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+                  <Badge variant="outline" className="font-normal">
+                    {tType(a.type)}
+                  </Badge>
+                  <span className="font-mono tabular-nums">
+                    {t('maxScore')} {a.maxScore}
+                  </span>
+                  <span>{a.dueAt ? a.dueAt.slice(0, 10) : t('noDue')}</span>
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-border pt-2.5">
+                  <span className="text-xs text-muted-foreground">
+                    {a.isPublished ? t('published') : t('draft')}
+                  </span>
+                  <Switch
+                    checked={a.isPublished}
+                    onCheckedChange={(checked) => setPublished.mutate({ id: a.id, published: checked })}
+                    aria-label={t('publish')}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       {query.hasNextPage ? (

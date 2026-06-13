@@ -47,5 +47,10 @@
       "ru": "Русский",
       "uz": "O'zbek"
     }
+  },
+  "notFound": {
+    "title": "Sahifa topilmadi",
+    "description": "Bu sahifani topa olmadik. U ko'chirilgan yoki o'chirilgan bo'lishi mumkin.",
+    "cta": "Boshqaruv paneliga"
   }
 }

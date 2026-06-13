@@ -41,6 +41,16 @@ const COLUMNS: InterventionStatus[] = [
   'COMPLETED',
   'CANCELLED',
 ]
+
+// Status → semantic dot tone so the kanban reads as a left→right flow at a
+// glance (never coral — coral is reserved for AI surfaces, §2.2).
+const STATUS_DOT: Record<InterventionStatus, string> = {
+  SUGGESTED: 'bg-muted-foreground/40',
+  PLANNED: 'bg-info',
+  IN_PROGRESS: 'bg-warning',
+  COMPLETED: 'bg-success',
+  CANCELLED: 'bg-muted-foreground/40',
+}
 const ALL = '__all__'
 const WINDOWS = [
   { value: ALL, days: 0 },
@@ -65,7 +75,10 @@ function DraggableCard({
       {...attributes}
       {...listeners}
       style={{ transform: CSS.Translate.toString(transform) }}
-      className={cn('cursor-grab space-y-1.5 p-3', isDragging && 'opacity-50 shadow-panel')}
+      className={cn(
+        'cursor-grab space-y-1.5 border-border bg-card p-3 transition-shadow active:cursor-grabbing',
+        isDragging && 'opacity-60 shadow-[var(--shadow-pop)]',
+      )}
     >
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-medium leading-tight">{intervention.title}</p>
@@ -74,7 +87,9 @@ function DraggableCard({
       <p className="truncate text-xs text-muted-foreground">
         {intervention.studentName ?? intervention.studentId}
       </p>
-      <Badge variant="outline">{tType(intervention.type)}</Badge>
+      <Badge variant="outline" className="font-normal">
+        {tType(intervention.type)}
+      </Badge>
     </Card>
   )
 }
@@ -92,16 +107,19 @@ function Column({
   const ti = useTranslations('classroom.interventions')
   const { setNodeRef, isOver } = useDroppable({ id: status })
   return (
-    <div className="flex w-64 shrink-0 flex-col">
+    <div className="flex w-64 shrink-0 snap-start flex-col">
       <div className="mb-2 flex items-center justify-between px-1">
-        <span className="text-sm font-medium">{tStatus(status)}</span>
+        <span className="flex items-center gap-2 text-sm font-medium">
+          <span className={cn('size-2 rounded-full', STATUS_DOT[status])} aria-hidden="true" />
+          {tStatus(status)}
+        </span>
         <Badge variant="secondary">{items.length}</Badge>
       </div>
       <div
         ref={setNodeRef}
         className={cn(
-          'flex min-h-32 flex-1 flex-col gap-2 rounded-lg border border-dashed p-2 transition-colors',
-          isOver && 'border-primary bg-accent-50',
+          'flex min-h-32 flex-1 flex-col gap-2 rounded-lg border border-dashed border-border bg-secondary/30 p-2 transition-colors',
+          isOver && 'border-solid border-accent bg-accent-50',
         )}
       >
         {items.length === 0 ? (
@@ -189,7 +207,8 @@ export function InterventionBoard({ classroomId }: { classroomId: string }) {
   if (query.isError)
     return <div className="pt-4"><ErrorState title={tc('loadFailed')} onRetry={() => query.refetch()} /></div>
 
-  const suggesting = suggest.isPending || suggest.job?.status === 'active' || suggest.job?.status === 'queued'
+  const suggesting =
+    suggest.isPending || suggest.job?.status === 'active' || suggest.job?.status === 'queued'
 
   return (
     <div className="space-y-4 pt-4">
@@ -215,32 +234,41 @@ export function InterventionBoard({ classroomId }: { classroomId: string }) {
         <Select value={windowFilter} onValueChange={setWindowFilter}>
           <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>{t('allTypes')}</SelectItem>
+            <SelectItem value={ALL}>{t('allTime')}</SelectItem>
             <SelectItem value="7">7d</SelectItem>
             <SelectItem value="30">30d</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
+      {/* AI suggestion panel — coral, the only AI-accented surface here (plan.md §2.2). */}
       {atRisk.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/40 p-3">
-          <Sparkles className="h-4 w-4 text-muted-foreground" />
-          {atRisk.slice(0, 6).map((r) => (
-            <AppButton
-              key={r.studentId}
-              size="sm"
-              variant="outline"
-              disabled={suggesting}
-              onClick={() => suggest.suggest(r.studentId)}
-            >
-              {suggesting ? t('suggesting') : `${t('suggest')}: ${r.studentName ?? r.studentId}`}
-            </AppButton>
-          ))}
-        </div>
+        <section className="space-y-3 rounded-lg border border-ai/25 bg-ai-soft p-3">
+          <div className="flex items-center gap-2 text-ai-strong">
+            <Sparkles className="size-4" />
+            <span className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.18em]">
+              {t('aiSuggestions')}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {atRisk.slice(0, 6).map((r) => (
+              <AppButton
+                key={r.studentId}
+                size="sm"
+                variant="ai"
+                disabled={suggesting}
+                onClick={() => suggest.suggest(r.studentId)}
+              >
+                <Sparkles className="mr-1.5 h-4 w-4" />
+                {suggesting ? t('suggesting') : (r.studentName ?? r.studentId)}
+              </AppButton>
+            ))}
+          </div>
+        </section>
       ) : null}
 
       <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-        <div className="flex gap-3 overflow-x-auto pb-2">
+        <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:snap-none">
           {COLUMNS.map((status) => (
             <Column
               key={status}

@@ -29,13 +29,17 @@ import {
   usePromptVersions,
 } from '../hooks'
 import { AreaChart } from '../components/charts/AreaChart'
+import { Reveal } from '@/lib/motion'
+import { AdminPageHeader } from '../components/AdminPageHeader'
 import type { AiCostGroupBy } from '../api/types'
 
 export function AiPageClient() {
   const t = useTranslations('admin')
   return (
-    <div className="space-y-6 p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('nav.ai')}</h1>
+    <div className="space-y-6 p-4 sm:p-6">
+      <Reveal>
+        <AdminPageHeader eyebrow={t('navGroups.product')} title={t('nav.ai')} />
+      </Reveal>
       <CostDashboard />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <TopUsers />
@@ -74,23 +78,30 @@ function CostDashboard() {
         </Select>
       </CardHeader>
       <CardContent className="space-y-4">
+        <div>
+          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            {t('aiPage.total')}
+          </p>
+          <p className="font-display text-2xl font-medium tabular-nums">
+            {usd(costs.data?.totalCostUsd ?? 0)}
+          </p>
+        </div>
         {trend.data && <AreaChart points={trend.data.points} formatValue={(v) => usd(v)} ariaLabel={t('aiPage.dailySpend')} />}
         {costs.isLoading ? (
           <Skeleton className="h-40 w-full" />
         ) : (
-          <div className="space-y-1.5">
-            <p className="text-sm text-muted-foreground">
-              {t('aiPage.total')}: <span className="font-medium text-foreground">{usd(costs.data?.totalCostUsd ?? 0)}</span>
-            </p>
+          <div className="space-y-2.5">
             {(costs.data?.rows ?? []).map((row) => (
-              <div key={row.key} className="text-xs">
-                <div className="flex justify-between">
-                  <span className="truncate">{row.key}</span>
-                  <span className="tabular-nums">{usd(row.costUsd)}</span>
+              <div key={row.key} className="space-y-1 text-xs">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="truncate font-medium">{row.key}</span>
+                  <span className="shrink-0 tabular-nums text-muted-foreground">
+                    {format.number(row.callCount)} · <span className="text-foreground">{usd(row.costUsd)}</span>
+                  </span>
                 </div>
-                <div className="h-1.5 rounded bg-muted">
+                <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
                   <div
-                    className="h-1.5 rounded bg-[var(--accent)]"
+                    className="h-full rounded-full bg-accent"
                     style={{ width: `${(row.costUsd / max) * 100}%` }}
                   />
                 </div>
@@ -118,15 +129,18 @@ function TopUsers() {
         ) : (
           <ul className="divide-y divide-border/60 text-sm">
             {(top.data ?? []).map((u, i) => (
-              <li key={u.userId ?? i} className="flex items-center justify-between py-1.5">
+              <li key={u.userId ?? i} className="flex items-center gap-3 py-1.5">
+                <span className="w-5 shrink-0 text-right font-mono text-xs tabular-nums text-muted-foreground">
+                  {i + 1}
+                </span>
                 {u.userId ? (
-                  <Link href={`/admin/users?focus=${u.userId}`} className="truncate hover:underline">
+                  <Link href={`/admin/users?focus=${u.userId}`} className="min-w-0 flex-1 truncate hover:underline">
                     {u.email ?? u.userId}
                   </Link>
                 ) : (
-                  <span className="truncate text-muted-foreground">{u.email ?? '—'}</span>
+                  <span className="min-w-0 flex-1 truncate text-muted-foreground">{u.email ?? '—'}</span>
                 )}
-                <span className="tabular-nums">
+                <span className="shrink-0 font-mono tabular-nums">
                   {format.number(u.costUsd, { style: 'currency', currency: 'USD' })}
                 </span>
               </li>

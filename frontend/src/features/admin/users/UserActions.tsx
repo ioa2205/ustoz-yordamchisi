@@ -200,7 +200,7 @@ function ActionEntry({
 }) {
   if (variant === 'menu') {
     return (
-      <DropdownMenuItem onSelect={onClick} className={danger ? 'text-red-600 focus:text-red-600' : undefined}>
+      <DropdownMenuItem onSelect={onClick} className={danger ? 'text-destructive focus:text-destructive' : undefined}>
         <Icon className="mr-2 size-4" />
         {children}
       </DropdownMenuItem>
@@ -208,7 +208,7 @@ function ActionEntry({
   }
   if (variant === 'context') {
     return (
-      <ContextMenuItem onSelect={onClick} className={danger ? 'text-red-600 focus:text-red-600' : undefined}>
+      <ContextMenuItem onSelect={onClick} className={danger ? 'text-destructive focus:text-destructive' : undefined}>
         <Icon className="mr-2 size-4" />
         {children}
       </ContextMenuItem>

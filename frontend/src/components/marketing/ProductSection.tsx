@@ -1,54 +1,57 @@
 import type { ComponentType } from 'react'
 import { getTranslations } from 'next-intl/server'
-import { Reveal } from './Reveal'
-import { SectionMarker } from './editorial'
+import { cx } from './cx'
+import { MotionGroup, RevealItem, Reveal } from './Reveal'
+import { SectionHeading, Eyebrow, type EyebrowTone } from './SectionHeading'
+import { AiBadge } from './AiBadge'
 import { GradebookArtifact, LessonPlanArtifact, ScribeArtifact } from './artifacts'
 
 const POINT_KEYS = ['a', 'b', 'c'] as const
 
-const ROWS: { key: 'copilot' | 'gradebook' | 'scribe'; Artifact: ComponentType }[] = [
-  { key: 'copilot', Artifact: LessonPlanArtifact },
-  { key: 'gradebook', Artifact: GradebookArtifact },
-  { key: 'scribe', Artifact: ScribeArtifact },
+const ROWS: {
+  key: 'copilot' | 'gradebook' | 'scribe'
+  Artifact: ComponentType
+  tone: EyebrowTone
+  /** Generative surfaces wear the one coral note; the gradebook stays cobalt. */
+  generative: boolean
+}[] = [
+  { key: 'copilot', Artifact: LessonPlanArtifact, tone: 'ai', generative: true },
+  { key: 'gradebook', Artifact: GradebookArtifact, tone: 'accent', generative: false },
+  { key: 'scribe', Artifact: ScribeArtifact, tone: 'ai', generative: true },
 ]
 
 /**
- * What it does (03). Not a row of identical icon cards — three alternating
- * editorial rows, each pairing a real typeset artifact with marginalia copy.
+ * What it does — the deep dives (03). Three alternating editorial rows pairing a
+ * real typeset artifact with marginalia copy. Coral marks only the generative
+ * tools (Copilot, ClassScribe); the gradebook is structural cobalt. Artifacts
+ * stay warm paper — glass is rationed to the hero, bento and finale.
  */
 export async function ProductSection() {
   const t = await getTranslations('marketing')
 
   return (
-    <section id="what-it-does" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
+    <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
       <Reveal>
-        <SectionMarker index="03" label={t('home.product.marker')} />
-      </Reveal>
-
-      <Reveal y={16}>
-        <div className="mt-10 max-w-3xl">
-          <h2 className="text-balance font-serif text-3xl leading-[1.08] tracking-[-0.015em] text-foreground sm:text-[2.75rem]">
-            {t('home.product.title')}
-          </h2>
-          <p className="mt-5 max-w-[54ch] text-pretty text-lg leading-relaxed text-muted-foreground">
-            {t('home.product.subtitle')}
-          </p>
-        </div>
+        <SectionHeading
+          eyebrow={t('home.product.marker')}
+          title={t('home.product.title')}
+          subtitle={t('home.product.subtitle')}
+        />
       </Reveal>
 
       <div className="mt-16 space-y-20 lg:space-y-28">
-        {ROWS.map(({ key, Artifact }, index) => {
+        {ROWS.map(({ key, Artifact, tone, generative }, index) => {
           const reverse = index % 2 === 1
+          const marker = tone === 'ai' ? 'bg-ai' : 'bg-accent'
           return (
-            <div
+            <MotionGroup
               key={key}
               className="grid items-center gap-x-14 gap-y-10 lg:grid-cols-2"
+              stagger={0.08}
             >
-              <Reveal y={18} className={reverse ? 'lg:order-2' : ''}>
-                <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent">
-                  {t(`home.product.items.${key}.name`)}
-                </p>
-                <h3 className="mt-4 max-w-[16ch] text-balance font-serif text-2xl leading-tight tracking-[-0.01em] text-foreground sm:text-[2rem]">
+              <RevealItem className={reverse ? 'lg:order-2' : ''}>
+                <Eyebrow tone={tone}>{t(`home.product.items.${key}.name`)}</Eyebrow>
+                <h3 className="mt-4 max-w-[16ch] text-balance font-serif text-2xl leading-tight tracking-[-0.015em] text-foreground sm:text-[2rem]">
                   {t(`home.product.items.${key}.heading`)}
                 </h3>
                 <p className="mt-5 max-w-[48ch] text-pretty leading-relaxed text-muted-foreground">
@@ -57,19 +60,20 @@ export async function ProductSection() {
                 <ul className="mt-7 space-y-3 border-t border-border pt-6">
                   {POINT_KEYS.map((point) => (
                     <li key={point} className="flex gap-3 text-[0.95rem] leading-snug text-foreground">
-                      <span aria-hidden className="mt-2.5 h-px w-4 shrink-0 bg-accent" />
+                      <span aria-hidden className={cx('mt-2.5 h-px w-4 shrink-0', marker)} />
                       <span>{t(`home.product.items.${key}.points.${point}`)}</span>
                     </li>
                   ))}
                 </ul>
-              </Reveal>
+              </RevealItem>
 
-              <Reveal y={22} delay={0.08} className={reverse ? 'lg:order-1' : ''}>
-                <div className="mx-auto max-w-md">
+              <RevealItem className={reverse ? 'lg:order-1' : ''}>
+                <div className="relative mx-auto max-w-md">
                   <Artifact />
+                  {generative ? <AiBadge className="absolute -right-3 -top-3" /> : null}
                 </div>
-              </Reveal>
-            </div>
+              </RevealItem>
+            </MotionGroup>
           )
         })}
       </div>

@@ -14,6 +14,7 @@ import {
   toast,
 } from '@app/ui'
 import { useRefineLesson, useUpdateLesson } from './hooks'
+import { JobProgressCard } from '@/features/_shared/JobProgressCard'
 
 interface LessonRefinePanelProps {
   lessonId: string
@@ -44,6 +45,17 @@ export function LessonRefinePanel({
     return r ?? null
   }, [refine.job])
 
+  /** Optional token-by-token preview emitted while the refine job streams. */
+  const refinePreview = useMemo(() => {
+    const r = refine.job?.result as { preview?: string } | undefined
+    return r?.preview ?? null
+  }, [refine.job])
+
+  const refineRunning =
+    refine.isPending ||
+    refine.job?.status === 'queued' ||
+    refine.job?.status === 'active'
+
   useEffect(() => {
     if (!open) {
       refine.reset()
@@ -69,8 +81,15 @@ export function LessonRefinePanel({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex w-full max-w-md flex-col gap-4">
+      <SheetContent
+        side="right"
+        className="flex w-full max-w-md flex-col gap-4 overflow-y-auto"
+      >
         <SheetHeader>
+          <span className="flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.24em] text-ai-strong dark:text-ai">
+            <Sparkles className="size-3.5" aria-hidden="true" />
+            {t('refineButton')}
+          </span>
           <SheetTitle>{t('refinePanelTitle')}</SheetTitle>
           <SheetDescription>{t('refineInstructionLabel')}</SheetDescription>
         </SheetHeader>
@@ -80,22 +99,25 @@ export function LessonRefinePanel({
           onChange={(e) => setInstruction(e.target.value)}
           placeholder={t('refineInstructionPlaceholder')}
           rows={5}
+          disabled={refineRunning}
         />
 
         <AppButton
+          variant="ai"
           onClick={() => refine.refine({ instruction, mode: 'overwrite' })}
-          disabled={!instruction.trim() || refine.isPending}
+          disabled={!instruction.trim() || refineRunning}
         >
           <Sparkles className="size-4" />
-          {refine.isPending || refine.job?.status === 'active'
-            ? t('generating')
-            : t('refineSubmit')}
+          {refineRunning ? t('generating') : t('refineSubmit')}
         </AppButton>
 
-        {refine.job?.status === 'failed' ? (
-          <p className="text-sm text-destructive">
-            {refine.job.error?.message ?? tc('saveFailed')}
-          </p>
+        {refine.jobId && !proposed ? (
+          <JobProgressCard
+            job={refine.job}
+            previewText={refinePreview}
+            failedTitle={tc('saveFailed')}
+            onRetry={() => refine.refine({ instruction, mode: 'overwrite' })}
+          />
         ) : null}
 
         {proposed ? (

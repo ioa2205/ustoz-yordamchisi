@@ -142,6 +142,44 @@
       "ctaPrimary": "Bepul boshlash",
       "ctaSecondary": "Biz bilan bog'laning",
       "note": "Erta foydalanish davrida bepul"
+    },
+    "bento": {
+      "marker": "Butun o'quv kuni",
+      "title": "Bitta yordamchi — birinchi qo'ng'iroqdan oxirgi bahogacha.",
+      "subtitle": "Avval o'nlab oynalar va bir dasta daftarda yashagan hamma narsa — tayyorlangan, yozib olingan va sinxron, o'z tilingizda.",
+      "tiles": {
+        "copilot": { "tag": "Dasturga mos to'liq dars — bir daqiqadan kamroqda." },
+        "gradebook": { "tag": "O'zini yuritadigan o'rtacha, davomat va tendensiyalar." },
+        "scribe": { "tag": "Har darsdan tayyor eslatmalar bilan chiqing." }
+      }
+    },
+    "how": {
+      "marker": "Bo'sh varaqdan o'tilgan darsgacha",
+      "title": "Uch qadam, taxminan bir daqiqa.",
+      "subtitle": "Sozlashsiz va o'quv kunisiz — siz aytasiz, yordamchi tayyorlaydi, siz esa uni o'zingiznikiga aylantirasiz.",
+      "steps": {
+        "s1": { "name": "So'rang", "title": "Mavzu va sinfni ayting", "body": "«fotosintez, 7-sinf» deb o'zbek, rus yoki ingliz tilida yozing. Butun topshiriq shu." },
+        "s2": { "name": "Yarating", "title": "Reja, slaydlar, tarqatma va test oling", "body": "Davlat dasturiga bog'langan maqsadlar, vaqt bo'yicha reja va barcha tarqatmalar — soniyalarda birga tayyorlanadi." },
+        "s3": { "name": "O'zingiznikiga aylantiring", "title": "Istalgan qatorni qayta yozing — baribir sizning ohangingizda", "body": "Bir gapni tuzating, bo'limni qayta yarating yoki shundayligicha qoldiring. Hech narsa qulflanmagan va hech narsa qo'lingizdan chiqib ketmaydi." }
+      }
+    },
+    "faq": {
+      "marker": "Ochiqchasiga",
+      "title": "O'qituvchilar haqiqatan beradigan savollar.",
+      "subtitle": "To'g'ridan-to'g'ri javoblar — hamma joydagi kabi halol ohangda.",
+      "items": {
+        "q1": { "q": "O'quvchilarim ma'lumoti maxfiymi?", "a": "Ha. O'quvchi ma'lumotlari maxfiy va xavfsiz qoladi, sun'iy intellekt yaratgan hamma narsani esa siz nazorat qilasiz — hech narsa ulashilmaydi va sotilmaydi." },
+        "q2": { "q": "U rostdan o'zbek va rus tilida ishlaydimi?", "a": "To'liq. Butun mahsulot — yaratilgan darslar, testlar va eslatmalar — o'zbek, rus va ingliz tillarida, lotin va kirill yozuvida ishlaydi." },
+        "q3": { "q": "Bizdagi qurilma va aloqada ishlaydimi?", "a": "U telefon yoki noutbukdagi istalgan zamonaviy brauzerda ochiladi va tez ofis Wi-Fi'sida emas, oddiy maktab aloqasida ham qulay qolishi uchun yaratilgan." },
+        "q4": { "q": "Boshlash qancha turadi?", "a": "Hech narsa. O'qituvchilar hisob yaratib, erta foydalanish davrida asosiy vositalardan bepul foydalanadi." }
+      }
+    },
+    "pricingPeek": {
+      "marker": "Sodda narxlar",
+      "title": "Birinchi sinfingiz uchun bepul. Tayyor bo'lsangiz, o'sishga joy bor.",
+      "body": "O'qituvchi sifatida bepul boshlang, to'liq to'plamga o'ting yoki butun maktabni ulang. To'lovlar hali ulanmagan — erta foydalanish bepul.",
+      "cta": "Tariflarni ko'rish",
+      "note": "Karta talab qilinmaydi"
     }
   },
   "footer": {

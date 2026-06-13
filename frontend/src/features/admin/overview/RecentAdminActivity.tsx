@@ -57,7 +57,7 @@ export function RecentAdminActivity() {
                         : entry.action}
                     </span>
                     {entry.targetId && (
-                      <span className="ml-2 text-muted-foreground">
+                      <span className="ml-2 font-mono text-xs text-muted-foreground">
                         {entry.targetType}:{entry.targetId.slice(0, 8)}
                       </span>
                     )}

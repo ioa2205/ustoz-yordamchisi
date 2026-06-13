@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Bookmark, Pause, Play, Square } from 'lucide-react'
 import { Button, cn } from '@app/ui'
 import { Markdown } from './Markdown'
@@ -28,32 +29,65 @@ export function SessionTimer({ className }: { className?: string }) {
   return <span className={cn('font-mono tabular-nums', className)}>{formatElapsed(elapsed)}</span>
 }
 
+const LEVEL_SEGMENTS = 24
+
+/**
+ * A calm segmented input meter — an equalizer of hairline bars filling left to
+ * right with the smoothed mic level. Decorative (the live transcript is the real
+ * signal), so it's `aria-hidden`; only color transitions, which is reduced-motion
+ * safe.
+ */
 export function LevelMeter({ level, className }: { level: number; className?: string }) {
-  const pct = Math.min(100, Math.round(level * 140))
+  const lit = Math.min(LEVEL_SEGMENTS, Math.round(Math.min(1, level * 1.4) * LEVEL_SEGMENTS))
   return (
-    <div className={cn('h-1.5 w-full overflow-hidden rounded-full bg-muted', className)} aria-hidden>
-      <div
-        className="h-full rounded-full bg-accent-500 transition-[width] duration-100"
-        style={{ width: `${pct}%` }}
-      />
+    <div className={cn('flex items-center gap-[3px]', className)} aria-hidden>
+      {Array.from({ length: LEVEL_SEGMENTS }).map((_, i) => (
+        <span
+          key={i}
+          className={cn(
+            'h-3.5 flex-1 rounded-full transition-colors duration-75',
+            i < lit ? (i > LEVEL_SEGMENTS - 4 ? 'bg-warning' : 'bg-primary') : 'bg-muted',
+          )}
+        />
+      ))}
     </div>
   )
 }
 
-const CONNECTION_META: Record<ScribeConnection, { label: string; dot: string }> = {
-  idle: { label: 'Idle', dot: 'bg-muted-foreground' },
-  connecting: { label: 'Connecting', dot: 'bg-warning animate-pulse' },
-  live: { label: 'Live', dot: 'bg-success' },
-  reconnecting: { label: 'Reconnecting', dot: 'bg-warning animate-pulse' },
-  offline: { label: 'Offline', dot: 'bg-destructive' },
+const CONNECTION_META: Record<ScribeConnection, { key: string; dot: string; ring: string; pulse: boolean }> = {
+  idle: { key: 'idle', dot: 'bg-muted-foreground', ring: 'border-border', pulse: false },
+  connecting: { key: 'connecting', dot: 'bg-warning', ring: 'border-warning/50', pulse: true },
+  live: { key: 'live', dot: 'bg-success', ring: 'border-success/45', pulse: false },
+  reconnecting: { key: 'reconnecting', dot: 'bg-warning', ring: 'border-warning/55', pulse: true },
+  offline: { key: 'offline', dot: 'bg-destructive', ring: 'border-destructive/55', pulse: false },
 }
 
-export function ConnectionBadge({ connection }: { connection: ScribeConnection }) {
+/**
+ * Always-legible connection pill: a colored status dot on a tinted hairline
+ * border, with a foreground-color label so it passes AA in every state. Pulses
+ * (motion-reduce safe) only while connecting / reconnecting.
+ */
+export function ConnectionBadge({
+  connection,
+  className,
+}: {
+  connection: ScribeConnection
+  className?: string
+}) {
+  const t = useTranslations('scribe')
   const meta = CONNECTION_META[connection]
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-      <span className={cn('size-2 rounded-full', meta.dot)} />
-      {meta.label}
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full border bg-card/70 px-2.5 py-1 text-xs font-medium text-foreground/85',
+        meta.ring,
+        className,
+      )}
+      role="status"
+      aria-live="polite"
+    >
+      <span className={cn('size-2 rounded-full', meta.dot, meta.pulse && 'animate-pulse motion-reduce:animate-none')} />
+      {t(`connection.${meta.key}`)}
     </span>
   )
 }
@@ -65,6 +99,7 @@ export function RecordingControls({
   onTogglePause,
   onEnd,
   size = 'default',
+  className,
 }: {
   phase: ScribePhase
   busy?: boolean
@@ -72,21 +107,25 @@ export function RecordingControls({
   onTogglePause: () => void
   onEnd: () => void
   size?: 'default' | 'sm'
+  className?: string
 }) {
+  const t = useTranslations('scribe')
   const paused = phase === 'paused'
+  // Mobile: buttons stretch to fill the thumb zone; desktop: natural width.
+  const grow = 'flex-1 sm:flex-none'
   return (
-    <div className="flex items-center gap-2">
-      <Button variant="outline" size={size} onClick={onBookmark} disabled={busy}>
-        <Bookmark className="mr-1 size-4" />
-        Bookmark
+    <div className={cn('flex items-center gap-2', className)}>
+      <Button variant="outline" size={size} onClick={onBookmark} disabled={busy} className={grow}>
+        <Bookmark className="size-4" />
+        {t('controls.bookmark')}
       </Button>
-      <Button variant="outline" size={size} onClick={onTogglePause} disabled={busy}>
-        {paused ? <Play className="mr-1 size-4" /> : <Pause className="mr-1 size-4" />}
-        {paused ? 'Resume' : 'Pause'}
+      <Button variant="outline" size={size} onClick={onTogglePause} disabled={busy} className={grow}>
+        {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+        {paused ? t('controls.resume') : t('controls.pause')}
       </Button>
-      <Button variant="destructive" size={size} onClick={onEnd} disabled={busy}>
-        <Square className="mr-1 size-4" />
-        End
+      <Button variant="destructive" size={size} onClick={onEnd} disabled={busy} className={grow}>
+        <Square className="size-4" />
+        {t('controls.end')}
       </Button>
     </div>
   )
@@ -98,7 +137,8 @@ export function RecordingControls({
  * objects recurse — so it degrades gracefully whatever the summary schema is.
  */
 export function SummaryContent({ content }: { content: unknown }) {
-  if (content == null) return <p className="text-sm text-muted-foreground">No summary content.</p>
+  const t = useTranslations('scribe')
+  if (content == null) return <p className="text-sm text-muted-foreground">{t('summary.empty')}</p>
   if (typeof content === 'string') return <Markdown source={content} />
   if (Array.isArray(content)) {
     return (
@@ -114,10 +154,10 @@ export function SummaryContent({ content }: { content: unknown }) {
       <div className="space-y-3">
         {Object.entries(content as Record<string, unknown>).map(([key, value]) => (
           <div key={key}>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               {humanize(key)}
             </p>
-            <div className="mt-1">
+            <div className="mt-1.5">
               <SummaryContent content={value} />
             </div>
           </div>

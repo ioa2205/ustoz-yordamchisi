@@ -63,7 +63,7 @@ export function LessonPlanArtifact() {
           <ol className="mt-3 space-y-2.5">
             {objectives.map((line, i) => (
               <li key={line} className="flex gap-3 text-[0.92rem] leading-snug text-foreground">
-                <span className="mt-px font-mono text-[0.7rem] tabular-nums text-accent">
+                <span className="mt-px font-mono text-[0.7rem] tabular-nums text-primary">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <span className="text-pretty">{line}</span>
@@ -75,7 +75,7 @@ export function LessonPlanArtifact() {
         <div className="mt-5 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-border bg-border">
           {flow.map((step) => (
             <div key={step.t} className="bg-card px-3 py-3">
-              <p className="font-mono text-[0.62rem] tabular-nums text-accent">{step.t}</p>
+              <p className="font-mono text-[0.62rem] tabular-nums text-primary">{step.t}</p>
               <p className="mt-1 text-[0.72rem] leading-tight text-muted-foreground">{step.label}</p>
             </div>
           ))}
@@ -182,7 +182,7 @@ export function ScribeArtifact() {
           <p className="text-[0.84rem] leading-relaxed text-foreground">
             “Bugun biz kasrlarni qoʻshishni koʻrib chiqamiz…”
           </p>
-          <p className="text-[0.84rem] leading-relaxed text-muted-foreground/80">
+          <p className="text-[0.84rem] leading-relaxed text-muted-foreground">
             “…umumiy maxraj topib, suratlarni qoʻshamiz.”
           </p>
         </div>
@@ -196,7 +196,7 @@ export function ScribeArtifact() {
               key={task}
               className="flex items-center gap-2.5 rounded-lg border border-border px-3 py-2.5 text-[0.86rem] text-foreground"
             >
-              <span className="grid size-5 shrink-0 place-items-center rounded-md bg-accent/10 text-accent">
+              <span className="grid size-5 shrink-0 place-items-center rounded-md bg-accent/10 text-primary">
                 <Mic className="size-3" />
               </span>
               {task}
@@ -256,7 +256,7 @@ export function EveningTimeline({ workLabel, tasks, handledLabel }: EveningTimel
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[0.95rem] font-semibold leading-snug text-foreground">
               {handledLabel}
-              <ArrowRight className="size-4 text-accent" aria-hidden />
+              <ArrowRight className="size-4 text-primary" aria-hidden />
             </p>
           </div>
         </li>
@@ -289,7 +289,7 @@ export function TrilingualSpecimen({ caption }: TrilingualSpecimenProps) {
       <ul className="mt-4 divide-y divide-border">
         {lines.map((line) => (
           <li key={line.tag} className="flex gap-4 py-3.5">
-            <span className="mt-0.5 w-7 shrink-0 font-mono text-[0.68rem] font-semibold tracking-[0.1em] text-accent">
+            <span className="mt-0.5 w-7 shrink-0 font-mono text-[0.68rem] font-semibold tracking-[0.1em] text-primary">
               {line.tag}
             </span>
             <span className="text-pretty text-[0.95rem] leading-snug text-foreground">{line.text}</span>

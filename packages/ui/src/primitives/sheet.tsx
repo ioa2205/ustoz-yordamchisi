@@ -15,21 +15,24 @@ export const SheetOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Overlay
     ref={ref}
-    className={cn('fixed inset-0 z-50 bg-black/45 backdrop-blur-sm', className)}
+    className={cn('fixed inset-0 z-50 bg-foreground/40 backdrop-blur-sm', className)}
     {...props}
   />
 ))
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName
 
+// Daylight sheets use a solid surface scrim. `side="bottom"` is the canonical
+// mobile pattern (§2.7): rounded top, a drag grabber, and an iOS safe-area pad.
 const sheetVariants = cva(
-  'fixed z-50 gap-4 bg-background p-6 shadow-soft outline-none transition ease-standard',
+  'fixed z-50 gap-4 bg-popover text-popover-foreground p-6 shadow-pop outline-none transition ease-standard',
   {
     variants: {
       side: {
-        top: 'inset-x-0 top-0 border-b',
-        bottom: 'inset-x-0 bottom-0 border-t',
-        left: 'inset-y-0 left-0 h-full w-80 border-r',
-        right: 'inset-y-0 right-0 h-full w-80 border-l',
+        top: 'inset-x-0 top-0 rounded-b-xl border-b pt-[max(1.5rem,env(safe-area-inset-top))]',
+        bottom:
+          'inset-x-0 bottom-0 rounded-t-xl border-t pb-[max(1.5rem,env(safe-area-inset-bottom))] before:absolute before:left-1/2 before:top-2 before:h-1.5 before:w-12 before:-translate-x-1/2 before:rounded-full before:bg-border-strong',
+        left: 'inset-y-0 left-0 h-full w-80 max-w-[85vw] border-r',
+        right: 'inset-y-0 right-0 h-full w-80 max-w-[85vw] border-l',
       },
     },
     defaultVariants: { side: 'right' },

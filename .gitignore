@@ -69,8 +69,11 @@ backend/prisma/migrations/dev.db*
 *.seed
 .cache/
 
+# Local-only working dirs (not for GitHub)
+.claude/
+project-documentation/
+plan/
+tasks/
 
-.claude
-.vscode
-project-documentation
-plan
+# Screenshots / visual-test artifacts
+screenshots/

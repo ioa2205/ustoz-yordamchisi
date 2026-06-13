@@ -19,5 +19,8 @@
   "appearance": "Appearance",
   "integrations": "Integrations",
   "notifications": "Notifications",
-  "security": "Security"
+  "security": "Security",
+  "more": "More",
+  "menu": "Menu",
+  "preferences": "Preferences"
 }

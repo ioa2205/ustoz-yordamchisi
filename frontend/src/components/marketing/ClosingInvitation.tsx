@@ -2,61 +2,55 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { ArrowRight } from 'lucide-react'
 import { Reveal } from './Reveal'
-import { SectionMarker } from './editorial'
+import { Atmosphere } from './Atmosphere'
+import { Eyebrow } from './SectionHeading'
 
 /**
- * The closing invitation (06). Deliberately quiet — no loud gradient box. A
- * large serif statement on the cream canvas, one confident CTA, framed by the
- * same hairline rules the rest of the page uses.
+ * The closing invitation (06) — daylight returns. The page's one luminous
+ * climax: a strong liquid-glass panel lit from within by a cobalt bloom, the
+ * largest serif statement on the page, one confident cobalt CTA. The deliberate
+ * flatness of the old version is reversed on purpose — the finale is where the
+ * light comes back.
  */
 export async function ClosingInvitation() {
   const t = await getTranslations('marketing')
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pb-28 pt-20 sm:px-6 lg:pt-24">
-      <Reveal>
-        <SectionMarker index="06" label={t('home.closing.marker')} />
-      </Reveal>
-
-      <div className="mt-12 grid gap-x-14 gap-y-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
-        <Reveal y={18}>
-          <h2 className="max-w-[16ch] text-balance font-serif text-4xl leading-[1.05] tracking-[-0.02em] text-foreground sm:text-5xl lg:text-[3.5rem]">
-            {t.rich('home.closing.title', {
-              em: (chunks) => <em className="font-normal italic text-accent">{chunks}</em>,
-            })}
-          </h2>
-        </Reveal>
-
-        <div className="lg:pb-2">
-          <Reveal y={16} delay={0.08}>
-            <p className="max-w-[44ch] text-pretty text-lg leading-relaxed text-muted-foreground">
+    <section className="mx-auto max-w-6xl px-4 pb-28 pt-12 sm:px-6">
+      <Reveal y={20}>
+        <div className="relative overflow-hidden rounded-[2.25rem] glass-strong px-6 py-16 text-center sm:px-12 sm:py-20">
+          <Atmosphere variant="hero" grain={false} />
+          <div className="relative mx-auto max-w-2xl">
+            <Eyebrow>{t('home.closing.marker')}</Eyebrow>
+            <h2 className="mt-6 text-balance font-serif text-4xl leading-[1.04] tracking-[-0.03em] text-foreground sm:text-5xl lg:text-[3.5rem]">
+              {t.rich('home.closing.title', {
+                em: (chunks) => <em className="font-normal italic text-accent">{chunks}</em>,
+              })}
+            </h2>
+            <p className="mx-auto mt-6 max-w-[44ch] text-pretty text-lg leading-relaxed text-muted-foreground">
               {t('home.closing.body')}
             </p>
-          </Reveal>
-          <Reveal y={16} delay={0.14}>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 href="/register"
-                className="group inline-flex items-center justify-center gap-2 rounded-md bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground shadow-[var(--shadow-panel)] transition-colors hover:bg-accent-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-panel)] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('home.closing.ctaPrimary')}
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex items-center justify-center gap-2 px-2 py-3 text-sm font-semibold text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-md"
+                className="inline-flex items-center justify-center rounded-full border border-border bg-background/40 px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {t('home.closing.ctaSecondary')}
               </Link>
             </div>
-          </Reveal>
-          <Reveal y={12} delay={0.2}>
             <p className="mt-7 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
               {t('home.closing.note')}
             </p>
-          </Reveal>
+          </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   )
 }

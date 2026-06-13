@@ -30,19 +30,19 @@ export const TableFooter = React.forwardRef<HTMLTableSectionElement, React.Compo
 TableFooter.displayName = 'TableFooter'
 export const TableRow = React.forwardRef<HTMLTableRowElement, React.ComponentProps<'tr'>>(
   ({ className, ...props }, ref) => (
-    <tr ref={ref} className={cn('border-b transition-colors hover:bg-muted/50', className)} {...props} />
+    <tr ref={ref} className={cn('border-b border-border transition-colors hover:bg-muted/40 data-[state=selected]:bg-accent-50', className)} {...props} />
   ),
 )
 TableRow.displayName = 'TableRow'
 export const TableHead = React.forwardRef<HTMLTableCellElement, React.ComponentProps<'th'>>(
   ({ className, ...props }, ref) => (
-    <th ref={ref} className={cn('h-10 px-2 text-left align-middle font-medium text-muted-foreground', className)} {...props} />
+    <th ref={ref} className={cn('h-10 whitespace-nowrap px-3 text-left align-middle text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground', className)} {...props} />
   ),
 )
 TableHead.displayName = 'TableHead'
 export const TableCell = React.forwardRef<HTMLTableCellElement, React.ComponentProps<'td'>>(
   ({ className, ...props }, ref) => (
-    <td ref={ref} className={cn('p-2 align-middle', className)} {...props} />
+    <td ref={ref} className={cn('px-3 py-2.5 align-middle', className)} {...props} />
   ),
 )
 TableCell.displayName = 'TableCell'

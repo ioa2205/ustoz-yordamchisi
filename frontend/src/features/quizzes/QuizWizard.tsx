@@ -24,6 +24,7 @@ import {
 } from '@app/ui'
 import { useGenerateQuiz } from './hooks'
 import { JobProgressCard } from '@/features/_shared/JobProgressCard'
+import { Reveal } from '@/lib/motion'
 
 export function QuizWizard() {
   const t = useTranslations('content.quizzes')
@@ -88,6 +89,7 @@ export function QuizWizard() {
         }
       />
 
+      <Reveal as="div">
       <Card>
         <CardHeader>
           <CardTitle>{t('newButton')}</CardTitle>
@@ -163,16 +165,26 @@ export function QuizWizard() {
               onChange={(e) => setForm({ ...form, extra: e.target.value })}
             />
           </div>
-          <div className="sm:col-span-2">
-            <AppButton onClick={handleSubmit} disabled={isRunning}>
-              <Sparkles className="size-4" />
-              {isRunning ? tc('loading') : t('generateButton')}
-            </AppButton>
-          </div>
         </CardContent>
       </Card>
+      </Reveal>
 
-      {generate.jobId ? <JobProgressCard job={generate.job} /> : null}
+      {generate.jobId ? (
+        <JobProgressCard job={generate.job} onRetry={handleSubmit} />
+      ) : null}
+
+      <div className="sticky bottom-0 z-20 flex items-center justify-end gap-3 border-t border-border bg-background/85 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:py-2 lg:backdrop-blur-none">
+        <AppButton
+          variant="ai"
+          size="lg"
+          onClick={handleSubmit}
+          disabled={isRunning}
+          className="w-full transition-transform active:scale-[0.98] sm:w-auto"
+        >
+          <Sparkles className="size-4" />
+          {isRunning ? tc('loading') : t('generateButton')}
+        </AppButton>
+      </div>
     </PageContainer>
   )
 }

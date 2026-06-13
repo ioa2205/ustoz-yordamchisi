@@ -1,4 +1,4 @@
-export type CalendarView = 'month' | 'week' | 'day'
+export type CalendarView = 'month' | 'week' | 'day' | 'agenda'
 
 export function startOfDay(d: Date): Date {
   const out = new Date(d)

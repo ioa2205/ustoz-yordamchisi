@@ -24,6 +24,10 @@ import { adminApi } from '../api/client'
 import { SavedViewsMenu } from '../saved-views/SavedViewsMenu'
 import { ExportProgressDialog } from '../exports/ExportProgressDialog'
 import { useDebounce } from '../lib/use-debounce'
+import { Reveal } from '@/lib/motion'
+import { AdminPageHeader } from '../components/AdminPageHeader'
+import { AdminFilterBar } from '../components/AdminFilterBar'
+import { CopyId } from '../components/CopyId'
 import { JsonDiff } from './JsonDiff'
 import type { AuditSearchQuery } from '../api/types'
 
@@ -67,10 +71,12 @@ export function AuditPageClient() {
     t.has(`auditActions.${action}`) ? t(`auditActions.${action}`) : action
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('nav.audit')}</h1>
+    <div className="space-y-4 p-4 sm:p-6">
+      <Reveal>
+        <AdminPageHeader eyebrow={t('navGroups.people')} title={t('nav.audit')} />
+      </Reveal>
 
-      <div className="sticky top-14 z-20 mt-2 flex flex-wrap items-center gap-2 border-b border-border/60 bg-background/80 py-3 backdrop-blur">
+      <AdminFilterBar>
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -138,9 +144,9 @@ export function AuditPageClient() {
             {t('audit.export')}
           </Button>
         </Can>
-      </div>
+      </AdminFilterBar>
 
-      <div className="mt-4 rounded-md border">
+      <div className="overflow-hidden rounded-lg border border-border">
         {audit.isLoading ? (
           <div className="space-y-2 p-4">
             {Array.from({ length: 10 }).map((_, i) => (
@@ -158,23 +164,27 @@ export function AuditPageClient() {
                   <button
                     type="button"
                     onClick={() => toggleExpand(entry.id)}
-                    className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent-50/40"
+                    className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-secondary/50"
                     aria-expanded={isOpen}
                   >
-                    {isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
-                    <Avatar className="size-6">
+                    {isOpen ? (
+                      <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+                    ) : (
+                      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                    )}
+                    <Avatar className="size-6 shrink-0">
                       <AvatarFallback className="text-[10px]">
                         {entry.adminId.slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="font-medium">{actionLabel(entry.action)}</span>
+                    <span className="truncate font-medium">{actionLabel(entry.action)}</span>
                     {entry.impersonating && (
-                      <Badge variant="outline" className="border-red-300 text-red-600">
+                      <Badge variant="outline" className="shrink-0 border-destructive/40 text-destructive">
                         {t('audit.impersonatingBadge')}
                       </Badge>
                     )}
                     {entry.targetId && (
-                      <span className="truncate text-muted-foreground">
+                      <span className="hidden truncate font-mono text-xs text-muted-foreground sm:inline">
                         {entry.targetType}:{entry.targetId.slice(0, 8)}
                       </span>
                     )}
@@ -193,9 +203,23 @@ export function AuditPageClient() {
                         </p>
                       )}
                       <JsonDiff before={entry.before} after={entry.after} />
-                      <p className="text-xs text-muted-foreground">
-                        {entry.ipAddress} · {entry.requestId}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5">
+                        {entry.ipAddress && (
+                          <CopyId
+                            value={entry.ipAddress}
+                            display={`${t('audit.ip')} ${entry.ipAddress}`}
+                            copyLabel={t('audit.copyIp')}
+                          />
+                        )}
+                        {entry.requestId && (
+                          <CopyId
+                            value={entry.requestId}
+                            display={`${t('audit.requestId')} ${entry.requestId}`}
+                            copyLabel={t('audit.copyRequestId')}
+                            truncate
+                          />
+                        )}
+                      </div>
                     </div>
                   )}
                 </li>

@@ -2,7 +2,15 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ChevronLeft, Download, Sparkles, Trash2, Loader2, ImagePlus } from 'lucide-react'
+import {
+  ChevronLeft,
+  Download,
+  MoreVertical,
+  Sparkles,
+  Trash2,
+  Loader2,
+  ImagePlus,
+} from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import {
   AppButton,
@@ -13,6 +21,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   ErrorState,
   Input,
@@ -31,6 +40,8 @@ import {
 import { LessonRefinePanel } from './LessonRefinePanel'
 import { InlineList } from '@/features/_shared/InlineList'
 import { useEntityDraft } from '@/features/_shared/useEntityDraft'
+import { StickyActionBar } from '@/features/_shared/StickyActionBar'
+import { Reveal } from '@/lib/motion'
 
 interface LessonEditorProps {
   lessonId: string
@@ -101,6 +112,18 @@ export function LessonEditor({ lessonId }: LessonEditorProps) {
     )
   }
 
+  const handleDelete = () => {
+    if (typeof window !== 'undefined' && !window.confirm(t('deleteConfirmBody'))) {
+      return
+    }
+    del.mutate(lessonId, {
+      onSuccess: () => {
+        toast.success(tc('saved'))
+        if (typeof window !== 'undefined') window.location.assign('/lessons')
+      },
+    })
+  }
+
   const titleValue = draft.title ?? ''
 
   const activitiesPreview = useMemo(
@@ -137,14 +160,14 @@ export function LessonEditor({ lessonId }: LessonEditorProps) {
           .filter(Boolean)
           .join(' · ')}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 lg:flex">
             <AppButton variant="ghost" asChild>
               <Link href="/lessons">
                 <ChevronLeft className="size-4" />
                 {tc('back')}
               </Link>
             </AppButton>
-            <AppButton onClick={() => setRefineOpen(true)} variant="secondary">
+            <AppButton onClick={() => setRefineOpen(true)} variant="ai">
               <Sparkles className="size-4" />
               {t('refineButton')}
             </AppButton>
@@ -174,29 +197,14 @@ export function LessonEditor({ lessonId }: LessonEditorProps) {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <AppButton
-              variant="ghost"
-              onClick={() => {
-                if (typeof window !== 'undefined' && !window.confirm(t('deleteConfirmBody'))) {
-                  return
-                }
-                del.mutate(lessonId, {
-                  onSuccess: () => {
-                    toast.success(tc('saved'))
-                    if (typeof window !== 'undefined') {
-                      window.location.assign('/lessons')
-                    }
-                  },
-                })
-              }}
-            >
+            <AppButton variant="ghost" onClick={handleDelete}>
               <Trash2 className="size-4" />
             </AppButton>
           </div>
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <Reveal as="div" className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Card>
             <CardHeader>
@@ -352,7 +360,7 @@ export function LessonEditor({ lessonId }: LessonEditorProps) {
                 </p>
               )}
               <AppButton
-                variant="outline"
+                variant="ai"
                 size="sm"
                 onClick={() =>
                   toast.info(
@@ -366,7 +374,59 @@ export function LessonEditor({ lessonId }: LessonEditorProps) {
             </CardContent>
           </Card>
         </div>
-      </div>
+      </Reveal>
+
+      {/* Mobile: primary AI action + overflow, anchored in the thumb zone. */}
+      <StickyActionBar>
+        <AppButton variant="ghost" size="icon" asChild>
+          <Link href="/lessons" aria-label={tc('back')}>
+            <ChevronLeft className="size-5" />
+          </Link>
+        </AppButton>
+        <AppButton
+          variant="ai"
+          className="flex-1"
+          onClick={() => setRefineOpen(true)}
+        >
+          <Sparkles className="size-4" />
+          {t('refineButton')}
+        </AppButton>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <AppButton variant="outline" size="icon" aria-label={tc('moreActions')}>
+              {exportRunning ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <MoreVertical className="size-5" />
+              )}
+            </AppButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" side="top">
+            <DropdownMenuItem
+              onSelect={() => exportJob.exportAs({ format: 'pdf' })}
+              disabled={exportRunning}
+            >
+              <Download className="size-4" />
+              {tc('exportPdf')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => exportJob.exportAs({ format: 'docx' })}
+              disabled={exportRunning}
+            >
+              <Download className="size-4" />
+              {tc('exportDocx')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={handleDelete}
+              className="text-destructive focus:text-destructive"
+            >
+              <Trash2 className="size-4" />
+              {tc('delete')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </StickyActionBar>
 
       <LessonRefinePanel
         lessonId={lessonId}

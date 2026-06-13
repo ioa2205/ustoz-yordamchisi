@@ -19,7 +19,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, Plus, Trash2 } from 'lucide-react'
+import { GripVertical, ListTree, Plus, Trash2 } from 'lucide-react'
 import type { SyllabusTopic, SyllabusUnit } from '@app/types'
 import {
   AppButton,
@@ -84,12 +84,15 @@ function SortableTopic({
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn('flex items-center gap-2 rounded-md border bg-background px-2 py-1', isDragging && 'opacity-60')}
+      className={cn(
+        'flex items-center gap-2 rounded-md border border-border bg-background px-2 py-1 transition-shadow',
+        isDragging && 'opacity-60 shadow-[var(--shadow-pop)]',
+      )}
     >
       <button
         {...attributes}
         {...listeners}
-        className="cursor-grab text-muted-foreground"
+        className="cursor-grab touch-none rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
         aria-label="drag"
       >
         <GripVertical className="h-4 w-4" />
@@ -142,10 +145,15 @@ function SortableUnit({
     <Card
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn(isDragging && 'opacity-70')}
+      className={cn('transition-shadow', isDragging && 'opacity-70 shadow-[var(--shadow-pop)]')}
     >
       <CardHeader className="flex-row items-center gap-2 space-y-0 py-3">
-        <button {...attributes} {...listeners} className="cursor-grab text-muted-foreground" aria-label="drag unit">
+        <button
+          {...attributes}
+          {...listeners}
+          className="cursor-grab touch-none rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+          aria-label="drag unit"
+        >
           <GripVertical className="h-4 w-4" />
         </button>
         <Input
@@ -220,7 +228,7 @@ export function SyllabusTree({ classroomId }: { classroomId: string }) {
   return (
     <div className="space-y-4 pt-4">
       {units.length === 0 ? (
-        <EmptyState title={t('empty')} />
+        <EmptyState icon={<ListTree className="size-5" />} title={t('empty')} />
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onUnitDragEnd}>
           <SortableContext items={units.map((u) => u.id)} strategy={verticalListSortingStrategy}>

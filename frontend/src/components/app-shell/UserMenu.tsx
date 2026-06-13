@@ -11,7 +11,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@app/ui'
@@ -37,17 +36,28 @@ export function UserMenu({ user }: UserMenuProps) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={t('profile')}>
+      <DropdownMenuTrigger
+        className="rounded-full outline-none ring-offset-2 ring-offset-background transition-shadow hover:ring-2 hover:ring-border-strong focus-visible:ring-2 focus-visible:ring-ring"
+        aria-label={t('profile')}
+      >
         <Avatar className="size-9">
           <AvatarImage src={user.image ?? undefined} alt="" />
           <AvatarFallback>{initials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel>
-          <span className="block truncate">{name}</span>
-          {user.email ? <span className="block truncate text-xs font-normal text-muted-foreground">{user.email}</span> : null}
-        </DropdownMenuLabel>
+      <DropdownMenuContent align="end" className="w-64">
+        <div className="flex items-center gap-3 p-2">
+          <Avatar className="size-10">
+            <AvatarImage src={user.image ?? undefined} alt="" />
+            <AvatarFallback>{initials}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold">{name}</p>
+            {user.email ? (
+              <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+            ) : null}
+          </div>
+        </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/settings/profile">
@@ -66,7 +76,10 @@ export function UserMenu({ user }: UserMenuProps) {
           {t('billing')}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => signOut({ callbackUrl: '/login' })}>
+        <DropdownMenuItem
+          onClick={() => signOut({ callbackUrl: '/login' })}
+          className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+        >
           <LogOut className="mr-2 size-4" />
           {t('logout')}
         </DropdownMenuItem>

@@ -1,32 +1,14 @@
 'use client'
 
 import { useFormatter, useTranslations } from 'next-intl'
-import { Card, CardContent, CardHeader, CardTitle, Skeleton, cn } from '@app/ui'
+import { Skeleton, cn } from '@app/ui'
 import {
   useDashboardOverview,
   useDashboardTrends,
   useSystemHealth,
 } from '../hooks'
+import { StatTile, type StatTone } from '../components/StatTile'
 import { Sparkline } from '../components/charts/Sparkline'
-
-function StatCard({
-  title,
-  children,
-  className,
-}: {
-  title: string
-  children: React.ReactNode
-  className?: string
-}) {
-  return (
-    <Card className={className}>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
-  )
-}
 
 export function OverviewCards() {
   const t = useTranslations('admin')
@@ -40,7 +22,7 @@ export function OverviewCards() {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 w-full" />
+          <Skeleton key={i} className="h-28 w-full rounded-lg" />
         ))}
       </div>
     )
@@ -52,15 +34,15 @@ export function OverviewCards() {
     ? 'unknown'
     : h.aiService.healthy && h.deadLetterTotal === 0
       ? 'green'
-      : h.deadLetterTotal > 0 || !h.aiService.healthy
-        ? 'yellow'
-        : 'green'
-  const healthTone =
+      : 'yellow'
+  const healthTone: StatTone =
+    healthStatus === 'green' ? 'success' : healthStatus === 'yellow' ? 'warning' : 'default'
+  const healthDot =
     healthStatus === 'green'
-      ? 'bg-emerald-500'
+      ? 'bg-success'
       : healthStatus === 'yellow'
-        ? 'bg-amber-500'
-        : 'bg-zinc-400'
+        ? 'bg-warning'
+        : 'bg-muted-foreground/50'
   const healthHover = h
     ? [
         `AI: ${h.aiService.healthy ? 'healthy' : h.aiService.detail}`,
@@ -72,61 +54,55 @@ export function OverviewCards() {
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-      <StatCard title={t('overview.cards.users')}>
-        <div className="flex items-end justify-between gap-2">
-          <div>
-            <p className="text-2xl font-semibold">{format.number(o.users.total)}</p>
-            <p className="text-xs text-emerald-700 dark:text-emerald-500">
-              +{format.number(o.users.last24h)} {t('overview.delta24h')} · +
-              {format.number(o.users.last7d)} {t('overview.delta7d')}
-            </p>
-          </div>
-          <Sparkline data={(signups.data?.points ?? []).map((p) => p.value)} />
-        </div>
-      </StatCard>
+      <StatTile
+        label={t('overview.cards.users')}
+        value={format.number(o.users.total)}
+        hint={
+          <span className="text-success">
+            +{format.number(o.users.last24h)} {t('overview.delta24h')} · +
+            {format.number(o.users.last7d)} {t('overview.delta7d')}
+          </span>
+        }
+        trailing={<Sparkline data={(signups.data?.points ?? []).map((p) => p.value)} />}
+      />
 
-      <StatCard title={t('overview.cards.activity')}>
-        <div className="flex items-end justify-between gap-2">
-          <div>
-            <p className="text-2xl font-semibold">{format.number(o.activeUsers.dau)}</p>
-            <p className="text-xs text-muted-foreground">
-              W {format.number(o.activeUsers.wau)} · M {format.number(o.activeUsers.mau)}
-            </p>
-          </div>
-          <Sparkline data={(dauTrend.data?.points ?? []).map((p) => p.value)} />
-        </div>
-      </StatCard>
+      <StatTile
+        label={t('overview.cards.activity')}
+        value={format.number(o.activeUsers.dau)}
+        hint={`W ${format.number(o.activeUsers.wau)} · M ${format.number(o.activeUsers.mau)}`}
+        trailing={<Sparkline data={(dauTrend.data?.points ?? []).map((p) => p.value)} />}
+      />
 
-      <StatCard title={t('overview.cards.aiSpend')}>
-        <p className="text-2xl font-semibold">
-          {format.number(o.aiSpendMtdUsd, { style: 'currency', currency: 'USD' })}
-        </p>
-        <p className="text-xs text-muted-foreground">{t('overview.mtd')}</p>
-      </StatCard>
+      <StatTile
+        label={t('overview.cards.aiSpend')}
+        value={format.number(o.aiSpendMtdUsd, { style: 'currency', currency: 'USD' })}
+        hint={t('overview.mtd')}
+      />
 
-      <StatCard title={t('overview.cards.health')}>
-        <div className="flex items-center gap-2" title={healthHover}>
-          <span className={cn('size-3 rounded-full', healthTone)} aria-hidden />
-          <span className="text-lg font-semibold capitalize">
+      <StatTile
+        label={t('overview.cards.health')}
+        tone={healthTone}
+        value={
+          <span className="flex items-center gap-2 text-[1.4rem]">
+            <span className={cn('size-2.5 rounded-full', healthDot)} aria-hidden />
             {t(`overview.health.${healthStatus}`)}
           </span>
-        </div>
-        {h && (
-          <p className="mt-1 truncate text-xs text-muted-foreground">{healthHover}</p>
-        )}
-      </StatCard>
+        }
+        hint={h ? <span className="block truncate" title={healthHover}>{healthHover}</span> : undefined}
+      />
 
-      <StatCard title={t('overview.cards.errors')}>
-        <p className="text-2xl font-semibold">{format.number(o.errorRate, { maximumFractionDigits: 2 })}</p>
-        <p className="text-xs text-muted-foreground">
-          {t('overview.p95', { ms: format.number(o.p95Ms) })}
-        </p>
-      </StatCard>
+      <StatTile
+        label={t('overview.cards.errors')}
+        tone={o.errorRate > 1 ? 'warning' : 'default'}
+        value={format.number(o.errorRate, { maximumFractionDigits: 2 })}
+        hint={t('overview.p95', { ms: format.number(o.p95Ms) })}
+      />
 
-      <StatCard title={t('overview.cards.classrooms')}>
-        <p className="text-2xl font-semibold">{format.number(o.activeClassrooms)}</p>
-        <p className="text-xs text-muted-foreground">{t('overview.active')}</p>
-      </StatCard>
+      <StatTile
+        label={t('overview.cards.classrooms')}
+        value={format.number(o.activeClassrooms)}
+        hint={t('overview.active')}
+      />
     </div>
   )
 }

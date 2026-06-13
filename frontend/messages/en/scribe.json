@@ -1,8 +1,33 @@
 {
   "start": "Start session",
+  "eyebrow": "ClassScribe",
+  "level": "Audio level",
   "recording": {
     "title": "Recording",
-    "paused": "Paused"
+    "paused": "Paused",
+    "ready": "Ready"
+  },
+  "controls": {
+    "bookmark": "Bookmark",
+    "pause": "Pause",
+    "resume": "Resume",
+    "end": "End session"
+  },
+  "connection": {
+    "idle": "Idle",
+    "connecting": "Connecting",
+    "live": "Connected",
+    "reconnecting": "Reconnecting",
+    "offline": "Offline"
+  },
+  "transcript": {
+    "empty": "Transcript will appear here as you speak.",
+    "ariaLabel": "Live transcript",
+    "bookmarkMoment": "Bookmark this moment",
+    "live": "live"
+  },
+  "summary": {
+    "empty": "No summary content yet."
   },
   "consent": {
     "title": "Record this class with ClassScribe?",
@@ -25,6 +50,8 @@
   },
   "complete": {
     "title": "Session complete",
+    "subtitle": "Your teacher and student recaps are ready.",
+    "aiBadge": "AI generated",
     "teacher": "Teacher summary",
     "student": "Student summary",
     "download": "Download audio",
@@ -33,8 +60,13 @@
   },
   "liveClass": {
     "title": "Live class",
+    "readyTitle": "Ready when you are",
+    "readyBody": "Start recording to capture a live transcript, drop bookmarks on key moments, and get AI teacher & student summaries when you finish.",
+    "consentHint": "You'll review and confirm the recording notice first.",
+    "aiSummaryEyebrow": "AI summaries",
     "lessonPlanTitle": "Lesson plan of record",
     "noLessonPlan": "No lesson plan is linked to this session.",
+    "noLessonPlanBody": "Open a live class from a lesson to follow your plan alongside the transcript.",
     "transcriptTitle": "Live transcript",
     "askTitle": "Ask about this lesson",
     "askPlaceholder": "Ask anything about this lesson…",

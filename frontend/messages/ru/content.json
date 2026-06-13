@@ -38,7 +38,13 @@
     "languageEnglish": "English",
     "languageRussian": "Russian",
     "languageUzbek": "Uzbek",
-    "items": "материалов"
+    "items": "материалов",
+    "thinking": "Думаю…",
+    "streaming": "Пишу…",
+    "generationHint": "ИИ составляет это для вас — обычно это занимает несколько секунд.",
+    "tryAgain": "Повторить",
+    "regenerate": "Сгенерировать заново",
+    "moreActions": "Ещё действия"
   },
   "lessons": {
     "title": "Lessons",
@@ -164,18 +170,29 @@
     "scanPaperCancel": "Cancel"
   },
   "library": {
-    "title": "Library",
-    "description": "Everything you've created — searchable and filterable.",
-    "tabAll": "All",
-    "tabLessons": "Lessons",
-    "tabResources": "Resources",
-    "tabPresentations": "Presentations",
-    "tabQuizzes": "Quizzes",
-    "favoritesOnly": "Favorites only",
-    "type": "Type",
-    "typeLESSON_PLAN": "Lesson",
-    "typeRESOURCE": "Resource",
-    "typePRESENTATION": "Presentation",
-    "typeQUIZ": "Quiz"
+    "title": "Библиотека",
+    "eyebrow": "Ваши материалы",
+    "description": "Всё, что вы создали — с поиском и фильтрами.",
+    "createWithCopilot": "Создать с Copilot",
+    "tabAll": "Все",
+    "tabLessons": "Уроки",
+    "tabResources": "Материалы",
+    "tabPresentations": "Презентации",
+    "tabQuizzes": "Тесты",
+    "favoritesOnly": "Только избранное",
+    "favorites": "Избранное",
+    "resultCount": "{count, plural, =0 {Нет материалов} one {# материал} few {# материала} many {# материалов} other {# материала}}",
+    "emptyTitle": "Ваша библиотека ждёт",
+    "emptyBody": "Уроки, материалы, слайды и тесты, которые вы создаёте, появятся здесь — с поиском и готовые к повторному использованию.",
+    "noResultsTitle": "Ничего не найдено",
+    "noResultsBody": "Измените запрос или сбросьте фильтры, чтобы увидеть всё.",
+    "clearFilters": "Сбросить фильтры",
+    "errorTitle": "Не удалось загрузить библиотеку",
+    "errorBody": "При загрузке материалов произошла ошибка. Попробуйте ещё раз.",
+    "type": "Тип",
+    "typeLESSON_PLAN": "Урок",
+    "typeRESOURCE": "Материал",
+    "typePRESENTATION": "Презентация",
+    "typeQUIZ": "Тест"
   }
 }

@@ -17,13 +17,13 @@ interface FeedItem {
 function severityTone(severity: string): string {
   switch (severity) {
     case 'critical':
-      return 'bg-red-600'
+      return 'bg-destructive'
     case 'high':
-      return 'bg-orange-500'
+      return 'bg-warning'
     case 'medium':
-      return 'bg-amber-500'
+      return 'bg-warning/60'
     default:
-      return 'bg-zinc-400'
+      return 'bg-muted-foreground/40'
   }
 }
 
