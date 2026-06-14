@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1.7
-
 ARG NODE_IMAGE=node:22-bookworm-slim
 
 FROM ${NODE_IMAGE} AS deps
@@ -18,8 +16,7 @@ COPY packages/types/package.json packages/types/package.json
 COPY packages/ui/package.json packages/ui/package.json
 COPY packages/zod-schemas/package.json packages/zod-schemas/package.json
 
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile
 
 FROM deps AS build
 WORKDIR /app
@@ -55,9 +52,7 @@ ENV NEXT_OUTPUT_STANDALONE=1 \
 
 COPY . .
 
-RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN,required=false \
-    SENTRY_AUTH_TOKEN="$(cat /run/secrets/SENTRY_AUTH_TOKEN 2>/dev/null || true)" \
-    pnpm --filter frontend build
+RUN pnpm --filter frontend build
 
 FROM ${NODE_IMAGE} AS runtime
 WORKDIR /app
@@ -65,7 +60,7 @@ WORKDIR /app
 ARG GIT_SHA=dev
 ENV NODE_ENV=production \
     PORT=3000 \
-    HOSTNAME=0.0.0.0 \
+    HOSTNAME=:: \
     SENTRY_RELEASE=${GIT_SHA}
 
 COPY --from=build --chown=node:node /app/frontend/.next/standalone ./

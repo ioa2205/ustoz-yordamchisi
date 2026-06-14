@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1.7
-
 ARG NODE_IMAGE=node:22-bookworm-slim
 
 FROM ${NODE_IMAGE} AS deps
@@ -21,16 +19,14 @@ COPY packages/types/package.json packages/types/package.json
 COPY packages/ui/package.json packages/ui/package.json
 COPY packages/zod-schemas/package.json packages/zod-schemas/package.json
 
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile
 
 FROM deps AS build
 WORKDIR /app
 
 COPY . .
 
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    pnpm --filter backend db:generate \
+RUN pnpm --filter backend db:generate \
  && pnpm --filter backend build \
  && for package in observability i18n zod-schemas; do \
       mkdir -p "/runtime-packages/$package/src"; \

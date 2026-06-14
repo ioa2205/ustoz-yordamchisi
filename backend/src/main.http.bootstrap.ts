@@ -88,7 +88,10 @@ export async function bootstrap(): Promise<void> {
   }
 
   const port = env.get('BACKEND_PORT')
-  await app.listen(port, '0.0.0.0')
+  // Bind to '::' (IPv6 dual-stack) so the app is reachable over Railway's
+  // IPv6 network (health checks + private networking). On Linux this also
+  // accepts IPv4 connections, so local dev and other hosts are unaffected.
+  await app.listen(port, '::')
   await app.get(RedisAdapterService).initialize()
 
   pinoLogger.info(
