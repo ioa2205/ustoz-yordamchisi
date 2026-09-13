@@ -20,7 +20,6 @@ from ..services.gemini import GeminiClient, get_gemini_client, reset_gemini_clie
 router = APIRouter(prefix="/transcription", tags=["transcription"])
 summary_router = APIRouter(prefix="/summary", tags=["summary"])
 
-TRANSCRIPTION_PROMPT_VERSION = "class-scribe-transcription-v1"
 TEACHER_SUMMARY_PROMPT_VERSION = "class-scribe-teacher-summary-v1"
 STUDENT_SUMMARY_PROMPT_VERSION = "class-scribe-student-summary-v1"
 

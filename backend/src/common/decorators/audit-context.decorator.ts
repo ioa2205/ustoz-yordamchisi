@@ -1,9 +1,6 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common'
 import type { FastifyRequest } from 'fastify'
 
-/** Request property under which the per-request audit scratch space lives. */
-export const ADMIN_AUDIT_CONTEXT = 'adminAudit'
-
 /** One extra `AdminAuditLog` row — used by bulk actions that audit per target. */
 export interface AdminAuditExtraEntry {
   action: string

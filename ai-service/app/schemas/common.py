@@ -15,16 +15,6 @@ Locale = Literal["en", "ru", "uz"]
 ModelChoice = Literal["auto", "flash", "reasoning", "image"]
 
 
-class RequestMeta(BaseModel):
-    """Optional caller-supplied metadata. Echoed back in ResponseMeta."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    user_id: str | None = Field(default=None, alias="userId")
-    locale: Locale | None = None
-    request_id: str | None = Field(default=None, alias="requestId")
-
-
 class ResponseMeta(BaseModel):
     """Per-call meta returned alongside every successful AI response."""
 
@@ -39,17 +29,3 @@ class ResponseMeta(BaseModel):
     estimated_cost_usd: Decimal = Field(..., alias="estimatedCostUsd")
     duration_ms: int = Field(..., alias="durationMs")
     cache_hit_ratio: float | None = Field(default=None, alias="cacheHitRatio")
-
-
-class AiError(BaseModel):
-    """Canonical error envelope body. Matches NestJS HttpExceptionFilter."""
-
-    code: str
-    message: str
-    details: object | None = None
-    request_id: str | None = Field(default=None, alias="requestId")
-    documentation_url: str | None = Field(default=None, alias="documentationUrl")
-
-
-class AiErrorResponse(BaseModel):
-    error: AiError

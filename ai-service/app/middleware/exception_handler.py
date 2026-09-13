@@ -31,7 +31,6 @@ class AiServiceError(Exception):
 
     code: str = "INTERNAL_ERROR"
     status_code: int = 500
-    http_message: str | None = None
 
     def __init__(self, message: str, *, details: object | None = None) -> None:
         super().__init__(message)
@@ -57,11 +56,6 @@ class AiInvalidOutputError(AiServiceError):
 class AiContentFilteredError(AiServiceError):
     code = "AI_CONTENT_FILTERED"
     status_code = 422
-
-
-class AiBudgetExceededError(AiServiceError):
-    code = "AI_BUDGET_EXCEEDED"
-    status_code = 429
 
 
 class AiValidationError(AiServiceError):

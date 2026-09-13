@@ -9,16 +9,6 @@ can reconstruct what ran even if a file is later deleted.
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Protocol
-
-
-class PromptRenderer(Protocol):
-    """Every prompt module exposes `VERSION` and `render(input) -> (sys, user)`."""
-
-    VERSION: str
-
-    def render(self, *args: object, **kwargs: object) -> tuple[str, str]: ...
-
 
 # (feature, version) → callable returning (system_instruction, user_prompt)
 RenderFn = Callable[..., tuple[str, str]]

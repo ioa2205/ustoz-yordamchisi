@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 /**
  * Seeded test accounts. Override via env to match your seed. A SUPPORT user is
@@ -30,25 +30,4 @@ export async function login(
   await page.getByLabel(/password/i).fill(account.password)
   await page.getByRole('button', { name: /sign in|log in|kirish|войти/i }).click()
   await page.waitForURL((url) => !url.pathname.startsWith('/login'))
-}
-
-/** Resolves the live admin socket from the page (for simulating server events). */
-export async function emitAdminSocketEvent(
-  page: Page,
-  event: string,
-  payload: unknown,
-): Promise<void> {
-  // The AdminSocketProvider stores the socket on window in test builds; if not
-  // exposed, fall back to dispatching through the io manager.
-  await page.evaluate(
-    ([ev, data]) => {
-      const w = window as unknown as { __adminSocket?: { emit: (e: string, d: unknown) => void } }
-      w.__adminSocket?.emit(ev as string, data)
-    },
-    [event, payload] as const,
-  )
-}
-
-export async function expectVisible(page: Page, text: RegExp | string) {
-  await expect(page.getByText(text).first()).toBeVisible()
 }

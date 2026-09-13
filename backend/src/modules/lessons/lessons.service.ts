@@ -10,11 +10,6 @@ import { ErrorCodes } from '../../common/errors/error-codes.js'
 import { LessonsRepository, type ListLessonsArgs } from './lessons.repository.js'
 
 const AI_TO_LOCALE: Record<string, Locale> = { en: Locale.EN, ru: Locale.RU, uz: Locale.UZ }
-const LOCALE_TO_AI: Record<Locale, 'en' | 'ru' | 'uz'> = {
-  [Locale.EN]: 'en',
-  [Locale.RU]: 'ru',
-  [Locale.UZ]: 'uz',
-}
 
 @Injectable()
 export class LessonsService {
@@ -146,4 +141,4 @@ export function serialize(row: LessonPlan): LessonPlanItem {
   }
 }
 
-export { AI_TO_LOCALE, LOCALE_TO_AI }
+export { AI_TO_LOCALE }

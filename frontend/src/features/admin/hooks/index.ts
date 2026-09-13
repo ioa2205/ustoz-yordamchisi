@@ -145,13 +145,6 @@ export function useAdminAudit(params: AuditSearchQuery = {}) {
 // Impersonation list + saved views (mutations live in feature folders)
 // ---------------------------------------------------------------------------
 
-export function useActiveImpersonations() {
-  return useQuery({
-    queryKey: qk.admin.impersonation.active(),
-    queryFn: () => adminApi.impersonation.active(),
-  })
-}
-
 export function useSavedViews(kind?: string) {
   return useQuery({
     queryKey: qk.admin.savedViews(kind),

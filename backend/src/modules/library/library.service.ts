@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { Prisma, type LibraryFavorite } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import type {
   FavoriteRequest,
   LibraryItemType,
@@ -256,5 +256,3 @@ function decodeCursor(raw: string): { updatedAt: Date; id: string } | null {
     return null
   }
 }
-
-export type _UnusedHelperReference = LibraryFavorite

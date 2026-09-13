@@ -8,7 +8,6 @@ import {
   id,
   json,
   locale,
-  object,
   optionalString,
   phoneE164,
   profileFromJoinedUser,
@@ -107,8 +106,4 @@ export function transformUser(row: LegacyRow) {
       },
     ],
   };
-}
-
-export function profileConfig(row: LegacyRow, key: string): LegacyRow {
-  return object(row[key]);
 }

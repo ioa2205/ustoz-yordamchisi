@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from decimal import Decimal
 from typing import Any
 
 from pydantic import ValidationError
@@ -135,11 +134,3 @@ async def generate_lesson_plan(
         cacheHitRatio=result.cache_hit_ratio,
     )
     return LessonPlanOutput(data=body, meta=meta)
-
-
-async def estimate_usage_cost(
-    *, model: str, input_tokens: int, output_tokens: int
-) -> Decimal:
-    from .cost import estimate_cost_usd
-
-    return estimate_cost_usd(model, input_tokens, output_tokens)

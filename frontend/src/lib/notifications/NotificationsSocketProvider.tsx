@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { createContext, useMemo, type ReactNode } from 'react'
 import type { Socket } from 'socket.io-client'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from '@app/ui'
@@ -58,8 +58,4 @@ export function NotificationsSocketProvider({ children }: { children: ReactNode 
       {children}
     </NotificationsSocketContext.Provider>
   )
-}
-
-export function useNotificationsSocket(): NotificationsSocketContextValue {
-  return useContext(NotificationsSocketContext)
 }

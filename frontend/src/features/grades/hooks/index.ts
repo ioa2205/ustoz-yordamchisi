@@ -163,15 +163,6 @@ export function useUpdateGrade(classroomId: string) {
   })
 }
 
-export function useDeleteGrade(classroomId: string) {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: async (id: string) =>
-      call(api.DELETE('/grades/{id}', { params: { path: { id } } })),
-    onSettled: () => invalidateGradebookSide(qc, classroomId),
-  })
-}
-
 /** Bulk upsert (spreadsheet paste). Body is a bare array. Optimistic across cells. */
 export function useBulkGrades(classroomId: string) {
   const qc = useQueryClient()
@@ -206,40 +197,5 @@ export function useGradeCategories(classroomId: string | undefined) {
           params: { path: { id: classroomId! } },
         }),
       ),
-  })
-}
-
-export function useCreateGradeCategory(classroomId: string) {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: async (body: Record<string, unknown>): Promise<GradeCategory> =>
-      call(
-        api.POST('/classrooms/{id}/grade-categories', {
-          params: { path: { id: classroomId } },
-          body,
-        }),
-      ),
-    onSuccess: () =>
-      void qc.invalidateQueries({ queryKey: qk.classrooms.gradeCategories(classroomId) }),
-  })
-}
-
-export function useUpdateGradeCategory(classroomId: string) {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: async ({ id, body }: { id: string; body: Record<string, unknown> }) =>
-      call(api.PATCH('/grade-categories/{id}', { params: { path: { id } }, body })),
-    onSuccess: () =>
-      void qc.invalidateQueries({ queryKey: qk.classrooms.gradeCategories(classroomId) }),
-  })
-}
-
-export function useDeleteGradeCategory(classroomId: string) {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: async (id: string) =>
-      call(api.DELETE('/grade-categories/{id}', { params: { path: { id } } })),
-    onSuccess: () =>
-      void qc.invalidateQueries({ queryKey: qk.classrooms.gradeCategories(classroomId) }),
   })
 }
