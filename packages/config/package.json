@@ -6,8 +6,7 @@
   "files": [
     "tsconfig",
     "eslint",
-    "prettier",
-    "tailwind"
+    "prettier"
   ],
   "exports": {
     "./tsconfig/base.json": "./tsconfig/base.json",
@@ -15,8 +14,7 @@
     "./tsconfig/nestjs.json": "./tsconfig/nestjs.json",
     "./tsconfig/lib.json": "./tsconfig/lib.json",
     "./eslint": "./eslint/index.js",
-    "./prettier": "./prettier/index.js",
-    "./tailwind": "./tailwind/index.js"
+    "./prettier": "./prettier/index.js"
   },
   "scripts": {
     "lint": "echo \"@app/config: no source to lint\" && exit 0",
