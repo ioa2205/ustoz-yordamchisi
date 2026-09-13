@@ -9,7 +9,6 @@
     ".": "./src/index.ts",
     "./lib/cn": "./src/lib/cn.ts",
     "./tailwind-preset": "./src/tailwind-preset.js",
-    "./tokens.css": "./src/tokens.css",
     "./styles/tokens.css": "./src/styles/tokens.css"
   },
   "scripts": {
