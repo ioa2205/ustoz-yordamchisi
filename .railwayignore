@@ -1,0 +1,21 @@
+# Repository-only design references are not required by any runtime image.
+design-concepts/
+
+# Local build and visual QA output.
+**/.next/
+**/node_modules/
+frontend/screenshots/
+test-results/
+playwright-report/
+
+# Git and editor metadata.
+.git/
+.github/
+.vscode/
+.idea/
+
+# Local credentials are ignored by Git too; keep the deployment boundary explicit.
+.env
+.env.*
+**/.env
+**/.env.*
