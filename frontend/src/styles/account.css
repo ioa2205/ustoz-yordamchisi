@@ -35,6 +35,10 @@
    would push the first field under the fold to say something the visitor
    already agreed with by arriving here. */
 .uy-ac-aside {
+  /* Override the public site's generic dark-band accent: v2 uses sky blue. */
+  --uy-accent: #0876c9;
+  --uy-accent-text: #006fba;
+  --uy-on-accent: #ffffff;
   position: relative;
   display: none;
   overflow: hidden;
@@ -1297,7 +1301,8 @@
    public-site or authenticated-app primitives.
    ========================================================================== */
 
-.uy-ac {
+.uy-ac,
+.uy-ob {
   --uy-paper: #ffffff;
   --uy-surface: #ffffff;
   --uy-surface-2: #f7f9fa;
@@ -1318,13 +1323,41 @@
   --uy-r-md: 8px;
   --uy-shadow-field: none;
   --uy-shadow-field-focus: 0 0 0 3px var(--uy-accent-ring);
+}
+
+.uy-ac {
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
   overflow: hidden;
-  background: #fff;
+  background: var(--uy-paper);
   color: var(--uy-ink);
   color-scheme: light;
+}
+
+/* The v2 composition originally pinned its controls to white after the shared
+   theme tokens had resolved. That made selected choices and fields unreadable
+   in dark mode. Keep the editorial blue, but give the whole account journey a
+   real dark palette so every reused field, option and result state agrees. */
+.dark .uy-ac,
+.dark .uy-ob {
+  --uy-paper: #0d1116;
+  --uy-surface: #151a21;
+  --uy-surface-2: #1b222a;
+  --uy-band: #0d1116;
+  --uy-band-2: #151a21;
+  --uy-ink: #f4f7f8;
+  --uy-ink-2: #b8c2ce;
+  --uy-ink-3: #8e9baa;
+  --uy-line: #323c47;
+  --uy-line-2: #25303a;
+  --uy-accent: #46b6f4;
+  --uy-accent-text: #6cc8f8;
+  --uy-accent-deep: #81cff8;
+  --uy-accent-soft: #102b3b;
+  --uy-accent-ring: rgb(70 182 244 / 0.32);
+  --uy-on-accent: #071218;
+  color-scheme: dark;
 }
 
 .uy-ac :where(h1, h2) {
@@ -1380,9 +1413,6 @@
 }
 
 .uy-ac-aside {
-  --uy-accent: #0876c9;
-  --uy-accent-text: #006fba;
-  --uy-on-accent: #ffffff;
   position: relative;
   display: flex;
   min-width: 0;
@@ -1391,7 +1421,7 @@
   flex-direction: column;
   justify-content: flex-end;
   padding: 112px clamp(24px, 3.5vw, 60px) clamp(30px, 5.5vw, 70px);
-  background: #fff;
+  background: var(--uy-paper);
   color: var(--uy-ink);
 }
 
@@ -1508,7 +1538,7 @@
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  background: #fff;
+  background: var(--uy-paper);
 }
 
 .uy-ac-top {
@@ -1577,7 +1607,7 @@
   padding: 12px 15px;
   border: 1px solid var(--uy-line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--uy-surface);
   box-shadow: none;
   font-size: 15px;
 }
@@ -1615,14 +1645,14 @@
   min-height: 52px;
   border: 0;
   border-radius: 6px;
-  background: #0b0d0e;
-  color: #fff;
+  background: var(--uy-ink);
+  color: var(--uy-paper);
   font-weight: 500;
   box-shadow: none;
 }
 
 .uy-ac .uy-btn:hover {
-  background: #232627;
+  background: color-mix(in srgb, var(--uy-ink) 86%, var(--uy-paper));
   box-shadow: none;
 }
 
@@ -1677,7 +1707,7 @@
   min-height: 50px;
   border: 1px solid var(--uy-line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--uy-surface);
   box-shadow: none;
   font-weight: 500;
 }
@@ -1748,7 +1778,7 @@
   height: 64px;
   border: 1px solid var(--uy-line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--uy-surface);
   box-shadow: none;
   font-family: var(--uy-mono);
   font-size: 25px;
@@ -1774,14 +1804,14 @@
 .uy-ac-steps b {
   width: 32px;
   height: 32px;
-  background: #dfe5e9;
+  background: var(--uy-surface-2);
   color: transparent;
 }
 
 .uy-ac-steps li[data-state="current"] b,
 .uy-ac-steps li[data-state="done"] b {
   background: var(--uy-accent);
-  color: #fff;
+  color: var(--uy-on-accent);
 }
 
 .uy-ac-steps li:not(:last-child) b::after {
@@ -1828,7 +1858,7 @@
   inset: 0 0 auto;
   z-index: 20;
   height: 5px;
-  background: linear-gradient(90deg, var(--uy-accent) 0 67%, #e7ecef 67%);
+  background: linear-gradient(90deg, var(--uy-accent) 0 67%, var(--uy-line) 67%);
 }
 
 .uy-ac[data-variant="verification"] .uy-ac-aside {
@@ -1968,6 +1998,7 @@
 }
 
 .uy-ob-rail {
+  /* The rail is a neutral ledger in v2, not the old indigo dark band. */
   --uy-accent: #0876c9;
   --uy-accent-text: #006fba;
   --uy-on-accent: #ffffff;
@@ -1979,6 +2010,13 @@
   border-inline-end: 1px solid var(--uy-line);
   background: var(--uy-paper);
   color: var(--uy-ink-2);
+}
+
+.dark .uy-ac-aside,
+.dark .uy-ob-rail {
+  --uy-accent: #46b6f4;
+  --uy-accent-text: #6cc8f8;
+  --uy-on-accent: #071218;
 }
 
 .uy-ob-rail-title {
@@ -2016,7 +2054,7 @@
 .uy-ob-badge {
   width: 44px;
   height: 44px;
-  background: #e9eef2;
+  background: var(--uy-surface-2);
   color: var(--uy-ink-2);
   font-family: var(--uy-mono);
   font-size: 12px;
@@ -2026,7 +2064,7 @@
 .uy-ob-step[data-state="current"] .uy-ob-badge,
 .uy-ob-step[data-state="done"] .uy-ob-badge {
   background: var(--uy-accent);
-  color: #fff;
+  color: var(--uy-on-accent);
 }
 
 .uy-ob-step:not(:last-child) .uy-ob-badge::after {
@@ -2158,8 +2196,6 @@
 }
 
 .uy-ob-context {
-  --uy-ink: #090b0c;
-  --uy-ink-2: #596980;
   position: relative;
   display: flex;
   overflow: hidden;
