@@ -22,6 +22,16 @@ const config: NextConfig = {
     '@app/zod-schemas',
     '@app/observability',
   ],
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'ustoz-yordamchisi.uz' }],
+        destination: 'https://www.ustoz-yordamchisi.uz/:path*',
+        permanent: true,
+      },
+    ]
+  },
   async headers() {
     return [
       {
