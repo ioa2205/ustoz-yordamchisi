@@ -31,6 +31,9 @@ enum Role {
   SECURITY
   ADMIN
   SUPERADMIN
+  SCHOOL_ADMIN // governs one school  (scope = User.schoolId)
+  REGION_ADMIN // governs one region  (scope = User.regionId, incl. child districts)
+  MINISTRY_ADMIN // governs everything  (the minister's office)
 }
 
 enum UserStatus {
@@ -205,6 +208,71 @@ enum DSRStatus {
   FAILED
 }
 
+enum RegionKind {
+  PROVINCE // viloyat
+  DISTRICT // tuman / shahar
+}
+
+// ─── Tenancy (multi-school platform) ────────────────────────────────────────
+// Ministry → Region (viloyat/tuman) → School → Teacher. The School is the tenant
+// boundary; `schoolId` is denormalized onto every tenant table to power Phase-2
+// row-level security without joins. Phase 1 is schema-only — see
+// project-documentation/multi-tenant-platform-plan.md §4.
+
+model Region {
+  id        String     @id @default(cuid())
+  name      String
+  kind      RegionKind
+  parentId  String? // PROVINCE has null; DISTRICT points to its PROVINCE
+  parent    Region?    @relation("RegionTree", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  children  Region[]   @relation("RegionTree")
+  schools   School[]
+  users     User[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([parentId])
+  @@index([kind])
+}
+
+model School {
+  id        String    @id @default(cuid())
+  name      String
+  // human-readable code used in URLs / support ("School #42")
+  code      String    @unique
+  regionId  String // the DISTRICT this school sits in
+  region    Region    @relation(fields: [regionId], references: [id], onDelete: Restrict)
+  address   String?
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  users       User[]
+  classrooms  Classroom[]
+  students    Student[]
+  invitations Invitation[]
+
+  @@index([regionId])
+  @@index([deletedAt])
+}
+
+model Invitation {
+  id          String    @id @default(cuid())
+  email       String
+  schoolId    String
+  school      School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  role        Role      @default(TEACHER) // TEACHER or SCHOOL_ADMIN
+  tokenHash   String    @unique
+  invitedById String
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([schoolId])
+  @@index([email])
+}
+
 // ─── Identity ─────────────────────────────────────────────────────────────
 
 model User {
@@ -222,6 +290,13 @@ model User {
   updatedAt       DateTime     @updatedAt
   deletedAt       DateTime?
   lastLoginAt     DateTime?
+
+  // Tenancy scope (Phase 1). Nullable: teachers/students get a school on the
+  // backfill; global admins stay null. Region admins (Phase 4) carry a regionId.
+  schoolId        String?
+  school          School?      @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  regionId        String?
+  region          Region?      @relation(fields: [regionId], references: [id], onDelete: SetNull)
 
   profile         Profile?
   preferences     UserPreferences?
@@ -265,6 +340,8 @@ model User {
   @@index([role, status])
   @@index([deletedAt])
   @@index([createdAt])
+  @@index([schoolId])
+  @@index([regionId])
   // pg_trgm GIN index — powers fuzzy email search in the admin user list.
   @@index([email(ops: raw("gin_trgm_ops"))], type: Gin, map: "User_email_trgm_idx")
 }
@@ -355,6 +432,8 @@ model RefreshToken {
 
 model Classroom {
   id             String           @id @default(cuid())
+  schoolId       String?
+  school         School? @relation(fields: [schoolId], references: [id], onDelete: SetNull)
   teacherId      String
   teacher        User             @relation("TeacherClassrooms", fields: [teacherId], references: [id], onDelete: Cascade)
   name           String
@@ -387,10 +466,12 @@ model Classroom {
   @@index([teacherId, isActive])
   @@index([teacherId, deletedAt])
   @@index([externalId])
+  @@index([schoolId])
 }
 
 model SyllabusUnit {
   id          String          @id @default(cuid())
+  schoolId    String?
   classroomId String
   classroom   Classroom       @relation(fields: [classroomId], references: [id], onDelete: Cascade)
   title       String
@@ -402,10 +483,12 @@ model SyllabusUnit {
   topics      SyllabusTopic[]
 
   @@index([classroomId, order])
+  @@index([schoolId])
 }
 
 model SyllabusTopic {
   id          String       @id @default(cuid())
+  schoolId    String?
   unitId      String
   unit        SyllabusUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
   title       String
@@ -418,10 +501,13 @@ model SyllabusTopic {
   lessonPlans LessonPlan[]
 
   @@index([unitId, order])
+  @@index([schoolId])
 }
 
 model Student {
   id              String           @id @default(cuid())
+  schoolId        String?
+  school          School? @relation(fields: [schoolId], references: [id], onDelete: SetNull)
   createdById     String
   createdBy       User             @relation("StudentsCreated", fields: [createdById], references: [id], onDelete: Cascade)
   linkedUserId    String?
@@ -453,10 +539,12 @@ model Student {
   @@index([createdById, isActive])
   @@index([linkedUserId])
   @@index([externalId])
+  @@index([schoolId])
 }
 
 model Enrollment {
   id          String           @id @default(cuid())
+  schoolId    String?
   classroomId String
   studentId   String
   classroom   Classroom        @relation(fields: [classroomId], references: [id], onDelete: Cascade)
@@ -467,10 +555,12 @@ model Enrollment {
 
   @@unique([classroomId, studentId])
   @@index([studentId, status])
+  @@index([schoolId])
 }
 
 model GradeCategory {
   id          String   @id @default(cuid())
+  schoolId    String?
   classroomId String
   classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
   name        String
@@ -483,10 +573,12 @@ model GradeCategory {
   assignments Assignment[]
 
   @@index([classroomId])
+  @@index([schoolId])
 }
 
 model Assignment {
   id          String         @id @default(cuid())
+  schoolId    String?
   classroomId String
   classroom   Classroom      @relation(fields: [classroomId], references: [id], onDelete: Cascade)
   topicId     String?
@@ -510,10 +602,12 @@ model Assignment {
   @@index([classroomId, dueAt])
   @@index([topicId])
   @@index([categoryId])
+  @@index([schoolId])
 }
 
 model Grade {
   id           String           @id @default(cuid())
+  schoolId     String?
   studentId    String
   assignmentId String
   student      Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -530,10 +624,12 @@ model Grade {
   @@unique([studentId, assignmentId])
   @@index([assignmentId, score])
   @@index([studentId, updatedAt])
+  @@index([schoolId])
 }
 
 model GradeChangeLog {
   id        String   @id @default(cuid())
+  schoolId  String?
   gradeId   String
   grade     Grade    @relation(fields: [gradeId], references: [id], onDelete: Cascade)
   changedBy String?
@@ -545,10 +641,12 @@ model GradeChangeLog {
   createdAt DateTime @default(now())
 
   @@index([gradeId, createdAt])
+  @@index([schoolId])
 }
 
 model AttendanceRecord {
   id          String           @id @default(cuid())
+  schoolId    String?
   classroomId String
   studentId   String
   classroom   Classroom        @relation(fields: [classroomId], references: [id], onDelete: Cascade)
@@ -562,10 +660,12 @@ model AttendanceRecord {
   @@unique([classroomId, studentId, date])
   @@index([studentId, date])
   @@index([classroomId, date])
+  @@index([schoolId])
 }
 
 model StudentNote {
   id          String              @id @default(cuid())
+  schoolId    String?
   classroomId String
   studentId   String
   classroom   Classroom           @relation(fields: [classroomId], references: [id], onDelete: Cascade)
@@ -578,10 +678,12 @@ model StudentNote {
 
   @@index([studentId, createdAt])
   @@index([classroomId, category])
+  @@index([schoolId])
 }
 
 model CommunicationLog {
   id          String               @id @default(cuid())
+  schoolId    String?
   classroomId String?
   classroom   Classroom?           @relation(fields: [classroomId], references: [id], onDelete: SetNull)
   studentId   String
@@ -594,10 +696,12 @@ model CommunicationLog {
   createdAt   DateTime             @default(now())
 
   @@index([studentId, occurredAt])
+  @@index([schoolId])
 }
 
 model LearningStandard {
   id          String   @id @default(cuid())
+  schoolId    String?
   classroomId String
   classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
   code        String
@@ -611,9 +715,11 @@ model LearningStandard {
 
   @@unique([classroomId, code])
   @@index([classroomId])
+  @@index([schoolId])
 }
 
 model AssignmentStandard {
+  schoolId     String?
   assignmentId String
   standardId   String
   assignment   Assignment       @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
@@ -621,10 +727,12 @@ model AssignmentStandard {
 
   @@id([assignmentId, standardId])
   @@index([standardId])
+  @@index([schoolId])
 }
 
 model StandardMastery {
   id         String           @id @default(cuid())
+  schoolId   String?
   studentId  String
   standardId String
   student    Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -634,12 +742,14 @@ model StandardMastery {
 
   @@unique([studentId, standardId])
   @@index([standardId])
+  @@index([schoolId])
 }
 
 // ─── Intervention domain ──────────────────────────────────────────────────
 
 model RiskScore {
   id                  String    @id @default(cuid())
+  schoolId            String?
   classroomId         String
   studentId           String
   classroom           Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
@@ -657,10 +767,12 @@ model RiskScore {
 
   @@index([classroomId, level])
   @@index([studentId, computedAt])
+  @@index([schoolId])
 }
 
 model Intervention {
   id                   String             @id @default(cuid())
+  schoolId             String?
   classroomId          String
   studentId            String
   classroom            Classroom          @relation(fields: [classroomId], references: [id], onDelete: Cascade)
@@ -680,10 +792,12 @@ model Intervention {
 
   @@index([classroomId, status])
   @@index([studentId, status])
+  @@index([schoolId])
 }
 
 model InterventionNote {
   id             String       @id @default(cuid())
+  schoolId       String?
   interventionId String
   intervention   Intervention @relation(fields: [interventionId], references: [id], onDelete: Cascade)
   body           String
@@ -691,10 +805,12 @@ model InterventionNote {
   createdAt      DateTime     @default(now())
 
   @@index([interventionId, createdAt])
+  @@index([schoolId])
 }
 
 model LearningGoal {
   id                  String             @id @default(cuid())
+  schoolId            String?
   classroomId         String
   studentId           String
   classroom           Classroom          @relation(fields: [classroomId], references: [id], onDelete: Cascade)
@@ -713,12 +829,14 @@ model LearningGoal {
 
   @@index([classroomId, status])
   @@index([studentId, status])
+  @@index([schoolId])
 }
 
 // ─── Library: polymorphic content split into proper tables ────────────────
 
 model LessonPlan {
   id              String         @id @default(cuid())
+  schoolId        String?
   ownerId         String
   owner           User           @relation("LessonPlanOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   topicId         String?
@@ -745,10 +863,12 @@ model LessonPlan {
   @@index([ownerId, createdAt])
   @@index([ownerId, deletedAt])
   @@index([topicId])
+  @@index([schoolId])
 }
 
 model Resource {
   id            String    @id @default(cuid())
+  schoolId      String?
   ownerId       String
   owner         User      @relation("ResourceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   title         String
@@ -766,10 +886,12 @@ model Resource {
 
   @@index([ownerId, createdAt])
   @@index([ownerId, deletedAt])
+  @@index([schoolId])
 }
 
 model Presentation {
   id            String    @id @default(cuid())
+  schoolId      String?
   ownerId       String
   owner         User      @relation("PresentationOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   title         String
@@ -788,10 +910,12 @@ model Presentation {
 
   @@index([ownerId, createdAt])
   @@index([ownerId, deletedAt])
+  @@index([schoolId])
 }
 
 model Quiz {
   id            String    @id @default(cuid())
+  schoolId      String?
   ownerId       String
   owner         User      @relation("QuizOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   title         String
@@ -809,9 +933,11 @@ model Quiz {
 
   @@index([ownerId, createdAt])
   @@index([ownerId, deletedAt])
+  @@index([schoolId])
 }
 
 model LibraryFavorite {
+  schoolId  String?
   userId    String
   itemId    String
   itemType  LibraryItemType
@@ -820,12 +946,14 @@ model LibraryFavorite {
 
   @@id([userId, itemId])
   @@index([userId, itemType])
+  @@index([schoolId])
 }
 
 // ─── Calendar ─────────────────────────────────────────────────────────────
 
 model CalendarCategory {
   id        String   @id @default(cuid())
+  schoolId  String?
   ownerId   String
   owner     User     @relation("CalendarCategoryOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   name      String
@@ -836,10 +964,12 @@ model CalendarCategory {
   events CalendarEvent[]
 
   @@index([ownerId])
+  @@index([schoolId])
 }
 
 model CalendarEvent {
   id            String            @id @default(cuid())
+  schoolId      String?
   ownerId       String
   owner         User              @relation("CalendarEventOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   categoryId    String?
@@ -857,6 +987,7 @@ model CalendarEvent {
 
   @@index([ownerId, startsAt])
   @@index([googleEventId])
+  @@index([schoolId])
 }
 
 // ─── Community ────────────────────────────────────────────────────────────
@@ -953,6 +1084,7 @@ model SavedPost {
 
 model ClassSession {
   id                 String             @id @default(cuid())
+  schoolId           String?
   teacherId          String
   teacher            User               @relation("ClassSessionTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
   classroomId        String?
@@ -977,10 +1109,12 @@ model ClassSession {
 
   @@index([teacherId, startedAt])
   @@index([classroomId, startedAt])
+  @@index([schoolId])
 }
 
 model ClassSessionConsent {
   id             String       @id @default(cuid())
+  schoolId       String?
   sessionId      String
   session        ClassSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   studentId      String?
@@ -993,10 +1127,12 @@ model ClassSessionConsent {
 
   @@index([sessionId])
   @@index([studentId])
+  @@index([schoolId])
 }
 
 model TranscriptChunk {
   id           String       @id @default(cuid())
+  schoolId     String?
   sessionId    String
   session      ClassSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   sequence     Int
@@ -1013,10 +1149,12 @@ model TranscriptChunk {
 
   @@index([sessionId, sequence])
   @@unique([sessionId, sequence])
+  @@index([schoolId])
 }
 
 model SessionBookmark {
   id        String       @id @default(cuid())
+  schoolId  String?
   sessionId String
   session   ClassSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   timestampMs Int
@@ -1024,10 +1162,12 @@ model SessionBookmark {
   createdAt DateTime     @default(now())
 
   @@index([sessionId, timestampMs])
+  @@index([schoolId])
 }
 
 model SessionSummary {
   id            String          @id @default(cuid())
+  schoolId      String?
   sessionId     String
   session       ClassSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   audience      SummaryAudience
@@ -1038,12 +1178,14 @@ model SessionSummary {
   createdAt     DateTime        @default(now())
 
   @@unique([sessionId, audience])
+  @@index([schoolId])
 }
 
 // ─── AI usage tracking ────────────────────────────────────────────────────
 
 model AiUsageEvent {
   id               String   @id @default(cuid())
+  schoolId         String?
   userId           String?
   user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   feature          String
@@ -1061,6 +1203,7 @@ model AiUsageEvent {
   @@index([userId, createdAt])
   @@index([feature, createdAt])
   @@index([model, createdAt])
+  @@index([schoolId])
 }
 
 /// Pre-computed daily roll-up of `AiUsageEvent` for the admin AI cost

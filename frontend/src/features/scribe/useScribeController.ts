@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef } from 'react'
+import { useTranslations } from 'next-intl'
 import { toast } from '@app/ui'
 import { useScribeStore } from './scribe-store'
 import { useAudioCapture, blobToBase64 } from './useAudioCapture'
@@ -27,6 +28,7 @@ export interface ScribeController {
  * widget and LiveClassMode render the same source of truth.
  */
 export function useScribeController(): ScribeController {
+  const t = useTranslations('scribe')
   const phase = useScribeStore((s) => s.phase)
   const sessionId = useScribeStore((s) => s.sessionId)
   const setSession = useScribeStore((s) => s.setSession)
@@ -76,11 +78,11 @@ export function useScribeController(): ScribeController {
   const handleForceEnd = useCallback(
     (reason: 'offline') => {
       if (reason === 'offline') {
-        toast.warning('Connection lost — ending the session and saving what we have.')
+        toast.warning(t('toast.connectionLost'))
       }
       void endSession()
     },
-    [endSession],
+    [endSession, t],
   )
 
   const active = (phase === 'recording' || phase === 'paused') && Boolean(sessionId)
@@ -144,11 +146,11 @@ export function useScribeController(): ScribeController {
       {
         onSuccess: (bookmark) => {
           addBookmarkToStore(bookmark)
-          toast.success('Bookmark added')
+          toast.success(t('toast.bookmarkAdded'))
         },
       },
     )
-  }, [createBookmark, addBookmarkToStore])
+  }, [createBookmark, addBookmarkToStore, t])
 
   const togglePause = useCallback(() => {
     if (phase === 'recording') {

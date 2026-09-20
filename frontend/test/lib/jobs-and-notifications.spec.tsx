@@ -306,11 +306,26 @@ describe('use-notifications', () => {
     expect(api.PATCH).toHaveBeenCalledWith('/notifications/{id}/read', {
       params: { path: { id: 'n1' } },
     })
-    // onSuccess invalidates the list + unread-count keys.
-    await waitFor(() =>
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['notifications', 'unread-count'] }),
-    )
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['notifications', 'list', null] })
+    // onSuccess invalidates the whole family — every list (whatever its
+    // params) and the unread count.
+    await waitFor(() => expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['notifications'] }))
+  })
+
+  it('a read refreshes the panel’s list, which is fetched with params', async () => {
+    ;(call as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({})
+    ;(api.PATCH as ReturnType<typeof vi.fn>).mockReturnValue(Promise.resolve({}))
+
+    const client = makeClient()
+    client.setQueryData(['notifications', 'list', { limit: 30 }], { items: [], nextCursor: null, unreadCount: 1 })
+    client.setQueryData(['notifications', 'unread-count'], { count: 1 })
+
+    const { result } = renderHook(() => useMarkNotificationRead(), { wrapper: plainWrapper(client) })
+    await result.current.mutateAsync({ id: 'n1' })
+
+    await waitFor(() => {
+      expect(client.getQueryState(['notifications', 'list', { limit: 30 }])?.isInvalidated).toBe(true)
+      expect(client.getQueryState(['notifications', 'unread-count'])?.isInvalidated).toBe(true)
+    })
   })
 
   it('useMarkAllNotificationsRead POSTs /notifications/read-all and invalidates caches', async () => {
@@ -327,9 +342,6 @@ describe('use-notifications', () => {
     const out = await result.current.mutateAsync()
     expect(out).toEqual({ updated: 5 })
     expect(api.POST).toHaveBeenCalledWith('/notifications/read-all')
-    await waitFor(() =>
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['notifications', 'unread-count'] }),
-    )
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['notifications', 'list', null] })
+    await waitFor(() => expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['notifications'] }))
   })
 })

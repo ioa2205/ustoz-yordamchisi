@@ -1,9 +1,10 @@
 import { describe, it, expect, vi } from 'vitest'
-import en from '../../messages/en/marketing.json'
+import en from '../../messages/en/site.json'
 
 // `buildMarketingMetadata` reads strings via next-intl's server `getTranslations`.
 // There is no Next request context in a unit test, so we mock it to resolve
-// dotted keys against the real English marketing dictionary.
+// dotted keys against the real English `site` dictionary — the source of truth
+// for the public site's copy and metadata.
 function lookup(obj: unknown, key: string): string {
   return key.split('.').reduce<unknown>((o, k) => {
     if (o && typeof o === 'object' && k in o) return (o as Record<string, unknown>)[k]
@@ -26,7 +27,7 @@ const BASE = 'http://localhost:3000'
 describe('marketing metadata', () => {
   it('builds home metadata with title, description, canonical, OG image, and Twitter card', async () => {
     const md = await buildMarketingMetadata('home')
-    expect(String(md.title)).toContain('Ustoz Yordamchisi')
+    expect(String(md.title)).toContain('Ustoz-Yordamchisi')
     expect(md.description).toBeTruthy()
     expect(md.alternates?.canonical).toBe(`${BASE}/`)
 
@@ -59,7 +60,16 @@ describe('robots', () => {
 describe('sitemap', () => {
   it('lists every marketing route with a priority', () => {
     const urls = sitemap().map((e) => e.url)
-    for (const path of ['/', '/features', '/pricing', '/about', '/contact']) {
+    for (const path of [
+      '/',
+      '/product',
+      '/for-schools',
+      '/pricing',
+      '/about',
+      '/contact',
+      '/privacy',
+      '/terms',
+    ]) {
       expect(urls).toContain(`${BASE}${path}`)
     }
     expect(sitemap().every((e) => typeof e.priority === 'number')).toBe(true)

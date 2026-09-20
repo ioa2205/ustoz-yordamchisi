@@ -17,7 +17,7 @@
     "content": "Kontent",
     "ai": "AI operatsiyalari",
     "ops": "Navbatlar",
-    "opsDb": "Ma'lumotlar bazasi",
+    "opsDb": "Ma’lumotlar bazasi",
     "opsCache": "Kesh",
     "gdpr": "GDPR",
     "savedViews": "Saqlangan ko‘rinishlar"
@@ -209,7 +209,7 @@
     "pleaseWait": "Kuting…"
   },
   "audit": {
-    "searchPlaceholder": "Sabab, amal, ma'lumot bo‘yicha qidirish…",
+    "searchPlaceholder": "Sabab, amal, ma’lumot bo‘yicha qidirish…",
     "filterAction": "Amal",
     "allActions": "Barcha amallar",
     "filterImpersonating": "Impersonatsiya",
@@ -263,7 +263,7 @@
     "unkill": "O‘chirishni bekor qilish",
     "killTitle": "Favqulodda o‘chirishni yoqasizmi?",
     "unkillTitle": "Favqulodda o‘chirishni bekor qilasizmi?",
-    "killDescription": "Bu «{key}» ni yoyishdan qat'i nazar darhol hamma uchun o‘chiradi."
+    "killDescription": "Bu «{key}» ni yoyishdan qat’i nazar darhol hamma uchun o‘chiradi."
   },
   "aiPage": {
     "costDashboard": "Xarajatlar paneli",
@@ -275,7 +275,7 @@
     "total": "Jami",
     "topUsers": "Top foydalanuvchilar (7k)",
     "promptVersions": "Prompt versiyalari",
-    "promptVersionsUnavailable": "Prompt versiyalari ma'lumoti mavjud emas.",
+    "promptVersionsUnavailable": "Prompt versiyalari ma’lumoti mavjud emas.",
     "manualRetry": "Qo‘lda qayta urinish",
     "jobId": "Vazifa ID",
     "retry": "Qayta urinish",
@@ -314,7 +314,7 @@
       "completed": "Bajarilgan",
       "waiting": "Kutmoqda"
     },
-    "dbTitle": "Ma'lumotlar bazasi",
+    "dbTitle": "Ma’lumotlar bazasi",
     "slowQueries": "Sekin so‘rovlar",
     "pgStatUnavailable": "pg_stat_statements mavjud emas.",
     "noSlowQueries": "Sekin so‘rovlar yo‘q.",
@@ -348,7 +348,7 @@
     "cancelTitle": "Rejalashtirilgan o‘chirishni bekor qilasizmi?",
     "cancelDescription": "Bu hisobni o‘chirishning kutilayotgan so‘rovini bekor qiladi.",
     "cancelled": "O‘chirish bekor qilindi.",
-    "empty": "Ma'lumot subyekti so‘rovlari yo‘q.",
+    "empty": "Ma’lumot subyekti so‘rovlari yo‘q.",
     "kind": {
       "EXPORT": "Eksport",
       "DELETE": "O‘chirish"

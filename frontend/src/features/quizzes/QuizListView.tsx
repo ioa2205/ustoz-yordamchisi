@@ -1,23 +1,12 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import Link from 'next/link'
-import { Plus } from 'lucide-react'
+import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
-import {
-  AppButton,
-  EmptyState,
-  ErrorState,
-  LoadingState,
-  PageContainer,
-  PageHeader,
-  toast,
-} from '@app/ui'
-import { useQuizzes, useDeleteQuiz, type UseQuizzesParams } from './hooks'
-import { useFavoriteToggle } from '@/features/library/hooks'
-import { ContentFilters, type ContentFiltersValue } from '@/features/_shared/ContentFilters'
-import { ContentCard } from '@/features/_shared/ContentCard'
 import { getFromCacheList } from '@/features/_shared/format'
+import { ContentIndexView } from '@/features/_shared/content-list/ContentIndexView'
+import type { ContentRowItem } from '@/features/_shared/content-list/ContentRows'
+import { statusOf, useContentFilters, useContentRowActions } from '@/features/_shared/content-list/useContentList'
+import { useDeleteQuiz, useQuizzes } from './hooks'
 
 interface QuizRow {
   id: string
@@ -25,7 +14,6 @@ interface QuizRow {
   subject?: string | null
   gradeLevel?: string | null
   questions?: unknown[]
-  tags?: string[]
   updatedAt?: string | null
   isFavorite?: boolean
 }
@@ -33,110 +21,41 @@ interface QuizRow {
 export function QuizListView() {
   const t = useTranslations('content.quizzes')
   const tc = useTranslations('content.common')
-  const [filters, setFilters] = useState<ContentFiltersValue>({
-    q: '',
-    subject: '',
-    gradeLevel: '',
-  })
-
-  const params: UseQuizzesParams = useMemo(
-    () => ({
-      q: filters.q || undefined,
-      subject: filters.subject || undefined,
-      gradeLevel: filters.gradeLevel || undefined,
-    }),
-    [filters],
-  )
-
+  const { filters, setFilters, params } = useContentFilters()
   const query = useQuizzes(params)
-  const del = useDeleteQuiz()
-  const favorite = useFavoriteToggle()
+  const remove = useDeleteQuiz()
+  const { onFavorite, onDelete } = useContentRowActions('QUIZ', (id) => remove.mutate(id))
 
-  const items = useMemo(
-    () => getFromCacheList<QuizRow>(query.data?.pages),
-    [query.data],
+  const items = useMemo<ContentRowItem[]>(
+    () =>
+      getFromCacheList<QuizRow>(query.data?.pages).map((row) => ({
+        id: row.id,
+        type: 'QUIZ',
+        href: `/quizzes/${row.id}`,
+        title: row.title || tc('untitled'),
+        subject: row.subject,
+        grade: row.gradeLevel ? tc('gradeOption', { grade: row.gradeLevel }) : null,
+        extra: Array.isArray(row.questions) ? t('questionCountValue', { count: row.questions.length }) : null,
+        updatedAt: row.updatedAt,
+        isFavorite: row.isFavorite,
+      })),
+    [query.data, t, tc],
   )
 
   return (
-    <PageContainer>
-      <PageHeader
-        title={t('title')}
-        description={t('description')}
-        actions={
-          <AppButton asChild>
-            <Link href="/quizzes/new">
-              <Plus className="size-4" />
-              {t('newButton')}
-            </Link>
-          </AppButton>
-        }
-      />
-
-      <ContentFilters value={filters} onChange={setFilters} />
-
-      {query.isLoading ? (
-        <LoadingState />
-      ) : query.isError ? (
-        <ErrorState title={tc('saveFailed')} onRetry={() => query.refetch()} />
-      ) : items.length === 0 ? (
-        <EmptyState
-          title={tc('noResultsTitle')}
-          description={tc('noResultsBody')}
-          action={
-            <AppButton asChild>
-              <Link href="/quizzes/new">
-                <Plus className="size-4" />
-                {t('newButton')}
-              </Link>
-            </AppButton>
-          }
-        />
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {items.map((item) => (
-            <ContentCard
-              key={item.id}
-              href={`/quizzes/${item.id}`}
-              title={item.title ?? tc('untitled')}
-              subtitle={[item.subject, item.gradeLevel].filter(Boolean).join(' · ')}
-              tags={item.tags}
-              updatedAt={item.updatedAt}
-              badge={
-                Array.isArray(item.questions)
-                  ? `${item.questions.length} Q`
-                  : null
-              }
-              isFavorite={item.isFavorite}
-              onFavoriteToggle={() =>
-                favorite.mutate({
-                  type: 'QUIZ',
-                  itemId: item.id,
-                  current: Boolean(item.isFavorite),
-                })
-              }
-              onDelete={() => {
-                if (typeof window !== 'undefined' && !window.confirm(tc('delete'))) return
-                del.mutate(item.id, {
-                  onError: (err) =>
-                    toast.error(err instanceof Error ? err.message : tc('saveFailed')),
-                })
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      {query.hasNextPage ? (
-        <div className="flex justify-center pt-2">
-          <AppButton
-            variant="outline"
-            onClick={() => query.fetchNextPage()}
-            disabled={query.isFetchingNextPage}
-          >
-            {query.isFetchingNextPage ? tc('loading') : tc('loadMore')}
-          </AppButton>
-        </div>
-      ) : null}
-    </PageContainer>
+    <ContentIndexView
+      ns="quizzes"
+      type="QUIZ"
+      filters={filters}
+      onFiltersChange={setFilters}
+      status={statusOf(query)}
+      items={items}
+      hasNextPage={query.hasNextPage}
+      isFetchingNextPage={query.isFetchingNextPage}
+      onLoadMore={() => void query.fetchNextPage()}
+      onRetry={() => void query.refetch()}
+      onFavorite={onFavorite}
+      onDelete={(item) => void onDelete(item)}
+    />
   )
 }

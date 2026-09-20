@@ -1,27 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import { communicationChannels } from '@app/zod-schemas/academic'
 import type { CommunicationChannel } from '@app/types'
-import {
-  AppButton,
-  AppFormField,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Textarea,
-} from '@app/ui'
+import { Button, Field, Input, Segmented, Textarea, UaDialog } from '@/components/ua'
 import { useCreateCommunicationLog } from './hooks'
 
+/** Record a conversation with home: how, about what, and what comes next. */
 export function LogContactDialog({
   studentId,
   classroomId,
@@ -34,14 +20,20 @@ export function LogContactDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const t = useTranslations('classroom.profile.contact')
+  const common = useTranslations('common')
   const create = useCreateCommunicationLog(studentId)
-  const [channel, setChannel] = useState<CommunicationChannel>('EMAIL')
+  const [channel, setChannel] = useState<CommunicationChannel>('PHONE')
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   const [actionItems, setActionItems] = useState('')
+  const [error, setError] = useState<string | undefined>(undefined)
 
-  async function submit() {
-    if (!body.trim()) return
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (!body.trim()) {
+      setError(t('bodyRequired'))
+      return
+    }
     try {
       await create.mutateAsync({
         studentId,
@@ -51,7 +43,7 @@ export function LogContactDialog({
         body: body.trim(),
         actionItems: actionItems
           .split('\n')
-          .map((l) => l.trim())
+          .map((line) => line.trim())
           .filter(Boolean),
       })
       setSubject('')
@@ -59,50 +51,52 @@ export function LogContactDialog({
       setActionItems('')
       onOpenChange(false)
     } catch {
-      /* global toast */
+      /* the global handler says what went wrong */
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('title')}</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-3">
-          <AppFormField id="ch" label={t('channel')}>
-            <Select value={channel} onValueChange={(v) => setChannel(v as CommunicationChannel)}>
-              <SelectTrigger id="ch">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {communicationChannels.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {t(c)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </AppFormField>
-          <AppFormField id="subj" label={t('subject')}>
-            <Input id="subj" value={subject} onChange={(e) => setSubject(e.target.value)} />
-          </AppFormField>
-          <AppFormField id="body" label={t('body')} required>
-            <Textarea id="body" rows={4} value={body} onChange={(e) => setBody(e.target.value)} />
-          </AppFormField>
-          <AppFormField id="ai" label={t('actionItems')}>
-            <Textarea id="ai" rows={2} value={actionItems} onChange={(e) => setActionItems(e.target.value)} />
-          </AppFormField>
+    <UaDialog open={open} onOpenChange={onOpenChange} title={t('title')} closeLabel={common('close')}>
+      <form className="ua-form" onSubmit={onSubmit} noValidate>
+        <div className="ua-form-grid">
+          <div className="ua-field">
+            <span className="ua-label">
+              {t('channel')}
+            </span>
+            <Segmented
+              label={t('channel')}
+              value={channel}
+              onChange={setChannel}
+              fill
+              options={communicationChannels.map((value) => ({ value, label: t(value) }))}
+            />
+          </div>
+          <Field label={t('subject')} optional={common('optional')}>
+            <Input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={200} />
+          </Field>
+          <Field label={t('body')} error={error}>
+            <Textarea
+              rows={4}
+              value={body}
+              onChange={(e) => {
+                setBody(e.target.value)
+                setError(undefined)
+              }}
+            />
+          </Field>
+          <Field label={t('actionItems')} hint={t('actionItemsHint')} optional={common('optional')}>
+            <Textarea rows={2} value={actionItems} onChange={(e) => setActionItems(e.target.value)} />
+          </Field>
         </div>
-        <DialogFooter>
-          <AppButton variant="outline" onClick={() => onOpenChange(false)} disabled={create.isPending}>
+        <div className="ua-form-actions">
+          <Button onClick={() => onOpenChange(false)} disabled={create.isPending}>
             {t('cancel')}
-          </AppButton>
-          <AppButton onClick={submit} disabled={create.isPending || !body.trim()}>
+          </Button>
+          <Button tone="primary" type="submit" busy={create.isPending} disabled={create.isPending}>
             {t('save')}
-          </AppButton>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </Button>
+        </div>
+      </form>
+    </UaDialog>
   )
 }

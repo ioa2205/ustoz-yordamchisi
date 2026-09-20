@@ -3,127 +3,190 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Plus, Users } from 'lucide-react'
+import { AlertTriangle, Check, ChevronRight, Plus, SearchX, Users } from 'lucide-react'
 import type { Classroom } from '@app/types'
 import {
-  AppButton,
-  Badge,
-  Card,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  ErrorState,
-  Input,
-  Label,
-  LoadingState,
-  PageContainer,
-  PageHeader,
-  Switch,
-} from '@app/ui'
+  Button,
+  Empty,
+  LoadingRows,
+  PageHead,
+  Pill,
+  Plate,
+  Problem,
+  SearchBox,
+  Segmented,
+} from '@/components/ua'
+import { useDebouncedValue } from '@/lib/use-debounced-value'
+import { useDayLabel } from '@/lib/use-day-label'
+import { getFromCacheList } from '@/features/_shared/format'
 import { useClassrooms } from './hooks'
 import { CreateClassroomDialog } from './CreateClassroomDialog'
-import { getFromCacheList } from '@/features/_shared/format'
+import { classMark, eventTopic, useClassAttention, useUpcomingLessons } from './class-pulse'
 
+type Shelf = 'active' | 'archive'
+
+/**
+ * Classes (concept 21): every class as one row — who is in it, when it next
+ * meets, and whether anyone in it needs attention.
+ */
 export function ClassroomsListView() {
   const t = useTranslations('classroom.list')
-  const tc = useTranslations('classroom.common')
+  const common = useTranslations('common')
+  const [shelf, setShelf] = useState<Shelf>('active')
   const [search, setSearch] = useState('')
-  const [archived, setArchived] = useState(false)
+  const q = useDebouncedValue(search.trim(), 250)
   const [createOpen, setCreateOpen] = useState(false)
 
-  const query = useClassrooms({ search: search || undefined, archived })
-  const items = useMemo(
-    () => getFromCacheList<Classroom>(query.data?.pages),
-    [query.data],
-  )
+  // Same params as Today and the lesson wizard, so they share a cache.
+  const active = useClassrooms({ archived: false, pageSize: 50, ...(q ? { search: q } : {}) })
+  const archived = useClassrooms({ archived: true, pageSize: 50, ...(q ? { search: q } : {}) })
+  const query = shelf === 'active' ? active : archived
+  const items = useMemo(() => getFromCacheList<Classroom>(query.data?.pages), [query.data])
+
+  const ids = useMemo(() => (shelf === 'active' ? items.map((c) => c.id) : []), [items, shelf])
+  const attention = useClassAttention(ids)
+  const upcoming = useUpcomingLessons()
+  const dayLabel = useDayLabel()
+
+  const countOf = (source: typeof active) =>
+    source.data && !source.hasNextPage ? getFromCacheList<Classroom>(source.data.pages).length : undefined
+
+  const openCreate = () => setCreateOpen(true)
+
+  let body
+  if (query.isLoading) {
+    body = <LoadingRows rows={4} label={common('loading')} />
+  } else if (query.isError) {
+    body = <Problem title={t('errorTitle')} retryLabel={common('retry')} onRetry={() => void query.refetch()} />
+  } else if (items.length === 0) {
+    body = q ? (
+      <Empty
+        icon={<SearchX size={22} />}
+        title={t('noResultsTitle')}
+        body={t('noResultsBody')}
+        action={
+          <Button tone="text" onClick={() => setSearch('')}>
+            {common('clearSearch')}
+          </Button>
+        }
+      />
+    ) : shelf === 'archive' ? (
+      <Empty title={t('archiveEmptyTitle')} body={t('archiveEmptyBody')} />
+    ) : (
+      <Empty
+        icon={<Users size={22} />}
+        title={t('emptyTitle')}
+        body={t('emptyBody')}
+        action={
+          <Button tone="primary" icon={<Plus size={18} aria-hidden="true" />} onClick={openCreate}>
+            {t('create')}
+          </Button>
+        }
+      />
+    )
+  } else {
+    body = (
+      <ul className="ua-list" aria-label={t('listLabel')}>
+        <li className="ua-list-head ua-class-row" aria-hidden="true">
+          <span>{t('colClass')}</span>
+          <span>{t('colPupils')}</span>
+          <span>{t('colNext')}</span>
+          <span>{t('colStatus')}</span>
+        </li>
+        {items.map((classroom) => {
+          const count = classroom.studentCount ?? 0
+          const next = upcoming.byClass.get(classroom.id)
+          const topic = next ? eventTopic(next.title, classroom.name) : null
+          const pulse = attention.get(classroom.id)
+          const isArchived = Boolean(classroom.isArchived || classroom.archivedAt)
+          const nextText = next ? dayLabel(next.startsAt) : upcoming.status === 'ready' ? t('nextNone') : null
+
+          const status = isArchived ? (
+            <Pill>{t('archived')}</Pill>
+          ) : pulse && pulse.flagged > 0 ? (
+            <Pill tone="warn" icon={<AlertTriangle size={14} aria-hidden="true" />}>
+              {t('attention', { count: pulse.flagged })}
+            </Pill>
+          ) : pulse && pulse.scored > 0 ? (
+            <Pill tone="ok" icon={<Check size={14} aria-hidden="true" />}>
+              {t('allGood')}
+            </Pill>
+          ) : null
+
+          return (
+            <li key={classroom.id} className="ua-row ua-class-row">
+              <div className="ua-row-main">
+                <Plate kind="class">{classMark(classroom.name, classroom.gradeLevel)}</Plate>
+                <div className="ua-row-text">
+                  <Link href={`/classrooms/${classroom.id}`} className="ua-row-link ua-row-title">
+                    {classroom.name}
+                  </Link>
+                  <span className="ua-row-sub">
+                    <span className="ua-cr-col">{classroom.subject || '—'}</span>
+                    <span className="ua-cr-narrow">
+                      {[classroom.subject, t('students', { count })].filter(Boolean).join(' • ')}
+                    </span>
+                  </span>
+                </div>
+              </div>
+              <span className="ua-row-cell ua-cr-col ua-num-cell">{t('students', { count })}</span>
+              <span className="ua-row-cell ua-class-next">
+                <span className="ua-cr-narrow ua-class-next-label">{t('colNext')}: </span>
+                {nextText ?? <span className="ua-skel" style={{ width: 96, display: 'inline-block' }} />}
+                {topic ? <small>{topic}</small> : null}
+              </span>
+              <span className="ua-class-status">{status}</span>
+              <ChevronRight size={18} className="ua-class-go" aria-hidden="true" />
+            </li>
+          )
+        })}
+      </ul>
+    )
+  }
 
   return (
-    <PageContainer>
-      <PageHeader
+    <div className="ua-page">
+      <PageHead
+        eyebrow={t('eyebrow')}
         title={t('title')}
-        description={t('description')}
+        sub={t('description')}
         actions={
-          <AppButton onClick={() => setCreateOpen(true)}>
-            <Plus className="mr-1.5 h-4 w-4" />
+          <Button tone="primary" icon={<Plus size={18} aria-hidden="true" />} onClick={openCreate}>
             {t('create')}
-          </AppButton>
+          </Button>
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t('searchPlaceholder')}
-          className="max-w-xs"
+      <div className="ua-toolbar ua-in">
+        <Segmented
+          label={t('stateLabel')}
+          value={shelf}
+          onChange={setShelf}
+          options={[
+            { value: 'active', label: t('active'), count: countOf(active) },
+            { value: 'archive', label: t('archive'), count: countOf(archived) },
+          ]}
         />
-        <div className="flex items-center gap-2">
-          <Switch id="show-archived" checked={archived} onCheckedChange={setArchived} />
-          <Label htmlFor="show-archived" className="text-sm">
-            {t('showArchived')}
-          </Label>
-        </div>
+        <SearchBox
+          value={search}
+          onChange={setSearch}
+          placeholder={t('searchPlaceholder')}
+          clearLabel={common('clearSearch')}
+        />
       </div>
 
-      {query.isLoading ? (
-        <LoadingState />
-      ) : query.isError ? (
-        <ErrorState title={tc('loadFailed')} onRetry={() => query.refetch()} />
-      ) : items.length === 0 ? (
-        <EmptyState
-          title={t('empty')}
-          action={
-            <AppButton onClick={() => setCreateOpen(true)}>
-              <Plus className="mr-1.5 h-4 w-4" />
-              {t('create')}
-            </AppButton>
-          }
-        />
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {items.map((c) => (
-            <Link
-              key={c.id}
-              href={`/classrooms/${c.id}`}
-              className="block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Card className="h-full border-border transition-all hover:-translate-y-0.5 hover:border-accent-300 hover:shadow-[var(--shadow-panel)]">
-                <CardHeader className="gap-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <CardTitle className="font-display text-lg font-medium tracking-[-0.01em]">
-                      {c.name}
-                    </CardTitle>
-                    {c.isArchived || c.archivedAt ? (
-                      <Badge variant="secondary">{t('archived')}</Badge>
-                    ) : null}
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    {[c.subject, c.gradeLevel, c.academicYear].filter(Boolean).join(' · ')}
-                  </p>
-                  <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-[0.65rem] uppercase tracking-[0.1em] text-muted-foreground">
-                    <Users className="h-3.5 w-3.5" />
-                    {t('students', { count: c.studentCount ?? 0 })}
-                  </p>
-                </CardHeader>
-              </Card>
-            </Link>
-          ))}
-        </div>
-      )}
-
-      {query.hasNextPage ? (
-        <div className="flex justify-center pt-2">
-          <AppButton
-            variant="outline"
-            onClick={() => query.fetchNextPage()}
-            disabled={query.isFetchingNextPage}
-          >
-            {query.isFetchingNextPage ? tc('loading') : tc('loadMore')}
-          </AppButton>
-        </div>
-      ) : null}
+      <section className="ua-card ua-in" style={{ ['--i' as string]: 1 }} aria-busy={query.isLoading || undefined}>
+        {body}
+        {query.hasNextPage ? (
+          <div className="ua-loadmore">
+            <Button busy={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+              {common('loadMore')}
+            </Button>
+          </div>
+        ) : null}
+      </section>
 
       <CreateClassroomDialog open={createOpen} onOpenChange={setCreateOpen} />
-    </PageContainer>
+    </div>
   )
 }

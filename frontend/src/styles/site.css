@@ -1,0 +1,2315 @@
+/* =============================================================================
+   Ustoz Yordamchisi — public marketing site
+   -----------------------------------------------------------------------------
+   A scoped design system for the public pages only. Everything lives under
+   `.uy`, so the authenticated product and the admin console keep their own
+   ("Daylight") token set untouched.
+
+   Character: warm paper, near-black ink, one decisive indigo. Type does the
+   work; boxes and shadows stay out of the way. Coral appears in exactly one
+   place — an action that asks the assistant to generate something — so the
+   colour keeps meaning instead of becoming decoration.
+   ========================================================================== */
+
+/* `:root:has(.ua)` hands the same palette to everything the teacher app puts
+   outside its own root: dialogs, menus and toasts portal to <body>, and the
+   ClassScribe widget renders beside the shell. */
+.uy,
+.ua,
+:root:has(.ua) {
+  /* ---- surfaces ---------------------------------------------------------- */
+  --uy-paper: #f7f7f4; /* page ground */
+  --uy-surface: #ffffff; /* raised sheets, product mocks */
+  --uy-surface-2: #f2f2ee; /* recessed fields, inert chips */
+  --uy-band: #15171c; /* full-bleed dark bands */
+  --uy-band-2: #1d2027; /* panels inside a dark band */
+
+  /* ---- ink --------------------------------------------------------------- */
+  --uy-ink: #14161a;
+  --uy-ink-2: #4a5058; /* body copy */
+  --uy-ink-3: #666c76; /* captions, eyebrows, meta — 4.7:1 on the lightest ground */
+  --uy-on-band: #f5f5f1;
+  --uy-on-band-2: #a4aab5;
+
+  /* ---- lines ------------------------------------------------------------- */
+  --uy-line: #e5e5df;
+  --uy-line-2: #efefe9; /* hairlines inside sheets */
+  --uy-line-band: #2c3038;
+
+  /* ---- accent ------------------------------------------------------------ */
+  --uy-accent: #4b3ff0; /* display + fills */
+  --uy-accent-text: #3d31d1; /* small text / links (AA on paper) */
+  --uy-accent-deep: #2f24ad; /* pressed */
+  --uy-accent-soft: #ecebfe; /* tints, icon plates */
+  --uy-accent-ring: rgb(75 63 240 / 0.32);
+  --uy-on-accent: #ffffff;
+  /* Untinted copies. Dark surfaces re-point --uy-accent at the lit indigo; a
+     light card nested inside one restores the page accent from these. */
+  --uy-accent-base: #4b3ff0;
+  --uy-accent-text-base: #3d31d1;
+  --uy-on-accent-base: #ffffff;
+
+  /* ---- generate (AI) — used for one control only -------------------------
+     Darkened from the concept's #dd5f3d until white-on-coral clears AA (4.6:1);
+     the same token doubles as text on a white sheet in the gradebook mock. */
+  --uy-coral: #c74d2b;
+  --uy-coral-deep: #ab3f21;
+  --uy-on-coral: #ffffff;
+
+  /* ---- status ------------------------------------------------------------ */
+  --uy-ok: #0d7350;
+  --uy-ok-soft: #dcf2e7;
+  --uy-warn: #b4541a;
+  --uy-danger: #c2402f;
+
+  /* ---- type -------------------------------------------------------------- */
+  --uy-display: var(--font-jakarta), var(--font-manrope), "Segoe UI", system-ui,
+    sans-serif;
+  --uy-sans: var(--font-inter), var(--font-onest), system-ui, sans-serif;
+
+  /* ---- shape ------------------------------------------------------------- */
+  --uy-r-sm: 8px;
+  --uy-r-md: 12px;
+  --uy-r-lg: 18px;
+  --uy-r-xl: 26px;
+  --uy-shadow-sheet: 0 1px 2px rgb(20 22 26 / 0.04),
+    0 12px 34px -14px rgb(20 22 26 / 0.16);
+  --uy-shadow-lift: 0 2px 4px rgb(20 22 26 / 0.05),
+    0 22px 48px -18px rgb(20 22 26 / 0.24);
+  --uy-shadow-field: 0 1px 2px rgb(20 22 26 / 0.05),
+    0 6px 16px -10px rgb(20 22 26 / 0.2);
+  --uy-shadow-field-focus: 0 0 0 3px var(--uy-accent-ring),
+    0 1px 2px rgb(20 22 26 / 0.05);
+  --uy-shadow-field-invalid: 0 0 0 2px var(--uy-danger),
+    0 1px 2px rgb(20 22 26 / 0.05);
+
+  /* ---- rhythm ------------------------------------------------------------ */
+  --uy-gutter: clamp(20px, 4vw, 40px);
+  --uy-section: clamp(68px, 8.5vw, 124px);
+  --uy-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  color-scheme: light;
+}
+
+/* The page itself. `.ua` (the app shell root) stops at the tokens above: the
+   authenticated app still hosts Tailwind pages, and these base styles plus the
+   unlayered element resets below would out-rank Tailwind's layered utilities
+   on every one of them. */
+.uy {
+  background: var(--uy-paper);
+  color: var(--uy-ink);
+  font-family: var(--uy-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+.dark .uy,
+.dark .ua,
+:root.dark:has(.ua) {
+  --uy-paper: #0f1115;
+  --uy-surface: #171a20;
+  --uy-surface-2: #1e2229;
+  --uy-band: #080a0d;
+  --uy-band-2: #14171d;
+
+  --uy-ink: #f2f3f0;
+  --uy-ink-2: #b3b9c2;
+  --uy-ink-3: #8b919b;
+  --uy-on-band: #f2f3f0;
+  --uy-on-band-2: #9ba1ab;
+
+  --uy-line: #272b33;
+  --uy-line-2: #21252c;
+  --uy-line-band: #23272e;
+
+  --uy-accent: #8f87ff;
+  --uy-accent-text: #a9a2ff;
+  --uy-accent-deep: #b8b2ff;
+  --uy-accent-soft: #1f2140;
+  --uy-accent-ring: rgb(143 135 255 / 0.4);
+  --uy-on-accent: #12121f;
+  --uy-accent-base: #8f87ff;
+  --uy-accent-text-base: #a9a2ff;
+  --uy-on-accent-base: #12121f;
+
+  --uy-coral: #f0785a;
+  --uy-coral-deep: #ff8e72;
+  --uy-on-coral: #1a0d08;
+
+  --uy-ok: #4ed3a0;
+  --uy-ok-soft: #12291f;
+  --uy-warn: #e0975a;
+  --uy-danger: #f08a7a;
+
+  --uy-shadow-sheet: 0 1px 2px rgb(0 0 0 / 0.5), 0 14px 38px -16px rgb(0 0 0 / 0.7);
+  --uy-shadow-lift: 0 2px 6px rgb(0 0 0 / 0.55), 0 26px 54px -20px rgb(0 0 0 / 0.8);
+  --uy-shadow-field: 0 1px 2px rgb(0 0 0 / 0.5);
+  --uy-shadow-field-focus: 0 0 0 3px var(--uy-accent-ring), 0 1px 2px rgb(0 0 0 / 0.5);
+  --uy-shadow-field-invalid: 0 0 0 2px var(--uy-danger);
+
+  color-scheme: dark;
+}
+
+/* -----------------------------------------------------------------------------
+   Reset — narrow, and scoped so nothing leaks into the app.
+   -------------------------------------------------------------------------- */
+.uy *,
+.uy *::before,
+.uy *::after {
+  box-sizing: border-box;
+}
+.uy :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote) {
+  margin: 0;
+}
+.uy :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+.uy :where(h1, h2, h3, h4) {
+  font-family: var(--uy-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.uy :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+.uy :where(button, summary, a, select, [role="tab"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+.uy :where(button, summary) {
+  cursor: pointer;
+}
+.uy :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+.uy :where(img, svg, video) {
+  display: block;
+  max-width: 100%;
+}
+.uy ::selection {
+  background: var(--uy-accent);
+  color: var(--uy-on-accent);
+}
+.uy :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--uy-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.uy main:focus {
+  outline: none;
+}
+.uy [id] {
+  scroll-margin-top: 96px;
+}
+
+/* -----------------------------------------------------------------------------
+   Layout
+   -------------------------------------------------------------------------- */
+.uy-shell {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+.uy-main {
+  flex: 1;
+}
+.uy-wrap {
+  width: 100%;
+  max-width: calc(1200px + var(--uy-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--uy-gutter);
+}
+.uy-wrap-narrow {
+  max-width: calc(880px + var(--uy-gutter) * 2);
+}
+.uy-section {
+  padding-block: var(--uy-section);
+}
+.uy-section-tight {
+  padding-block: clamp(48px, 6vw, 84px);
+}
+.uy-band,
+.uy-plan-featured,
+.uy-dark-panel,
+.uy-app-rail,
+.uy-ac-aside,
+.uy-ob-rail {
+  --uy-accent: #8f87ff;
+  --uy-accent-text: #a9a2ff;
+  --uy-on-accent: #12121f;
+}
+/* ...but a product mock nested in a dark band is still a white sheet, so it
+   takes the page accent back. Without this the lit indigo lands on white. */
+.uy-band :where(.uy-sheet, .uy-rows),
+.uy-dark-panel :where(.uy-sheet, .uy-rows) {
+  --uy-accent: var(--uy-accent-base);
+  --uy-accent-text: var(--uy-accent-text-base);
+  --uy-on-accent: var(--uy-on-accent-base);
+}
+.uy-band {
+  background: var(--uy-band);
+  color: var(--uy-on-band);
+}
+.uy-band :where(h1, h2, h3, h4) {
+  color: var(--uy-on-band);
+}
+.uy-rule {
+  height: 1px;
+  border: 0;
+  background: var(--uy-line);
+}
+
+.uy-skip {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  z-index: 200;
+  padding: 12px 18px;
+  border-radius: var(--uy-r-sm);
+  background: var(--uy-ink);
+  color: var(--uy-paper);
+  font-size: 14px;
+  font-weight: 600;
+  transition: top 180ms var(--uy-ease);
+}
+.uy-skip:focus {
+  top: 14px;
+}
+
+/* -----------------------------------------------------------------------------
+   Type
+   -------------------------------------------------------------------------- */
+.uy-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--uy-ink-3);
+}
+.uy-band .uy-eyebrow {
+  color: var(--uy-on-band-2);
+}
+.uy-eyebrow-accent {
+  color: var(--uy-accent-text);
+}
+
+.uy-display {
+  font-family: var(--uy-display);
+  font-weight: 800;
+  letter-spacing: -0.038em;
+  line-height: 1.01;
+  font-size: clamp(2.55rem, 6.1vw, 4.5rem);
+}
+.uy-h2 {
+  font-size: clamp(1.95rem, 3.9vw, 3rem);
+  letter-spacing: -0.034em;
+  line-height: 1.06;
+}
+.uy-h3 {
+  font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+  letter-spacing: -0.028em;
+  line-height: 1.14;
+}
+.uy-h4 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  line-height: 1.35;
+}
+/* The second half of a headline. The colour break is the site's signature, so
+   it is spent once per page: on the h1 that says what the page is. Section
+   headings keep the same two-part phrasing but stay in ink — a device repeated
+   on every heading stops being a signature and starts being a stencil. */
+.uy-said {
+  color: inherit;
+}
+.uy-display .uy-said {
+  display: block;
+  color: var(--uy-accent);
+}
+.uy-lede {
+  font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+  line-height: 1.62;
+  color: var(--uy-ink-2);
+  text-wrap: pretty;
+}
+.uy-band .uy-lede {
+  color: var(--uy-on-band-2);
+}
+.uy-body {
+  color: var(--uy-ink-2);
+  text-wrap: pretty;
+}
+.uy-band .uy-body {
+  color: var(--uy-on-band-2);
+}
+.uy-small {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--uy-ink-3);
+}
+.uy-measure {
+  max-width: 60ch;
+}
+.uy-measure-tight {
+  max-width: 46ch;
+}
+.uy-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* -----------------------------------------------------------------------------
+   Controls
+   -------------------------------------------------------------------------- */
+.uy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--uy-r-md);
+  background: var(--uy-ink);
+  color: var(--uy-paper);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: center;
+  transition:
+    background 180ms var(--uy-ease),
+    border-color 180ms var(--uy-ease),
+    color 180ms var(--uy-ease),
+    transform 180ms var(--uy-ease),
+    box-shadow 180ms var(--uy-ease);
+}
+.uy-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--uy-shadow-sheet);
+}
+.uy-btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+.uy-btn svg {
+  flex-shrink: 0;
+  transition: transform 220ms var(--uy-ease);
+}
+.uy-btn:hover svg:last-child {
+  transform: translateX(3px);
+}
+.uy-btn[disabled]:not([data-hydrating="true"]),
+.uy-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.uy-btn[data-hydrating="true"] {
+  cursor: default;
+}
+
+.uy-btn-accent {
+  background: var(--uy-accent);
+  color: var(--uy-on-accent);
+}
+.uy-btn-accent:hover {
+  background: var(--uy-accent-deep);
+}
+.dark .uy-btn-accent:hover {
+  background: var(--uy-accent-text);
+}
+
+.uy-btn-outline {
+  background: transparent;
+  border-color: var(--uy-line);
+  color: var(--uy-ink);
+}
+.uy-btn-outline:hover {
+  border-color: var(--uy-ink);
+  background: var(--uy-surface);
+}
+
+.uy-btn-onband {
+  background: var(--uy-on-band);
+  color: var(--uy-band);
+}
+.uy-btn-onband:hover {
+  background: #ffffff;
+}
+.uy-btn-sm {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.uy-btn-block {
+  width: 100%;
+}
+
+/* Text link with an underline that draws itself in. */
+.uy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--uy-ink);
+  position: relative;
+  padding-bottom: 3px;
+}
+.uy-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--uy-accent);
+  transform-origin: left;
+  transform: scaleX(1);
+  transition: transform 260ms var(--uy-ease);
+}
+.uy-link:hover::after {
+  transform: scaleX(0.36);
+}
+.uy-link svg {
+  transition: transform 220ms var(--uy-ease);
+}
+.uy-link:hover svg {
+  transform: translateX(3px);
+}
+.uy-band .uy-link {
+  color: var(--uy-on-band);
+}
+.uy-band .uy-link::after {
+  background: var(--uy-accent);
+}
+
+/* Inline anchor inside prose. */
+.uy-a {
+  color: var(--uy-accent-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--uy-accent) 40%, transparent);
+  transition: text-decoration-color 180ms var(--uy-ease);
+}
+.uy-a:hover {
+  text-decoration-color: currentColor;
+}
+
+.uy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--uy-accent);
+  color: var(--uy-on-accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.uy-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--uy-ok-soft);
+  color: var(--uy-ok);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.uy-tag-mute {
+  background: var(--uy-surface-2);
+  color: var(--uy-ink-3);
+}
+
+/* -----------------------------------------------------------------------------
+   Section heading block
+   -------------------------------------------------------------------------- */
+.uy-head {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.uy-head-center {
+  align-items: center;
+  text-align: center;
+}
+.uy-head-center .uy-lede {
+  margin-inline: auto;
+}
+
+/* -----------------------------------------------------------------------------
+   Header
+   -------------------------------------------------------------------------- */
+.uy-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: color-mix(in srgb, var(--uy-paper) 78%, transparent);
+  border-bottom: 1px solid transparent;
+  transition:
+    background 240ms var(--uy-ease),
+    border-color 240ms var(--uy-ease),
+    box-shadow 240ms var(--uy-ease);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .uy-header {
+    backdrop-filter: saturate(1.4) blur(14px);
+  }
+}
+.uy-header[data-stuck="true"] {
+  background: color-mix(in srgb, var(--uy-paper) 92%, transparent);
+  border-bottom-color: var(--uy-line);
+}
+.uy-header[data-open="true"] {
+  background: var(--uy-paper);
+}
+.uy-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  height: 72px;
+}
+
+.uy-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.uy-brand svg {
+  width: 30px;
+  height: 30px;
+  color: var(--uy-accent);
+  transition: transform 320ms var(--uy-ease);
+}
+.uy-brand:hover svg {
+  transform: translateY(-1.5px);
+}
+.uy-brand span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.uy-brand b {
+  font-family: var(--uy-display);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  color: var(--uy-ink);
+}
+.uy-brand small {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--uy-ink-3);
+  margin-top: 2px;
+}
+.uy-band .uy-brand b {
+  color: var(--uy-on-band);
+}
+.uy-band .uy-brand small {
+  color: var(--uy-on-band-2);
+}
+
+.uy-nav {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+.uy-nav a {
+  position: relative;
+  padding: 8px 12px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--uy-ink-2);
+  border-radius: 8px;
+  transition: color 160ms var(--uy-ease);
+  white-space: nowrap;
+}
+.uy-nav a::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--uy-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms var(--uy-ease);
+}
+.uy-nav a:hover {
+  color: var(--uy-ink);
+}
+.uy-nav a:hover::after {
+  transform: scaleX(1);
+}
+.uy-nav a[aria-current="page"] {
+  color: var(--uy-ink);
+  font-weight: 600;
+}
+.uy-nav a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.uy-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.uy-login {
+  display: none;
+  padding: 8px 12px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--uy-ink-2);
+  border-radius: 8px;
+  transition:
+    color 160ms var(--uy-ease),
+    background 160ms var(--uy-ease);
+}
+.uy-login:hover {
+  color: var(--uy-ink);
+  background: var(--uy-surface-2);
+}
+
+/* Hidden until the desktop nav appears; the drawer carries it on small screens
+   so the bar cannot overflow. */
+.uy-header-cta {
+  display: none;
+}
+
+.uy-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--uy-ink-2);
+  transition:
+    background 160ms var(--uy-ease),
+    color 160ms var(--uy-ease),
+    border-color 160ms var(--uy-ease);
+}
+.uy-icon-btn:hover {
+  background: var(--uy-surface-2);
+  color: var(--uy-ink);
+}
+
+/* Language menu */
+.uy-lang {
+  position: relative;
+}
+.uy-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--uy-ink-2);
+  transition:
+    background 160ms var(--uy-ease),
+    color 160ms var(--uy-ease);
+}
+.uy-lang-btn:hover {
+  background: var(--uy-surface-2);
+  color: var(--uy-ink);
+}
+.uy-lang-btn svg {
+  transition: transform 200ms var(--uy-ease);
+}
+.uy-lang-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.uy-lang-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 172px;
+  padding: 6px;
+  border: 1px solid var(--uy-line);
+  border-radius: var(--uy-r-md);
+  background: var(--uy-surface);
+  box-shadow: var(--uy-shadow-lift);
+  animation: uy-pop 180ms var(--uy-ease) both;
+  z-index: 5;
+}
+.uy-lang-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+  text-align: start;
+  color: var(--uy-ink-2);
+  transition:
+    background 140ms var(--uy-ease),
+    color 140ms var(--uy-ease);
+}
+.uy-lang-menu button:hover {
+  background: var(--uy-surface-2);
+  color: var(--uy-ink);
+}
+.uy-lang-menu button[aria-checked="true"] {
+  color: var(--uy-accent-text);
+  font-weight: 600;
+}
+@keyframes uy-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Mobile drawer */
+.uy-drawer {
+  overflow: hidden;
+  border-top: 1px solid var(--uy-line);
+  background: var(--uy-paper);
+  animation: uy-drawer-in 280ms var(--uy-ease) both;
+}
+@keyframes uy-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.uy-drawer-inner {
+  padding-block: 10px 26px;
+}
+.uy-drawer nav {
+  display: flex;
+  flex-direction: column;
+}
+.uy-drawer nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 2px;
+  border-bottom: 1px solid var(--uy-line-2);
+  font-family: var(--uy-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  color: var(--uy-ink);
+  animation: uy-drawer-item 380ms var(--uy-ease) both;
+  animation-delay: calc(60ms + var(--i, 0) * 45ms);
+}
+.uy-drawer nav a svg {
+  color: var(--uy-ink-3);
+  transition: transform 200ms var(--uy-ease);
+}
+.uy-drawer nav a:hover svg,
+.uy-drawer nav a[aria-current="page"] svg {
+  transform: translateX(3px);
+  color: var(--uy-accent);
+}
+.uy-drawer nav a[aria-current="page"] {
+  color: var(--uy-accent-text);
+}
+@keyframes uy-drawer-item {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.uy-drawer-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  animation: uy-drawer-item 380ms var(--uy-ease) 300ms both;
+}
+.uy-drawer-foot .uy-btn {
+  flex: 1;
+}
+
+/* -----------------------------------------------------------------------------
+   Footer
+   -------------------------------------------------------------------------- */
+.uy-footer {
+  border-top: 1px solid var(--uy-line);
+  background: var(--uy-paper);
+  padding-block: clamp(48px, 6vw, 72px) 32px;
+}
+.uy-footer-top {
+  display: grid;
+  gap: 40px;
+  grid-template-columns: 1fr;
+}
+.uy-footer-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 24px;
+}
+.uy-footer h3 {
+  font-family: var(--uy-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--uy-ink-3);
+}
+.uy-footer ul {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.uy-footer ul a {
+  font-size: 14.5px;
+  color: var(--uy-ink-2);
+  transition: color 160ms var(--uy-ease);
+}
+.uy-footer ul a:hover {
+  color: var(--uy-accent-text);
+}
+.uy-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: clamp(40px, 5vw, 60px);
+  padding-top: 24px;
+  border-top: 1px solid var(--uy-line);
+}
+
+/* -----------------------------------------------------------------------------
+   Hero
+   -------------------------------------------------------------------------- */
+/* -----------------------------------------------------------------------------
+   Page opening — home hero and every sub-page header share one grid
+   -----------------------------------------------------------------------------
+   The headline holds the left column and the sentence that qualifies it holds
+   the right, starting on roughly the headline's first line. Centring both under
+   each other is the arrangement every landing page falls into by default; this
+   one reads across, the way the rest of the site does.
+   -------------------------------------------------------------------------- */
+.uy-lead {
+  display: grid;
+  gap: clamp(20px, 3vw, 40px);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+.uy-lead-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: start;
+}
+.uy-lead-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: start;
+}
+
+/* -----------------------------------------------------------------------------
+   Home hero
+   -----------------------------------------------------------------------------
+   The sub-pages open with the `.uy-lead` grid; the home page does not, on
+   purpose. Here the argument sits in a column on the left and the workspace
+   runs off the right edge of the screen, cropped rather than framed. A product
+   shot centred in the page with a shadow under it is the arrangement every
+   software landing page arrives at, and it always reads as a picture of the
+   thing. Letting the surface continue past the edge reads as the thing.
+   -------------------------------------------------------------------------- */
+.uy-hero {
+  position: relative;
+  padding-top: clamp(36px, 5vw, 72px);
+  isolation: isolate;
+}
+.uy-hero-inner {
+  display: grid;
+  gap: clamp(36px, 5vw, 60px);
+  grid-template-columns: 1fr;
+}
+.uy-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: start;
+}
+/* Set to the column it lives in, not to the page. At the full display size a
+   phrase like "Tomorrow's lesson," breaks across two lines and the headline
+   arrives as three ragged fragments. */
+.uy-hero h1 {
+  font-size: clamp(2.3rem, 3.7vw, 3.4rem);
+  max-width: 16ch;
+}
+.uy-hero .uy-lede {
+  max-width: 44ch;
+}
+.uy-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 26px;
+  margin-top: 8px;
+}
+.uy-hero-note {
+  font-size: 13.5px;
+  color: var(--uy-ink-3);
+  max-width: 44ch;
+}
+/* -----------------------------------------------------------------------------
+   The lesson, drawn to the scale of the clock
+   -----------------------------------------------------------------------------
+   The hero's artefact. Each stage's rule is as long as the stage is long, so a
+   45-minute period reads as a shape before it reads as a list: a short opening,
+   a long middle of practice, a short close. The minutes are the design.
+   -------------------------------------------------------------------------- */
+.uy-plan-sheet {
+  display: flex;
+  flex-direction: column;
+}
+/* Tinted top and bottom bars against a plain body: the sheet reads as a
+   document with a masthead and a footer, not as a card with lines in it. */
+.uy-plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--uy-line-2);
+  background: var(--uy-surface-2);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--uy-ink-3);
+}
+.uy-plan-body {
+  padding: 24px 22px 22px;
+}
+.uy-plan-title {
+  font-family: var(--uy-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--uy-ink);
+}
+.uy-plan-aim {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--uy-ink-2);
+}
+.uy-plan-aim b {
+  color: var(--uy-accent-text);
+  font-weight: 700;
+}
+.uy-plan-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+}
+.uy-plan-stages > li {
+  display: grid;
+  grid-template-columns: auto 3px minmax(0, 1fr);
+  column-gap: 15px;
+  align-items: start;
+  /* The rule stretches this row, so the row height carries the duration. */
+  min-height: calc(42px + var(--min, 5) * 2.4px);
+}
+.uy-plan-min {
+  min-width: 5.4em;
+  padding-top: 1px;
+  text-align: end;
+  font-size: 12.5px;
+  color: var(--uy-ink-3);
+}
+.uy-plan-rule {
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--uy-accent);
+}
+.uy-plan-stage b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  color: var(--uy-ink);
+}
+.uy-plan-stage em {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-style: normal;
+  line-height: 1.45;
+  color: var(--uy-ink-3);
+}
+.uy-plan-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: auto;
+  padding: 14px 22px;
+  border-top: 1px solid var(--uy-line-2);
+  background: var(--uy-surface-2);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--uy-ink-2);
+}
+.uy-plan-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.uy-plan-foot svg {
+  flex-shrink: 0;
+  color: var(--uy-ink-3);
+}
+.uy-plan-foot .uy-tag {
+  margin-inline-start: auto;
+}
+.uy-plan-foot .uy-tag svg {
+  color: currentColor;
+}
+
+/* Sub-page opening: the same grid, one step down from the home hero so the
+   home page keeps the loudest voice on the site. */
+.uy-page-head {
+  padding-top: clamp(40px, 5vw, 72px);
+  padding-bottom: clamp(18px, 2.4vw, 34px);
+}
+.uy-page-head .uy-display {
+  font-size: clamp(2.3rem, 4.9vw, 3.65rem);
+}
+
+/* Trust strip under the hero */
+.uy-strip {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px 40px;
+  padding-top: 26px;
+  border-top: 1px solid var(--uy-line);
+}
+.uy-strip li {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 8px 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--uy-ink-2);
+}
+.uy-strip svg {
+  flex-shrink: 0;
+  color: var(--uy-accent);
+}
+
+/* -----------------------------------------------------------------------------
+   Product mock chrome — shared by every screenshot-free "screenshot"
+   -------------------------------------------------------------------------- */
+/* On paper the shadow already lifts a sheet off the page, so drawing a hairline
+   around it as well outlines the same edge twice. In dark mode the shadow
+   carries almost nothing, so there the hairline comes back and does the work
+   on its own. */
+.uy-sheet {
+  border: 1px solid transparent;
+  border-radius: var(--uy-r-lg);
+  background: var(--uy-surface);
+  box-shadow: var(--uy-shadow-sheet);
+  overflow: hidden;
+}
+.dark .uy .uy-sheet {
+  border-color: var(--uy-line);
+}
+.uy-sheet-lift {
+  box-shadow: var(--uy-shadow-lift);
+  border-radius: var(--uy-r-xl);
+}
+.uy-mock {
+  font-size: 13px;
+  line-height: 1.45;
+  container-type: inline-size;
+}
+
+.uy-mock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--uy-line-2);
+}
+.uy-mock-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--uy-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.028em;
+  color: var(--uy-ink);
+}
+.uy-mock-body {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+/* -----------------------------------------------------------------------------
+   The app shell, as the product actually presents it — grouped sidebar and
+   command bar, straight off the navigation sheet in the design system. A
+   marketing shot that invents a shorter menu than the app has is a promise the
+   first login breaks, so this mirrors the real thing.
+   -------------------------------------------------------------------------- */
+.uy-app {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.uy-app-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.uy-app-rail {
+  display: none; /* only once the mock itself is wide enough — see @container */
+  flex-direction: column;
+  background: var(--uy-band);
+  color: var(--uy-on-band-2);
+}
+.uy-app-rail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 14px 4px;
+}
+.uy-app-rail-top > svg {
+  flex-shrink: 0;
+  color: var(--uy-on-band-2);
+}
+.uy-app-rail .uy-brand svg {
+  width: 21px;
+  height: 21px;
+  color: var(--uy-on-band);
+}
+.uy-app-rail .uy-brand b {
+  color: var(--uy-on-band);
+  font-size: 16px;
+}
+.uy-app-rail .uy-brand small {
+  color: var(--uy-on-band-2);
+  font-size: 9.5px;
+}
+.uy-app-rail-scroll {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 12px 12px 0;
+}
+.uy-app-group {
+  display: grid;
+  gap: 1px;
+}
+.uy-app-group-label {
+  padding: 6px 10px 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--uy-on-band-2);
+  opacity: 0.7;
+}
+.uy-app-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--uy-on-band-2);
+}
+.uy-app-item svg {
+  flex-shrink: 0;
+}
+.uy-app-item[data-active="true"] {
+  background: var(--uy-band-2);
+  color: var(--uy-on-band);
+  font-weight: 600;
+}
+/* The active row is marked by a 3px indigo edge, as in the design system. */
+.uy-app-item[data-active="true"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -12px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+  background: var(--uy-accent);
+}
+.uy-app-rail-foot {
+  display: grid;
+  gap: 1px;
+  padding: 10px 12px 14px;
+}
+
+.uy-app-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--uy-line-2);
+}
+.uy-app-search {
+  display: flex;
+  flex: 0 1 430px;
+  min-width: 0;
+  margin-inline-end: auto;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--uy-surface-2);
+  color: var(--uy-ink-3);
+  font-size: 12.5px;
+}
+.uy-app-search svg {
+  flex-shrink: 0;
+}
+.uy-app-search > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.uy-app-search kbd {
+  display: none;
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--uy-surface);
+  font-family: var(--uy-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.uy-app-top-locale {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--uy-ink-2);
+}
+.uy-app-bell {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--uy-ink-3);
+}
+.uy-app-bell i {
+  position: absolute;
+  top: -1px;
+  inset-inline-end: -1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--uy-coral);
+}
+.uy-app-user {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.uy-app-user b {
+  display: none;
+  font-weight: 600;
+  color: var(--uy-ink);
+}
+.uy-app-user svg {
+  color: var(--uy-ink-3);
+}
+.uy-app-avatar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--uy-accent-soft);
+  color: var(--uy-accent-text);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.uy-mock-pane {
+  padding: 18px;
+  min-width: 0;
+}
+.uy-mock-pane + .uy-mock-pane {
+  border-top: 1px solid var(--uy-line-2);
+}
+
+/* A mock is laid out against its OWN width, not the viewport's: the same
+   component sits full-bleed in the hero and in a half-width split on
+   /features, and a viewport media query gets the second case wrong every time.
+   These must come AFTER the single-column base rules above — same specificity,
+   so source order decides. */
+.uy-scribe-body {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.uy-scribe-body > * + * {
+  border-top: 1px solid var(--uy-line-band);
+}
+
+@container (min-width: 520px) {
+  .uy-mock-body[data-panes="2"] {
+    grid-template-columns: minmax(190px, 0.8fr) minmax(0, 1.2fr);
+  }
+  .uy-mock-body[data-panes="2"] .uy-mock-pane + .uy-mock-pane {
+    border-top: 0;
+    border-inline-start: 1px solid var(--uy-line-2);
+  }
+  .uy-scribe-body {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+  .uy-scribe-body > * + * {
+    border-top: 0;
+    border-inline-start: 1px solid var(--uy-line-band);
+  }
+  .uy-app-search kbd {
+    display: block;
+  }
+}
+
+@container (min-width: 820px) {
+  .uy-app {
+    grid-template-columns: 234px minmax(0, 1fr);
+  }
+  .uy-app-rail {
+    display: flex;
+  }
+  .uy-app-user b {
+    display: block;
+  }
+  .uy-app-top {
+    padding: 12px 22px;
+  }
+  .uy-mock-pane {
+    padding: 22px;
+  }
+  .uy-mock-bar {
+    padding: 16px 22px;
+  }
+}
+
+.uy-field {
+  display: block;
+}
+.uy-field > span:first-child {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--uy-ink-3);
+  margin-bottom: 5px;
+}
+.uy-field-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--uy-line);
+  border-radius: 9px;
+  background: var(--uy-surface);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--uy-ink);
+}
+.uy-field-box svg {
+  color: var(--uy-ink-3);
+  flex-shrink: 0;
+}
+.uy-generate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--uy-coral);
+  color: var(--uy-on-coral);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.uy-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.uy-tabs::-webkit-scrollbar {
+  display: none;
+}
+.uy-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--uy-ink-3);
+  white-space: nowrap;
+}
+.uy-tab[data-active="true"] {
+  color: var(--uy-accent-text);
+  border-bottom-color: var(--uy-accent);
+  font-weight: 600;
+}
+
+.uy-callout {
+  display: flex;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--uy-accent-soft);
+}
+.uy-callout svg {
+  flex-shrink: 0;
+  color: var(--uy-accent-text);
+  margin-top: 1px;
+}
+.uy-callout b {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--uy-ink);
+}
+.uy-callout p {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--uy-ink-2);
+}
+
+/* Timeline of lesson stages */
+.uy-steps {
+  display: flex;
+  flex-direction: column;
+}
+.uy-step {
+  display: grid;
+  grid-template-columns: 10px 62px 1fr;
+  align-items: start;
+  gap: 12px;
+  padding-bottom: 16px;
+  position: relative;
+}
+.uy-step:last-child {
+  padding-bottom: 0;
+}
+.uy-step-dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--uy-accent);
+}
+.uy-step:not(:last-child) .uy-step-dot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 13px;
+  width: 1.5px;
+  height: calc(100% + 22px);
+  transform: translateX(-50%);
+  background: var(--uy-line);
+}
+.uy-step time {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--uy-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.uy-step b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--uy-ink);
+}
+.uy-step p {
+  font-size: 12.5px;
+  color: var(--uy-ink-3);
+  margin-top: 1px;
+}
+
+/* Simple list rows used across mocks */
+.uy-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.uy-rows > * {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--uy-surface-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--uy-ink);
+}
+.uy-rows svg {
+  flex-shrink: 0;
+  color: var(--uy-ink-3);
+}
+.uy-rows-end {
+  margin-inline-start: auto;
+  color: var(--uy-ink-3);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -----------------------------------------------------------------------------
+   Numbered workflow columns
+   -------------------------------------------------------------------------- */
+.uy-flow {
+  display: grid;
+  gap: 40px;
+  grid-template-columns: 1fr;
+}
+.uy-flow > li {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+}
+.uy-flow-index {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--uy-surface-2);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--uy-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.uy-flow-icon {
+  color: var(--uy-accent);
+}
+.uy-flow-mock {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+/* -----------------------------------------------------------------------------
+   Split section (copy | mock)
+   -------------------------------------------------------------------------- */
+.uy-split {
+  display: grid;
+  gap: clamp(32px, 5vw, 64px);
+  align-items: center;
+  grid-template-columns: 1fr;
+}
+.uy-split-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* -----------------------------------------------------------------------------
+   Feature / principle lists
+   -------------------------------------------------------------------------- */
+.uy-items {
+  display: grid;
+  gap: 30px 44px;
+  grid-template-columns: 1fr;
+}
+.uy-items > li {
+  display: flex;
+  gap: 16px;
+}
+.uy-plate {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--uy-accent-soft);
+  color: var(--uy-accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.uy-band .uy-plate {
+  background: var(--uy-band-2);
+  color: var(--uy-accent);
+}
+
+.uy-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.uy-checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  font-size: 15px;
+  color: var(--uy-ink-2);
+}
+.uy-checks svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--uy-accent-text);
+}
+.uy-band .uy-checks li {
+  color: var(--uy-on-band-2);
+}
+.uy-band .uy-checks svg {
+  color: var(--uy-accent);
+}
+
+/* -----------------------------------------------------------------------------
+   Pricing
+   -------------------------------------------------------------------------- */
+.uy-plans {
+  display: grid;
+  gap: 0;
+  grid-template-columns: 1fr;
+  border: 1px solid transparent;
+  border-radius: var(--uy-r-xl);
+  background: var(--uy-surface);
+  overflow: hidden;
+  box-shadow: var(--uy-shadow-sheet);
+}
+.dark .uy .uy-plans {
+  border-color: var(--uy-line);
+}
+.uy-plan {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(28px, 3.4vw, 40px);
+  border-top: 1px solid var(--uy-line);
+}
+.uy-plan:first-child {
+  border-top: 0;
+}
+.uy-plan-featured {
+  background: var(--uy-band);
+  color: var(--uy-on-band);
+  border-color: var(--uy-band);
+}
+/* In light mode "featured" reads as the dark plan against white ones. In dark
+   mode that inverts — the band is darker than the frame, so the recommended
+   plan looks recessed. Raise it instead, with a faint indigo cast. */
+.dark .uy .uy-plan-featured {
+  background: #1c2030;
+  border-color: #1c2030;
+}
+.uy-plan-featured h2,
+.uy-plan-featured .uy-plan-price {
+  color: var(--uy-on-band);
+}
+.uy-plan-featured .uy-plan-note,
+.uy-plan-featured .uy-plan-unit {
+  color: var(--uy-on-band-2);
+}
+.uy-plan-featured .uy-checks li {
+  color: var(--uy-on-band);
+}
+.uy-plan-featured .uy-checks svg {
+  color: var(--uy-accent);
+}
+/* Reserved whether or not the plan carries a pill, so the three names and the
+   three prices sit on a line instead of the recommended one dropping. */
+.uy-plan-badge {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  margin-bottom: 18px;
+}
+.uy-plan h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+}
+.uy-plan-price {
+  font-family: var(--uy-display);
+  font-size: clamp(2.1rem, 3.4vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.042em;
+  line-height: 1.05;
+  margin-top: 14px;
+}
+.uy-plan-unit {
+  font-size: 14px;
+  color: var(--uy-ink-3);
+  margin-top: 4px;
+}
+.uy-plan-note {
+  margin-top: 18px;
+  font-size: 15px;
+  color: var(--uy-ink-2);
+}
+.uy-plan hr {
+  height: 1px;
+  border: 0;
+  margin: 22px 0;
+  background: var(--uy-line);
+}
+.uy-plan-featured hr {
+  background: var(--uy-line-band);
+}
+.uy-plan .uy-checks {
+  flex: 1;
+}
+.uy-plan-cta {
+  margin-top: 28px;
+}
+
+.uy-assurances {
+  display: grid;
+  gap: 30px 44px;
+  grid-template-columns: 1fr;
+}
+.uy-assurances > li {
+  display: flex;
+  gap: 14px;
+}
+.uy-assurances svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--uy-accent-text);
+}
+
+/* -----------------------------------------------------------------------------
+   FAQ
+   -------------------------------------------------------------------------- */
+/* A heading paired with a long list sits level with the first row rather than
+   floating in the middle of it. */
+.uy-faq-split,
+.uy-split-top {
+  align-items: start;
+}
+.uy-faq {
+  display: flex;
+  flex-direction: column;
+}
+.uy-faq-item + .uy-faq-item {
+  border-top: 1px solid var(--uy-line);
+}
+.uy-faq-q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  padding: 20px 2px;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--uy-ink);
+  transition: color 160ms var(--uy-ease);
+}
+.uy-faq-q:hover {
+  color: var(--uy-accent-text);
+}
+.uy-faq-q svg {
+  flex-shrink: 0;
+  color: var(--uy-ink-3);
+  transition: transform 280ms var(--uy-ease);
+}
+.uy-faq-q[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+  color: var(--uy-accent-text);
+}
+.uy-faq-a {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 320ms var(--uy-ease),
+    visibility 0s linear 320ms;
+}
+.uy-faq-a[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 320ms var(--uy-ease),
+    visibility 0s linear 0s;
+}
+.uy-faq-a > div {
+  overflow: hidden;
+}
+.uy-faq-a p {
+  padding-bottom: 22px;
+  padding-inline-end: 40px;
+  color: var(--uy-ink-2);
+  max-width: 68ch;
+}
+
+/* -----------------------------------------------------------------------------
+   Forms
+   -------------------------------------------------------------------------- */
+.uy-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.uy-form label > span,
+.uy-label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--uy-ink);
+  margin-bottom: 7px;
+}
+.uy-input,
+.uy-textarea,
+.uy-select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--uy-line);
+  border-radius: var(--uy-r-md);
+  background: var(--uy-surface);
+  font-size: 15px;
+  color: var(--uy-ink);
+  transition:
+    border-color 160ms var(--uy-ease),
+    box-shadow 160ms var(--uy-ease);
+}
+.dark .uy-input,
+.dark .uy-textarea,
+.dark .uy-select {
+  background: var(--uy-surface-2);
+}
+.uy-input::placeholder,
+.uy-textarea::placeholder {
+  color: var(--uy-ink-3);
+}
+.uy-input:focus,
+.uy-textarea:focus,
+.uy-select:focus {
+  outline: none;
+  border-color: var(--uy-accent);
+  box-shadow: 0 0 0 3px var(--uy-accent-ring);
+}
+.uy-input:focus-visible,
+.uy-textarea:focus-visible,
+.uy-select:focus-visible {
+  outline: none;
+}
+.uy-textarea {
+  min-height: 132px;
+  resize: vertical;
+}
+.uy-select {
+  appearance: none;
+  padding-inline-end: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666c76' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+}
+.uy-input[aria-invalid="true"],
+.uy-textarea[aria-invalid="true"] {
+  border-color: var(--uy-danger);
+}
+.uy-error {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--uy-danger);
+}
+.uy-form-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--uy-ink-3);
+}
+.uy-form-note svg {
+  flex-shrink: 0;
+}
+.uy-notice {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--uy-r-md);
+  border: 1px solid var(--uy-line);
+  background: var(--uy-surface-2);
+  font-size: 14px;
+  color: var(--uy-ink-2);
+}
+.uy-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.uy-notice-error {
+  border-color: color-mix(in srgb, var(--uy-danger) 40%, transparent);
+  background: color-mix(in srgb, var(--uy-danger) 8%, var(--uy-surface));
+  color: var(--uy-ink);
+}
+.uy-notice-error svg {
+  color: var(--uy-danger);
+}
+.uy-notice-ok {
+  border-color: color-mix(in srgb, var(--uy-ok) 36%, transparent);
+  background: var(--uy-ok-soft);
+  color: var(--uy-ink);
+}
+.uy-notice-ok svg {
+  color: var(--uy-ok);
+}
+
+/* Contact "direct" list */
+.uy-contacts {
+  display: flex;
+  flex-direction: column;
+}
+.uy-contacts {
+  gap: 26px;
+}
+.uy-contacts li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.uy-contacts .uy-plate {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+/* -----------------------------------------------------------------------------
+   Stats
+   -------------------------------------------------------------------------- */
+.uy-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 24px;
+}
+.uy-stat b {
+  display: block;
+  font-family: var(--uy-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.uy-stat span {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--uy-ink-3);
+}
+.uy-band .uy-stat span {
+  color: var(--uy-on-band-2);
+}
+
+/* -----------------------------------------------------------------------------
+   Closing CTA band
+   -------------------------------------------------------------------------- */
+.uy-closing {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.uy-closing h2 {
+  max-width: 20ch;
+}
+.uy-closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 24px;
+  margin-top: 6px;
+}
+
+/* -----------------------------------------------------------------------------
+   Prose (legal pages)
+   -------------------------------------------------------------------------- */
+.uy-prose {
+  max-width: 72ch;
+  color: var(--uy-ink-2);
+}
+.uy-prose h2 {
+  font-size: 1.4rem;
+  letter-spacing: -0.026em;
+  color: var(--uy-ink);
+  margin-top: 44px;
+}
+.uy-prose h2:first-child {
+  margin-top: 0;
+}
+.uy-prose p,
+.uy-prose ul {
+  margin-top: 14px;
+}
+.uy-prose ul {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+.uy-prose li::marker {
+  color: var(--uy-accent);
+}
+
+/* -----------------------------------------------------------------------------
+   Motion
+   -------------------------------------------------------------------------- */
+.uy-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 700ms var(--uy-ease),
+    transform 700ms var(--uy-ease);
+  transition-delay: var(--uy-delay, 0ms);
+}
+.uy-reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+.uy-page {
+  animation: uy-page-in 500ms var(--uy-ease) both;
+}
+@keyframes uy-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Waveform in the ClassScribe mock */
+.uy-wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+  overflow: hidden;
+}
+.uy-wave i {
+  display: block;
+  width: 2px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--uy-accent);
+  transform: scaleY(var(--h, 0.5));
+  animation: uy-wave 1.15s var(--uy-ease) infinite alternate;
+  animation-delay: calc(var(--i, 0) * -60ms);
+}
+@keyframes uy-wave {
+  from {
+    transform: scaleY(0.28);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.uy-spin {
+  animation: uy-spin 900ms linear infinite;
+}
+@keyframes uy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.uy-rec {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e5484d;
+  animation: uy-rec 1.8s ease-in-out infinite;
+}
+@keyframes uy-rec {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uy *,
+  .uy *::before,
+  .uy *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .uy-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   Responsive — mobile-first, so these only add.
+   -------------------------------------------------------------------------- */
+@media (min-width: 560px) {
+  .uy-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .uy-footer-cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 720px) {
+  .uy-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .uy-assurances {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .uy-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .uy-flow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px;
+  }
+  @supports (grid-template-rows: subgrid) {
+    .uy-flow-aligned {
+      grid-template-rows: auto auto auto auto;
+    }
+    .uy-flow-aligned > li {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      gap: 14px;
+    }
+    .uy-flow-aligned .uy-flow-mock {
+      margin-top: 0;
+    }
+  }
+  .uy-lead {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: clamp(32px, 5vw, 72px);
+  }
+  /* Drops the qualifying sentence onto the headline's first line rather than
+     the eyebrow's, so the two columns start together instead of stepping. */
+  .uy-lead-aside {
+    padding-top: clamp(16px, 2.4vw, 34px);
+  }
+  .uy-split {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+  .uy-split-reverse .uy-split-copy {
+    order: 2;
+  }
+  .uy-plans {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .uy-plan {
+    border-top: 0;
+    border-inline-start: 1px solid var(--uy-line);
+  }
+  .uy-plan:first-child {
+    border-inline-start: 0;
+  }
+  .uy-footer-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 64px;
+  }
+}
+
+@media (min-width: 900px) {
+  .uy-hero-inner {
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(36px, 4vw, 64px);
+  }
+}
+
+@media (min-width: 1120px) {
+  .uy-nav,
+  .uy-login,
+  .uy-header-cta {
+    display: inline-flex;
+  }
+  .uy-menu-btn {
+    display: none;
+  }
+  .uy-header-inner {
+    height: 76px;
+  }
+}

@@ -42,19 +42,25 @@ const STUDENTS: Student[] = [
   { id: 's4', fullName: 'Nilufar Tosheva', email: 'nilufar@example.uz', parentEmail: 'parent.nilufar@example.uz' },
   { id: 's5', fullName: 'Jasur Aliyev', email: null, parentEmail: 'parent.jasur@example.uz' },
   { id: 's6', fullName: 'Sevara Yusupova', email: 'sevara@example.uz', parentEmail: null },
+  { id: 's7', fullName: 'Dilshod Ergashev', email: 'dilshod@example.uz', parentEmail: 'parent.dilshod@example.uz' },
+  { id: 's8', fullName: 'Kamola Saidova', email: 'kamola@example.uz', parentEmail: 'parent.kamola@example.uz' },
+  { id: 's9', fullName: 'Temur Norqulov', email: 'temur@example.uz', parentEmail: null },
+  { id: 's10', fullName: 'Zilola Abdullayeva', email: 'zilola@example.uz', parentEmail: 'parent.zilola@example.uz' },
+  { id: 's11', fullName: 'Sardor Ismoilov', email: null, parentEmail: 'parent.sardor@example.uz' },
+  { id: 's12', fullName: 'Malika Qodirova', email: 'malika@example.uz', parentEmail: 'parent.malika@example.uz' },
 ]
 
 const CATEGORIES: GradeCategory[] = [
   { id: 'c1', classroomId: ID, name: 'Homework', weight: 0.3, dropLowest: 0, color: null },
-  { id: 'c2', classroomId: ID, name: 'Tests', weight: 0.7, dropLowest: 0, color: null },
+  { id: 'c2', classroomId: ID, name: 'Tests and exams', weight: 0.7, dropLowest: 0, color: null },
 ]
 
 const ASSIGNMENTS: Assignment[] = [
   mkAssignment('a1', 'HW 1 · Linear equations', 'HOMEWORK', 'c1', 20),
-  mkAssignment('a2', 'HW 2 · Quadratics', 'HOMEWORK', 'c1', 20),
-  mkAssignment('a3', 'Quiz · Factoring', 'QUIZ', 'c2', 10),
-  mkAssignment('a4', 'Unit Test 1', 'TEST', 'c2', 100),
-  mkAssignment('a5', 'Project · Modeling', 'PROJECT', null, 50),
+  mkAssignment('a2', 'HW 2 · Quadratic equations', 'HOMEWORK', 'c1', 20),
+  mkAssignment('a3', 'Quiz · Factorising', 'QUIZ', 'c2', 10),
+  mkAssignment('a4', 'Unit test 1', 'TEST', 'c2', 100),
+  mkAssignment('a5', 'Project · Modelling', 'PROJECT', null, 50),
   mkAssignment('a6', 'Classwork · Graphs', 'CLASSWORK', null, 15),
 ]
 
@@ -66,9 +72,18 @@ const SCORES: Array<Array<number | null>> = [
   [20, 19, 10, 95, 48, 15],
   [null, 15, 7, 64, null, 12],
   [15, 16, 8, 80, 40, 13],
+  [17, 18, 9, 84, 44, 14],
+  [13, 12, 5, 68, 28, 10],
+  [19, 20, 10, 92, 47, 15],
+  [11, 13, 6, 60, null, 9],
+  [16, 15, 8, 78, 38, 13],
+  [8, 10, null, 48, 20, 6],
 ]
 
-const RISK_LEVELS: RiskLevel[] = ['LOW', 'MEDIUM', 'CRITICAL', 'LOW', 'HIGH', 'MEDIUM']
+const RISK_LEVELS: RiskLevel[] = [
+  'LOW', 'MEDIUM', 'CRITICAL', 'LOW', 'HIGH', 'MEDIUM',
+  'LOW', 'MEDIUM', 'LOW', 'HIGH', 'LOW', 'CRITICAL',
+]
 
 function mkAssignment(
   id: string,
@@ -148,7 +163,7 @@ function buildSyllabus(): SyllabusUnit[] {
       description: null,
       order: 0,
       topics: [
-        { id: 't1', unitId: 'u1', title: 'Variables & expressions', description: null, order: 0 },
+        { id: 't1', unitId: 'u1', title: 'Variables and expressions', description: null, order: 0 },
         { id: 't2', unitId: 'u1', title: 'Linear equations', description: null, order: 1 },
       ],
     },
@@ -159,7 +174,7 @@ function buildSyllabus(): SyllabusUnit[] {
       description: null,
       order: 1,
       topics: [
-        { id: 't3', unitId: 'u2', title: 'Quadratics', description: null, order: 0 },
+        { id: 't3', unitId: 'u2', title: 'Quadratic equations', description: null, order: 0 },
         { id: 't4', unitId: 'u2', title: 'Graphing functions', description: null, order: 1 },
       ],
     },
@@ -191,10 +206,10 @@ function buildInterventions(): Intervention[] {
     notes: [],
   })
   return [
-    base('i1', 4, 'TUTORING', 'SUGGESTED', 'Weekly tutoring sessions'),
-    base('i2', 2, 'PARENT_CONTACT', 'PLANNED', 'Call parent about missing work'),
-    base('i3', 1, 'EXTRA_PRACTICE', 'IN_PROGRESS', 'Extra practice set · quadratics'),
-    base('i4', 0, 'ONE_ON_ONE', 'COMPLETED', '1:1 check-in'),
+    base('i1', 4, 'TUTORING', 'SUGGESTED', 'Weekly tutoring session'),
+    base('i2', 2, 'PARENT_CONTACT', 'PLANNED', 'Call home — missing assignments'),
+    base('i3', 1, 'EXTRA_PRACTICE', 'IN_PROGRESS', 'Extra practice · quadratic equations'),
+    base('i4', 0, 'ONE_ON_ONE', 'COMPLETED', 'One-to-one conversation'),
   ]
 }
 
@@ -237,7 +252,7 @@ function seedClient(): QueryClient {
   const assignments = ASSIGNMENTS
   const classroom: Classroom = {
     id: ID,
-    name: 'Algebra II · Grade 9-A',
+    name: 'Algebra · Grade 9-A',
     subject: 'Mathematics',
     gradeLevel: '9',
     academicYear: '2025–2026',
@@ -315,8 +330,12 @@ export function PreviewClassroomClient({ tab }: { tab: string }) {
   return (
     <QueryClientProvider client={client}>
       <TooltipProvider>
-        {/* dev-only tab selector (the real hub uses route-driven tabs) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-border bg-secondary/40 px-4 py-2">
+        {/* dev-only tab selector (the real hub uses route-driven tabs). Tagged so
+            screenshot tooling can hide this harness chrome — it is not product UI. */}
+        <div
+          data-preview-chrome
+          className="flex items-center gap-1.5 overflow-x-auto border-b border-border bg-secondary/40 px-4 py-2"
+        >
           {TABS.map((tb) => (
             <button
               key={tb}

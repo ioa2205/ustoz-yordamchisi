@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 
 // ui-store.ts imports the API client at module load (it debounces a profile
-// PATCH after setTheme/setAccent). Mock it so the store is hermetic and we can
+// PATCH after setTheme). Mock it so the store is hermetic and we can
 // assert the mirrored request shape without a network/auth dependency.
 vi.mock('@/lib/api/client', () => ({
   api: { GET: vi.fn(), POST: vi.fn(), PATCH: vi.fn(), PUT: vi.fn(), DELETE: vi.fn() },
@@ -10,20 +10,12 @@ vi.mock('@/lib/api/client', () => ({
 }))
 
 import { api, call } from '@/lib/api/client'
-import {
-  useUiStore,
-  accents,
-  accentHex,
-  accentHsl,
-  type Accent,
-  type ThemeMode,
-} from '@/stores/ui-store'
+import { useUiStore, type ThemeMode } from '@/stores/ui-store'
 
 // A snapshot of the store's initial state so every test starts from defaults
 // even though the persist middleware shares one module-level store instance.
 const DEFAULTS = {
   theme: 'system' as ThemeMode,
-  accent: 'blue' as Accent,
   sidebarCollapsed: false,
   commandPaletteOpen: false,
   commandPaletteSeed: '',
@@ -62,7 +54,6 @@ describe('useUiStore — initial state', () => {
   it('exposes the documented defaults', () => {
     const s = useUiStore.getState()
     expect(s.theme).toBe('system')
-    expect(s.accent).toBe('blue')
     expect(s.sidebarCollapsed).toBe(false)
     expect(s.commandPaletteOpen).toBe(false)
     expect(s.commandPaletteSeed).toBe('')
@@ -179,49 +170,27 @@ describe('useUiStore — setTheme', () => {
   })
 })
 
-describe('useUiStore — setAccent', () => {
-  it('updates state and writes the app-accent cookie', () => {
-    vi.useFakeTimers()
-    useUiStore.getState().setAccent('emerald')
-
-    expect(useUiStore.getState().accent).toBe('emerald')
-    expect(document.cookie).toContain('app-accent=emerald')
-  })
-
-  it('mirrors the accent as its hex value to the profile endpoint', async () => {
-    vi.useFakeTimers()
-    useUiStore.getState().setAccent('rose')
-
-    await vi.advanceTimersByTimeAsync(500)
-
-    expect(api.PATCH).toHaveBeenCalledTimes(1)
-    expect(api.PATCH).toHaveBeenCalledWith('/users/me/profile', {
-      body: { accentColor: accentHex.rose },
-    })
-  })
-})
-
-describe('ui-store exported palettes', () => {
-  it('accents lists the eight supported accents', () => {
-    expect(accents).toEqual(['blue', 'emerald', 'amber', 'rose', 'violet', 'cyan', 'indigo', 'slate'])
-  })
-
-  it('accentHex provides a valid hex colour for every accent', () => {
-    for (const accent of accents) {
-      expect(accentHex[accent]).toMatch(/^#[0-9a-f]{6}$/i)
+describe('useUiStore — persisted state', () => {
+  it('stores only the theme and the rail state', () => {
+    useUiStore.getState().setSidebarCollapsed(true)
+    const stored = JSON.parse(localStorage.getItem('ustoz-ui') ?? '{}') as {
+      state?: Record<string, unknown>
+      version?: number
     }
+    expect(stored.version).toBe(1)
+    expect(Object.keys(stored.state ?? {}).sort()).toEqual(['sidebarCollapsed', 'theme'])
   })
 
-  it('accentHsl provides the full 50..900 step ramp for every accent', () => {
-    const steps = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900']
-    for (const accent of accents) {
-      const ramp = accentHsl[accent]
-      expect(Object.keys(ramp).sort()).toEqual([...steps].sort())
-      for (const step of steps) {
-        // Each value is an unprefixed HSL triple like "214 100% 97%".
-        expect(ramp[step as keyof typeof ramp]).toMatch(/^\d+ \d+% \d+%$/)
-      }
-    }
+  it('drops the retired accent colour from an older saved state', async () => {
+    localStorage.setItem(
+      'ustoz-ui',
+      JSON.stringify({ state: { theme: 'dark', accent: 'rose', sidebarCollapsed: true }, version: 0 }),
+    )
+    await useUiStore.persist.rehydrate()
+    const state = useUiStore.getState() as unknown as Record<string, unknown>
+    expect(state.theme).toBe('dark')
+    expect(state.sidebarCollapsed).toBe(true)
+    expect(state.accent).toBeUndefined()
   })
 })
 

@@ -8,10 +8,10 @@
     "ready": "Ready"
   },
   "controls": {
-    "bookmark": "Bookmark",
+    "bookmark": "Mark",
     "pause": "Pause",
     "resume": "Resume",
-    "end": "End session"
+    "end": "End the lesson"
   },
   "connection": {
     "idle": "Idle",
@@ -45,47 +45,55 @@
     "docsUrl": "https://support.google.com/chrome/answer/2693767"
   },
   "processing": {
-    "title": "Generating summaries…",
-    "body": "Hang tight — we're transcribing the last moments and writing the teacher and student recaps."
+    "title": "Preparing the summaries…",
+    "body": "Transcribing the last minutes, then writing summaries for the teacher and the students."
   },
   "complete": {
-    "title": "Session complete",
-    "subtitle": "Your teacher and student recaps are ready.",
-    "aiBadge": "AI generated",
-    "teacher": "Teacher summary",
-    "student": "Student summary",
-    "download": "Download audio",
-    "openRecap": "Open lesson recap",
+    "title": "Lesson finished",
+    "subtitle": "Summaries for the teacher and the students are ready.",
+    "teacher": "For the teacher",
+    "student": "For the students",
+    "download": "Download the audio",
+    "openRecap": "Open the summary",
     "close": "Close"
   },
   "liveClass": {
-    "title": "Live class",
-    "readyTitle": "Ready when you are",
-    "readyBody": "Start recording to capture a live transcript, drop bookmarks on key moments, and get AI teacher & student summaries when you finish.",
-    "consentHint": "You'll review and confirm the recording notice first.",
-    "aiSummaryEyebrow": "AI summaries",
-    "lessonPlanTitle": "Lesson plan of record",
-    "noLessonPlan": "No lesson plan is linked to this session.",
-    "noLessonPlanBody": "Open a live class from a lesson to follow your plan alongside the transcript.",
-    "transcriptTitle": "Live transcript",
-    "askTitle": "Ask about this lesson",
-    "askPlaceholder": "Ask anything about this lesson…",
-    "ask": "Ask",
-    "askEmpty": "Ask a question grounded in the lesson plan and live transcript.",
-    "thinking": "Thinking…",
-    "highlightTitle": "Highlights",
-    "highlight": "Highlight latest",
-    "highlightEmpty": "Highlight a recent passage to pin it here.",
-    "exitTitle": "Leave the live class?",
-    "exitBody": "A recording is in progress. Leaving this page won't stop it, but you'll lose this view.",
-    "exit": "Exit",
-    "exitConfirm": "Leave anyway",
+    "title": "ClassScribe",
+    "readyTitle": "Start when you’re ready",
+    "readyBody": "During the lesson what’s said becomes notes, you mark the key moments, and at the end summaries for you and your students are ready.",
+    "consentHint": "Before starting you’ll review the recording terms.",
+    "aiSummaryEyebrow": "Lesson summaries",
+    "lessonPlanTitle": "Lesson plan",
+    "noLessonPlan": "No lesson plan linked",
+    "noLessonPlanBody": "Open a lesson plan and start ClassScribe from there to see the plan here.",
+    "transcriptTitle": "Live notes",
+    "askTitle": "Ask a question",
+    "askPlaceholder": "Ask about this lesson…",
+    "ask": "Send",
+    "askEmpty": "Ask anything, answered from the lesson plan and the notes.",
+    "thinking": "Preparing an answer…",
+    "highlightTitle": "Marked moments",
+    "highlight": "Mark the latest note",
+    "highlightEmpty": "Heard something important? Mark the latest note here.",
+    "exitTitle": "Leave ClassScribe?",
+    "exitBody": "Recording is on. It won’t stop, but you’ll leave this screen.",
+    "exit": "Leave",
+    "exitConfirm": "Leave",
     "exitCancel": "Stay",
     "tabPlan": "Plan",
-    "tabTranscript": "Transcript",
-    "tabAsk": "Assistant",
-    "startCta": "Start ClassScribe",
-    "recapTitle": "Session recap",
-    "recapPending": "Summaries are still being generated for this session."
+    "tabTranscript": "Recording",
+    "tabAsk": "Ask",
+    "startCta": "Start recording",
+    "recapTitle": "Lesson summary",
+    "recapPending": "The summaries for this lesson are still being prepared.",
+    "subtitle": "The lesson is recorded: live notes as it goes, a summary at the end.",
+    "privateChip": "Teacher only",
+    "audioNote": "The audio is processed when the lesson ends.",
+    "askError": "Couldn’t get an answer. Try again.",
+    "tabsLabel": "ClassScribe sections"
+  },
+  "toast": {
+    "bookmarkAdded": "Moment marked",
+    "connectionLost": "Connection lost. Recording stopped; saving what we have."
   }
 }

@@ -33,6 +33,7 @@ import { ContactModule } from './modules/contact/contact.module.js'
 import { AdminModule } from './modules/admin/admin.module.js'
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js'
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor.js'
+import { TenantScopeInterceptor } from './common/interceptors/tenant-scope.interceptor.js'
 import { TransformInterceptor } from './common/interceptors/transform.interceptor.js'
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard.js'
 import { PermissionGuard } from './common/guards/permission.guard.js'
@@ -85,6 +86,9 @@ const enableProcessors = workerMode === 'on' || workerMode === 'both'
     { provide: APP_FILTER, useClass: HttpExceptionFilter },
     { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
     { provide: APP_INTERCEPTOR, useClass: SocketTracingInterceptor },
+    // Phase 3: must run before any handler touches a tenant table. Guards have
+    // already populated `req.user`, so the scope is resolvable here.
+    { provide: APP_INTERCEPTOR, useClass: TenantScopeInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TransformInterceptor },
     { provide: APP_GUARD, useClass: AppThrottlerGuard },
     // Order matters: JwtAuthGuard runs first so subsequent guards see `req.user`.

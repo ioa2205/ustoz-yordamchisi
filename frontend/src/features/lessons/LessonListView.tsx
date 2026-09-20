@@ -1,23 +1,13 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import Link from 'next/link'
-import { Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import {
-  AppButton,
-  EmptyState,
-  ErrorState,
-  LoadingState,
-  PageContainer,
-  PageHeader,
-  toast,
-} from '@app/ui'
-import { useLessons, useDeleteLesson, type UseLessonsParams } from './hooks'
-import { useFavoriteToggle } from '@/features/library/hooks'
-import { ContentFilters, type ContentFiltersValue } from '@/features/_shared/ContentFilters'
-import { ContentCard } from '@/features/_shared/ContentCard'
+import { Select } from '@/components/ua'
 import { getFromCacheList } from '@/features/_shared/format'
+import { ContentIndexView } from '@/features/_shared/content-list/ContentIndexView'
+import type { ContentRowItem } from '@/features/_shared/content-list/ContentRows'
+import { statusOf, useContentFilters, useContentRowActions } from '@/features/_shared/content-list/useContentList'
+import { useDeleteLesson, useLessons } from './hooks'
 
 interface LessonRow {
   id: string
@@ -25,124 +15,66 @@ interface LessonRow {
   subject?: string | null
   gradeLevel?: string | null
   language?: string | null
-  tags?: string[]
   updatedAt?: string | null
   isFavorite?: boolean
 }
 
+const LANGUAGES = ['uz', 'ru', 'en'] as const
+const LANGUAGE_KEY = { uz: 'languageUzbek', ru: 'languageRussian', en: 'languageEnglish' } as const
+
 export function LessonListView() {
-  const t = useTranslations('content.lessons')
   const tc = useTranslations('content.common')
-  const [filters, setFilters] = useState<ContentFiltersValue>({
-    q: '',
-    subject: '',
-    gradeLevel: '',
-    language: '',
-  })
+  const { filters, setFilters, params } = useContentFilters()
+  const [language, setLanguage] = useState('')
+  const query = useLessons({ ...params, language: language || undefined })
+  const remove = useDeleteLesson()
+  const { onFavorite, onDelete } = useContentRowActions('LESSON_PLAN', (id) => remove.mutate(id))
 
-  const params: UseLessonsParams = useMemo(
-    () => ({
-      q: filters.q || undefined,
-      subject: filters.subject || undefined,
-      gradeLevel: filters.gradeLevel || undefined,
-      language: filters.language || undefined,
-    }),
-    [filters],
-  )
-
-  const query = useLessons(params)
-  const deleteLesson = useDeleteLesson()
-  const favorite = useFavoriteToggle()
-
-  const items = useMemo(
-    () => getFromCacheList<LessonRow>(query.data?.pages),
-    [query.data],
+  const items = useMemo<ContentRowItem[]>(
+    () =>
+      getFromCacheList<LessonRow>(query.data?.pages).map((row) => ({
+        id: row.id,
+        type: 'LESSON_PLAN',
+        href: `/lessons/${row.id}`,
+        title: row.title || tc('untitled'),
+        subject: row.subject,
+        grade: row.gradeLevel ? tc('gradeOption', { grade: row.gradeLevel }) : null,
+        extra:
+          row.language && row.language in LANGUAGE_KEY
+            ? tc(LANGUAGE_KEY[row.language as keyof typeof LANGUAGE_KEY])
+            : null,
+        updatedAt: row.updatedAt,
+        isFavorite: row.isFavorite,
+      })),
+    [query.data, tc],
   )
 
   return (
-    <PageContainer>
-      <PageHeader
-        title={t('title')}
-        description={t('description')}
-        actions={
-          <AppButton asChild>
-            <Link href="/lessons/new">
-              <Plus className="size-4" />
-              {t('newButton')}
-            </Link>
-          </AppButton>
-        }
-      />
-
-      <ContentFilters value={filters} onChange={setFilters} showLanguage />
-
-      {query.isLoading ? (
-        <LoadingState />
-      ) : query.isError ? (
-        <ErrorState
-          title={tc('saveFailed')}
-          onRetry={() => query.refetch()}
-        />
-      ) : items.length === 0 ? (
-        <EmptyState
-          title={tc('noResultsTitle')}
-          description={tc('noResultsBody')}
-          action={
-            <AppButton asChild>
-              <Link href="/lessons/new">
-                <Plus className="size-4" />
-                {t('newButton')}
-              </Link>
-            </AppButton>
-          }
-        />
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {items.map((item) => (
-            <ContentCard
-              key={item.id}
-              href={`/lessons/${item.id}`}
-              title={item.title ?? tc('untitled')}
-              subtitle={[item.subject, item.gradeLevel].filter(Boolean).join(' · ')}
-              tags={item.tags}
-              updatedAt={item.updatedAt}
-              badge={item.language ? item.language.toUpperCase() : null}
-              isFavorite={item.isFavorite}
-              onFavoriteToggle={() =>
-                favorite.mutate({
-                  type: 'LESSON_PLAN',
-                  itemId: item.id,
-                  current: Boolean(item.isFavorite),
-                })
-              }
-              onDelete={() => {
-                if (typeof window !== 'undefined' && !window.confirm(t('deleteConfirmBody'))) {
-                  return
-                }
-                deleteLesson.mutate(item.id, {
-                  onError: (err) => {
-                    toast.error(
-                      err instanceof Error ? err.message : tc('saveFailed'),
-                    )
-                  },
-                })
-              }}
-            />
+    <ContentIndexView
+      ns="lessons"
+      type="LESSON_PLAN"
+      filters={filters}
+      onFiltersChange={setFilters}
+      extraFilter={
+        <Select aria-label={tc('languageFilter')} value={language} onChange={(e) => setLanguage(e.target.value)}>
+          <option value="">{tc('languageAll')}</option>
+          {LANGUAGES.map((code) => (
+            <option key={code} value={code}>
+              {tc(LANGUAGE_KEY[code])}
+            </option>
           ))}
-        </div>
-      )}
-
-      {query.hasNextPage ? (
-        <div className="flex justify-center pt-2">
-          <AppButton
-            variant="outline"
-            onClick={() => query.fetchNextPage()}
-            disabled={query.isFetchingNextPage}
-          >
-            {query.isFetchingNextPage ? tc('loading') : tc('loadMore')}
-          </AppButton>
-        </div>
-      ) : null}
-    </PageContainer>
+        </Select>
+      }
+      extraActive={Boolean(language)}
+      onClearExtra={() => setLanguage('')}
+      status={statusOf(query)}
+      items={items}
+      hasNextPage={query.hasNextPage}
+      isFetchingNextPage={query.isFetchingNextPage}
+      onLoadMore={() => void query.fetchNextPage()}
+      onRetry={() => void query.refetch()}
+      onFavorite={onFavorite}
+      onDelete={(item) => void onDelete(item)}
+    />
   )
 }

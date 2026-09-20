@@ -1,38 +1,20 @@
 'use client'
 
-import { useEffect } from 'react'
-import Link from 'next/link'
-import { ChevronLeft, Download, Loader2, MoreVertical, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Download } from 'lucide-react'
+import { ActionDock, Button, Textarea } from '@/components/ua'
 import {
-  AppButton,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  ErrorState,
-  Input,
-  LoadingState,
-  PageContainer,
-  PageHeader,
-  Textarea,
-  toast,
-} from '@app/ui'
-import {
-  useDeleteResource,
-  useExportResource,
-  useResource,
-  useUpdateResource,
-} from './hooks'
-import { InlineList } from '@/features/_shared/InlineList'
+  AutoGrowTextarea,
+  EditorHead,
+  EditorMoreMenu,
+  EditorState,
+  ExportMenu,
+  InlineLines,
+  saveStatusOf,
+  useExportDownload,
+} from '@/features/_shared/editor'
 import { useEntityDraft } from '@/features/_shared/useEntityDraft'
-import { StickyActionBar } from '@/features/_shared/StickyActionBar'
-import { Reveal } from '@/lib/motion'
+import { useDeleteResource, useExportResource, useResource, useUpdateResource } from './hooks'
 
 interface ResourceContent {
   kind: string
@@ -51,233 +33,139 @@ interface ResourceShape {
   tags?: string[]
 }
 
+/**
+ * A material (concept 27): the document itself on a sheet of paper, and
+ * beside it the answer key, tags and the files to print or share.
+ */
 export function ResourceEditor({ resourceId }: { resourceId: string }) {
   const t = useTranslations('content.resources')
   const tc = useTranslations('content.common')
+  const e = useTranslations('content.common.editor')
   const { data, isLoading, isError, refetch } = useResource(resourceId)
   const update = useUpdateResource()
   const del = useDeleteResource()
   const exportJob = useExportResource(resourceId)
+  const exportRunning = useExportDownload(exportJob)
   const resource = (data ?? {}) as ResourceShape
+  const { draft, setDraft } = useEntityDraft<ResourceShape>(data as ResourceShape | undefined, resourceId)
 
-  const { draft, setDraft } = useEntityDraft<ResourceShape>(
-    data as ResourceShape | undefined,
-    resourceId,
-  )
+  const commit = (patch: Partial<ResourceShape>) => update.mutate({ id: resourceId, body: patch as Record<string, unknown> })
 
-  useEffect(() => {
-    if (exportJob.job?.status === 'completed') {
-      const r = exportJob.job.result as { url?: string } | undefined
-      if (r?.url) {
-        if (typeof window !== 'undefined') window.open(r.url, '_blank')
-        toast.success(tc('exportReady'))
-      }
-      exportJob.reset()
-    } else if (exportJob.job?.status === 'failed') {
-      toast.error(exportJob.job.error?.message ?? tc('exportFailed'))
-      exportJob.reset()
-    }
-  }, [exportJob, tc])
-
-  const commit = (patch: Partial<ResourceShape>) => {
-    update.mutate(
-      { id: resourceId, body: patch as Record<string, unknown> },
-      {
-        onError: (err) =>
-          toast.error(err instanceof Error ? err.message : tc('saveFailed')),
-      },
-    )
-  }
-
-  const handleDelete = () => {
-    if (typeof window !== 'undefined' && !window.confirm(tc('delete'))) return
-    del.mutate(resourceId, {
-      onSuccess: () => {
-        toast.success(tc('saved'))
-        if (typeof window !== 'undefined') window.location.assign('/resources')
-      },
-    })
-  }
-
-  if (isLoading) return <LoadingState />
-  if (isError) return <ErrorState title={tc('saveFailed')} onRetry={() => refetch()} />
+  if (isLoading) return <EditorState status="loading" base="/resources" onRetry={() => void refetch()} />
+  if (isError) return <EditorState status="error" base="/resources" onRetry={() => void refetch()} />
 
   const content: ResourceContent = draft.content ?? { kind: 'WORKSHEET', body: '' }
-  const exportRunning =
-    exportJob.job?.status === 'queued' || exportJob.job?.status === 'active'
+  const kindLabel = content.kind ? t(`kind${content.kind}` as 'kindWORKSHEET') : null
+  const setContent = (patch: Partial<ResourceContent>) =>
+    setDraft((current) => ({ ...current, content: { ...(current.content ?? content), ...patch } }))
+  const exportAs = (format: 'pdf' | 'docx') => exportJob.exportAs({ format })
 
   return (
-    <PageContainer>
-      <PageHeader
-        title={
-          <Input
-            value={draft.title ?? ''}
-            onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-            onBlur={() => {
-              if ((draft.title ?? '') !== (resource.title ?? '')) {
-                commit({ title: draft.title ?? '' })
-              }
-            }}
-            aria-label="Title"
-            className="h-auto border-0 bg-transparent p-0 text-2xl font-semibold shadow-none focus-visible:ring-0"
-            placeholder={tc('untitled')}
-          />
+    <div className="ua-page">
+      <EditorHead
+        base="/resources"
+        listLabel={t('title')}
+        title={draft.title ?? ''}
+        onTitleChange={(value) => setDraft((current) => ({ ...current, title: value }))}
+        onTitleCommit={() => {
+          if ((draft.title ?? '') !== (resource.title ?? '')) commit({ title: draft.title ?? '' })
+        }}
+        meta={
+          <span className="ua-meta">
+            {kindLabel ? <span>{kindLabel}</span> : null}
+            {draft.subject ? <span>{draft.subject}</span> : null}
+            {draft.gradeLevel ? <span>{tc('gradeOption', { grade: draft.gradeLevel })}</span> : null}
+          </span>
         }
-        description={[resource.subject, resource.gradeLevel].filter(Boolean).join(' · ')}
+        status={saveStatusOf(update)}
         actions={
-          <div className="hidden items-center gap-2 lg:flex">
-            <AppButton variant="ghost" asChild>
-              <Link href="/resources">
-                <ChevronLeft className="size-4" />
-                {tc('back')}
-              </Link>
-            </AppButton>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <AppButton variant="outline" disabled={exportRunning}>
-                  {exportRunning ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Download className="size-4" />
-                  )}
-                  {exportRunning ? tc('exporting') : tc('exportButton')}
-                </AppButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onSelect={() => exportJob.exportAs({ format: 'pdf' })}
-                  disabled={exportRunning}
-                >
-                  {tc('exportPdf')}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onSelect={() => exportJob.exportAs({ format: 'docx' })}
-                  disabled={exportRunning}
-                >
-                  {tc('exportDocx')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <AppButton variant="ghost" onClick={handleDelete}>
-              <Trash2 className="size-4" />
-            </AppButton>
+          <div className="ua-desk-tools">
+            <ExportMenu formats={['pdf', 'docx']} onExport={exportAs} running={exportRunning} />
+            <EditorMoreMenu title={draft.title ?? ''} after="/resources" onDelete={(done) => del.mutate(resourceId, { onSuccess: done })} />
           </div>
         }
       />
 
-      <Reveal as="div" className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t('body')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Textarea
+      <div className="ua-split">
+        <article className="ua-card ua-paper ua-in" aria-label={t('body')}>
+          <p className="ua-paper-meta">
+            {[draft.gradeLevel ? tc('gradeOption', { grade: draft.gradeLevel }) : null, draft.subject].filter(Boolean).join(' • ')}
+          </p>
+          <h2 className="ua-paper-title">{draft.title?.trim() || tc('untitled')}</h2>
+          <AutoGrowTextarea
+            className="ua-paper-body"
             value={content.body ?? ''}
-            onChange={(e) =>
-              setDraft({
-                ...draft,
-                content: { ...content, body: e.target.value },
-              })
-            }
+            onChange={(value) => setContent({ body: value })}
             onBlur={() => {
-              const next = { ...content, body: draft.content?.body ?? '' }
-              if ((resource.content?.body ?? '') !== next.body) {
-                commit({ content: next })
-              }
+              if ((resource.content?.body ?? '') !== (draft.content?.body ?? '')) commit({ content: { ...content } })
             }}
-            rows={14}
-            className="font-mono text-sm"
+            placeholder={t('bodyPlaceholder')}
+            aria-label={t('body')}
           />
-        </CardContent>
-      </Card>
+        </article>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t('answerKey')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Textarea
-            value={content.answerKey ?? ''}
-            onChange={(e) =>
-              setDraft({
-                ...draft,
-                content: { ...content, answerKey: e.target.value },
-              })
-            }
-            onBlur={() => {
-              const next = { ...content, answerKey: draft.content?.answerKey ?? '' }
-              if ((resource.content?.answerKey ?? '') !== (next.answerKey ?? '')) {
-                commit({ content: next })
-              }
-            }}
-            placeholder={t('answerKeyPlaceholder')}
-            rows={6}
-          />
-        </CardContent>
-      </Card>
+        <div className="ua-stack">
+          <section className="ua-card ua-in" style={{ ['--i' as string]: 1 }} aria-labelledby="rs-key">
+            <div className="ua-card-head">
+              <h2 id="rs-key" className="ua-card-title">
+                {t('answerKey')}
+              </h2>
+            </div>
+            <Textarea
+              value={content.answerKey ?? ''}
+              onChange={(event) => setContent({ answerKey: event.target.value })}
+              onBlur={() => {
+                if ((resource.content?.answerKey ?? '') !== (draft.content?.answerKey ?? '')) commit({ content: { ...content } })
+              }}
+              placeholder={t('answerKeyPlaceholder')}
+              aria-labelledby="rs-key"
+              rows={6}
+            />
+          </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{tc('tagsFilter')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <InlineList
-            value={draft.tags ?? []}
-            onChange={(next) => {
-              setDraft({ ...draft, tags: next })
-              commit({ tags: next })
-            }}
-            placeholder={tc('tagsFilter')}
-            emptyLabel="—"
-          />
-        </CardContent>
-      </Card>
-      </Reveal>
+          <section className="ua-card ua-in" style={{ ['--i' as string]: 2 }} aria-labelledby="rs-tags">
+            <div className="ua-card-head">
+              <h2 id="rs-tags" className="ua-card-title">
+                {e('tags')}
+              </h2>
+            </div>
+            <InlineLines
+              label={e('tags')}
+              value={draft.tags ?? []}
+              placeholder={e('tagPlaceholder')}
+              emptyLabel={e('noTags')}
+              onCommit={(next) => {
+                setDraft((current) => ({ ...current, tags: next }))
+                commit({ tags: next })
+              }}
+            />
+          </section>
 
-      <StickyActionBar>
-        <AppButton variant="ghost" size="icon" asChild>
-          <Link href="/resources" aria-label={tc('back')}>
-            <ChevronLeft className="size-5" />
-          </Link>
-        </AppButton>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <AppButton variant="outline" className="flex-1" disabled={exportRunning}>
-              {exportRunning ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Download className="size-4" />
-              )}
-              {exportRunning ? tc('exporting') : tc('exportButton')}
-            </AppButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" side="top">
-            <DropdownMenuItem
-              onSelect={() => exportJob.exportAs({ format: 'pdf' })}
-              disabled={exportRunning}
-            >
-              <Download className="size-4" />
-              {tc('exportPdf')}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() => exportJob.exportAs({ format: 'docx' })}
-              disabled={exportRunning}
-            >
-              <Download className="size-4" />
-              {tc('exportDocx')}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <AppButton
-          variant="outline"
-          size="icon"
-          onClick={handleDelete}
-          aria-label={tc('delete')}
-          className="text-destructive"
-        >
-          <Trash2 className="size-5" />
-        </AppButton>
-      </StickyActionBar>
-    </PageContainer>
+          <section className="ua-card ua-in" style={{ ['--i' as string]: 3 }} aria-labelledby="rs-export">
+            <div className="ua-card-head">
+              <div>
+                <h2 id="rs-export" className="ua-card-title">
+                  {t('exportTitle')}
+                </h2>
+                <p className="ua-card-sub">{t('exportBody')}</p>
+              </div>
+            </div>
+            <div className="ua-export-pair">
+              <Button icon={<Download size={17} aria-hidden="true" />} busy={exportRunning} disabled={exportRunning} onClick={() => exportAs('pdf')}>
+                PDF
+              </Button>
+              <Button icon={<Download size={17} aria-hidden="true" />} busy={exportRunning} disabled={exportRunning} onClick={() => exportAs('docx')}>
+                Word
+              </Button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <ActionDock label={e('dockLabel')}>
+        <ExportMenu formats={['pdf', 'docx']} onExport={exportAs} running={exportRunning} />
+        <EditorMoreMenu side="top" title={draft.title ?? ''} after="/resources" onDelete={(done) => del.mutate(resourceId, { onSuccess: done })} />
+      </ActionDock>
+    </div>
   )
 }

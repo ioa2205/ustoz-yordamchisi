@@ -17,12 +17,15 @@ mkdirSync(OUT, { recursive: true })
 
 const flows = [
   { name: 'home', url: '/' },
-  { name: 'features', url: '/features' },
+  { name: 'product', url: '/product' },
+  { name: 'for-schools', url: '/for-schools' },
   { name: 'pricing', url: '/pricing' },
   { name: 'about', url: '/about' },
   { name: 'contact', url: '/contact' },
+  { name: 'privacy', url: '/privacy' },
+  { name: 'terms', url: '/terms' },
 ]
-const themes = (process.env.THEMES ?? 'light,dark').split(',')
+const themes = (process.env.THEMES ?? 'light').split(',')
 const sizes = [
   { tag: 'desktop', width: 1440, height: 1000 },
   { tag: 'mobile', width: 390, height: 844 },

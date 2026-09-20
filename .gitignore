@@ -75,5 +75,9 @@ project-documentation/
 plan/
 tasks/
 
+# Local dev-server logs (scripts/dev-up.ps1)
+.dev-logs/
+
 # Screenshots / visual-test artifacts
 screenshots/
+

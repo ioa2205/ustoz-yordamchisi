@@ -1,41 +1,16 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
-import { Loader2, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import type { CalendarEventItem, UserCalendarEventType } from '@app/types'
-import {
-  Button,
-  Checkbox,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Textarea,
-} from '@app/ui'
-import {
-  addDays,
-  addMinutes,
-  startOfDay,
-  toLocalInputValue,
-} from './date-utils'
-import {
-  useCreateCalendarEvent,
-  useDeleteCalendarEvent,
-  useUpdateCalendarEvent,
-} from './hooks'
+import { Button, Field, Input, Note, Select, Textarea, UaDialog, UaSwitch } from '@/components/ua'
+import { addDays, addMinutes, startOfDay, toLocalInputValue } from './date-utils'
+import { useCreateCalendarEvent, useDeleteCalendarEvent, useUpdateCalendarEvent } from './hooks'
 
 const TYPES: UserCalendarEventType[] = ['LESSON', 'MEETING', 'PERSONAL', 'OTHER']
 
+/** Add or edit one calendar entry. Google's entries open read-only. */
 export function EventDialog({
   open,
   onOpenChange,
@@ -80,7 +55,7 @@ export function EventDialog({
       setType('LESSON')
       setAllDay(false)
       setStart(toLocalInputValue(base))
-      setEnd(toLocalInputValue(addMinutes(base, 60)))
+      setEnd(toLocalInputValue(addMinutes(base, 45)))
       setLocation('')
       setDescription('')
     }
@@ -88,7 +63,8 @@ export function EventDialog({
 
   const busy = create.isPending || update.isPending || remove.isPending
 
-  const submit = () => {
+  function submit(formEvent: FormEvent) {
+    formEvent.preventDefault()
     setError(null)
     if (!title.trim()) {
       setError(t('errorTitleRequired'))
@@ -125,92 +101,71 @@ export function EventDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{event ? t('editEvent') : t('newEvent')}</DialogTitle>
-          {readOnly ? <DialogDescription>{t('googleReadOnly')}</DialogDescription> : null}
-        </DialogHeader>
-
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="event-title">{t('fieldTitle')}</Label>
-            <Input id="event-title" value={title} disabled={readOnly} onChange={(e) => setTitle(e.target.value)} />
+    <UaDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={event ? t('editEvent') : t('newEvent')}
+      closeLabel={t('close')}
+    >
+      <form className="ua-form" onSubmit={submit} noValidate>
+        {readOnly ? <Note className="ua-gap-bottom">{t('googleReadOnly')}</Note> : null}
+        <div className="ua-form-grid" data-cols="2">
+          <Field label={t('fieldTitle')} className="ua-span-all" error={error === t('errorTitleRequired') ? error : undefined}>
+            <Input value={title} disabled={readOnly} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
+          </Field>
+          <Field label={t('fieldType')}>
+            <Select value={type} disabled={readOnly} onChange={(e) => setType(e.target.value as UserCalendarEventType)}>
+              {TYPES.map((value) => (
+                <option key={value} value={value}>
+                  {t(`type.${value}`)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <div className="ua-switch-line ua-switch-line-field">
+            <label htmlFor="event-all-day">{t('allDay')}</label>
+            <UaSwitch id="event-all-day" checked={allDay} disabled={readOnly} onCheckedChange={setAllDay} />
           </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label>{t('fieldType')}</Label>
-              <Select value={type} disabled={readOnly} onValueChange={(v) => setType(v as UserCalendarEventType)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {TYPES.map((tp) => (
-                    <SelectItem key={tp} value={tp}>
-                      {t(`type.${tp}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <label className="mt-6 flex items-center gap-2 text-sm">
-              <Checkbox checked={allDay} disabled={readOnly} onCheckedChange={(v) => setAllDay(v === true)} />
-              {t('allDay')}
-            </label>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="event-start">{t('fieldStart')}</Label>
-              <Input id="event-start" type="datetime-local" value={start} disabled={readOnly} onChange={(e) => setStart(e.target.value)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="event-end">{t('fieldEnd')}</Label>
-              <Input id="event-end" type="datetime-local" value={end} disabled={readOnly} onChange={(e) => setEnd(e.target.value)} />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="event-location">{t('fieldLocation')}</Label>
-            <Input id="event-location" value={location} disabled={readOnly} onChange={(e) => setLocation(e.target.value)} />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="event-description">{t('fieldDescription')}</Label>
-            <Textarea id="event-description" rows={3} value={description} disabled={readOnly} onChange={(e) => setDescription(e.target.value)} />
-          </div>
-
-          {error ? <p className="text-sm font-medium text-destructive">{error}</p> : null}
+          <Field label={t('fieldStart')}>
+            <Input type={allDay ? 'date' : 'datetime-local'} value={allDay ? start.slice(0, 10) : start} disabled={readOnly} onChange={(e) => setStart(allDay ? `${e.target.value}T00:00` : e.target.value)} />
+          </Field>
+          {allDay ? null : (
+            <Field label={t('fieldEnd')}>
+              <Input type="datetime-local" value={end} disabled={readOnly} onChange={(e) => setEnd(e.target.value)} />
+            </Field>
+          )}
+          <Field label={t('fieldLocation')} className="ua-span-all">
+            <Input value={location} disabled={readOnly} onChange={(e) => setLocation(e.target.value)} maxLength={200} />
+          </Field>
+          <Field label={t('fieldDescription')} className="ua-span-all">
+            <Textarea rows={3} value={description} disabled={readOnly} onChange={(e) => setDescription(e.target.value)} />
+          </Field>
         </div>
-
-        <DialogFooter className="sm:justify-between">
+        {error && error !== t('errorTitleRequired') ? (
+          <p className="ua-error ua-form-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <div className="ua-form-actions ua-event-actions">
           {event && !readOnly ? (
             <Button
-              variant="ghost"
-              className="text-destructive"
+              tone="ghost"
+              className="ua-event-delete"
+              icon={<Trash2 size={17} aria-hidden="true" />}
               disabled={busy}
               onClick={() => remove.mutate({ id: event.id }, { onSuccess: () => onOpenChange(false) })}
             >
-              <Trash2 className="mr-1 size-4" />
               {t('delete')}
             </Button>
-          ) : (
-            <span />
-          )}
-          <div className="flex gap-2">
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              {t('cancel')}
+          ) : null}
+          <Button onClick={() => onOpenChange(false)}>{t('cancel')}</Button>
+          {!readOnly ? (
+            <Button tone="primary" type="submit" busy={busy} disabled={busy}>
+              {t('save')}
             </Button>
-            {!readOnly ? (
-              <Button onClick={submit} disabled={busy}>
-                {busy ? <Loader2 className="mr-1 size-4 animate-spin" /> : null}
-                {t('save')}
-              </Button>
-            ) : null}
-          </div>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          ) : null}
+        </div>
+      </form>
+    </UaDialog>
   )
 }

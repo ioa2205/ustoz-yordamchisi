@@ -29,18 +29,18 @@ export function ShellPreviewClient() {
   return (
     <AppShell user={user}>
       <div className="mx-auto w-full max-w-5xl px-page-x py-8">
-        <Eyebrow>App shell preview</Eyebrow>
-        <h1 className="mt-2 text-display-md">Good afternoon, Dilnoza</h1>
+        <Eyebrow>Ish maydoni</Eyebrow>
+        <h1 className="mt-2 text-display-md">Xayrli kun, Dilnoza</h1>
         <p className="mt-2 max-w-prose text-body-md text-muted-foreground">
-          A representative surface behind the Daylight glass chrome — the rail, top bar, and
-          mobile tab bar frame the work without competing with it.
+          Bugungi darslar, so‘nggi materiallar va e’tibor talab qiladigan o‘quvchilar — hammasi
+          bitta joyda.
         </p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { title: "Bugungi darslar", body: '3 ta sinf · 5-A, 7-B, 9-V', badge: 'Today' },
-            { title: 'Recent content', body: 'Algebra worksheet, Tarix taqdimoti', badge: 'Library' },
-            { title: 'At-risk students', body: '2 students need attention', badge: 'Risk' },
+            { title: 'Bugungi darslar', body: '3 ta sinf · 5-A, 7-B, 9-V', badge: 'Bugun' },
+            { title: 'So‘nggi materiallar', body: 'Algebra ish varaqasi, Tarix taqdimoti', badge: 'Kutubxona' },
+            { title: 'E’tibor talab qiladi', body: '2 o‘quvchi ortda qolmoqda', badge: 'Xavf' },
           ].map((card) => (
             <Card key={card.title}>
               <CardHeader>
@@ -53,7 +53,7 @@ export function ShellPreviewClient() {
               <CardContent>
                 <Button variant="ai" size="sm">
                   <Sparkles className="size-4" />
-                  Generate
+                  Yaratish
                 </Button>
               </CardContent>
             </Card>

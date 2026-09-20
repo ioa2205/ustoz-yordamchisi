@@ -1,3 +1,5 @@
+import { formatDayMonth, formatLongDate, formatMonth, formatTime as formatClock } from '@/lib/dates'
+
 export type CalendarView = 'month' | 'week' | 'day' | 'agenda'
 
 export function startOfDay(d: Date): Date {
@@ -83,23 +85,37 @@ export function minutesSinceMidnight(d: Date): number {
   return d.getHours() * 60 + d.getMinutes()
 }
 
-/** Time-of-day label, e.g. "9:05 AM". */
-export function formatTime(d: Date): string {
-  return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+/** "09:05" — a school day runs on a 24-hour clock. */
+export function formatTime(d: Date, locale: string): string {
+  return formatClock(d, locale)
 }
 
+/** "08:00" for an hour label on the time grid. */
 export function formatHour(hour: number): string {
-  const d = new Date()
-  d.setHours(hour, 0, 0, 0)
-  return d.toLocaleTimeString(undefined, { hour: 'numeric' })
+  return `${String(hour).padStart(2, '0')}:00`
 }
 
-export function formatMonthTitle(anchor: Date): string {
-  return anchor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+const cap = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1)
+
+/** "Sentabr 2026" / "Сентябрь 2026 г." / "September 2026". */
+export function formatMonthTitle(anchor: Date, locale: string): string {
+  return cap(formatMonth(anchor, locale, true))
 }
 
-export function formatDayTitle(anchor: Date): string {
-  return anchor.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
+/** "Payshanba, 10-sentabr". */
+export function formatDayTitle(anchor: Date, locale: string): string {
+  return cap(formatLongDate(anchor, locale))
+}
+
+/** "7 – 13-sentabr" (the week, Monday to Sunday). */
+export function formatWeekTitle(anchor: Date, locale: string): string {
+  const start = startOfWeek(anchor)
+  const end = addDays(start, 6)
+  if (start.getMonth() === end.getMonth()) {
+    const tail = formatDayMonth(end, locale)
+    return `${start.getDate()} – ${tail}`
+  }
+  return `${formatDayMonth(start, locale)} – ${formatDayMonth(end, locale)}`
 }
 
 /** `YYYY-MM-DDTHH:mm` for a datetime-local input (local time). */

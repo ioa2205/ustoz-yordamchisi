@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { Bookmark } from 'lucide-react'
-import { cn } from '@app/ui'
+import { cx } from '@/components/ua/cx'
 import { useScribeStore } from './scribe-store'
 
 function formatMs(ms: number): string {
@@ -14,10 +14,9 @@ function formatMs(ms: number): string {
 }
 
 /**
- * Appends transcript deltas as they stream in, auto-scrolls when the teacher is
- * already at the bottom, and lets them click any chunk to drop a bookmark at
- * that chunk's start time. `aria-live="polite"` so screen readers hear new text
- * without interrupting; interim (non-final) chunks read at reduced emphasis.
+ * The live notes: each piece of speech as it arrives, its time on the left.
+ * Follows the newest line while the teacher is at the bottom; clicking a line
+ * marks that moment. Announced politely; unfinished lines read softer.
  */
 export function TranscriptView({
   onBookmarkAt,
@@ -48,51 +47,30 @@ export function TranscriptView({
     <div
       ref={containerRef}
       onScroll={onScroll}
-      className={cn(
-        'h-full overflow-y-auto rounded-lg border border-border bg-secondary/40 p-3 text-sm leading-relaxed',
-        className,
-      )}
+      className={cx('ua-transcript', className)}
       aria-live="polite"
       aria-label={t('transcript.ariaLabel')}
     >
       {transcript.length === 0 ? (
-        <p className="flex h-full min-h-16 items-center justify-center px-4 text-center text-xs text-muted-foreground">
-          {emptyLabel ?? t('transcript.empty')}
-        </p>
+        <p className="ua-transcript-empty">{emptyLabel ?? t('transcript.empty')}</p>
       ) : (
-        <ul className="space-y-1">
+        <ul>
           {transcript.map((entry) => (
             <li key={entry.sequence}>
               <button
                 type="button"
+                className="ua-transcript-line"
+                data-interim={entry.isFinal ? undefined : ''}
                 disabled={!onBookmarkAt}
                 onClick={() => onBookmarkAt?.(entry.startMs / 1000)}
                 title={onBookmarkAt ? t('transcript.bookmarkMoment') : undefined}
-                className={cn(
-                  'group flex w-full items-start gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors',
-                  onBookmarkAt &&
-                    'hover:bg-accent-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-accent-900/30',
-                  !entry.isFinal && 'opacity-65',
-                )}
               >
-                <span className="mt-0.5 shrink-0 font-mono text-[0.65rem] tabular-nums text-muted-foreground">
-                  {formatMs(entry.startMs)}
+                <span className="ua-transcript-time">{formatMs(entry.startMs)}</span>
+                <span className="ua-transcript-text">
+                  {entry.speakerLabel && entry.speakerLabel !== 'unknown' ? <b>{entry.speakerLabel}:</b> : null}
+                  <span>{entry.text}</span>
                 </span>
-                <span className="min-w-0 flex-1">
-                  {entry.speakerLabel && entry.speakerLabel !== 'unknown' ? (
-                    <span className="mr-1 font-semibold text-foreground">{entry.speakerLabel}:</span>
-                  ) : null}
-                  <span className="text-foreground/90">{entry.text}</span>
-                  {!entry.isFinal ? (
-                    <span
-                      aria-hidden
-                      className="ml-1.5 inline-block size-1.5 translate-y-[-1px] animate-pulse rounded-full bg-primary/70 align-middle motion-reduce:animate-none"
-                    />
-                  ) : null}
-                </span>
-                {onBookmarkAt ? (
-                  <Bookmark className="mt-0.5 size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
-                ) : null}
+                {onBookmarkAt ? <Bookmark size={15} className="ua-transcript-mark" aria-hidden="true" /> : null}
               </button>
             </li>
           ))}

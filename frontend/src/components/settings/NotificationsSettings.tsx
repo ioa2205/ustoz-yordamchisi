@@ -1,50 +1,90 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { AtSign, Bell, CalendarClock, GraduationCap, ShieldCheck, type LucideIcon } from 'lucide-react'
-import { Label, Switch } from '@app/ui'
+import type { PreferencesResponse } from '@app/zod-schemas/users'
+import { LoadingRows, Pill, Problem, UaSwitch } from '@/components/ua'
 import { SettingsCard } from '@/components/settings/SettingsCard'
+import { useMe } from '@/features/users/hooks/useMe'
+import { usePreferences, useTogglePreference, type PreferenceGroup } from '@/features/users/hooks/usePreferences'
 
-const ITEMS: { key: string; Icon: LucideIcon; recommended?: boolean; defaultChecked?: boolean }[] = [
-  { key: 'securityAlerts', Icon: ShieldCheck, recommended: true, defaultChecked: true },
-  { key: 'weeklyDigest', Icon: CalendarClock },
-  { key: 'classroomActivity', Icon: GraduationCap },
-  { key: 'reminders', Icon: Bell },
-  { key: 'mentions', Icon: AtSign },
+const GROUPS: Array<{ group: PreferenceGroup; items: Array<{ key: string; recommended?: boolean }> }> = [
+  {
+    group: 'emailNotifications',
+    items: [
+      { key: 'securityAlerts', recommended: true },
+      { key: 'weeklyDigest' },
+      { key: 'classroomActivity' },
+      { key: 'productUpdates' },
+    ],
+  },
+  {
+    group: 'pushNotifications',
+    items: [{ key: 'reminders' }, { key: 'classroomActivity' }],
+  },
 ]
 
-/** Email notification preferences as a calm, described toggle list. */
+/**
+ * What reaches the teacher outside the app, by email and by SMS. Every switch
+ * saves as it flips; a topic nobody has turned off is on (the server's rule).
+ */
 export function NotificationsSettings() {
-  const t = useTranslations('settings')
+  const t = useTranslations('settings.notifications')
+  const common = useTranslations('common')
+  const prefs = usePreferences()
+  const toggle = useTogglePreference()
+  const email = useMe().data?.user.email
+
+  if (prefs.isError) {
+    return (
+      <section className="ua-card ua-in">
+        <Problem title={t('errorTitle')} retryLabel={common('retry')} onRetry={() => void prefs.refetch()} />
+      </section>
+    )
+  }
 
   return (
-    <SettingsCard title={t('emailNotifications')} description={t('emailNotificationsDesc')}>
-      <ul className="divide-y divide-border">
-        {ITEMS.map(({ key, Icon, recommended, defaultChecked }) => {
-          const id = `notif-${key}`
-          return (
-            <li key={key} className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
-              <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground">
-                <Icon className="size-[1.1rem]" aria-hidden />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Label htmlFor={id} className="cursor-pointer text-sm font-medium">
-                    {t(key)}
-                  </Label>
-                  {recommended ? (
-                    <span className="rounded-full bg-accent-100 px-2 py-0.5 text-[0.65rem] font-medium uppercase tracking-wide text-accent-700 dark:bg-accent-900/40 dark:text-accent-200">
-                      {t('recommended')}
-                    </span>
-                  ) : null}
-                </div>
-                <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{t(`${key}Desc`)}</p>
-              </div>
-              <Switch id={id} defaultChecked={defaultChecked ?? false} className="mt-1 shrink-0" />
-            </li>
-          )
-        })}
-      </ul>
-    </SettingsCard>
+    <>
+      {GROUPS.map(({ group, items }, index) => {
+        const isEmail = group === 'emailNotifications'
+        // The OpenAPI stub types preferences loosely; the zod shape is the real one.
+        const data = prefs.data as unknown as PreferencesResponse | undefined
+        const values = (data?.[group] ?? {}) as Record<string, unknown>
+        return (
+          <SettingsCard
+            key={group}
+            index={index}
+            title={t(isEmail ? 'emailTitle' : 'smsTitle')}
+            sub={isEmail ? (email ? t('emailSub', { email }) : t('emailSubNoAddress')) : t('smsSub')}
+          >
+            {prefs.isPending ? (
+              <LoadingRows rows={items.length} label={common('loading')} />
+            ) : (
+              <ul className="ua-set-list">
+                {items.map(({ key, recommended }) => {
+                  const id = `notif-${group}-${key}`
+                  return (
+                    <li key={key} className="ua-set-row">
+                      <div className="ua-set-text">
+                        <label htmlFor={id}>
+                          {t(key)}
+                          {recommended ? <Pill tone="accent">{t('recommended')}</Pill> : null}
+                        </label>
+                        <p id={`${id}-desc`}>{t(`${key}Desc`)}</p>
+                      </div>
+                      <UaSwitch
+                        id={id}
+                        aria-describedby={`${id}-desc`}
+                        checked={values[key] !== false}
+                        onCheckedChange={(value) => toggle.mutate({ group, key, value })}
+                      />
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </SettingsCard>
+        )
+      })}
+    </>
   )
 }

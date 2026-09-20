@@ -1,3 +1,5 @@
+import '@/styles/site.css'
+import '@/styles/account.css'
 import { notFound } from 'next/navigation'
 import { OnboardingWizard } from '@/components/onboarding/OnboardingWizard'
 
@@ -17,5 +19,11 @@ export default function OnboardingPreviewPage() {
   if (process.env.NODE_ENV === 'production') {
     notFound()
   }
-  return <OnboardingWizard firstName="Dilnoza" />
+  // `.uy` and both stylesheets are what `(onboarding)/layout.tsx` provides in
+  // the real flow; the harness has to bring them itself.
+  return (
+    <div className="uy">
+      <OnboardingWizard firstName="Dilnoza" />
+    </div>
+  )
 }

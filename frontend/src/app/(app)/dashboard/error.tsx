@@ -1,10 +1,10 @@
 'use client'
 
-import { RouteError } from '@/components/errors/RouteError'
+import { PageError } from '@/components/app-shell/PageError'
 
 export default function DashboardError(props: {
   error: Error & { digest?: string }
   reset: () => void
 }) {
-  return <RouteError {...props} title="Dashboard could not load" />
+  return <PageError {...props} />
 }

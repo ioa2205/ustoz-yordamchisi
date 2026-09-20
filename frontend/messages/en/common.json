@@ -8,7 +8,6 @@
   "reload": "Reload",
   "search": "Search",
   "notifications": "Notifications",
-  "notificationsDescription": "Recent activity from your jobs and classrooms.",
   "profile": "Profile",
   "settings": "Settings",
   "billing": "Billing",
@@ -16,41 +15,68 @@
   "disabled": "Unavailable",
   "language": "Language",
   "theme": "Theme",
-  "accent": "Accent",
   "light": "Light",
   "dark": "Dark",
   "system": "System",
   "item": "item",
   "items": "items",
-  "markAllRead": "Mark all read",
-  "noNotificationsTitle": "You're all caught up",
-  "noNotificationsBody": "New activity will appear here.",
-  "cmd": {
-    "placeholder": "Type a command, jump to a page, or search…",
-    "startTyping": "Type at least 2 characters to search",
-    "noResults": "No results",
-    "actions": "Actions",
-    "navigate": "Navigate",
-    "language": "Language",
-    "library": "Library",
-    "classrooms": "Classrooms",
-    "students": "Students",
-    "newLesson": "New lesson plan",
-    "newResource": "New resource",
-    "newClassroom": "New classroom",
-    "startScribe": "Start ClassScribe session",
-    "toggleTheme": "Switch theme to {mode}",
-    "changeAccent": "Change accent color",
-    "create": "Create…",
-    "locale": {
-      "en": "English",
-      "ru": "Русский",
-      "uz": "O'zbek"
-    }
-  },
   "notFound": {
     "title": "Page not found",
     "description": "We couldn't find that page. It may have moved or no longer exists.",
     "cta": "Back to dashboard"
-  }
+  },
+  "pageError": {
+    "title": "This page couldn’t load",
+    "body": "Check your connection and try again. If it keeps happening, write to us.",
+    "retry": "Try again",
+    "reference": "Reference: {id}"
+  },
+  "close": "Close",
+  "back": "Back",
+  "delete": "Delete",
+  "edit": "Edit",
+  "open": "Open",
+  "more": "More",
+  "moreActions": "More actions",
+  "loadMore": "Show more",
+  "clear": "Clear",
+  "clearSearch": "Clear search",
+  "clearFilters": "Clear filters",
+  "saving": "Saving…",
+  "saved": "Saved",
+  "saveFailed": "Not saved",
+  "optional": "optional",
+  "actions": "Actions",
+  "breadcrumbs": "Breadcrumb",
+  "pageActions": "Page actions",
+  "when": {
+    "now": "Just now",
+    "minutes": "{count} min ago",
+    "hours": "{count, plural, one {# hour} other {# hours}} ago",
+    "yesterday": "Yesterday",
+    "days": "{count, plural, one {# day} other {# days}} ago"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "body": "Try again in a moment.",
+    "offline": "No internet connection. Check it and try again.",
+    "forbidden": "You don’t have access to this.",
+    "notFound": "This couldn’t be found. It may have been deleted.",
+    "invalid": "Check the details and try again.",
+    "reference": "Reference: {id}"
+  },
+  "days": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday"
+  },
+  "weekdaysShort": [
+    "Mo",
+    "Tu",
+    "We",
+    "Th",
+    "Fr",
+    "Sa",
+    "Su"
+  ]
 }

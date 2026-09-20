@@ -1,6 +1,16 @@
 import { z } from 'zod'
 import { AI_LANGUAGES, lessonActivitySchema, lessonPlanBodySchema } from './ai.js'
 
+/**
+ * Query-string boolean. `z.coerce.boolean()` cannot be used: it applies
+ * `Boolean(value)`, so the string `'false'` parses to `true`. Copied rather
+ * than shared — see the note in `academic.ts`.
+ */
+const queryBoolean = z
+  .union([z.boolean(), z.enum(['true', 'false', '1', '0', ''])])
+  .transform((value) => value === true || value === 'true' || value === '1' || value === '')
+
+
 export const LIBRARY_ITEM_TYPES = ['LESSON_PLAN', 'RESOURCE', 'PRESENTATION', 'QUIZ'] as const
 export type LibraryItemType = (typeof LIBRARY_ITEM_TYPES)[number]
 
@@ -226,7 +236,7 @@ export type ListQuery = z.infer<typeof listQuerySchema>
 
 export const libraryQuerySchema = listQuerySchema.extend({
   type: z.enum(LIBRARY_ITEM_TYPES).optional(),
-  favoritesOnly: z.coerce.boolean().optional(),
+  favoritesOnly: queryBoolean.optional(),
 })
 export type LibraryQuery = z.infer<typeof libraryQuerySchema>
 

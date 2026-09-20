@@ -1,89 +1,136 @@
 'use client'
 
-import { signOut } from 'next-auth/react'
+import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
-import { CreditCard, LogOut, Settings, User } from 'lucide-react'
+import { signOut } from 'next-auth/react'
+import { ChevronDown, LogOut, Moon, Settings } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@app/ui'
+import { settingsNavItem } from '@/config/navigation'
+import { useUiStore } from '@/stores/ui-store'
+import { useResolvedTheme } from '@/components/site/controls'
+import { initialsOf } from '@/lib/initials'
 
-export interface UserMenuProps {
-  user: {
-    fullName?: string | null
-    name?: string | null
-    email?: string | null
-    image?: string | null
-  }
+export interface ShellUser {
+  fullName?: string | null
+  name?: string | null
+  email?: string | null
+  image?: string | null
 }
 
-export function UserMenu({ user }: UserMenuProps) {
-  const t = useTranslations('common')
-  const name = user.fullName ?? user.name ?? user.email ?? 'User'
-  const initials = name
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
+export function displayName(user: ShellUser): string {
+  return (user.fullName ?? user.name ?? user.email ?? '').trim()
+}
+
+export function Avatar({ user }: { user: ShellUser }) {
+  const name = displayName(user)
+  return (
+    <span className="ua-avatar" aria-hidden="true">
+      {user.image ? (
+        // A remote profile photo at 40px; next/image would need every provider's
+        // host allow-listed for no visible gain.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={user.image} alt="" referrerPolicy="no-referrer" />
+      ) : (
+        initialsOf(name) || '·'
+      )}
+    </span>
+  )
+}
+
+/**
+ * Account control in the top bar: avatar, first name and a chevron, opening a
+ * short panel — who is signed in, settings, the dark-mode switch and sign-out. Built as
+ * a disclosure (button + panel of ordinary links) rather than an ARIA menu, so
+ * Tab works through it the way it does everywhere else on the page.
+ */
+export function UserMenu({ user }: { user: ShellUser }) {
+  const t = useTranslations('nav')
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const panelId = useId()
+  const setTheme = useUiStore((state) => state.setTheme)
+  const { mounted, dark } = useResolvedTheme()
+
+  const name = displayName(user)
+  const firstName = name.split(/\s+/)[0] ?? ''
+
+  useEffect(() => {
+    if (!open) return
+    const onPointer = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        trigger.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const close = () => setOpen(false)
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        className="rounded-full outline-none ring-offset-2 ring-offset-background transition-shadow hover:ring-2 hover:ring-border-strong focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={t('profile')}
+    <div className="ua-user" ref={root}>
+      <button
+        ref={trigger}
+        type="button"
+        className="ua-user-btn"
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        aria-label={t('shell.account')}
+        onClick={() => setOpen((value) => !value)}
       >
-        <Avatar className="size-9">
-          <AvatarImage src={user.image ?? undefined} alt="" />
-          <AvatarFallback>{initials}</AvatarFallback>
-        </Avatar>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
-        <div className="flex items-center gap-3 p-2">
-          <Avatar className="size-10">
-            <AvatarImage src={user.image ?? undefined} alt="" />
-            <AvatarFallback>{initials}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{name}</p>
-            {user.email ? (
-              <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-            ) : null}
+        <Avatar user={user} />
+        {firstName ? <b>{firstName}</b> : null}
+        <ChevronDown size={16} aria-hidden="true" />
+      </button>
+
+      {open ? (
+        <div className="ua-menu" id={panelId}>
+          <div className="ua-menu-head">
+            <Avatar user={user} />
+            <div>
+              <b>{name}</b>
+              {user.email && user.email !== name ? <small>{user.email}</small> : null}
+            </div>
           </div>
-        </div>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/settings/profile">
-            <User className="mr-2 size-4" />
-            {t('profile')}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href="/settings/appearance">
-            <Settings className="mr-2 size-4" />
+          {/* The same Settings the rail opens, on its first tab (Profile). */}
+          <Link href={settingsNavItem.href} className="ua-menu-item" onClick={close}>
+            <Settings size={18} aria-hidden="true" />
             {t('settings')}
           </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem disabled>
-          <CreditCard className="mr-2 size-4" />
-          {t('billing')}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onClick={() => signOut({ callbackUrl: '/login' })}
-          className="text-destructive focus:bg-destructive/10 focus:text-destructive"
-        >
-          <LogOut className="mr-2 size-4" />
-          {t('logout')}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          {mounted ? (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={dark}
+              className="ua-menu-item"
+              onClick={() => setTheme(dark ? 'light' : 'dark')}
+            >
+              <Moon size={18} aria-hidden="true" />
+              {t('shell.darkMode')}
+              <span className="ua-switch" aria-hidden="true" />
+            </button>
+          ) : null}
+          <div className="ua-menu-gap" />
+          <button
+            type="button"
+            className="ua-menu-item"
+            data-tone="danger"
+            onClick={() => void signOut({ callbackUrl: '/login' })}
+          >
+            <LogOut size={18} aria-hidden="true" />
+            {t('shell.signOut')}
+          </button>
+        </div>
+      ) : null}
+    </div>
   )
 }

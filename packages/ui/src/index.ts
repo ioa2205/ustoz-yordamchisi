@@ -38,3 +38,10 @@ export { Tabs, TabsContent, TabsList, TabsTrigger } from './primitives/tabs'
 export { Textarea } from './primitives/textarea'
 export { toast, Toaster } from './primitives/toast'
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './primitives/tooltip'
+
+// Unstyled Radix primitives, for surfaces that bring their own design system
+// (the teacher app's `.ua` kit) and so can't use the styled wrappers above.
+export * as DialogPrimitive from '@radix-ui/react-dialog'
+export * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu'
+export * as PopoverPrimitive from '@radix-ui/react-popover'
+export * as SwitchPrimitive from '@radix-ui/react-switch'

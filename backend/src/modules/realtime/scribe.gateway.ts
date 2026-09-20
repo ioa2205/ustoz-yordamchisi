@@ -14,6 +14,8 @@ import { WsAuthGuard } from '../../common/guards/ws-auth.guard.js'
 import { BusinessException } from '../../common/exceptions/business.exception.js'
 import { ErrorCodes } from '../../common/errors/error-codes.js'
 import { PrismaService } from '../../prisma/prisma.service.js'
+import { TenantContextService } from '../../prisma/tenant-context.service.js'
+import type { AuthUser } from '../../common/types/auth.types.js'
 import { ClassScribeService } from '../class-scribe/class-scribe.service.js'
 import { ClassScribeConsentService } from '../class-scribe/consent.service.js'
 import { PresenceService } from './presence.service.js'
@@ -57,6 +59,7 @@ export class ScribeGateway
     private readonly scribe: ClassScribeService,
     private readonly consents: ClassScribeConsentService,
     private readonly redisAdapter: RedisAdapterService,
+    private readonly tenant: TenantContextService,
   ) {}
 
   afterInit(namespace: Namespace): void {
@@ -94,7 +97,7 @@ export class ScribeGateway
     const user = (socket.data as RealtimeSocketData).user
     if (!user) return { ok: false, error: 'UNAUTHORIZED' }
 
-    const allowed = await this.canJoinSession(sessionId, user.userId)
+    const allowed = await this.canJoinSession(sessionId, user)
     if (!allowed) return { ok: false, error: 'FORBIDDEN' }
 
     const room = scribeSessionRoom(sessionId)
@@ -209,11 +212,18 @@ export class ScribeGateway
       : null
   }
 
-  private async canJoinSession(sessionId: string, userId: string): Promise<boolean> {
-    const session = await this.prisma.classSession.findFirst({
-      where: { id: sessionId, teacherId: userId },
-      select: { id: true },
-    })
+  /**
+   * Phase 3: a socket carries no HTTP request, so the tenant scope is
+   * established here from the handshake-authenticated user before ClassSession
+   * (an RLS-protected table) is read.
+   */
+  private async canJoinSession(sessionId: string, user: AuthUser): Promise<boolean> {
+    const session = await this.tenant.runForUser(user, 'ws:scribe-join', () =>
+      this.prisma.classSession.findFirst({
+        where: { id: sessionId, teacherId: user.userId },
+        select: { id: true },
+      }),
+    )
     if (!session) return false
     try {
       await this.consents.requireConsent(sessionId)

@@ -41,9 +41,37 @@ cp .env.example .env
 # 3. Start local infra (Postgres, Redis, MailHog)
 docker compose -f infrastructure/docker-compose.yml up -d
 
-# 4. Run all dev servers (no-op until later phases wire them up)
-pnpm dev
+# 4. Apply migrations and seed
+pnpm --filter backend run db:migrate:deploy
+pnpm --filter backend run db:seed        # reference data + tenancy roots
+pnpm --filter backend run db:seed:e2e    # named demo accounts
+pnpm --filter backend run db:seed:demo   # classrooms, students, grades, library
+
+# 5. Start every service
+powershell -ExecutionPolicy Bypass -File scripts/dev-up.ps1   # Windows
 ```
+
+`scripts/dev-up.ps1` starts Docker infra plus the three app processes and prints
+the URLs. Prefer it over `pnpm dev` on Windows: the backend's dev task uses
+`node --watch`, which restart-loops there, and the frontend's is pinned to port
+3000.
+
+| Service    | URL                            |
+| ---------- | ------------------------------ |
+| App        | http://localhost:3005          |
+| API        | http://localhost:3001/api/v1   |
+| API docs   | http://localhost:3001/api/v1/docs |
+| AI service | http://localhost:8000/v1/health/live (docs need the internal token) |
+| MailHog    | http://localhost:8025          |
+| Postgres   | `localhost:54322`              |
+| Redis      | `localhost:6379`               |
+
+Demo logins (from `db:seed:e2e`) use password `Password123!`:
+`teacher@ustoz.test` (TEACHER), `support@ustoz.test` (SUPPORT),
+`superadmin@ustoz.test` (SUPERADMIN).
+
+> The Next.js dev server compiles routes on first request, so the first visit to
+> a page can take 20-40s. That is compilation, not a hang.
 
 ## Common scripts
 

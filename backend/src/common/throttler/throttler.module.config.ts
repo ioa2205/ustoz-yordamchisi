@@ -20,7 +20,8 @@ class ThrottlerStorageModule {}
 /**
  * Named throttling buckets. `@Throttle({ <name>: { limit, ttl } })` selects the bucket.
  * - default: 60 req/min per IP (applied as global default).
- * - auth:    10 req/min per IP (Phase 3 wires this onto /auth/*).
+ * - auth:    10 req/min per IP, on the credential-accepting /auth/* endpoints
+ *            only (see SESSION_MAINTENANCE_PATHS below).
  * - ai:      30 req/min per userId (Phase 5 wires this onto AI gateway).
  *
  * TTL is in milliseconds in @nestjs/throttler v6.
@@ -65,8 +66,21 @@ function requestPath(req: { routeOptions?: { url?: string }; url?: string }): st
   return (req.routeOptions?.url ?? req.url ?? '').split('?')[0] ?? ''
 }
 
+/**
+ * `/auth/*` endpoints that maintain an *already authenticated* session rather
+ * than accepting credentials. They carry no brute-force surface — the caller
+ * must already hold a valid session — but the UI calls them often: every
+ * namespace socket mints a token on mount, and access tokens rotate
+ * transparently. Charging them to the 10/min credential bucket rate-limits
+ * ordinary browsing, so they fall through to the 60/min default bucket.
+ */
+const SESSION_MAINTENANCE_PATHS = new Set(['socket-token', 'refresh', 'session', 'logout'])
+
 function isAuthRequest(req: { routeOptions?: { url?: string }; url?: string }): boolean {
-  return /^\/(?:api\/v1\/)?auth\//.test(requestPath(req))
+  const path = requestPath(req)
+  const match = /^\/(?:api\/v1\/)?auth\/(.*)$/.exec(path)
+  if (!match) return false
+  return !SESSION_MAINTENANCE_PATHS.has(match[1] ?? '')
 }
 
 function isAiRequest(req: { routeOptions?: { url?: string }; url?: string }): boolean {

@@ -7,7 +7,7 @@ import {
   type LibraryStatus,
   type LibraryTab,
 } from '@/features/library/LibraryContent'
-import { type ContentFiltersValue } from '@/features/_shared/ContentFilters'
+import { type ContentFilterValue as ContentFiltersValue } from '@/features/_shared/content-list/ContentToolbar'
 
 const MOCK: LibraryRow[] = [
   { id: 'l1', type: 'LESSON_PLAN', title: 'Quadratic equations — guided practice', subject: 'Mathematics', gradeLevel: 'Grade 9', tags: ['algebra', 'practice'], updatedAt: daysAgo(1), isFavorite: true },

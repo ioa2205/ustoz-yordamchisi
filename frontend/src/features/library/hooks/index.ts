@@ -26,6 +26,14 @@ interface FavoritesCache {
   pages: LibraryPage[]
 }
 
+/** Each kind's own list query prefix (see `qk.lessons.list` etc.). */
+const TYPE_LIST: Record<LibraryItemType, string> = {
+  LESSON_PLAN: 'lessons',
+  RESOURCE: 'resources',
+  PRESENTATION: 'presentations',
+  QUIZ: 'quizzes',
+}
+
 export function useLibrary(params: UseLibraryParams = {}) {
   return useInfiniteQuery({
     queryKey: qk.library.list(params),
@@ -66,20 +74,22 @@ export function useFavoriteToggle() {
       }
       return call(api.POST('/library/favorites', { body: { type, itemId } }))
     },
-    onMutate: async ({ itemId, current }) => {
-      // Prefix match every cached library list (lists are keyed by filter
-      // combo so there are typically several alive at once).
-      await queryClient.cancelQueries({ queryKey: ['library', 'list'] })
-      const previous = queryClient.getQueriesData<FavoritesCache>({
-        queryKey: ['library', 'list'],
-      })
+    onMutate: async ({ type, itemId, current }) => {
+      // Prefix match every cached list the item can appear in: the library's
+      // (keyed by filter combo, so several are alive at once) and its own
+      // kind's list — the star on /lessons flips as fast as on /library.
+      const prefixes = [['library', 'list'], [TYPE_LIST[type], 'list']]
+      await Promise.all(prefixes.map((queryKey) => queryClient.cancelQueries({ queryKey })))
+      const previous = prefixes.flatMap((queryKey) =>
+        queryClient.getQueriesData<FavoritesCache>({ queryKey }),
+      )
       previous.forEach(([key, value]) => {
-        if (!value) return
+        if (!value?.pages) return
         queryClient.setQueryData(key, {
           ...value,
           pages: value.pages.map((page) => ({
             ...page,
-            items: page.items.map((it) =>
+            items: (page.items ?? []).map((it) =>
               it.id === itemId ? { ...it, isFavorite: !current } : it,
             ),
           })),
@@ -90,8 +100,9 @@ export function useFavoriteToggle() {
     onError: (_e, _v, ctx) => {
       ctx?.previous.forEach(([key, value]) => queryClient.setQueryData(key, value))
     },
-    onSettled: () => {
+    onSettled: (_data, _error, { type }) => {
       void queryClient.invalidateQueries({ queryKey: ['library', 'list'] })
+      void queryClient.invalidateQueries({ queryKey: [TYPE_LIST[type], 'list'] })
       void queryClient.invalidateQueries({ queryKey: qk.library.favorites() })
     },
   })

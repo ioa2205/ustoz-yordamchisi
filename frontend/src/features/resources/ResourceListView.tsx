@@ -1,144 +1,78 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import Link from 'next/link'
-import { Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import {
-  AppButton,
-  EmptyState,
-  ErrorState,
-  LoadingState,
-  PageContainer,
-  PageHeader,
-  toast,
-} from '@app/ui'
-import {
-  useResources,
-  useDeleteResource,
-  type UseResourcesParams,
-} from './hooks'
-import { useFavoriteToggle } from '@/features/library/hooks'
-import { ContentFilters, type ContentFiltersValue } from '@/features/_shared/ContentFilters'
-import { ContentCard } from '@/features/_shared/ContentCard'
+import { Select } from '@/components/ua'
 import { getFromCacheList } from '@/features/_shared/format'
+import { ContentIndexView } from '@/features/_shared/content-list/ContentIndexView'
+import type { ContentRowItem } from '@/features/_shared/content-list/ContentRows'
+import { statusOf, useContentFilters, useContentRowActions } from '@/features/_shared/content-list/useContentList'
+import { useDeleteResource, useResources, type UseResourcesParams } from './hooks'
 
 interface ResourceRow {
   id: string
   title?: string | null
   subject?: string | null
   gradeLevel?: string | null
-  kind?: string
-  tags?: string[]
+  kind?: string | null
   updatedAt?: string | null
   isFavorite?: boolean
 }
 
+const KINDS = ['WORKSHEET', 'EXERCISES', 'READING', 'STUDY_GUIDE'] as const
+type Kind = (typeof KINDS)[number]
+
 export function ResourceListView() {
   const t = useTranslations('content.resources')
   const tc = useTranslations('content.common')
-  const [filters, setFilters] = useState<ContentFiltersValue>({
-    q: '',
-    subject: '',
-    gradeLevel: '',
-    kind: '',
-  })
+  const { filters, setFilters, params } = useContentFilters()
+  const [kind, setKind] = useState<Kind | ''>('')
+  const query = useResources({ ...params, kind: (kind || undefined) as UseResourcesParams['kind'] })
+  const remove = useDeleteResource()
+  const { onFavorite, onDelete } = useContentRowActions('RESOURCE', (id) => remove.mutate(id))
 
-  const params: UseResourcesParams = useMemo(
-    () => ({
-      q: filters.q || undefined,
-      subject: filters.subject || undefined,
-      gradeLevel: filters.gradeLevel || undefined,
-      kind: (filters.kind as UseResourcesParams['kind']) || undefined,
-    }),
-    [filters],
-  )
-
-  const query = useResources(params)
-  const deleteResource = useDeleteResource()
-  const favorite = useFavoriteToggle()
-
-  const items = useMemo(
-    () => getFromCacheList<ResourceRow>(query.data?.pages),
-    [query.data],
+  const items = useMemo<ContentRowItem[]>(
+    () =>
+      getFromCacheList<ResourceRow>(query.data?.pages).map((row) => ({
+        id: row.id,
+        type: 'RESOURCE',
+        href: `/resources/${row.id}`,
+        title: row.title || tc('untitled'),
+        subject: row.subject,
+        grade: row.gradeLevel ? tc('gradeOption', { grade: row.gradeLevel }) : null,
+        extra: row.kind && (KINDS as readonly string[]).includes(row.kind) ? t(`kind${row.kind as Kind}`) : null,
+        updatedAt: row.updatedAt,
+        isFavorite: row.isFavorite,
+      })),
+    [query.data, t, tc],
   )
 
   return (
-    <PageContainer>
-      <PageHeader
-        title={t('title')}
-        description={t('description')}
-        actions={
-          <AppButton asChild>
-            <Link href="/resources/new">
-              <Plus className="size-4" />
-              {t('newButton')}
-            </Link>
-          </AppButton>
-        }
-      />
-
-      <ContentFilters value={filters} onChange={setFilters} showKind />
-
-      {query.isLoading ? (
-        <LoadingState />
-      ) : query.isError ? (
-        <ErrorState title={tc('saveFailed')} onRetry={() => query.refetch()} />
-      ) : items.length === 0 ? (
-        <EmptyState
-          title={tc('noResultsTitle')}
-          description={tc('noResultsBody')}
-          action={
-            <AppButton asChild>
-              <Link href="/resources/new">
-                <Plus className="size-4" />
-                {t('newButton')}
-              </Link>
-            </AppButton>
-          }
-        />
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {items.map((item) => (
-            <ContentCard
-              key={item.id}
-              href={`/resources/${item.id}`}
-              title={item.title ?? tc('untitled')}
-              subtitle={[item.subject, item.gradeLevel].filter(Boolean).join(' · ')}
-              tags={item.tags}
-              updatedAt={item.updatedAt}
-              badge={item.kind ? t(`kind${item.kind}` as 'kindWORKSHEET') : null}
-              isFavorite={item.isFavorite}
-              onFavoriteToggle={() =>
-                favorite.mutate({
-                  type: 'RESOURCE',
-                  itemId: item.id,
-                  current: Boolean(item.isFavorite),
-                })
-              }
-              onDelete={() => {
-                if (typeof window !== 'undefined' && !window.confirm(tc('delete'))) return
-                deleteResource.mutate(item.id, {
-                  onError: (err) =>
-                    toast.error(err instanceof Error ? err.message : tc('saveFailed')),
-                })
-              }}
-            />
+    <ContentIndexView
+      ns="resources"
+      type="RESOURCE"
+      filters={filters}
+      onFiltersChange={setFilters}
+      extraFilter={
+        <Select aria-label={tc('kindFilter')} value={kind} onChange={(e) => setKind(e.target.value as Kind | '')}>
+          <option value="">{tc('kindAll')}</option>
+          {KINDS.map((k) => (
+            <option key={k} value={k}>
+              {t(`kind${k}`)}
+            </option>
           ))}
-        </div>
-      )}
-
-      {query.hasNextPage ? (
-        <div className="flex justify-center pt-2">
-          <AppButton
-            variant="outline"
-            onClick={() => query.fetchNextPage()}
-            disabled={query.isFetchingNextPage}
-          >
-            {query.isFetchingNextPage ? tc('loading') : tc('loadMore')}
-          </AppButton>
-        </div>
-      ) : null}
-    </PageContainer>
+        </Select>
+      }
+      extraActive={Boolean(kind)}
+      onClearExtra={() => setKind('')}
+      status={statusOf(query)}
+      items={items}
+      hasNextPage={query.hasNextPage}
+      isFetchingNextPage={query.isFetchingNextPage}
+      onLoadMore={() => void query.fetchNextPage()}
+      onRetry={() => void query.refetch()}
+      onFavorite={onFavorite}
+      onDelete={(item) => void onDelete(item)}
+    />
   )
 }

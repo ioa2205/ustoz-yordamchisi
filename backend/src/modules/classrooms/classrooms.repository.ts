@@ -1,23 +1,36 @@
 import { Injectable } from '@nestjs/common'
-import { Role, type Classroom, type Enrollment, type Prisma, type Student } from '@prisma/client'
+import { type Classroom, type Enrollment, type Prisma, type Student } from '@prisma/client'
 import { BusinessException } from '../../common/exceptions/business.exception.js'
 import { ErrorCodes } from '../../common/errors/error-codes.js'
 import type { AuthUser } from '../../common/types/auth.types.js'
 import { PrismaService } from '../../prisma/prisma.service.js'
+import { resolveTenantScope } from '../../prisma/resolve-tenant-scope.js'
 
 export type PrismaTx = Omit<
   PrismaService,
   '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'
 >
 
-const ADMIN_ROLES: Role[] = [Role.ADMIN, Role.SUPERADMIN, Role.OPS, Role.SUPPORT]
-
 @Injectable()
 export class ClassroomsRepository {
   constructor(public readonly prisma: PrismaService) {}
 
-  canBypassOwnership(user: AuthUser): boolean {
-    return ADMIN_ROLES.includes(user.role)
+  /**
+   * Whether `user` may read rows they do not personally own.
+   *
+   * Phase 3 replaces the old `canBypassOwnership` role list with the scope
+   * model: nobody "bypasses" a check any more. A user reads across owners
+   * because their request resolved to a wider *scope* (region or ministry),
+   * and that scope is still enforced by an RLS policy and recorded by
+   * `TenantScopeInterceptor`.
+   *
+   * This is deliberately NOT the same question as tenant isolation. RLS
+   * filters by `schoolId` only — it does not know which teacher owns a row.
+   * Inside one school, Teacher A must still not read Teacher B's classroom,
+   * so the ownership checks below stay exactly where they were.
+   */
+  canReadAcrossOwners(user: AuthUser): boolean {
+    return resolveTenantScope(user).scope !== 'school'
   }
 
   async requireClassroom(user: AuthUser, classroomId: string): Promise<Classroom> {
@@ -31,7 +44,7 @@ export class ClassroomsRepository {
         message: 'Classroom not found',
       })
     }
-    if (!this.canBypassOwnership(user) && classroom.teacherId !== user.userId) {
+    if (!this.canReadAcrossOwners(user) && classroom.teacherId !== user.userId) {
       throw new BusinessException({
         status: 403,
         code: ErrorCodes.FORBIDDEN,
@@ -56,7 +69,7 @@ export class ClassroomsRepository {
         message: 'Student not found',
       })
     }
-    if (!this.canBypassOwnership(user) && student.createdById !== user.userId) {
+    if (!this.canReadAcrossOwners(user) && student.createdById !== user.userId) {
       throw new BusinessException({
         status: 403,
         code: ErrorCodes.FORBIDDEN,

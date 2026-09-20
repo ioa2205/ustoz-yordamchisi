@@ -17,6 +17,13 @@ export enum QueueName {
 
 export const ALL_QUEUE_NAMES = Object.values(QueueName) as QueueName[]
 
+/**
+ * `userId` carried by jobs the platform schedules for itself (cron roll-ups,
+ * cleanup sweeps). It is a sentinel, not a `User.id` — consumers that write
+ * user-scoped rows (notifications, audit) must skip it.
+ */
+export const SYSTEM_JOB_OWNER = 'system'
+
 interface JobBase {
   requestId: string
   userId: string

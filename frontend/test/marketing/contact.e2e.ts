@@ -7,7 +7,7 @@
  *
  * Prereqs (manual for now):
  *   - backend dev server on :3001 (TURNSTILE_SECRET_KEY unset → verification skipped)
- *   - frontend dev server on :3000
+ *   - frontend dev server on :3000 (or set the Playwright baseURL)
  *   - a reachable database (the submission persists a ContactMessage row)
  */
 
@@ -26,21 +26,26 @@ if (typeof test === 'function') {
   test('fills the contact form, submits, and sees the success state', async ({ page }: any) => {
     await page.goto('/contact')
 
-    await page.getByLabel('Name').fill('Playwright Tester')
+    await page.getByLabel('Your name').fill('Playwright Tester')
     await page.getByLabel('Email').fill(`pw+${Date.now()}@test.local`)
-    await page.getByLabel('Subject').fill('Demo request')
+    // Topic is a select, not a free-text field.
+    await page.getByLabel('Topic').selectOption({ label: 'General question' })
     await page.getByLabel('Message').fill('This is an automated test message from Playwright.')
 
     await page.getByRole('button', { name: /Send message/i }).click()
 
-    await expect(page.getByText(/Thanks/i)).toBeVisible()
+    await expect(page.getByText(/Message sent/i)).toBeVisible()
   })
 
   test('shows validation errors when submitting an empty form', async ({ page }: any) => {
     await page.goto('/contact')
-    await page.getByRole('button', { name: /Send message/i }).click()
-    // The form must not navigate away or show success.
+    const submit = page.getByRole('button', { name: /Send message/i })
+    // Submitting is JS-only, so the button stays inert until hydration lands.
+    await expect(submit).toBeEnabled()
+    await submit.click()
+    // The form must not navigate away, and must name the fields that failed.
     await expect(page).toHaveURL(/\/contact$/)
-    await expect(page.getByText(/Thanks/i)).toHaveCount(0)
+    await expect(page.getByText(/Message sent/i)).toHaveCount(0)
+    await expect(page.getByText(/Please enter your name/i)).toBeVisible()
   })
 }

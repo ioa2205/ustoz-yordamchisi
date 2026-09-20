@@ -1,0 +1,309 @@
+{
+  "brand": "Ustoz Yordamchisi",
+  "nav": {
+    "features": "Features",
+    "pricing": "Pricing",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Log in",
+    "start": "Start free",
+    "menu": "Menu",
+    "close": "Close",
+    "language": "Language",
+    "toDark": "Switch to dark",
+    "toLight": "Switch to light",
+    "skip": "Skip to content"
+  },
+
+  "home": {
+    "portal": {
+      "titleLead": "The lesson ends at three.",
+      "titleTail": "The work follows you home.",
+      "body": "Ustoz Yordamchisi drafts the plans, writes the quizzes, builds the slides and reads the marking — the hours that pile up after the last bell.",
+      "ctaPrimary": "Start free",
+      "ctaSecondary": "See a real week",
+      "meta": "Free to start · O'zbekcha · Русский · English"
+    },
+    "week": {
+      "kicker": "Six centuries of pattern",
+      "heading": "The ornament was always an instrument.",
+      "caption": "Girih was drawn with a compass and a straightedge to organise space. So is a timetable. This is one teacher's week — the turquoise lessons were drafted for her.",
+      "note": "Drafted for you"
+    },
+    "shift": {
+      "kicker": "The second shift",
+      "heading": "Teaching is the part that ends.",
+      "body": "Nobody becomes a teacher for the paperwork. But the paperwork is what waits at home.",
+      "items": {
+        "one": { "time": "21:40", "text": "Tomorrow's lesson plan, written at the kitchen table." },
+        "two": { "time": "Saturday", "text": "Forty exercise books, and a wedding you are already late for." },
+        "three": { "time": "07:15", "text": "The quiz you are still photocopying when the bell goes." }
+      }
+    },
+    "instruments": {
+      "kicker": "The instruments",
+      "heading": "Eight things you no longer do at midnight.",
+      "items": {
+        "plans": {
+          "name": "Lesson plans",
+          "text": "Give it the topic and the class. It returns a plan you can actually teach — objectives, timings, a starter and a way to close."
+        },
+        "quizzes": {
+          "name": "Quizzes",
+          "text": "Ten questions drawn from the unit you really taught, with an answer key. Print it or send it."
+        },
+        "slides": {
+          "name": "Slides",
+          "text": "A deck that follows your plan instead of a template someone else designed."
+        },
+        "marking": {
+          "name": "Marking",
+          "text": "Photograph the papers. It reads the answers, totals the marks and shows you what the class missed."
+        },
+        "grades": {
+          "name": "Gradebook",
+          "text": "Marks, averages, and an early word about the students who are quietly slipping."
+        },
+        "attendance": {
+          "name": "Attendance",
+          "text": "One tap at the start of the lesson. The register writes itself."
+        },
+        "parents": {
+          "name": "Messages home",
+          "text": "A clear note to a parent, in the language that family actually reads."
+        },
+        "week": {
+          "name": "Your week",
+          "text": "Syllabus, timetable and what falls due next — in one place, on your phone."
+        }
+      }
+    },
+    "tuesday": {
+      "kicker": "A Tuesday",
+      "heading": "One ordinary day, start to finish.",
+      "steps": {
+        "one": { "time": "06:40", "text": "On the bus. You open tomorrow's topic and tap draft." },
+        "two": { "time": "07:15", "text": "Staff room. The plan is waiting. You change two things and keep the rest." },
+        "three": { "time": "08:30", "text": "First lesson. Attendance in one tap, from the back of the room." },
+        "four": { "time": "13:00", "text": "Last bell. Friday's quiz is already printed." },
+        "five": { "time": "15:20", "text": "Marking done from photographs, on the walk to the bus stop." },
+        "six": { "time": "21:00", "text": "You are not working." }
+      }
+    },
+    "alphabets": {
+      "kicker": "In your language",
+      "heading": "O'zbekcha, Русский, and the alphabet your school actually uses.",
+      "body": "Uzbek in Latin, Uzbek in Cyrillic, Russian. Not translated from English after the fact — written for the classroom you teach in. Plans, quizzes and messages home all come out in the language the reader needs.",
+      "note": "Every lesson plan, quiz and parent message"
+    },
+    "inscription": {
+      "quote": "Aspiring to knowledge is the duty of every Muslim man and woman.",
+      "cite": "Carved on the portal of the Ulugh Beg Madrasa, Samarkand · 1420",
+      "body": "Six hundred years later that duty still lands on one teacher, in one classroom, after the last bell has gone. We built the instrument for it."
+    },
+    "schools": {
+      "kicker": "For schools and regions",
+      "heading": "One school, or every school in the province.",
+      "body": "Each school's data stays its own — separated at the database, not by a filter in the code. Directors see their staff, regions see their schools, and nobody sees anything else.",
+      "cta": "Talk to us about your school"
+    },
+    "enter": {
+      "heading": "Your evenings are the point.",
+      "body": "Free to start. No card. Uzbek, Russian or English from the first screen.",
+      "cta": "Start free",
+      "secondary": "See what it costs"
+    }
+  },
+
+  "features": {
+    "title": "Features",
+    "portalLead": "Everything a teacher does twice.",
+    "portalTail": "Once in class, once again at home.",
+    "body": "Ustoz Yordamchisi takes the second one. Here is precisely what it does, and what it deliberately does not.",
+    "groups": {
+      "prepare": {
+        "kicker": "Before the lesson",
+        "heading": "Preparation, in the time it takes to drink tea."
+      },
+      "teach": {
+        "kicker": "During the lesson",
+        "heading": "Nothing that pulls your eyes off the room."
+      },
+      "after": {
+        "kicker": "After the lesson",
+        "heading": "The marking, and what it tells you."
+      }
+    },
+    "honest": {
+      "kicker": "What it does not do",
+      "heading": "It does not teach your class.",
+      "body": "It drafts; you decide. Every plan, every question and every message is yours to change before it leaves your hands. It does not grade your students on its own, it does not write reports to parents without you reading them, and it does not replace a single thing you are good at.",
+      "cite": "This is an assistant. The teacher is still the teacher."
+    }
+  },
+
+  "pricing": {
+    "title": "Pricing",
+    "portalLead": "Simple, and honest about it.",
+    "portalTail": "A teacher's salary is not a pricing strategy.",
+    "body": "Start free and stay free if that is what you need. Pay only when the assistant is genuinely saving you evenings.",
+    "tiers": {
+      "free": {
+        "name": "Free",
+        "price": "0",
+        "unit": "so'm",
+        "period": "forever",
+        "text": "For one teacher trying it properly.",
+        "features": [
+          "Ten drafts a month",
+          "One class",
+          "Quizzes and lesson plans",
+          "Uzbek, Russian and English"
+        ],
+        "cta": "Start free"
+      },
+      "teacher": {
+        "name": "Teacher",
+        "price": "39 000",
+        "unit": "so'm",
+        "period": "a month",
+        "text": "For the teacher who has stopped working evenings.",
+        "features": [
+          "Unlimited drafts",
+          "Every class you teach",
+          "Marking from photographs",
+          "Slides and parent messages",
+          "Gradebook and attendance"
+        ],
+        "cta": "Choose Teacher",
+        "badge": "Most teachers choose this"
+      },
+      "school": {
+        "name": "School",
+        "price": "Let's talk",
+        "unit": "",
+        "period": "per school",
+        "text": "For a director buying it for the whole staff room.",
+        "features": [
+          "Everything in Teacher, for every teacher",
+          "The school's data kept to the school",
+          "Director's view of workload and results",
+          "Onboarding for your staff",
+          "Invoiced the way schools are funded"
+        ],
+        "cta": "Talk to us"
+      }
+    },
+    "faq": {
+      "kicker": "Questions teachers ask",
+      "items": {
+        "one": {
+          "q": "Is my students' data safe?",
+          "a": "Each school is separated at the database level, not by a filter someone could forget to write. Your class list never leaves your school's boundary, and we do not sell anything to anyone."
+        },
+        "two": {
+          "q": "Does it work in Uzbek?",
+          "a": "Yes — Latin and Cyrillic, and Russian. It was built for Uzbek classrooms first rather than translated into them afterwards."
+        },
+        "three": {
+          "q": "What if the lesson plan is wrong?",
+          "a": "Change it. Every draft opens in an editor before it goes anywhere. Nothing reaches a student or a parent without you."
+        },
+        "four": {
+          "q": "Do I need a good phone?",
+          "a": "It runs in a browser on whatever you already have. Marking from photographs works with a normal phone camera."
+        },
+        "five": {
+          "q": "Can I stop paying?",
+          "a": "Any month. Your plans, quizzes and marks stay yours, and you can export them."
+        }
+      }
+    }
+  },
+
+  "about": {
+    "title": "About",
+    "portalLead": "Built here, for here.",
+    "portalTail": "By people who have marked a class set of books.",
+    "body": "Ustoz Yordamchisi is made in Uzbekistan, for the 500 000 teachers who work in Uzbek schools. Not localised into the market — built inside it.",
+    "why": {
+      "kicker": "Why we are building it",
+      "heading": "The best teachers are leaving for the wrong reason.",
+      "body": "Not the pay, not the children, not the subject. The hours after the last bell — the planning, the copying, the marking, the reports. Every one of those is work a machine can genuinely help with, and none of them is the reason anyone became a teacher.",
+      "quote": "Give the evenings back and the profession keeps its best people."
+    },
+    "principles": {
+      "kicker": "How we build",
+      "items": {
+        "one": {
+          "name": "The teacher decides",
+          "text": "The assistant drafts. It never sends, grades or reports on its own. If it ever feels like it is teaching your class, we have built it wrong."
+        },
+        "two": {
+          "name": "Uzbek first",
+          "text": "Three alphabets from the first screen, not a translation layer added in year two."
+        },
+        "three": {
+          "name": "A school's data is the school's",
+          "text": "Separated at the database. Not filtered in code, where one missing line leaks a province."
+        },
+        "four": {
+          "name": "Honest about cost",
+          "text": "A free tier that is genuinely usable, and a price a teacher can pay without asking anyone."
+        }
+      }
+    },
+    "team": {
+      "kicker": "The team",
+      "heading": "Small, and close to the classroom.",
+      "body": "We are engineers, designers and teachers working out of Tashkent. Every feature here was asked for by somebody who teaches.",
+      "roles": {
+        "one": { "name": "Product & engineering", "text": "Building the assistant, the gradebook and the marking." },
+        "two": { "name": "Teaching practice", "text": "Serving teachers who tell us when a draft is not good enough to use." },
+        "three": { "name": "Schools & regions", "text": "Working with directors on rollout, training and reporting." }
+      },
+      "join": "We are hiring teachers who can code, and engineers who can teach.",
+      "joinCta": "Write to us"
+    }
+  },
+
+  "contact": {
+    "title": "Contact",
+    "portalLead": "Tell us what your week looks like.",
+    "portalTail": "We answer every message ourselves.",
+    "body": "Whether you teach one class or run a district, write to us in Uzbek, Russian or English.",
+    "form": {
+      "name": "Your name",
+      "email": "Email",
+      "subject": "Subject",
+      "message": "Message",
+      "messagePlaceholder": "What takes the most time in your week?",
+      "submit": "Send message",
+      "sending": "Sending…",
+      "successTitle": "Message sent.",
+      "successBody": "We read everything and reply within two working days.",
+      "errorTitle": "That did not send.",
+      "errorBody": "Something went wrong on our side. Try again, or write to salom@ustoz-yordamchisi.uz."
+    },
+    "direct": {
+      "kicker": "Or reach us directly",
+      "emailLabel": "Email",
+      "email": "salom@ustoz-yordamchisi.uz",
+      "schoolsLabel": "Schools and regions",
+      "schools": "maktab@ustoz-yordamchisi.uz",
+      "placeLabel": "Where we are",
+      "place": "Tashkent, Uzbekistan"
+    }
+  },
+
+  "footer": {
+    "tagline": "An assistant for the teacher, so the evening belongs to the family.",
+    "product": "Product",
+    "company": "Company",
+    "legal": "Legal",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "rights": "All rights reserved.",
+    "madeIn": "Made in Uzbekistan"
+  }
+}

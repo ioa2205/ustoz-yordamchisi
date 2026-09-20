@@ -17,9 +17,13 @@ export interface UseClassroomsParams {
   pageSize?: number | undefined
 }
 
-export function useClassrooms(params: UseClassroomsParams = {}) {
+export function useClassrooms(
+  params: UseClassroomsParams = {},
+  options: { enabled?: boolean | undefined } = {},
+) {
   return useInfiniteQuery({
     queryKey: qk.classrooms.list(params),
+    enabled: options.enabled ?? true,
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam }): Promise<Paginated<Classroom>> => {
       const query: Record<string, unknown> = {}

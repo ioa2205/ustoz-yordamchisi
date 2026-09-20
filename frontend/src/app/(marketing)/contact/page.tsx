@@ -1,75 +1,75 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { Clock, Mail } from 'lucide-react'
-import { Atmosphere } from '@/components/marketing/Atmosphere'
-import { Reveal } from '@/components/marketing/Reveal'
-import { GlassCard } from '@/components/marketing/GlassCard'
-import { ContactForm } from '@/components/marketing/ContactForm'
+import { Clock3 } from 'lucide-react'
 import { buildMarketingMetadata } from '@/lib/marketing/seo'
+import { Reveal } from '@/components/site/Reveal'
+import { Eyebrow, Wrap } from '@/components/site/primitives'
+import { ContactForm } from '@/components/site/ContactForm'
 
 export function generateMetadata(): Promise<Metadata> {
   return buildMarketingMetadata('contact')
 }
 
 export default async function ContactPage() {
-  const t = await getTranslations('marketing')
-  const email = t('contactPage.sidebar.email')
+  const t = await getTranslations('site.contact')
+  const direct: Array<{
+    key: 'general' | 'schools' | 'place'
+    href?: string
+  }> = [
+    { key: 'general', href: `mailto:${t('direct.general.value')}` },
+    { key: 'schools', href: `mailto:${t('direct.schools.value')}` },
+    { key: 'place' },
+  ] as const
 
   return (
-    <section className="relative overflow-hidden">
-      <Atmosphere variant="soft" />
-      <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
-        <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-          <Reveal>
-            <h1 className="text-balance font-serif text-[clamp(2.4rem,5vw,3.5rem)] leading-[1.04] tracking-[-0.02em] text-foreground">
-              {t('contactPage.title')}
-            </h1>
-            <p className="mt-5 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
-              {t('contactPage.subtitle')}
-            </p>
-            <GlassCard variant="paper" className="mt-8 p-6 sm:p-8">
-              <ContactForm />
-            </GlassCard>
-          </Reveal>
+    <>
+      <section className="uya-contact-intro" aria-labelledby="contact-title">
+        <Wrap>
+          <div className="uya-contact-intro-grid">
+            <Reveal className="uya-contact-title">
+              <Eyebrow accent>{t('eyebrow')}</Eyebrow>
+              <h1 id="contact-title" className="uya-display">{t('lead')} <span>{t('tail')}</span></h1>
+            </Reveal>
+            <Reveal className="uya-contact-note" delay={80}>
+              <p>{t('body')}</p>
+              <small><Clock3 aria-hidden="true" /> {t('response')}</small>
+            </Reveal>
+            <div className="uya-contact-sky" aria-hidden="true" />
+          </div>
+        </Wrap>
+      </section>
 
-          <Reveal delay={0.1}>
-            <GlassCard variant="glass" className="p-6 sm:p-8">
-              <h2 className="font-serif text-xl tracking-tight text-foreground">
-                {t('contactPage.sidebar.title')}
-              </h2>
-              <ul className="mt-6 space-y-5">
-                <li className="flex items-start gap-3">
-                  <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-accent-50 text-accent">
-                    <Mail className="size-5" aria-hidden />
-                  </span>
-                  <span>
-                    <span className="block text-sm text-muted-foreground">
-                      {t('contactPage.sidebar.emailLabel')}
-                    </span>
-                    <a
-                      href={`mailto:${email}`}
-                      className="font-medium text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline"
-                    >
-                      {email}
-                    </a>
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-accent-50 text-accent">
-                    <Clock className="size-5" aria-hidden />
-                  </span>
-                  <span>
-                    <span className="block text-sm text-muted-foreground">
-                      {t('contactPage.sidebar.responseLabel')}
-                    </span>
-                    <span className="font-medium text-foreground">{t('contactPage.sidebar.response')}</span>
-                  </span>
-                </li>
-              </ul>
-            </GlassCard>
+      <section className="uya-contact-compose">
+        <Wrap>
+          <div className="uya-contact-compose-grid">
+            <Reveal className="uya-contact-form-intro">
+              <Eyebrow>{t('form.title')}</Eyebrow>
+              <h2>{t('form.subtitle')}</h2>
+              <p>{t('form.guidance')}</p>
+            </Reveal>
+            <Reveal delay={80}><ContactForm /></Reveal>
+          </div>
+        </Wrap>
+      </section>
+
+      <section className="uya-contact-direct" aria-label={t('direct.eyebrow')}>
+        <Wrap>
+          <Reveal>
+            <Eyebrow>{t('direct.eyebrow')}</Eyebrow>
           </Reveal>
-        </div>
-      </div>
-    </section>
+          <ul>
+            {direct.map((item, index) => (
+              <Reveal as="li" key={item.key} delay={index * 60}>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <strong>{t(`direct.${item.key}.label`)}</strong>
+                  {item.href ? <a href={item.href}>{t(`direct.${item.key}.value`)}</a> : <p>{t(`direct.${item.key}.value`)}</p>}
+                </div>
+              </Reveal>
+            ))}
+          </ul>
+        </Wrap>
+      </section>
+    </>
   )
 }

@@ -1,59 +1,388 @@
 'use client'
 
 import { useEffect, useMemo } from 'react'
-import { useTranslations } from 'next-intl'
-import { CalendarClock, RefreshCw, TrendingUp } from 'lucide-react'
-import type { RiskLevel, RiskScore } from '@app/types'
+import Link from 'next/link'
+import { useLocale, useTranslations } from 'next-intl'
+import { useQuery } from '@tanstack/react-query'
 import {
-  AppButton,
-  Badge,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  ErrorState,
-  LoadingState,
-  cn,
-} from '@app/ui'
-import { Stagger, StaggerItem } from '@/lib/motion'
-import { useClassroomDashboard } from './hooks'
-import { useRiskScores, useRecomputeRisk } from '@/features/interventions/hooks'
-import { RiskScoreBadge } from '@/features/_shared/RiskScoreBadge'
-import { getFromCacheList } from '@/features/_shared/format'
+  ArrowRight,
+  AudioLines,
+  BookOpen,
+  CalendarDays,
+  ChevronRight,
+  CircleCheck,
+  ClipboardList,
+  FileText,
+  MapPin,
+  RefreshCw,
+  RotateCw,
+} from 'lucide-react'
+import type { RiskLevel } from '@app/types'
+import { Button, Empty, Pill, Plate, Problem, StatStrip } from '@/components/ua'
+import { reasonOf, type AttentionReason } from '@/components/dashboard/model'
+import { formatDayMonth, formatTime } from '@/lib/dates'
+import { initialsOf } from '@/lib/initials'
+import { useDayLabel } from '@/lib/use-day-label'
+import { useRecomputeRisk } from '@/features/interventions/hooks'
+import { useClassroom, useClassroomDashboard } from './hooks'
+import { eventTopic, isFlagged, latestPerStudent, riskDigestQuery, useUpcomingLessons } from './class-pulse'
 
-const RISK_LEVELS: Array<{ key: RiskLevel; bar: string; dot: string }> = [
-  { key: 'LOW', bar: 'bg-success', dot: 'bg-success' },
-  { key: 'MEDIUM', bar: 'bg-warning', dot: 'bg-warning' },
-  { key: 'HIGH', bar: 'bg-destructive/70', dot: 'bg-destructive/70' },
-  { key: 'CRITICAL', bar: 'bg-destructive', dot: 'bg-destructive' },
+const LEVELS: Array<{ key: RiskLevel; tone: 'ok' | 'warn' | 'danger' | 'critical' }> = [
+  { key: 'LOW', tone: 'ok' },
+  { key: 'MEDIUM', tone: 'warn' },
+  { key: 'HIGH', tone: 'danger' },
+  { key: 'CRITICAL', tone: 'critical' },
 ]
+const LEVEL_TONE: Record<RiskLevel, 'ok' | 'warn' | 'danger'> = {
+  LOW: 'ok',
+  MEDIUM: 'warn',
+  HIGH: 'danger',
+  CRITICAL: 'danger',
+}
 
+/**
+ * A class at a glance (concept 22): the numbers, the next lesson, who needs
+ * attention, the latest assignments and how risk is spread.
+ */
 export function ClassroomOverview({ classroomId }: { classroomId: string }) {
   const t = useTranslations('classroom.overview')
-  const tt = useTranslations('classroom.assignmentType')
-  const tc = useTranslations('classroom.common')
-  const tRisk = useTranslations('classroom.risk.level')
+  const common = useTranslations('common')
   const dashboard = useClassroomDashboard(classroomId)
-  const riskQuery = useRiskScores(classroomId)
-  const recompute = useRecomputeRisk(classroomId)
+  const risk = useQuery(riskDigestQuery(classroomId))
 
-  const risks = useMemo(
-    () => getFromCacheList<RiskScore>(riskQuery.data?.pages),
-    [riskQuery.data],
+  const latest = useMemo(() => latestPerStudent(risk.data?.items ?? []), [risk.data])
+  const flagged = useMemo(
+    () => latest.filter(isFlagged).sort((a, b) => b.composite - a.composite),
+    [latest],
   )
 
-  const riskCounts = useMemo(() => {
-    const counts: Record<RiskLevel, number> = { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 }
-    for (const r of risks) {
-      const lvl = (r.level ?? r.riskLevel) as RiskLevel
-      if (lvl in counts) counts[lvl] += 1
-    }
-    return counts
-  }, [risks])
-  const riskTotal = risks.length
+  if (dashboard.isError) {
+    return (
+      <section className="ua-card">
+        <Problem title={t('errorTitle')} retryLabel={common('retry')} onRetry={() => void dashboard.refetch()} />
+      </section>
+    )
+  }
 
-  // Refresh risk + dashboard once the recompute job finishes.
+  const avg = dashboard.data?.avgGrade
+  return (
+    <>
+      <StatStrip
+        loading={dashboard.isLoading}
+        items={[
+          { key: 'pupils', label: t('statPupils'), value: dashboard.data?.studentCount ?? 0 },
+          {
+            key: 'avg',
+            label: t('statAverage'),
+            value: avg !== null && avg !== undefined ? Math.round(avg) : '—',
+            unit: avg !== null && avg !== undefined ? '%' : undefined,
+          },
+          {
+            key: 'attention',
+            label: t('statAttention'),
+            value: risk.isLoading ? '…' : flagged.length,
+            tone: flagged.length > 0 ? 'warn' : undefined,
+          },
+        ]}
+      />
+
+      <div className="ua-split">
+        <div className="ua-stack">
+          <NextLesson classroomId={classroomId} />
+          <RecentAssignments classroomId={classroomId} />
+        </div>
+        <div className="ua-stack">
+          <Attention
+            classroomId={classroomId}
+            status={risk.isLoading ? 'loading' : risk.isError ? 'error' : 'ready'}
+            flagged={flagged}
+            scored={latest.length}
+            onRetry={() => void risk.refetch()}
+          />
+          <RiskSpread classroomId={classroomId} latest={latest} />
+        </div>
+      </div>
+    </>
+  )
+}
+
+function NextLesson({ classroomId }: { classroomId: string }) {
+  const t = useTranslations('classroom.overview')
+  const common = useTranslations('common')
+  const locale = useLocale()
+  const dayLabel = useDayLabel()
+  const classroom = useClassroom(classroomId).data
+  const upcoming = useUpcomingLessons()
+  const next = upcoming.byClass.get(classroomId)
+
+  if (upcoming.status === 'loading') {
+    return (
+      <section className="ua-next ua-in" aria-busy="true" aria-label={t('nextEyebrow')}>
+        <span className="ua-skel" style={{ width: '45%', height: 30, borderRadius: 10 }} />
+        <span className="ua-skel" style={{ width: '35%', height: 16, marginTop: 14 }} />
+        <div className="ua-next-actions" aria-hidden="true">
+          <span className="ua-skel" style={{ height: 54, borderRadius: 13 }} />
+          <span className="ua-skel" style={{ height: 54, borderRadius: 13 }} />
+        </div>
+      </section>
+    )
+  }
+
+  if (upcoming.status === 'error') {
+    return (
+      <section className="ua-next ua-in" aria-labelledby="cls-next">
+        <div className="ua-next-top">
+          <h2 id="cls-next" className="uy-eyebrow">
+            {t('nextEyebrow')}
+          </h2>
+        </div>
+        <p className="ua-next-note">{t('nextError')}</p>
+        <button type="button" className="ua-retry" onClick={upcoming.refetch}>
+          <RotateCw size={16} aria-hidden="true" />
+          {common('retry')}
+        </button>
+      </section>
+    )
+  }
+
+  const prepare = new URLSearchParams({ classroomId })
+  if (classroom?.subject) prepare.set('subject', classroom.subject)
+  if (classroom?.gradeLevel) prepare.set('grade', classroom.gradeLevel)
+
+  if (!next) {
+    return (
+      <section className="ua-next ua-in" aria-labelledby="cls-next">
+        <div className="ua-next-top">
+          <h2 id="cls-next" className="uy-eyebrow">
+            {t('nextEyebrow')}
+          </h2>
+        </div>
+        <div className="ua-next-body">
+          <div>
+            <p className="ua-next-time">{t('nextNoneTitle')}</p>
+            <p className="ua-next-note">{t('nextNoneBody')}</p>
+          </div>
+          <span className="ua-next-plate" aria-hidden="true">
+            <CalendarDays size={46} strokeWidth={1.5} />
+          </span>
+        </div>
+        <div className="ua-next-actions">
+          <Link href={`/lessons/new?${prepare}`} className="ua-next-btn">
+            <FileText size={19} aria-hidden="true" />
+            {t('prepare')}
+          </Link>
+          <Link href="/calendar" className="ua-next-btn" data-tone="quiet">
+            <CalendarDays size={19} aria-hidden="true" />
+            {t('openCalendar')}
+          </Link>
+        </div>
+      </section>
+    )
+  }
+
+  const topic = eventTopic(next.title, classroom?.name ?? '')
+  if (topic) prepare.set('topic', topic)
+  const start = new Date(next.startsAt)
+  const end = new Date(next.endsAt)
+  const now = Date.now() >= start.getTime()
+
+  return (
+    <section className="ua-next ua-in" aria-labelledby="cls-next">
+      <div className="ua-next-top">
+        <h2 id="cls-next" className="uy-eyebrow">
+          {now ? t('nextNowEyebrow') : t('nextEyebrow')}
+        </h2>
+      </div>
+      <div className="ua-next-body">
+        <div>
+          <p className="ua-next-time">
+            {dayLabel(start, { time: false })} • {formatTime(start, locale)}–{formatTime(end, locale)}
+          </p>
+          <p className="ua-next-class">{topic ?? next.title}</p>
+          {next.location ? (
+            <p className="ua-next-room">
+              <MapPin size={18} aria-hidden="true" />
+              {next.location}
+            </p>
+          ) : null}
+        </div>
+        <span className="ua-next-plate" aria-hidden="true">
+          <BookOpen size={48} strokeWidth={1.5} />
+        </span>
+      </div>
+      <div className="ua-next-actions">
+        <Link href={`/lessons/new?${prepare}`} className="ua-next-btn">
+          <FileText size={19} aria-hidden="true" />
+          {t('prepare')}
+        </Link>
+        <Link href="/live-class" className="ua-next-btn" data-tone="quiet">
+          <AudioLines size={19} aria-hidden="true" />
+          {t('scribe')}
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+function Attention({
+  classroomId,
+  status,
+  flagged,
+  scored,
+  onRetry,
+}: {
+  classroomId: string
+  status: 'loading' | 'error' | 'ready'
+  flagged: ReturnType<typeof latestPerStudent>
+  scored: number
+  onRetry: () => void
+}) {
+  const t = useTranslations('classroom.overview')
+  const d = useTranslations('dashboard')
+  const common = useTranslations('common')
+
+  const reason = (value: AttentionReason | null) => {
+    if (!value) return null
+    switch (value.kind) {
+      case 'missing':
+        return d('attention.reason.missing', { count: value.count })
+      case 'attendance':
+        return d('attention.reason.attendance', { rate: value.rate })
+      case 'grades':
+        return d('attention.reason.grades')
+      default:
+        return d('attention.reason.work')
+    }
+  }
+
+  return (
+    <section className="ua-card ua-in" style={{ ['--i' as string]: 1 }} aria-labelledby="cls-att">
+      <div className="ua-card-head">
+        <div>
+          <h2 id="cls-att" className="ua-card-title">
+            {t('attentionTitle')}
+          </h2>
+          <p className="ua-card-sub">{t('attentionSub')}</p>
+        </div>
+      </div>
+      {status === 'loading' ? (
+        <div className="ua-people" aria-hidden="true">
+          {[0, 1, 2].map((row) => (
+            <div key={row} className="ua-skel-row">
+              <span className="ua-skel" style={{ width: 44, height: 44, borderRadius: '50%' }} />
+              <span style={{ flex: 1 }}>
+                <span className="ua-skel" style={{ width: '55%' }} />
+                <span className="ua-skel" style={{ width: '35%', height: 12, marginTop: 8 }} />
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : status === 'error' ? (
+        <Problem title={d('attention.error')} retryLabel={common('retry')} onRetry={onRetry} />
+      ) : flagged.length === 0 ? (
+        <Empty
+          tone={scored > 0 ? 'ok' : undefined}
+          icon={<CircleCheck size={22} aria-hidden="true" />}
+          title={scored > 0 ? t('attentionClearTitle') : t('noRiskTitle')}
+          body={scored > 0 ? t('attentionClearBody') : t('noRiskBody')}
+        />
+      ) : (
+        <>
+          <ul className="ua-people">
+            {flagged.slice(0, 5).map((score) => {
+              const name = score.studentName?.trim() || '—'
+              const average = (score.factors as { recentPerformance?: { average?: unknown } } | null)
+                ?.recentPerformance?.average
+              return (
+                <li key={score.studentId}>
+                  <Link href={`/students/${score.studentId}?classroomId=${classroomId}`}>
+                    <span className="ua-initials" aria-hidden="true">
+                      {initialsOf(name)}
+                    </span>
+                    <div>
+                      <b>{name}</b>
+                      {reasonOf(score) ? <small>{reason(reasonOf(score))}</small> : null}
+                    </div>
+                    {typeof average === 'number' && Number.isFinite(average) ? (
+                      <span className="ua-score">
+                        <span className="sr-only">{d('attention.average')} </span>
+                        {Math.round(average)}%
+                      </span>
+                    ) : null}
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+          <Link href={`/classrooms/${classroomId}/interventions`} className="ua-card-link ua-gap-top">
+            {t('attentionPlans')}
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </>
+      )}
+    </section>
+  )
+}
+
+function RecentAssignments({ classroomId }: { classroomId: string }) {
+  const t = useTranslations('classroom.overview')
+  const types = useTranslations('classroom.assignmentType')
+  const locale = useLocale()
+  const dashboard = useClassroomDashboard(classroomId)
+  const items = dashboard.data?.lastAssignments ?? []
+
+  return (
+    <section className="ua-card ua-in" style={{ ['--i' as string]: 2 }} aria-labelledby="cls-asg">
+      <div className="ua-card-head">
+        <h2 id="cls-asg" className="ua-card-title">
+          {t('assignmentsTitle')}
+        </h2>
+        {items.length > 0 ? (
+          <Link href={`/classrooms/${classroomId}/assignments`} className="ua-card-link">
+            {t('assignmentsAll')}
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        ) : null}
+      </div>
+      {dashboard.isLoading ? null : items.length === 0 ? (
+        <Empty icon={<ClipboardList size={22} />} title={t('noAssignments')} body={t('noAssignmentsBody')} />
+      ) : (
+        <ul className="ua-list">
+          {items.slice(0, 5).map((assignment) => (
+            <li key={assignment.id} className="ua-row ua-mini-row">
+              <div className="ua-row-main">
+                <Plate kind="accent" size="sm">
+                  <ClipboardList size={17} />
+                </Plate>
+                <div className="ua-row-text">
+                  <span className="ua-row-title">{assignment.title}</span>
+                  <span className="ua-row-sub">
+                    {[
+                      types(assignment.type),
+                      assignment.dueAt ? t('due', { date: formatDayMonth(new Date(assignment.dueAt), locale) }) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' • ')}
+                  </span>
+                </div>
+              </div>
+              <span className="ua-row-cell ua-num-cell">{t('maxScore', { max: assignment.maxScore })}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function RiskSpread({ classroomId, latest }: { classroomId: string; latest: ReturnType<typeof latestPerStudent> }) {
+  const t = useTranslations('classroom.overview')
+  const levels = useTranslations('classroom.risk.level')
+  const dashboard = useClassroomDashboard(classroomId)
+  const recompute = useRecomputeRisk(classroomId)
+
+  // Refresh risk and the dashboard once the recompute job finishes.
   useEffect(() => {
     if (recompute.job?.status === 'completed') {
       recompute.refresh()
@@ -63,136 +392,79 @@ export function ClassroomOverview({ classroomId }: { classroomId: string }) {
     }
   }, [recompute.job?.status, recompute])
 
-  if (dashboard.isLoading) return <div className="pt-4"><LoadingState /></div>
-  if (dashboard.isError)
-    return (
-      <div className="pt-4">
-        <ErrorState title={tc('loadFailed')} onRetry={() => dashboard.refetch()} />
-      </div>
-    )
-
-  const data = dashboard.data
-  const busy =
-    recompute.isPending ||
-    recompute.job?.status === 'active' ||
-    recompute.job?.status === 'queued'
+  const busy = recompute.isPending || recompute.job?.status === 'active' || recompute.job?.status === 'queued'
+  const counts = LEVELS.map((level) => ({
+    ...level,
+    count: latest.filter((score) => (score.level ?? score.riskLevel) === level.key).length,
+  }))
+  const total = latest.length
+  const changes = (dashboard.data?.recentRiskScoreDeltas ?? []).slice(0, 4)
 
   return (
-    <Stagger className="space-y-4 pt-4" stagger={0.06}>
-      {/* Risk distribution + recompute */}
-      <StaggerItem>
-        <Card>
-          <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <span className="flex size-7 items-center justify-center rounded-md bg-accent-100 text-accent-700 dark:bg-accent-900/40 dark:text-accent-200">
-                <TrendingUp className="size-4" />
-              </span>
-              {t('riskDistribution')}
-            </CardTitle>
-            <AppButton variant="outline" size="sm" onClick={() => recompute.recompute()} disabled={busy}>
-              <RefreshCw className={cn('mr-1.5 h-4 w-4', busy && 'animate-spin')} />
-              {busy ? t('recomputing') : t('recompute')}
-            </AppButton>
-          </CardHeader>
-          <CardContent>
-            {riskTotal === 0 ? (
-              <p className="py-2 text-sm text-muted-foreground">{t('noRiskData')}</p>
-            ) : (
-              <div className="space-y-3">
-                <div
-                  className="flex h-2.5 overflow-hidden rounded-full bg-secondary"
-                  role="img"
-                  aria-label={RISK_LEVELS.map((l) => `${tRisk(l.key)}: ${riskCounts[l.key]}`).join(', ')}
-                >
-                  {RISK_LEVELS.map((l) =>
-                    riskCounts[l.key] > 0 ? (
-                      <div
-                        key={l.key}
-                        className={l.bar}
-                        style={{ width: `${(riskCounts[l.key] / riskTotal) * 100}%` }}
-                      />
-                    ) : null,
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-x-5 gap-y-1.5">
-                  {RISK_LEVELS.map((l) => (
-                    <span key={l.key} className="inline-flex items-center gap-2 text-xs">
-                      <span className={cn('size-2.5 rounded-full', l.dot)} aria-hidden="true" />
-                      <span className="text-muted-foreground">{tRisk(l.key)}</span>
-                      <span className="font-medium tabular-nums">{riskCounts[l.key]}</span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </StaggerItem>
-
-      <StaggerItem>
-        <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base">{t('recentActivity')}</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-1">
-              {data?.recentRiskScoreDeltas?.length ? (
-                <ul className="-mx-2 divide-y divide-border">
-                  {data.recentRiskScoreDeltas.map((r) => (
-                    <li
-                      key={r.id}
-                      className="flex items-center justify-between gap-2 px-2 py-2.5"
-                    >
-                      <span className="truncate text-sm">{r.studentName ?? r.studentId}</span>
-                      <RiskScoreBadge score={r} size="sm" />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <EmptyState
-                  icon={<TrendingUp className="size-5" />}
-                  title={t('noActivity')}
-                  className="border-0 bg-transparent px-2 py-8"
-                />
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base">{t('upcoming')}</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-1">
-              {data?.lastAssignments?.length ? (
-                <ul className="-mx-2 divide-y divide-border">
-                  {data.lastAssignments.map((a) => (
-                    <li
-                      key={a.id}
-                      className="flex items-center justify-between gap-2 px-2 py-2.5"
-                    >
-                      <span className="truncate text-sm">{a.title}</span>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <Badge variant="outline" className="font-normal">
-                          {tt(a.type)}
-                        </Badge>
-                        <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                          {a.maxScore}
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <EmptyState
-                  icon={<CalendarClock className="size-5" />}
-                  title={t('noAssignments')}
-                  className="border-0 bg-transparent px-2 py-8"
-                />
-              )}
-            </CardContent>
-          </Card>
+    <section className="ua-card ua-in" style={{ ['--i' as string]: 3 }} aria-labelledby="cls-risk">
+      <div className="ua-card-head">
+        <div>
+          <h2 id="cls-risk" className="ua-card-title">
+            {t('riskTitle')}
+          </h2>
+          <p className="ua-card-sub">{t('riskSub')}</p>
         </div>
-      </StaggerItem>
-    </Stagger>
+      </div>
+
+      {total === 0 ? (
+        <p className="ua-hint">{t('noRiskBody')}</p>
+      ) : (
+        <>
+          <div
+            className="ua-riskbar"
+            role="img"
+            aria-label={counts.map((level) => `${levels(level.key)}: ${level.count}`).join(', ')}
+          >
+            {counts.map((level) =>
+              level.count > 0 ? (
+                <span key={level.key} data-tone={level.tone} style={{ flexGrow: level.count }} />
+              ) : null,
+            )}
+          </div>
+          <ul className="ua-legend">
+            {counts.map((level) => (
+              <li key={level.key}>
+                <i data-tone={level.tone} aria-hidden="true" />
+                {levels(level.key)}
+                <b>{level.count}</b>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {changes.length > 0 ? (
+        <>
+          <h3 className="ua-subhead">{t('recentChanges')}</h3>
+          <ul className="ua-plain-list">
+            {changes.map((change) => {
+              const level = change.level ?? change.riskLevel
+              return (
+                <li key={change.id}>
+                  <span>{change.studentName ?? '—'}</span>
+                  <Pill tone={LEVEL_TONE[level]}>{levels(level)}</Pill>
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      ) : null}
+
+      <div className="ua-form-actions" data-start="">
+        <Button
+          size="sm"
+          icon={<RefreshCw size={16} aria-hidden="true" className={busy ? 'ua-spin' : undefined} />}
+          onClick={() => recompute.recompute()}
+          disabled={busy}
+        >
+          {busy ? t('recomputing') : t('recompute')}
+        </Button>
+      </div>
+    </section>
   )
 }

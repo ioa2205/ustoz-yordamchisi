@@ -1,11 +1,10 @@
 'use client'
 
 import { useEffect } from 'react'
-import { accentHsl, useUiStore, type ThemeMode } from '@/stores/ui-store'
+import { useUiStore, type ThemeMode } from '@/stores/ui-store'
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useUiStore((state) => state.theme)
-  const accent = useUiStore((state) => state.accent)
 
   useEffect(() => {
     const root = document.documentElement
@@ -20,15 +19,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     media.addEventListener('change', onChange)
     return () => media.removeEventListener('change', onChange)
   }, [theme])
-
-  useEffect(() => {
-    const root = document.documentElement
-    const palette = accentHsl[accent]
-    Object.entries(palette).forEach(([step, value]) => {
-      root.style.setProperty(`--accent-${step}`, value)
-    })
-    root.style.setProperty('--accent', palette['600'])
-  }, [accent])
 
   return children
 }

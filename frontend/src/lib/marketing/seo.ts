@@ -4,10 +4,13 @@ import { env } from '@/lib/env'
 
 export const MARKETING_PATHS = {
   home: '/',
-  features: '/features',
+  product: '/product',
+  schools: '/for-schools',
   pricing: '/pricing',
   about: '/about',
   contact: '/contact',
+  privacy: '/privacy',
+  terms: '/terms',
 } as const
 
 export type MarketingPage = keyof typeof MARKETING_PATHS
@@ -18,7 +21,7 @@ export type MarketingPage = keyof typeof MARKETING_PATHS
  * in the root layout, so relative URLs here resolve to absolute ones.
  */
 export async function buildMarketingMetadata(page: MarketingPage): Promise<Metadata> {
-  const t = await getTranslations('marketing')
+  const t = await getTranslations('site')
   const brand = t('brand')
   const metaTitle = t(`meta.${page}.title`)
   const description = t(`meta.${page}.description`)

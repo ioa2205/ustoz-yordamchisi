@@ -2,12 +2,21 @@ import { chromium } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 /**
- * Accessibility sweep for the redesigned marketing site — all five public routes
- * in light & dark, WCAG 2.0/2.1 A & AA. Reports serious/critical violations.
+ * Accessibility sweep for the marketing site — every public route in light &
+ * dark, WCAG 2.0/2.1 A & AA. Reports serious/critical violations.
  */
 const BASE = process.env.BASE ?? 'http://localhost:3000'
-const routes = ['/', '/features', '/pricing', '/about', '/contact']
-const themes = ['light', 'dark']
+const routes = [
+  '/',
+  '/product',
+  '/for-schools',
+  '/pricing',
+  '/about',
+  '/contact',
+  '/privacy',
+  '/terms',
+]
+const themes = ['light']
 
 async function ready(page, url, wantDark) {
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 })

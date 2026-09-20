@@ -5,6 +5,7 @@ import { ulid } from 'ulid'
 import {
   QUEUE_POLICIES,
   QueueName,
+  SYSTEM_JOB_OWNER,
   type AdminBulkUserActionJob,
   type AdminExportJob,
   type AdminGdprJob,
@@ -63,7 +64,7 @@ export class AdminJobsProducer {
   async registerRepeatable(name: string, pattern: string): Promise<void> {
     await this.queue.add(
       name,
-      { requestId: `cron:${name}`, userId: 'system', scheduled: true },
+      { requestId: `cron:${name}`, userId: SYSTEM_JOB_OWNER, scheduled: true },
       { repeat: { pattern }, jobId: `cron:${name}` },
     )
   }

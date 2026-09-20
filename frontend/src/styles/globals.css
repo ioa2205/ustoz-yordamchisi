@@ -1,5 +1,10 @@
 @import '@app/ui/styles/tokens.css';
 
+/* Tailwind 4 only scans this app's own files. The shared components in
+   packages/ui carry their own utilities (popover surfaces, switch thumbs…);
+   without this line those classes are never generated. */
+@source "../../../packages/ui/src";
+
 html {
   scroll-behavior: smooth;
 }

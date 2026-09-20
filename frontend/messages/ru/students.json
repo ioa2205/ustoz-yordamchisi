@@ -11,6 +11,11 @@
   "noClassrooms": "Пока нет классов",
   "noClassroomsDescription": "Создайте класс, чтобы отслеживать оценки и меры поддержки.",
   "createClassroom": "Новый класс",
-  "gradebookDescription": "Оценки по всем вашим классам — выберите класс, чтобы открыть и изменить журнал.",
-  "interventionsDescription": "Находите учеников из группы риска и управляйте поддержкой во всех классах."
+  "gradebookDescription": "Вносите результаты, сравнивайте и следите за ростом.",
+  "interventionsDescription": "Ученики, которым трудно, и планы поддержки с обоснованием.",
+  "loadFailed": "Не удалось загрузить классы",
+  "gradebookEyebrow": "Результаты",
+  "gradebookTitle": "Оценки",
+  "interventionsEyebrow": "Поддержка учеников",
+  "interventionsTitle": "Кому нужна помощь?"
 }

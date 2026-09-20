@@ -1,5 +1,15 @@
 import { z } from 'zod'
 
+/**
+ * Query-string boolean. `z.coerce.boolean()` cannot be used: it applies
+ * `Boolean(value)`, so the string `'false'` parses to `true`. Copied rather
+ * than shared — see the note in `academic.ts`.
+ */
+const queryBoolean = z
+  .union([z.boolean(), z.enum(['true', 'false', '1', '0', ''])])
+  .transform((value) => value === true || value === 'true' || value === '1' || value === '')
+
+
 export const NOTIFICATION_TYPES = [
   'job_completed',
   'job_failed',
@@ -38,7 +48,7 @@ export const notificationListQuerySchema = z
   .object({
     cursor: z.string().min(1).optional(),
     limit: z.coerce.number().int().min(1).max(50).default(20),
-    unreadOnly: z.coerce.boolean().optional(),
+    unreadOnly: queryBoolean.optional(),
   })
   .strict()
 export type NotificationListQuery = z.infer<typeof notificationListQuerySchema>

@@ -1,49 +1,43 @@
 'use client'
 
-import { useMemo, useState, type ComponentType } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import Link from 'next/link'
-import { useTranslations } from 'next-intl'
-import { Mail, MessageSquarePlus, Phone, Plus, School, Users } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
+import { useQuery } from '@tanstack/react-query'
+import { ArrowDown, ArrowRight, ArrowUp, Lock, MessageSquarePlus, Target } from 'lucide-react'
 import { studentNoteCategories } from '@app/zod-schemas/academic'
 import type {
+  Assignment,
   AttendanceStatus,
+  Grade,
   LearningGoal,
-  RiskScore,
+  RiskLevel,
+  Student,
   StudentNote,
 } from '@app/types'
 import {
-  AppButton,
-  AppFormField,
-  Avatar,
-  AvatarFallback,
-  Badge,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  ErrorState,
-  Input,
-  LoadingState,
-  PageContainer,
-  PageHeader,
+  Button,
+  Empty,
+  Initials,
+  LinkButton,
+  LoadingRows,
+  PageHead,
+  Pill,
+  Problem,
   Progress,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  cn,
-} from '@app/ui'
-import { Stagger, StaggerItem } from '@/lib/motion'
-import { RiskScoreBadge } from '@/features/_shared/RiskScoreBadge'
-import { getFromCacheList } from '@/features/_shared/format'
+  Segmented,
+  StatStrip,
+  TableWrap,
+  Textarea,
+} from '@/components/ua'
+import { api, call } from '@/lib/api/client'
+import { toPage } from '@/features/_shared/pagination'
+import { formatDayMonth } from '@/lib/dates'
+import { useWhen } from '@/lib/use-when'
+import { latestPerStudent, riskDigestQuery } from '@/features/classrooms/class-pulse'
 import { useClassroom } from '@/features/classrooms/hooks'
-import { useRiskScores } from '@/features/interventions/hooks'
+import { useGradebook, flattenGradebook } from '@/features/grades/hooks'
+import { useInterventions } from '@/features/interventions/hooks'
 import {
   useCreateStudentNote,
   useStudent,
@@ -55,458 +49,605 @@ import {
 } from './hooks'
 import { LogContactDialog } from './LogContactDialog'
 
-// Attendance status → semantic tone (warning/danger scale, never coral) per §2.2.
-const ATT_CLASS: Record<AttendanceStatus, string> = {
-  PRESENT: 'bg-success/15 text-success-foreground',
-  ABSENT: 'bg-destructive/15 text-destructive',
-  LATE: 'bg-warning/20 text-warning-foreground',
-  EXCUSED: 'bg-info/15 text-info-foreground',
+type Tab = 'overview' | 'results' | 'attendance' | 'goals' | 'communication'
+const TABS: Tab[] = ['overview', 'results', 'attendance', 'goals', 'communication']
+
+const ATT_TONE: Record<AttendanceStatus, 'ok' | 'warn' | 'danger' | 'accent'> = {
+  PRESENT: 'ok',
+  LATE: 'warn',
+  ABSENT: 'danger',
+  EXCUSED: 'accent',
+}
+const ATT_KEY: Record<AttendanceStatus, string> = {
+  PRESENT: 'present',
+  LATE: 'late',
+  ABSENT: 'absent',
+  EXCUSED: 'excused',
+}
+const RISK_TONE: Record<RiskLevel, 'ok' | 'warn' | 'danger'> = {
+  LOW: 'ok',
+  MEDIUM: 'warn',
+  HIGH: 'danger',
+  CRITICAL: 'danger',
 }
 
-function titleCase(s: string): string {
-  return s.charAt(0) + s.slice(1).toLowerCase()
+interface ResultRow {
+  assignment: Assignment
+  grade: Grade | undefined
+  pct: number | null
+  classAvg: number | null
+  date: string | null
 }
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('')
-}
-
-export function StudentProfile({
-  studentId,
-  classroomId,
-}: {
-  studentId: string
-  classroomId?: string | undefined
-}) {
+/**
+ * One pupil (concept 31), seen through one class: their numbers, recent
+ * results against the class, attendance, goals, contact with home, and the
+ * teacher's own notes. Opened without a class, it uses the pupil's first.
+ */
+export function StudentProfile({ studentId, classroomId }: { studentId: string; classroomId?: string | undefined }) {
   const t = useTranslations('classroom.profile')
-  const ts = useTranslations('students')
-  const tt = useTranslations('classroom.profile.tabs')
-  const ta = useTranslations('classroom.attendance')
-  const tc = useTranslations('classroom.common')
+  const tabsT = useTranslations('classroom.profile.tabs')
+  const levels = useTranslations('classroom.risk.level')
+  const list = useTranslations('classroom.list')
+  const roster = useTranslations('classroom.tabs')
+  const common = useTranslations('common')
   const student = useStudent(studentId)
-  const classroom = useClassroom(classroomId)
-  const riskQuery = useRiskScores(classroomId)
+  const [tab, setTab] = useState<Tab>('overview')
   const [contactOpen, setContactOpen] = useState(false)
 
-  const risk = useMemo<RiskScore | undefined>(() => {
-    if (!classroomId) return undefined
-    return getFromCacheList<RiskScore>(riskQuery.data?.pages).find(
-      (r) => r.studentId === studentId,
-    )
-  }, [riskQuery.data, classroomId, studentId])
+  // Opened without a class (search, a link from elsewhere): find theirs.
+  const lookup = useQuery({
+    queryKey: ['students', 'classes-of', studentId, student.data?.fullName ?? null],
+    enabled: !classroomId && Boolean(student.data?.fullName),
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const page = toPage<Student>(
+        await call(api.GET('/students', { params: { query: { q: student.data!.fullName.slice(0, 120), limit: 20 } } })),
+      )
+      return page.items.find((row) => row.id === studentId)?.classrooms ?? []
+    },
+  })
+  const classId = classroomId ?? lookup.data?.[0]?.id
+  const classroom = useClassroom(classId)
+  const risk = useQuery({ ...riskDigestQuery(classId ?? '__none__'), enabled: Boolean(classId) })
+  const gradebook = useGradebook(classId)
+  const attendance = useStudentAttendance(studentId)
 
-  if (student.isLoading)
+  const myRisk = useMemo(
+    () => latestPerStudent(risk.data?.items ?? []).find((score) => score.studentId === studentId),
+    [risk.data, studentId],
+  )
+
+  const results = useMemo<ResultRow[]>(() => {
+    const { assignments, grades } = flattenGradebook(gradebook.data?.pages)
+    const byAssignment = new Map<string, Grade[]>()
+    for (const grade of grades) {
+      const bucket = byAssignment.get(grade.assignmentId) ?? []
+      bucket.push(grade)
+      byAssignment.set(grade.assignmentId, bucket)
+    }
+    return assignments
+      .map((assignment) => {
+        const all = (byAssignment.get(assignment.id) ?? []).filter((g) => g.score !== null && g.score !== undefined)
+        const grade = (byAssignment.get(assignment.id) ?? []).find((g) => g.studentId === studentId)
+        const pct = grade?.score != null && assignment.maxScore ? Math.round((grade.score / assignment.maxScore) * 100) : null
+        const classAvg =
+          all.length && assignment.maxScore
+            ? Math.round(all.reduce((sum, g) => sum + ((g.score ?? 0) / assignment.maxScore) * 100, 0) / all.length)
+            : null
+        return { assignment, grade, pct, classAvg, date: assignment.dueAt ?? grade?.updatedAt ?? assignment.createdAt ?? null }
+      })
+      .sort((a, b) => Date.parse(b.date ?? '') - Date.parse(a.date ?? ''))
+  }, [gradebook.data, studentId])
+
+  const records = useMemo(
+    () => (attendance.data ?? []).filter((record) => !classId || record.classroomId === classId),
+    [attendance.data, classId],
+  )
+
+  if (student.isLoading) {
     return (
-      <PageContainer>
-        <LoadingState />
-      </PageContainer>
+      <div className="ua-page">
+        <section className="ua-card">
+          <LoadingRows rows={4} label={common('loading')} />
+        </section>
+      </div>
     )
-  if (student.isError || !student.data)
+  }
+  if (student.isError || !student.data) {
     return (
-      <PageContainer>
-        <ErrorState title={tc('loadFailed')} onRetry={() => student.refetch()} />
-      </PageContainer>
-    )
-
-  const s = student.data
-  const phone = s.phoneE164 ?? s.phone
-  const parent = s.parentEmail ?? s.parentPhoneE164 ?? s.parentPhone
-  const classroomName = classroom.data?.name
-
-  return (
-    <PageContainer>
-      <Stagger className="space-y-6">
-        <StaggerItem>
-          <PageHeader
-            eyebrow={ts('student')}
-            title={
-              <span className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
-                <Avatar className="size-12 border border-border">
-                  <AvatarFallback className="bg-accent-100 font-display text-base font-medium text-accent-700 dark:bg-accent-900/40 dark:text-accent-200">
-                    {initials(s.fullName)}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="min-w-0">{s.fullName}</span>
-                {risk ? <RiskScoreBadge score={risk} /> : null}
-              </span>
-            }
-            actions={
-              <AppButton variant="outline" onClick={() => setContactOpen(true)}>
-                <MessageSquarePlus className="mr-1.5 h-4 w-4" />
-                {t('logContact')}
-              </AppButton>
-            }
-          />
-        </StaggerItem>
-
-        {/* Key facts — a calm hairline-divided panel (Linear/Stripe density). */}
-        <StaggerItem>
-          <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-            <Fact icon={Mail} label={t('email')} value={s.email} />
-            <Fact icon={Phone} label={t('phone')} value={phone} />
-            <Fact icon={Users} label={t('parentContact')} value={parent} />
-            <Fact icon={School} label={t('classroom')} value={classroomName} />
-          </dl>
-        </StaggerItem>
-
-        <StaggerItem>
-          <Tabs defaultValue="attendance">
-            {/* Mobile: the tab rail scrolls horizontally (swipeable) instead of
-                wrapping; the hairline spans the full width on the wrapper. */}
-            <div className="overflow-x-auto border-b border-border">
-              <TabsList className="w-max border-b-0">
-                <TabsTrigger value="grades">{tt('grades')}</TabsTrigger>
-                <TabsTrigger value="attendance">{tt('attendance')}</TabsTrigger>
-                <TabsTrigger value="standards">{tt('standards')}</TabsTrigger>
-                <TabsTrigger value="goals">{tt('goals')}</TabsTrigger>
-                <TabsTrigger value="notes">{tt('notes')}</TabsTrigger>
-                <TabsTrigger value="communication">{tt('communication')}</TabsTrigger>
-                <TabsTrigger value="interventions">{tt('interventions')}</TabsTrigger>
-              </TabsList>
-            </div>
-
-            <TabsContent value="grades" className="pt-2">
-              <EmptyState
-                title={t('gradesNote')}
-                description={t('gradesNoteDescription')}
-                action={
-                  classroomId ? (
-                    <AppButton asChild variant="outline">
-                      <Link href={`/classrooms/${classroomId}/gradebook`}>
-                        {t('openGradebook')}
-                      </Link>
-                    </AppButton>
-                  ) : undefined
-                }
-              />
-            </TabsContent>
-
-            <TabsContent value="attendance" className="pt-2">
-              <AttendanceTab
-                studentId={studentId}
-                attClass={ATT_CLASS}
-                statusLabel={(st) => ta(st.toLowerCase())}
-                rateLabel={(rate) => t('presentRate', { rate })}
-                countLabel={(count) => t('records', { count })}
-                emptyLabel={t('noAttendance')}
-                dateLabel={t('date')}
-              />
-            </TabsContent>
-
-            <TabsContent value="standards" className="pt-2">
-              <StandardsTab studentId={studentId} />
-            </TabsContent>
-
-            <TabsContent value="goals" className="pt-2">
-              <GoalsTab studentId={studentId} />
-            </TabsContent>
-
-            <TabsContent value="notes" className="pt-2">
-              <NotesTab studentId={studentId} classroomId={classroomId} />
-            </TabsContent>
-
-            <TabsContent value="communication" className="pt-2">
-              <CommunicationTab studentId={studentId} onLog={() => setContactOpen(true)} />
-            </TabsContent>
-
-            <TabsContent value="interventions" className="pt-2">
-              <EmptyState
-                title={t('interventionsNote')}
-                action={
-                  classroomId ? (
-                    <AppButton asChild variant="outline">
-                      <Link href={`/classrooms/${classroomId}/interventions`}>
-                        {tt('interventions')}
-                      </Link>
-                    </AppButton>
-                  ) : undefined
-                }
-              />
-            </TabsContent>
-          </Tabs>
-        </StaggerItem>
-      </Stagger>
-
-      <LogContactDialog
-        studentId={studentId}
-        classroomId={classroomId}
-        open={contactOpen}
-        onOpenChange={setContactOpen}
-      />
-    </PageContainer>
-  )
-}
-
-function Fact({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: ComponentType<{ className?: string }>
-  label: string
-  value?: string | null | undefined
-}) {
-  return (
-    <div className="flex items-start gap-2.5 bg-card px-3.5 py-3">
-      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-      <div className="min-w-0">
-        <dt className="font-mono text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-          {label}
-        </dt>
-        <dd className="mt-0.5 truncate text-sm">{value || '—'}</dd>
+      <div className="ua-page">
+        <PageHead size="compact" title={t('errorTitle')} />
+        <section className="ua-card">
+          <Problem title={t('errorTitle')} retryLabel={common('retry')} onRetry={() => void student.refetch()} />
+        </section>
       </div>
-    </div>
-  )
-}
-
-function AttendanceTab({
-  studentId,
-  attClass,
-  statusLabel,
-  rateLabel,
-  countLabel,
-  emptyLabel,
-  dateLabel,
-}: {
-  studentId: string
-  attClass: Record<AttendanceStatus, string>
-  statusLabel: (s: AttendanceStatus) => string
-  rateLabel: (rate: number) => string
-  countLabel: (count: number) => string
-  emptyLabel: string
-  dateLabel: string
-}) {
-  const q = useStudentAttendance(studentId)
-  const records = useMemo(() => q.data ?? [], [q.data])
-  const rate = useMemo(() => {
-    if (records.length === 0) return 0
-    const present = records.filter((r) => r.status === 'PRESENT').length
-    return Math.round((present / records.length) * 100)
-  }, [records])
-
-  if (q.isLoading) return <LoadingState />
-  if (records.length === 0) return <EmptyState title={emptyLabel} />
-
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span
-          className={cn(
-            'inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold tabular-nums',
-            rate >= 90
-              ? 'bg-success/15 text-success-foreground'
-              : rate >= 75
-                ? 'bg-warning/20 text-warning-foreground'
-                : 'bg-destructive/15 text-destructive',
-          )}
-        >
-          {rateLabel(rate)}
-        </span>
-        <span className="text-xs text-muted-foreground">{countLabel(records.length)}</span>
-      </div>
-      <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
-        {records.map((r) => (
-          <div
-            key={r.id}
-            className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm"
-          >
-            <span className="font-mono text-[0.7rem] uppercase tracking-[0.1em] text-muted-foreground">
-              {r.date}
-            </span>
-            <span
-              className={cn(
-                'rounded-full px-2.5 py-0.5 text-xs font-medium',
-                attClass[r.status],
-              )}
-            >
-              {statusLabel(r.status)}
-            </span>
-          </div>
-        ))}
-        <span className="sr-only">{dateLabel}</span>
-      </div>
-    </div>
-  )
-}
-
-function NotesTab({
-  studentId,
-  classroomId,
-}: {
-  studentId: string
-  classroomId?: string | undefined
-}) {
-  const t = useTranslations('classroom.profile')
-  const q = useStudentNotes(studentId, classroomId)
-  const create = useCreateStudentNote(studentId)
-  const [category, setCategory] = useState<string>('GENERAL')
-  const [body, setBody] = useState('')
-
-  if (!classroomId) return <EmptyState title={t('noNotesContext')} />
-  if (q.isLoading) return <LoadingState />
-  const notes: StudentNote[] = q.data ?? []
-
-  function add() {
-    if (!body.trim()) return
-    create.mutate(
-      { classroomId, studentId, category, body: body.trim() },
-      { onSuccess: () => setBody('') },
     )
   }
 
+  const s = student.data
+  const parent = s.parentEmail ?? s.parentPhoneE164 ?? s.parentPhone
+  const classLabel = classroom.data
+    ? classroom.data.subject && !classroom.data.name.toLowerCase().includes(classroom.data.subject.toLowerCase())
+      ? `${classroom.data.name} • ${classroom.data.subject}`
+      : classroom.data.name
+    : null
+  const level = myRisk ? myRisk.level ?? myRisk.riskLevel : undefined
+
+  const graded = results.filter((row) => row.pct !== null)
+  const average = graded.length ? Math.round(graded.reduce((sum, row) => sum + (row.pct ?? 0), 0) / graded.length) : null
+  const presentish = records.filter((record) => record.status === 'PRESENT' || record.status === 'LATE').length
+  const rate = records.length ? Math.round((presentish / records.length) * 100) : null
+
+  const crumbs = [
+    { label: list('title'), href: '/classrooms' },
+    ...(classId && classLabel ? [{ label: classLabel, href: `/classrooms/${classId}` }] : []),
+    ...(classId ? [{ label: roster('roster'), href: `/classrooms/${classId}/roster` }] : []),
+    { label: s.fullName },
+  ]
+
   return (
-    <div className="space-y-3">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-        <div className="sm:w-40">
-          <AppFormField id="note-cat" label={t('noteCategory')}>
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger id="note-cat">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {studentNoteCategories.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {titleCase(c)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </AppFormField>
-        </div>
-        <Input
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && add()}
-          placeholder={t('noteBody')}
-        />
-        <AppButton
-          onClick={add}
-          disabled={!body.trim() || create.isPending}
-          aria-label={t('addNote')}
-        >
-          <Plus className="h-4 w-4" />
-        </AppButton>
+    <div className="ua-page">
+      <PageHead
+        crumbs={crumbs}
+        crumbsLabel={common('breadcrumbs')}
+        lead={<Initials name={s.fullName} size="lg" tone={level && RISK_TONE[level] === 'danger' ? 'danger' : 'accent'} />}
+        title={s.fullName}
+        sub={
+          <span className="ua-meta">
+            {classLabel ? <span>{classLabel}</span> : null}
+            <span>{parent ? t('parentYes') : t('parentNo')}</span>
+            {level ? (
+              <span>
+                <Pill tone={RISK_TONE[level]}>{`${t('statRisk')}: ${levels(level)}`}</Pill>
+              </span>
+            ) : null}
+          </span>
+        }
+        actions={
+          <Button icon={<MessageSquarePlus size={18} aria-hidden="true" />} onClick={() => setContactOpen(true)}>
+            {t('logContact')}
+          </Button>
+        }
+      />
+
+      <div className="ua-rtabs" role="tablist" aria-label={t('tabsLabel')}>
+        {TABS.map((key) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            id={`st-tab-${key}`}
+            aria-selected={tab === key}
+            aria-controls={`st-panel-${key}`}
+            tabIndex={tab === key ? 0 : -1}
+            onClick={() => setTab(key)}
+            onKeyDown={(event) => {
+              const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+              if (!step) return
+              event.preventDefault()
+              const next = TABS[(TABS.indexOf(key) + step + TABS.length) % TABS.length]!
+              setTab(next)
+              document.getElementById(`st-tab-${next}`)?.focus()
+            }}
+          >
+            {tabsT(key)}
+          </button>
+        ))}
       </div>
-      {notes.length === 0 ? (
-        <EmptyState title={t('noNotes')} />
-      ) : (
-        <div className="space-y-2">
-          {notes.map((n) => (
-            <Card key={n.id}>
-              <CardContent className="flex items-start justify-between gap-3 py-3 text-sm">
-                <span>{n.body}</span>
-                <Badge variant="outline">{titleCase(n.category)}</Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+
+      <div id={`st-panel-${tab}`} role="tabpanel" aria-labelledby={`st-tab-${tab}`} className="ua-stack">
+        {!classId && !lookup.isLoading && tab !== 'communication' && tab !== 'goals' ? (
+          <section className="ua-card">
+            <Empty title={t('noClassTitle')} body={t('noClassBody')} />
+          </section>
+        ) : tab === 'overview' ? (
+          <>
+            <StatStrip
+              loading={gradebook.isLoading}
+              items={[
+                { key: 'avg', label: t('statAverage'), value: average ?? '—', unit: average !== null ? '%' : undefined },
+                {
+                  key: 'submitted',
+                  label: t('statSubmitted'),
+                  value: graded.length,
+                  unit: `/ ${results.length}`,
+                },
+                { key: 'att', label: t('statAttendance'), value: rate ?? '—', unit: rate !== null ? '%' : undefined },
+                {
+                  key: 'risk',
+                  label: t('statRisk'),
+                  value: level ? levels(level) : t('riskNone'),
+                  tone: level ? (RISK_TONE[level] === 'ok' ? undefined : RISK_TONE[level]) : undefined,
+                },
+              ]}
+            />
+            <div className="ua-split">
+              <div className="ua-stack">
+                <ResultsCard rows={results.slice(0, 6)} loading={gradebook.isLoading} classId={classId} onAll={() => setTab('results')} />
+              </div>
+              <div className="ua-stack">
+                <NotesCard studentId={studentId} classroomId={classId} />
+                <NextStep studentId={studentId} classroomId={classId} />
+              </div>
+            </div>
+          </>
+        ) : tab === 'results' ? (
+          <>
+            <ResultsCard rows={results} loading={gradebook.isLoading} classId={classId} full />
+            <Standards studentId={studentId} />
+          </>
+        ) : tab === 'attendance' ? (
+          <AttendanceCard records={records} loading={attendance.isLoading} rate={rate} />
+        ) : tab === 'goals' ? (
+          <Goals studentId={studentId} />
+        ) : (
+          <Communication studentId={studentId} onLog={() => setContactOpen(true)} />
+        )}
+      </div>
+
+      <LogContactDialog studentId={studentId} classroomId={classId} open={contactOpen} onOpenChange={setContactOpen} />
     </div>
   )
 }
 
-function CommunicationTab({ studentId, onLog }: { studentId: string; onLog: () => void }) {
+function ResultsCard({
+  rows,
+  loading,
+  classId,
+  full,
+  onAll,
+}: {
+  rows: ResultRow[]
+  loading: boolean
+  classId: string | undefined
+  full?: boolean
+  onAll?: () => void
+}) {
   const t = useTranslations('classroom.profile')
-  const tch = useTranslations('classroom.profile.contact')
-  const q = useStudentCommunication(studentId)
-  if (q.isLoading) return <LoadingState />
-  const logs = q.data ?? []
+  const common = useTranslations('common')
+  const locale = useLocale()
+
   return (
-    <div className="space-y-3">
-      <div className="flex justify-end">
-        <AppButton variant="outline" size="sm" onClick={onLog}>
-          <MessageSquarePlus className="mr-1.5 h-4 w-4" />
-          {t('logContact')}
-        </AppButton>
+    <section className="ua-card ua-in" aria-labelledby="st-results">
+      <div className="ua-card-head">
+        <h2 id="st-results" className="ua-card-title">
+          {full ? t('allResults') : t('resultsTitle')}
+        </h2>
+        {!full && onAll && rows.length > 0 ? (
+          <button type="button" className="ua-card-link" onClick={onAll}>
+            {t('resultsAll')}
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        ) : classId ? (
+          <Link href={`/classrooms/${classId}/gradebook`} className="ua-card-link">
+            {t('openGradebook')}
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        ) : null}
       </div>
-      {logs.length === 0 ? (
-        <EmptyState title={t('noCommunication')} />
+      {loading ? (
+        <LoadingRows rows={4} label={common('loading')} />
+      ) : rows.length === 0 ? (
+        <Empty title={t('noResultsTitle')} body={t('noResultsBody')} />
       ) : (
-        logs.map((c) => (
-          <Card key={c.id}>
-            <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 py-3">
-              <CardTitle className="text-sm">{c.subject || tch(c.channel)}</CardTitle>
-              <Badge variant="secondary">{tch(c.channel)}</Badge>
-            </CardHeader>
-            <CardContent className="space-y-2 pb-3 text-sm">
-              <p>{c.body}</p>
-              {c.actionItems?.length ? (
-                <ul className="list-inside list-disc text-muted-foreground">
-                  {c.actionItems.map((a, i) => (
-                    <li key={i}>{a}</li>
+        <TableWrap label={full ? t('allResults') : t('resultsTitle')}>
+          <table className="ua-table">
+            <thead>
+              <tr>
+                <th scope="col">{t('colTask')}</th>
+                <th scope="col">{t('colDate')}</th>
+                <th scope="col" className="ua-num">
+                  {t('colResult')}
+                </th>
+                <th scope="col" className="ua-num">
+                  {t('colClassAvg')}
+                </th>
+                <th scope="col" className="ua-num">
+                  {t('colDiff')}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const diff = row.pct !== null && row.classAvg !== null ? row.pct - row.classAvg : null
+                return (
+                  <tr key={row.assignment.id}>
+                    <td className="ua-wrap">{row.assignment.title}</td>
+                    <td className="ua-muted">{row.date ? formatDayMonth(new Date(row.date), locale) : '—'}</td>
+                    <td className="ua-num">
+                      {row.pct !== null ? <b>{row.pct}%</b> : <Pill tone="warn">{t('notSubmitted')}</Pill>}
+                    </td>
+                    <td className="ua-num ua-muted">{row.classAvg !== null ? `${row.classAvg}%` : '—'}</td>
+                    <td className="ua-num">
+                      {diff === null ? (
+                        <span className="ua-muted">—</span>
+                      ) : (
+                        <span className="ua-diff" data-tone={diff >= 0 ? 'up' : 'down'}>
+                          {diff >= 0 ? <ArrowUp size={14} aria-hidden="true" /> : <ArrowDown size={14} aria-hidden="true" />}
+                          {diff > 0 ? `+${diff}` : diff}%
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </TableWrap>
+      )}
+    </section>
+  )
+}
+
+function NotesCard({ studentId, classroomId }: { studentId: string; classroomId: string | undefined }) {
+  const t = useTranslations('classroom.profile')
+  const common = useTranslations('common')
+  const when = useWhen()
+  const notes = useStudentNotes(studentId, classroomId)
+  const create = useCreateStudentNote(studentId)
+  const [category, setCategory] = useState<(typeof studentNoteCategories)[number]>('GENERAL')
+  const [body, setBody] = useState('')
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (!classroomId || !body.trim()) return
+    create.mutate({ classroomId, studentId, category, body: body.trim() }, { onSuccess: () => setBody('') })
+  }
+
+  const items: StudentNote[] = notes.data ?? []
+  return (
+    <section className="ua-card ua-in" style={{ ['--i' as string]: 1 }} aria-labelledby="st-notes">
+      <div className="ua-card-head">
+        <div>
+          <h2 id="st-notes" className="ua-card-title">
+            {t('notesTitle')}
+          </h2>
+          <p className="ua-card-sub ua-lock">
+            <Lock size={14} aria-hidden="true" />
+            {t('notesSub')}
+          </p>
+        </div>
+      </div>
+      {notes.isLoading ? (
+        <LoadingRows rows={2} label={common('loading')} />
+      ) : items.length === 0 ? (
+        <p className="ua-hint">{t('noNotes')}</p>
+      ) : (
+        <ul className="ua-notes">
+          {items.slice(0, 5).map((note) => (
+            <li key={note.id}>
+              <small>
+                {t(`noteCategories.${note.category}`)} • {when(note.createdAt)}
+              </small>
+              <p>{note.body}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      {classroomId ? (
+        <form className="ua-note-form" onSubmit={onSubmit}>
+          <Segmented
+            label={t('noteCategory')}
+            value={category}
+            onChange={setCategory}
+            fill
+            options={studentNoteCategories.map((value) => ({ value, label: t(`noteCategories.${value}`) }))}
+          />
+          <Textarea
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            placeholder={t('notePlaceholder')}
+            aria-label={t('notePlaceholder')}
+            rows={3}
+            maxLength={500}
+          />
+          <div className="ua-note-foot">
+            <small className="ua-muted">{body.length}/500</small>
+            <Button tone="primary" size="sm" type="submit" busy={create.isPending} disabled={!body.trim() || create.isPending}>
+              {t('noteSave')}
+            </Button>
+          </div>
+        </form>
+      ) : null}
+    </section>
+  )
+}
+
+function NextStep({ studentId, classroomId }: { studentId: string; classroomId: string | undefined }) {
+  const t = useTranslations('classroom.profile')
+  const types = useTranslations('classroom.interventions.type')
+  const plans = useInterventions(classroomId)
+  const plan = (plans.data ?? []).find(
+    (item) => item.studentId === studentId && ['IN_PROGRESS', 'PLANNED', 'SUGGESTED'].includes(item.status),
+  )
+  return (
+    <section className="ua-card ua-in" style={{ ['--i' as string]: 2 }} aria-labelledby="st-next">
+      <div className="ua-card-head">
+        <h2 id="st-next" className="ua-card-title">
+          {t('nextStepTitle')}
+        </h2>
+        <Target size={20} className="ua-muted" aria-hidden="true" />
+      </div>
+      {plan ? (
+        <div className="ua-facts ua-facts-stack">
+          {plan.aiRationale ? (
+            <div>
+              <dt>{t('nextEvidence')}</dt>
+              <dd className="ua-wrap-text">{plan.aiRationale}</dd>
+            </div>
+          ) : null}
+          <div>
+            <dt>{t('nextPlan')}</dt>
+            <dd className="ua-wrap-text">
+              {plan.title} <span className="ua-muted">• {types(plan.type)}</span>
+            </dd>
+          </div>
+        </div>
+      ) : (
+        <p className="ua-hint">{t('nextNone')}</p>
+      )}
+      {classroomId ? (
+        <div className="ua-form-actions" data-start="">
+          <LinkButton size="sm" href={`/classrooms/${classroomId}/interventions`}>
+            {t('openPlans')}
+          </LinkButton>
+        </div>
+      ) : null}
+    </section>
+  )
+}
+
+function AttendanceCard({
+  records,
+  loading,
+  rate,
+}: {
+  records: Array<{ id: string; date: string; status: AttendanceStatus }>
+  loading: boolean
+  rate: number | null
+}) {
+  const t = useTranslations('classroom.profile')
+  const att = useTranslations('classroom.attendance')
+  const common = useTranslations('common')
+  const locale = useLocale()
+  const sorted = [...records].sort((a, b) => b.date.localeCompare(a.date))
+  return (
+    <section className="ua-card ua-in" aria-labelledby="st-att">
+      <div className="ua-card-head">
+        <div>
+          <h2 id="st-att" className="ua-card-title">
+            {t('attendanceTitle')}
+          </h2>
+          {records.length ? (
+            <p className="ua-card-sub">
+              {rate !== null ? t('presentRate', { rate }) : null} • {t('records', { count: records.length })}
+            </p>
+          ) : null}
+        </div>
+      </div>
+      {loading ? (
+        <LoadingRows rows={4} label={common('loading')} />
+      ) : sorted.length === 0 ? (
+        <p className="ua-hint">{t('noAttendance')}</p>
+      ) : (
+        <ul className="ua-plain-list">
+          {sorted.map((record) => {
+            const [y, m, d] = record.date.slice(0, 10).split('-').map(Number) as [number, number, number]
+            return (
+              <li key={record.id}>
+                <span>{formatDayMonth(new Date(y, m - 1, d), locale)}</span>
+                <Pill tone={ATT_TONE[record.status]}>{att(ATT_KEY[record.status])}</Pill>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function Goals({ studentId }: { studentId: string }) {
+  const t = useTranslations('classroom.profile')
+  const common = useTranslations('common')
+  const goals = useStudentGoals(studentId)
+  const items: LearningGoal[] = goals.data ?? []
+  return (
+    <section className="ua-card ua-in" aria-labelledby="st-goals">
+      <div className="ua-card-head">
+        <h2 id="st-goals" className="ua-card-title">
+          {t('goalsTitle')}
+        </h2>
+      </div>
+      {goals.isLoading ? (
+        <LoadingRows rows={3} label={common('loading')} />
+      ) : items.length === 0 ? (
+        <p className="ua-hint">{t('noGoals')}</p>
+      ) : (
+        <ul className="ua-goals">
+          {items.map((goal) => (
+            <li key={goal.id}>
+              <div className="ua-goal-top">
+                <b>{goal.title}</b>
+                <Pill tone={goal.status === 'ACHIEVED' ? 'ok' : undefined}>{t(`goalStatus.${goal.status}`)}</Pill>
+              </div>
+              <Progress value={goal.progressPercentage} label={goal.title} />
+              <small>
+                {goal.progressPercentage}%{goal.description ? ` • ${goal.description}` : ''}
+              </small>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function Communication({ studentId, onLog }: { studentId: string; onLog: () => void }) {
+  const t = useTranslations('classroom.profile')
+  const channels = useTranslations('classroom.profile.contact')
+  const common = useTranslations('common')
+  const locale = useLocale()
+  const logs = useStudentCommunication(studentId)
+  const items = logs.data ?? []
+  return (
+    <section className="ua-card ua-in" aria-labelledby="st-comm">
+      <div className="ua-card-head">
+        <h2 id="st-comm" className="ua-card-title">
+          {t('communicationTitle')}
+        </h2>
+        <Button size="sm" icon={<MessageSquarePlus size={16} aria-hidden="true" />} onClick={onLog}>
+          {t('logContact')}
+        </Button>
+      </div>
+      {logs.isLoading ? (
+        <LoadingRows rows={3} label={common('loading')} />
+      ) : items.length === 0 ? (
+        <p className="ua-hint">{t('noCommunication')}</p>
+      ) : (
+        <ul className="ua-notes">
+          {items.map((log) => (
+            <li key={log.id}>
+              <small>
+                {channels(log.channel)} • {formatDayMonth(new Date(log.occurredAt ?? log.createdAt), locale)}
+              </small>
+              {log.subject ? <b>{log.subject}</b> : null}
+              <p>{log.body}</p>
+              {log.actionItems?.length ? (
+                <ul className="ua-bullets">
+                  {log.actionItems.map((item, index) => (
+                    <li key={index}>{item}</li>
                   ))}
                 </ul>
               ) : null}
-            </CardContent>
-          </Card>
-        ))
+            </li>
+          ))}
+        </ul>
       )}
-    </div>
+    </section>
   )
 }
 
-function StandardsTab({ studentId }: { studentId: string }) {
+function Standards({ studentId }: { studentId: string }) {
   const t = useTranslations('classroom.profile')
-  const standardsQ = useStudentStandards(studentId)
-  if (standardsQ.isLoading) return <LoadingState />
-  const standards = standardsQ.data ?? []
-
-  if (standards.length === 0) return <EmptyState title={t('noStandards')} />
-
+  const standards = useStudentStandards(studentId)
+  const items = (standards.data ?? []) as Array<{ id?: string; code?: string; title?: string; masteryLevel?: string }>
+  if (standards.isLoading || items.length === 0) return null
   return (
-    <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
-      {standards.map((raw, i) => {
-        const st = raw as { id?: string; code?: string; title?: string; masteryLevel?: string }
-        return (
-          <div
-            key={st.id ?? i}
-            className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm"
-          >
-            <span className="min-w-0 truncate">
-              {[st.code, st.title].filter(Boolean).join(' · ') || `#${i + 1}`}
-            </span>
-            {st.masteryLevel ? (
-              <Badge variant="outline" className="shrink-0">
-                {titleCase(st.masteryLevel)}
-              </Badge>
-            ) : null}
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
-function GoalsTab({ studentId }: { studentId: string }) {
-  const t = useTranslations('classroom.profile')
-  const goalsQ = useStudentGoals(studentId)
-  if (goalsQ.isLoading) return <LoadingState />
-  const goals: LearningGoal[] = goalsQ.data ?? []
-
-  if (goals.length === 0) return <EmptyState title={t('noGoals')} />
-
-  return (
-    <div className="space-y-2.5">
-      {goals.map((g) => (
-        <Card key={g.id}>
-          <CardContent className="space-y-2 py-3.5">
-            <div className="flex items-center justify-between gap-3 text-sm">
-              <span className="min-w-0 font-medium">{g.title}</span>
-              <span className="shrink-0 tabular-nums text-muted-foreground">
-                {g.progressPercentage}%
-              </span>
-            </div>
-            <Progress value={g.progressPercentage} />
-            {g.description ? (
-              <p className="text-xs leading-relaxed text-muted-foreground">{g.description}</p>
-            ) : null}
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+    <section className="ua-card ua-in" aria-labelledby="st-std">
+      <div className="ua-card-head">
+        <h2 id="st-std" className="ua-card-title">
+          {t('standardsTitle')}
+        </h2>
+      </div>
+      <ul className="ua-plain-list">
+        {items.map((item, index) => (
+          <li key={item.id ?? index}>
+            <span>{[item.code, item.title].filter(Boolean).join(' • ') || `#${index + 1}`}</span>
+            {item.masteryLevel ? <Pill>{t(`mastery.${item.masteryLevel}`)}</Pill> : null}
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

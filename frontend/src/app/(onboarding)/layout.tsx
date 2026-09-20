@@ -1,3 +1,5 @@
+import '@/styles/site.css'
+import '@/styles/account.css'
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { auth } from '@/lib/auth'
@@ -5,9 +7,11 @@ import { fetchProfileServer } from '@/lib/server-profile'
 
 /**
  * Onboarding runs outside the app shell (no sidebar) for a focused, full-screen
- * first-run experience. It is session-protected, and a teacher who has already
- * finished onboarding is bounced to the dashboard so the flow can never be
- * re-triggered by navigating here directly.
+ * first-run experience, and inside the public design system — it is the last
+ * step of arriving, not the first screen of the product. It is session-
+ * protected, and a teacher who has already finished onboarding is bounced to
+ * the dashboard so the flow can never be re-triggered by navigating here
+ * directly.
  */
 export default async function OnboardingLayout({
   children,
@@ -24,5 +28,5 @@ export default async function OnboardingLayout({
   if (profile?.onboardingCompletedAt) {
     redirect('/dashboard')
   }
-  return children
+  return <div className="uy">{children}</div>
 }

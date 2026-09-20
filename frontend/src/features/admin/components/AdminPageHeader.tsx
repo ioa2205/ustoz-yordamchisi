@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { Eyebrow, cn } from '@app/ui'
+import { Eyebrow } from '@app/ui'
+import { cx } from '@/lib/cx'
 
 /**
  * The admin masthead (plan.md §10). A compact take on the app's editorial
@@ -22,7 +23,7 @@ export function AdminPageHeader({
 }) {
   return (
     <div
-      className={cn(
+      className={cx(
         'flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6',
         className,
       )}

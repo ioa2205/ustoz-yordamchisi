@@ -6,6 +6,7 @@
  * re-running on a populated DB is a no-op.
  *
  * Seeds:
+ *  - Tenancy roots (Demo Province -> Demo District -> Demo School)
  *  - SystemSetting rows (rate_limits)
  *  - Permission catalog (§14.2)
  *  - RolePermission mappings (per-role default bundles)
@@ -14,7 +15,7 @@
  *  - One dev superadmin (only if ADMIN_BOOTSTRAP_EMAIL is set)
  */
 
-import { PrismaClient, Role } from '@prisma/client'
+import { PrismaClient, RegionKind, Role } from '@prisma/client'
 import argon2 from 'argon2'
 
 const prisma = new PrismaClient()
@@ -237,6 +238,18 @@ const DEMO_COMMUNITIES = [
   { slug: 'language-arts', name: 'Language Arts', description: 'Reading, writing, literature.' },
 ]
 
+// ─── Tenancy roots ──────────────────────────────────────────────
+// Every tenant row hangs off a School, and a School hangs off a DISTRICT
+// Region. The Phase 1 migration inserts this pair once, but a migration only
+// ever runs once — the vitest suite's `TRUNCATE … CASCADE` (see
+// test/helpers/test-db.ts) removes them and nothing puts them back, which
+// leaves later seeds failing on `User_schoolId_fkey`. They are reference data,
+// so the seed owns them. Ids match the migration exactly.
+
+const DEMO_REGION_PROVINCE_ID = 'demo_region_province'
+const DEMO_REGION_DISTRICT_ID = 'demo_region_district'
+export const DEMO_SCHOOL_ID = 'demo_school_default'
+
 // ─── Run ──────────────────────────────────────────────────────────────────
 
 async function main() {
@@ -278,6 +291,34 @@ async function main() {
       })
       settingCount++
     }
+
+    // Tenancy roots — must exist before anything carrying a schoolId.
+    await tx.region.upsert({
+      where: { id: DEMO_REGION_PROVINCE_ID },
+      update: {},
+      create: { id: DEMO_REGION_PROVINCE_ID, name: 'Demo Province', kind: RegionKind.PROVINCE },
+    })
+    await tx.region.upsert({
+      where: { id: DEMO_REGION_DISTRICT_ID },
+      update: {},
+      create: {
+        id: DEMO_REGION_DISTRICT_ID,
+        name: 'Demo District',
+        kind: RegionKind.DISTRICT,
+        parentId: DEMO_REGION_PROVINCE_ID,
+      },
+    })
+    await tx.school.upsert({
+      where: { id: DEMO_SCHOOL_ID },
+      update: {},
+      create: {
+        id: DEMO_SCHOOL_ID,
+        name: 'Demo School',
+        code: 'DEMO-SCHOOL',
+        regionId: DEMO_REGION_DISTRICT_ID,
+        isActive: true,
+      },
+    })
 
     // Demo communities.
     for (const c of DEMO_COMMUNITIES) {

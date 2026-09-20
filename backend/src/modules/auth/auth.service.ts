@@ -199,6 +199,8 @@ export class AuthService {
       role: user.role,
       sid: issued.sessionId,
       email: user.email,
+      schoolId: user.schoolId ?? undefined,
+      regionId: user.regionId ?? undefined,
     })
     return {
       user,
@@ -246,6 +248,8 @@ export class AuthService {
       role: user.role,
       sid: session.id,
       email: user.email,
+      schoolId: user.schoolId ?? undefined,
+      regionId: user.regionId ?? undefined,
     })
     await this.users.updateLastLogin(user.id)
     return {
@@ -343,6 +347,8 @@ export class AuthService {
       email: target.email,
       role: target.role,
       sid: session.id,
+      schoolId: target.schoolId ?? undefined,
+      regionId: target.regionId ?? undefined,
       impersonator: input.adminId,
       impSessionId: input.impSessionId,
     }

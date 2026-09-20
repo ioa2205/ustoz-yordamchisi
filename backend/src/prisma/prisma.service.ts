@@ -1,24 +1,21 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common'
-import { PrismaClient } from '@prisma/client'
+import { Injectable } from '@nestjs/common'
+import { PrismaConnection } from './prisma.connection.js'
 
 /**
- * Application-wide Prisma client.
+ * The client application services inject.
  *
- * Phase 1 ships this as a thin wrapper around PrismaClient with NestJS
- * lifecycle hooks. Phase 2 wires it via DI; Phase 11b layers the soft-delete
- * extension (see prisma/extensions/soft-delete.ts).
+ * Phase 3: this class is the injection token and the type only — Nest never
+ * constructs it. `PrismaModule` provides it through `createTenantPrisma`, so
+ * what services actually receive is a tenant-scoped proxy over
+ * `PrismaConnection`:
+ *
+ *  - reads on tenant tables run inside an RLS transaction for the request's
+ *    scope, so Postgres decides row visibility;
+ *  - writes on tenant tables get `schoolId` stamped from that same scope;
+ *  - touching a tenant table with no scope established throws.
+ *
+ * Non-tenant models and raw queries pass through unchanged. Nothing at the
+ * call sites had to change, which is why this indirection exists at all.
  */
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
-  private readonly logger = new Logger(PrismaService.name)
-
-  async onModuleInit(): Promise<void> {
-    await this.$connect()
-    this.logger.log('Prisma connected.')
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.$disconnect()
-    this.logger.log('Prisma disconnected.')
-  }
-}
+export class PrismaService extends PrismaConnection {}

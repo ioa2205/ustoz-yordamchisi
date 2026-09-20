@@ -4,16 +4,23 @@ import { Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Download, Loader2, LogOut } from 'lucide-react'
-import { Button, Eyebrow, LoadingState } from '@app/ui'
-import { Reveal, Stagger, StaggerItem } from '@/lib/motion'
-import { LiveClassMode, AiSummaryCard } from '@/features/live-class/LiveClassMode'
+import { Button, LoadingRows, Note, PageHead } from '@/components/ua'
+import { LiveClassMode, SummaryCard } from '@/features/live-class/LiveClassMode'
 import { useSessionAudioUrl, useSessionSummaries } from '@/features/scribe/hooks'
 
 export const dynamic = 'force-dynamic'
 
 export default function LiveClassPage() {
   return (
-    <Suspense fallback={<div className="px-page-x py-page-y"><LoadingState /></div>}>
+    <Suspense
+      fallback={
+        <div className="ua-page">
+          <section className="ua-card">
+            <LoadingRows rows={4} label="…" />
+          </section>
+        </div>
+      }
+    >
       <LiveClass />
     </Suspense>
   )
@@ -28,6 +35,7 @@ function LiveClass() {
   return <LiveClassMode lessonParam={lessonParam} />
 }
 
+/** A finished lesson's summaries, opened from the widget or a link. */
 function RecapView({ sessionId }: { sessionId: string }) {
   const t = useTranslations('scribe')
   const router = useRouter()
@@ -35,53 +43,34 @@ function RecapView({ sessionId }: { sessionId: string }) {
   const audio = useSessionAudioUrl(sessionId, true)
 
   return (
-    <div className="mx-auto max-w-3xl px-page-x py-page-y">
-      <Reveal>
-        <div className="flex items-end justify-between gap-4">
-          <div className="min-w-0 space-y-3">
-            <Eyebrow rule>{t('eyebrow')}</Eyebrow>
-            <h1 className="font-display text-3xl font-medium tracking-[-0.015em] sm:text-[2.5rem]">
-              {t('liveClass.recapTitle')}
-            </h1>
-          </div>
-          <Button variant="outline" size="sm" onClick={() => router.push('/dashboard')}>
-            <LogOut className="size-4" />
-            <span className="hidden sm:inline">{t('liveClass.exit')}</span>
+    <div className="ua-page">
+      <PageHead
+        eyebrow={t('eyebrow')}
+        title={t('liveClass.recapTitle')}
+        actions={
+          <Button icon={<LogOut size={17} aria-hidden="true" />} onClick={() => router.push('/dashboard')}>
+            {t('liveClass.exit')}
           </Button>
-        </div>
-      </Reveal>
-
-      <div className="mt-6">
+        }
+      />
+      <div className="ua-stack ua-recap">
         {summaries.isLoading ? (
-          <div
-            className="flex items-center gap-3 rounded-lg border border-ai/25 bg-ai-soft/50 px-4 py-3 text-sm text-ai-strong dark:bg-ai-soft/30"
-            role="status"
-            aria-live="polite"
-          >
-            <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
-            {t('processing.title')}
-          </div>
+          <Note icon={<Loader2 size={18} className="ua-spin" aria-hidden="true" />}>{t('processing.title')}</Note>
         ) : summaries.data ? (
-          <Stagger className="space-y-4">
-            <StaggerItem>
-              <AiSummaryCard label={t('complete.teacher')} content={summaries.data.teacher.content} />
-            </StaggerItem>
-            <StaggerItem>
-              <AiSummaryCard label={t('complete.student')} content={summaries.data.student.content} />
-            </StaggerItem>
+          <>
+            <SummaryCard label={t('complete.teacher')} content={summaries.data.teacher.content} />
+            <SummaryCard label={t('complete.student')} content={summaries.data.student.content} />
             {audio.data?.url ? (
-              <StaggerItem>
-                <Button asChild variant="outline" size="sm">
-                  <a href={audio.data.url} target="_blank" rel="noreferrer" download>
-                    <Download className="size-4" />
-                    {t('complete.download')}
-                  </a>
-                </Button>
-              </StaggerItem>
+              <div>
+                <a className="ua-btn" href={audio.data.url} target="_blank" rel="noreferrer" download>
+                  <Download size={17} aria-hidden="true" />
+                  {t('complete.download')}
+                </a>
+              </div>
             ) : null}
-          </Stagger>
+          </>
         ) : (
-          <p className="text-sm text-muted-foreground">{t('liveClass.recapPending')}</p>
+          <Note>{t('liveClass.recapPending')}</Note>
         )}
       </div>
     </div>

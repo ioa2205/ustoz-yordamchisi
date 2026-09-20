@@ -1,8 +1,11 @@
 'use client'
 
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
-import { ApiError, isApiError } from '../api/error'
+// The same `toast` every feature imports from @app/ui: the app has one
+// <Toaster>, and it only hears toasts from its own copy of sonner.
+import { toast } from '@app/ui'
+import type { ApiError } from '../api/error'
+import { describeError } from './error-copy'
 
 /**
  * Default QueryClient used app-wide. Defaults follow architecture §9:
@@ -43,18 +46,8 @@ export function createAppQueryClient(): QueryClient {
 
 function reportToast(error: unknown): void {
   if (typeof window === 'undefined') return
-  if (isApiError(error)) {
-    const description = error.requestId
-      ? `${error.message}\nReference: ${error.requestId}`
-      : error.message
-    toast.error(error.code, { description })
-    return
-  }
-  if (error instanceof Error) {
-    toast.error('Error', { description: error.message })
-    return
-  }
-  toast.error('Error', { description: 'Something went wrong' })
+  const { title, description } = describeError(error)
+  toast.error(title, { description })
 }
 
 declare module '@tanstack/react-query' {

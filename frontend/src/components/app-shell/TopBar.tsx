@@ -1,99 +1,71 @@
 'use client'
 
-import { Bell, Search } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Search } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Button, Tooltip, TooltipContent, TooltipTrigger, cn } from '@app/ui'
-import { LocaleSwitcher } from './LocaleSwitcher'
-import { ThemeControls } from './ThemeControls'
-import { UserMenu } from './UserMenu'
-import { Brand } from './Brand'
+import { LanguageMenu } from '@/components/site/controls'
+import { NotificationsMenu } from '@/components/notifications/NotificationsMenu'
 import { useUiStore } from '@/stores/ui-store'
-import { useUnreadNotificationsCount } from '@/lib/notifications/use-notifications'
+import { Brand } from './Brand'
+import { SearchField, SearchSheet, type SearchFieldHandle } from './search/Search'
+import { UserMenu, type ShellUser } from './UserMenu'
+
+const WIDE = '(min-width: 720px)'
 
 /**
- * Glass top bar (§2.4). On ≥ lg the sidebar rail carries the brand + primary
- * nav, so the bar leads with the command/search field and trails with
- * locale / theme / notifications / account. Below lg the rail is replaced by
- * the bottom tab bar, so the bar shows the brand mark and a compact search
- * affordance; locale + theme move into the "More" sheet.
+ * Top bar: search, then language, notifications and the account — the order
+ * on the navigation sheet. Below the rail breakpoint it carries the brand
+ * mark, and under 720px search becomes an icon that opens it full screen.
+ * There is no rule under it: tone separates it from the page, and a soft
+ * shadow appears only once the page scrolls beneath.
  */
-export function TopBar({
-  user,
-}: {
-  user: {
-    fullName?: string | null
-    name?: string | null
-    email?: string | null
-    image?: string | null
-  }
-}) {
-  const t = useTranslations('common')
-  const setCommandPaletteOpen = useUiStore((s) => s.setCommandPaletteOpen)
-  const setNotificationsDrawerOpen = useUiStore((s) => s.setNotificationsDrawerOpen)
-  const { data: unread } = useUnreadNotificationsCount()
-  const unreadCount = unread?.count ?? 0
+export function TopBar({ user }: { user: ShellUser }) {
+  const t = useTranslations('nav.shell')
+  const searchRequested = useUiStore((state) => state.commandPaletteOpen)
+  const searchSeed = useUiStore((state) => state.commandPaletteSeed)
+  const setSearchRequested = useUiStore((state) => state.setCommandPaletteOpen)
+  const field = useRef<SearchFieldHandle>(null)
+  const [sheet, setSheet] = useState<{ seed: string } | null>(null)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // Ctrl/⌘K (and anything else that asks for search through the store) lands
+  // here: in the field on a wide screen, full screen on a phone.
+  useEffect(() => {
+    if (!searchRequested) return
+    if (window.matchMedia(WIDE).matches) field.current?.focus(searchSeed)
+    else setSheet({ seed: searchSeed })
+    setSearchRequested(false)
+  }, [searchRequested, searchSeed, setSearchRequested])
 
   return (
-    <header className="glass-chrome sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border/70 px-page-x sm:gap-3">
-      {/* Brand mark — only below lg, where the sidebar rail is absent. */}
-      <Brand showWordmark={false} className="lg:hidden" />
+    <header className="uy ua-top" data-scrolled={scrolled}>
+      <Brand className="ua-top-brand" />
 
-      {/* Command/search — full pill on ≥ md, compact icon below. */}
-      <button
-        type="button"
-        onClick={() => setCommandPaletteOpen(true)}
-        className={cn(
-          'relative hidden h-9 w-full max-w-md items-center gap-2 rounded-full border border-border/70 bg-foreground/[0.03] px-3.5 text-sm text-muted-foreground transition-colors',
-          'hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-          'md:flex',
-        )}
-        aria-label={t('search')}
-      >
-        <Search className="size-4" aria-hidden="true" />
-        <span className="flex-1 text-left">{t('search')}</span>
-        <kbd className="hidden rounded border border-border/70 bg-background/60 px-1.5 font-mono text-[10px] uppercase text-muted-foreground sm:inline">
-          ⌘K
-        </kbd>
-      </button>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="size-11 md:hidden"
-        aria-label={t('search')}
-        onClick={() => setCommandPaletteOpen(true)}
-      >
-        <Search className="size-5" />
-      </Button>
+      <SearchField ref={field} />
 
-      <div className="ml-auto flex items-center gap-1 sm:gap-2">
-        <div className="hidden items-center gap-1 sm:gap-2 lg:flex">
-          <LocaleSwitcher />
-          <ThemeControls />
-        </div>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t('notifications')}
-              onClick={() => setNotificationsDrawerOpen(true)}
-              className="relative size-11 sm:size-10"
-            >
-              <Bell className="size-5 sm:size-[1.125rem]" />
-              {unreadCount > 0 ? (
-                <span
-                  className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent-600 px-1 text-[10px] font-semibold text-white sm:right-1.5 sm:top-1.5"
-                  aria-label={`${unreadCount} unread`}
-                >
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
-              ) : null}
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{t('notifications')}</TooltipContent>
-        </Tooltip>
+      <div className="ua-top-end">
+        <button
+          type="button"
+          className="ua-icon ua-search-icon"
+          aria-label={t('searchShort')}
+          aria-haspopup="dialog"
+          onClick={() => setSheet({ seed: '' })}
+        >
+          <Search size={20} aria-hidden="true" />
+        </button>
+        <LanguageMenu />
+        <NotificationsMenu />
         <UserMenu user={user} />
       </div>
+
+      {sheet ? <SearchSheet seed={sheet.seed} onClose={() => setSheet(null)} /> : null}
     </header>
   )
 }

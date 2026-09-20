@@ -1,71 +1,89 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { Info } from 'lucide-react'
-import { Atmosphere } from '@/components/marketing/Atmosphere'
-import { SectionHeading } from '@/components/marketing/SectionHeading'
-import { Reveal } from '@/components/marketing/Reveal'
-import { PricingTable } from '@/components/marketing/PricingTable'
-import { FaqColumn, type FaqItem } from '@/components/marketing/FaqColumn'
-import { CtaBlock } from '@/components/marketing/CtaBlock'
-import { PRICING_FAQ_KEYS } from '@/components/marketing/config'
 import { buildMarketingMetadata } from '@/lib/marketing/seo'
+import { Reveal } from '@/components/site/Reveal'
+import { Eyebrow, Wrap } from '@/components/site/primitives'
+import { ClosingCta, FaqSection } from '@/components/site/sections'
 
 export function generateMetadata(): Promise<Metadata> {
   return buildMarketingMetadata('pricing')
 }
 
+const PLANS: ReadonlyArray<{
+  key: 'free' | 'teacher' | 'school'
+  href: '/register' | '/contact'
+  featured?: boolean
+  outline?: boolean
+}> = [
+  { key: 'free', href: '/register' },
+  { key: 'teacher', href: '/register', featured: true },
+  { key: 'school', href: '/contact', outline: true },
+]
+
+const FEATURE_KEYS = ['a', 'b', 'c', 'd'] as const
+const FAQ_KEYS = ['free', 'when', 'school', 'cancel'] as const
+
 export default async function PricingPage() {
-  const t = await getTranslations('marketing')
-  const faq: FaqItem[] = PRICING_FAQ_KEYS.map((key) => ({
-    q: t(`pricingPage.faq.${key}.q`),
-    a: t(`pricingPage.faq.${key}.a`),
-  }))
+  const t = await getTranslations('site.pricing')
 
   return (
     <>
-      <section className="relative overflow-hidden">
-        <Atmosphere variant="soft" />
-        <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
-          <Reveal>
-            <SectionHeading
-              as="h1"
-              align="center"
-              title={t('pricingPage.title')}
-              subtitle={t('pricingPage.subtitle')}
-              titleClassName="text-[clamp(2.4rem,5vw,3.75rem)] leading-[1.04]"
-            />
-          </Reveal>
-
-          <Reveal className="mx-auto mt-6 max-w-2xl">
-            <p className="flex items-start gap-2 rounded-2xl border border-info/30 bg-info/5 px-4 py-3 text-sm text-muted-foreground">
-              <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />
-              {t('pricingPage.billingNote')}
-            </p>
-          </Reveal>
-
-          <div className="mt-14">
-            <PricingTable />
+      <section className="uya-pricing-head" aria-labelledby="pricing-title">
+        <Wrap>
+          <div className="uya-pricing-head-grid">
+            <Reveal>
+              <Eyebrow accent>{t('eyebrow')}</Eyebrow>
+              <h1 id="pricing-title" className="uya-display">{t('lead')} <span>{t('tail')}</span></h1>
+            </Reveal>
+            <Reveal className="uya-pricing-intro" delay={80}>
+              <p>{t('body')}</p>
+              <small><Info aria-hidden="true" /> {t('earlyAccess')}</small>
+            </Reveal>
           </div>
-        </div>
+        </Wrap>
       </section>
 
-      <section className="mx-auto max-w-3xl px-4 pb-8 sm:px-6">
-        <Reveal>
-          <SectionHeading align="center" title={t('pricingPage.faqTitle')} />
-        </Reveal>
-        <Reveal className="mt-10">
-          <FaqColumn items={faq} />
-        </Reveal>
+      <section className="uya-pricing-section" aria-label={t('eyebrow')}>
+        <Wrap>
+          <Reveal>
+            <ul className="uya-price-grid">
+              {PLANS.map((plan) => (
+                <li key={plan.key} data-featured={plan.featured ? 'true' : undefined}>
+                  <div className="uya-price-plan-head">
+                    {plan.featured ? <small><i /> {t('mostPopular')}</small> : null}
+                    <h2>{t(`plans.${plan.key}.name`)}</h2>
+                    <p>{t(`plans.${plan.key}.note`)}</p>
+                  </div>
+                  <div className="uya-price-amount">
+                    <strong>{t(`plans.${plan.key}.price`)}</strong>
+                    <span>{t(`plans.${plan.key}.unit`)}</span>
+                  </div>
+                  <ul className="uya-price-features">
+                    {FEATURE_KEYS.map((key) => <li key={key}>{t(`plans.${plan.key}.features.${key}`)}</li>)}
+                  </ul>
+                  <Link href={plan.href} className={plan.outline ? 'uy-btn uy-btn-outline' : 'uy-btn'}>
+                    {t(`plans.${plan.key}.cta`)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+
+          <ul className="uya-price-assurances">
+            {(['card', 'keep', 'cancel'] as const).map((key, index) => (
+              <Reveal as="li" key={key} delay={index * 70}>
+                <h3>{t(`assurances.${key}.name`)}</h3>
+                <p>{t(`assurances.${key}.text`)}</p>
+              </Reveal>
+            ))}
+          </ul>
+        </Wrap>
       </section>
 
-      <CtaBlock
-        title={t('cta.title')}
-        subtitle={t('cta.subtitle')}
-        primaryHref="/register"
-        primaryLabel={t('cta.primary')}
-        secondaryHref="/contact"
-        secondaryLabel={t('cta.secondary')}
-      />
+      <FaqSection namespace="site.pricing.faq" keys={FAQ_KEYS} />
+      <ClosingCta />
     </>
   )
 }

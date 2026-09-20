@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import {
   DndContext,
@@ -21,17 +21,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { GripVertical, ListTree, Plus, Trash2 } from 'lucide-react'
 import type { SyllabusTopic, SyllabusUnit } from '@app/types'
-import {
-  AppButton,
-  Card,
-  CardContent,
-  CardHeader,
-  EmptyState,
-  ErrorState,
-  Input,
-  LoadingState,
-  cn,
-} from '@app/ui'
+import { Button, Empty, LoadingRows, Pill, Plate, Problem, cx, useConfirm } from '@/components/ua'
 import {
   useClassroomSyllabus,
   useCreateTopic,
@@ -44,83 +34,115 @@ import {
   useUpdateUnit,
 } from './hooks'
 
-function InlineAdd({ placeholder, onAdd }: { placeholder: string; onAdd: (title: string) => void }) {
+/** A one-line "add" field: type, press Enter (or the button). */
+function InlineAdd({
+  placeholder,
+  buttonLabel,
+  onAdd,
+  raised,
+}: {
+  placeholder: string
+  buttonLabel: string
+  onAdd: (title: string) => void
+  raised?: boolean
+}) {
   const [value, setValue] = useState('')
-  function submit() {
-    const t = value.trim()
-    if (!t) return
-    onAdd(t)
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    const title = value.trim()
+    if (!title) return
+    onAdd(title)
     setValue('')
   }
   return (
-    <div className="flex items-center gap-2">
-      <Input
+    <form className={cx('ua-inline-add', raised && 'ua-raised')} onSubmit={submit}>
+      <input
+        className="ua-input"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && submit()}
         placeholder={placeholder}
-        className="h-8"
+        aria-label={placeholder}
+        maxLength={200}
       />
-      <AppButton size="icon" variant="ghost" onClick={submit} aria-label={placeholder}>
-        <Plus className="h-4 w-4" />
-      </AppButton>
-    </div>
+      <Button type="submit" icon={<Plus size={17} aria-hidden="true" />} disabled={!value.trim()}>
+        {buttonLabel}
+      </Button>
+    </form>
+  )
+}
+
+/** Text that edits in place and saves when it loses focus. */
+function InlineTitle({
+  value,
+  label,
+  onSave,
+  className,
+}: {
+  value: string
+  label: string
+  onSave: (next: string) => void
+  className?: string
+}) {
+  return (
+    <input
+      key={value}
+      className={cx('ua-inline-title', className)}
+      defaultValue={value}
+      aria-label={label}
+      maxLength={200}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.currentTarget.blur()
+        if (e.key === 'Escape') {
+          e.currentTarget.value = value
+          e.currentTarget.blur()
+        }
+      }}
+      onBlur={(e) => {
+        const next = e.target.value.trim()
+        if (!next) e.target.value = value
+        else if (next !== value) onSave(next)
+      }}
+    />
   )
 }
 
 function SortableTopic({
   topic,
+  index,
   onRename,
   onDelete,
 }: {
   topic: SyllabusTopic
+  index: string
   onRename: (title: string) => void
   onDelete: () => void
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: topic.id,
-  })
+  const t = useTranslations('classroom.syllabus')
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: topic.id })
   return (
-    <div
+    <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn(
-        'flex items-center gap-2 rounded-md border border-border bg-background px-2 py-1 transition-shadow',
-        isDragging && 'opacity-60 shadow-[var(--shadow-pop)]',
-      )}
+      className="ua-topic"
+      data-dragging={isDragging ? '' : undefined}
     >
-      <button
-        {...attributes}
-        {...listeners}
-        className="cursor-grab touch-none rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
-        aria-label="drag"
-      >
-        <GripVertical className="h-4 w-4" />
+      <button type="button" className="ua-handle" {...attributes} {...listeners} aria-label={t('dragTopic', { title: topic.title })}>
+        <GripVertical size={16} aria-hidden="true" />
       </button>
-      <Input
-        defaultValue={topic.title}
-        key={topic.title}
-        onBlur={(e) => e.target.value.trim() && e.target.value !== topic.title && onRename(e.target.value.trim())}
-        className="h-7 border-none px-1 shadow-none focus-visible:ring-1"
-      />
-      <AppButton size="icon" variant="ghost" onClick={onDelete} aria-label="delete topic">
-        <Trash2 className="h-3.5 w-3.5" />
-      </AppButton>
-    </div>
+      <span className="ua-topic-no">{index}</span>
+      <InlineTitle value={topic.title} label={t('topicName')} onSave={onRename} />
+      <Button tone="ghost" size="sm" iconOnly className="ua-reveal" aria-label={t('deleteTopic')} onClick={onDelete}>
+        <Trash2 size={16} aria-hidden="true" />
+      </Button>
+    </li>
   )
 }
 
-function SortableUnit({
-  unit,
-  classroomId,
-}: {
-  unit: SyllabusUnit
-  classroomId: string
-}) {
+function SortableUnit({ unit, number, classroomId }: { unit: SyllabusUnit; number: number; classroomId: string }) {
   const t = useTranslations('classroom.syllabus')
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: unit.id,
-  })
+  const common = useTranslations('common')
+  const confirm = useConfirm()
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: unit.id })
   const createTopic = useCreateTopic(classroomId)
   const updateTopic = useUpdateTopic(classroomId)
   const deleteTopic = useDeleteTopic(classroomId)
@@ -133,75 +155,86 @@ function SortableUnit({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
-  function onTopicDragEnd(e: DragEndEvent) {
-    const { active, over } = e
+  function onTopicDragEnd(event: DragEndEvent) {
+    const { active, over } = event
     if (!over || active.id === over.id) return
-    const ids = unit.topics.map((tp) => tp.id)
+    const ids = unit.topics.map((topic) => topic.id)
     const next = arrayMove(ids, ids.indexOf(String(active.id)), ids.indexOf(String(over.id)))
     reorderTopics.mutate({ unitId: unit.id, topicIds: next })
   }
 
+  const ask = (title: string) =>
+    confirm({
+      title,
+      confirmLabel: common('delete'),
+      cancelLabel: common('cancel'),
+      closeLabel: common('close'),
+    })
+
   return (
-    <Card
+    <section
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn('transition-shadow', isDragging && 'opacity-70 shadow-[var(--shadow-pop)]')}
+      className="ua-card ua-unit"
+      data-dragging={isDragging ? '' : undefined}
+      aria-label={unit.title}
     >
-      <CardHeader className="flex-row items-center gap-2 space-y-0 py-3">
-        <button
-          {...attributes}
-          {...listeners}
-          className="cursor-grab touch-none rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
-          aria-label="drag unit"
-        >
-          <GripVertical className="h-4 w-4" />
+      <div className="ua-unit-head">
+        <button type="button" className="ua-handle" {...attributes} {...listeners} aria-label={t('dragUnit', { title: unit.title })}>
+          <GripVertical size={18} aria-hidden="true" />
         </button>
-        <Input
-          defaultValue={unit.title}
-          key={unit.title}
-          onBlur={(e) =>
-            e.target.value.trim() &&
-            e.target.value !== unit.title &&
-            updateUnit.mutate({ id: unit.id, body: { title: e.target.value.trim() } })
-          }
-          className="h-8 border-none px-1 text-base font-semibold shadow-none focus-visible:ring-1"
+        <Plate kind="accent" size="sm">
+          {number}
+        </Plate>
+        <InlineTitle
+          value={unit.title}
+          label={t('unitName')}
+          className="ua-inline-heading"
+          onSave={(title) => updateUnit.mutate({ id: unit.id, body: { title } })}
         />
-        <AppButton
-          size="icon"
-          variant="ghost"
-          onClick={() => confirm(t('confirmDeleteUnit')) && deleteUnit.mutate(unit.id)}
-          aria-label="delete unit"
+        <Pill>{t('topics', { count: unit.topics.length })}</Pill>
+        <Button
+          tone="ghost"
+          size="sm"
+          iconOnly
+          aria-label={t('deleteUnit')}
+          onClick={() => void ask(t('confirmDeleteUnit')).then((ok) => ok && deleteUnit.mutate(unit.id))}
         >
-          <Trash2 className="h-4 w-4" />
-        </AppButton>
-      </CardHeader>
-      <CardContent className="space-y-2">
+          <Trash2 size={17} aria-hidden="true" />
+        </Button>
+      </div>
+
+      {unit.topics.length > 0 ? (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onTopicDragEnd}>
-          <SortableContext items={unit.topics.map((tp) => tp.id)} strategy={verticalListSortingStrategy}>
-            <div className="space-y-1.5">
-              {unit.topics.map((tp) => (
+          <SortableContext items={unit.topics.map((topic) => topic.id)} strategy={verticalListSortingStrategy}>
+            <ol className="ua-topics">
+              {unit.topics.map((topic, index) => (
                 <SortableTopic
-                  key={tp.id}
-                  topic={tp}
-                  onRename={(title) => updateTopic.mutate({ id: tp.id, body: { title } })}
-                  onDelete={() => confirm(t('confirmDeleteTopic')) && deleteTopic.mutate(tp.id)}
+                  key={topic.id}
+                  topic={topic}
+                  index={`${number}.${index + 1}`}
+                  onRename={(title) => updateTopic.mutate({ id: topic.id, body: { title } })}
+                  onDelete={() => void ask(t('confirmDeleteTopic')).then((ok) => ok && deleteTopic.mutate(topic.id))}
                 />
               ))}
-            </div>
+            </ol>
           </SortableContext>
         </DndContext>
-        <InlineAdd
-          placeholder={t('topicTitle')}
-          onAdd={(title) => createTopic.mutate({ unitId: unit.id, body: { title } })}
-        />
-      </CardContent>
-    </Card>
+      ) : null}
+
+      <InlineAdd
+        placeholder={t('topicTitle')}
+        buttonLabel={t('addTopic')}
+        onAdd={(title) => createTopic.mutate({ unitId: unit.id, body: { title } })}
+      />
+    </section>
   )
 }
 
+/** The class's syllabus: units, each with its topics, in teaching order. */
 export function SyllabusTree({ classroomId }: { classroomId: string }) {
   const t = useTranslations('classroom.syllabus')
-  const tc = useTranslations('classroom.common')
+  const common = useTranslations('common')
   const query = useClassroomSyllabus(classroomId)
   const createUnit = useCreateUnit(classroomId)
   const reorderUnits = useReorderUnits(classroomId)
@@ -213,37 +246,59 @@ export function SyllabusTree({ classroomId }: { classroomId: string }) {
 
   const units = query.data?.units ?? []
 
-  function onUnitDragEnd(e: DragEndEvent) {
-    const { active, over } = e
+  function onUnitDragEnd(event: DragEndEvent) {
+    const { active, over } = event
     if (!over || active.id === over.id) return
-    const ids = units.map((u) => u.id)
-    const next = arrayMove(ids, ids.indexOf(String(active.id)), ids.indexOf(String(over.id)))
-    reorderUnits.mutate(next)
+    const ids = units.map((unit) => unit.id)
+    reorderUnits.mutate(arrayMove(ids, ids.indexOf(String(active.id)), ids.indexOf(String(over.id))))
   }
 
-  if (query.isLoading) return <div className="pt-4"><LoadingState /></div>
-  if (query.isError)
-    return <div className="pt-4"><ErrorState title={tc('loadFailed')} onRetry={() => query.refetch()} /></div>
+  if (query.isLoading) {
+    return (
+      <section className="ua-card">
+        <LoadingRows rows={4} label={common('loading')} />
+      </section>
+    )
+  }
+  if (query.isError) {
+    return (
+      <section className="ua-card">
+        <Problem title={t('errorTitle')} retryLabel={common('retry')} onRetry={() => void query.refetch()} />
+      </section>
+    )
+  }
+
+  const addUnit = (
+    <InlineAdd
+      raised
+      placeholder={t('unitTitle')}
+      buttonLabel={t('addUnit')}
+      onAdd={(title) => createUnit.mutate({ title })}
+    />
+  )
+
+  if (units.length === 0) {
+    return (
+      <section className="ua-card ua-in">
+        <Empty icon={<ListTree size={22} />} title={t('emptyTitle')} body={t('emptyBody')} />
+        <div className="ua-gap-top">{addUnit}</div>
+      </section>
+    )
+  }
 
   return (
-    <div className="space-y-4 pt-4">
-      {units.length === 0 ? (
-        <EmptyState icon={<ListTree className="size-5" />} title={t('empty')} />
-      ) : (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onUnitDragEnd}>
-          <SortableContext items={units.map((u) => u.id)} strategy={verticalListSortingStrategy}>
-            <div className="space-y-3">
-              {units.map((u) => (
-                <SortableUnit key={u.id} unit={u} classroomId={classroomId} />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
-      )}
-
-      <div className="max-w-md">
-        <InlineAdd placeholder={t('unitTitle')} onAdd={(title) => createUnit.mutate({ title })} />
-      </div>
-    </div>
+    <>
+      <p className="ua-hint ua-in">{t('sub')}</p>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onUnitDragEnd}>
+        <SortableContext items={units.map((unit) => unit.id)} strategy={verticalListSortingStrategy}>
+          <div className="ua-stack">
+            {units.map((unit, index) => (
+              <SortableUnit key={unit.id} unit={unit} number={index + 1} classroomId={classroomId} />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+      <div className="ua-in">{addUnit}</div>
+    </>
   )
 }

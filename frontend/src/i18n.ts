@@ -36,6 +36,9 @@ const namespaces = [
   'scribe',
   'admin',
   'marketing',
+  'lapis',
+  'atelier',
+  'site',
 ] as const
 
 export default getRequestConfig(async () => {

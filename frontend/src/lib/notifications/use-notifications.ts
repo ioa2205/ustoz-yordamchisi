@@ -60,10 +60,9 @@ export function useMarkNotificationRead() {
           response: Response
         }>,
       ),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.notifications.list() })
-      queryClient.invalidateQueries({ queryKey: ['notifications', 'unread-count'] })
-    },
+    // The whole family: `qk.notifications.list()` is keyed `[…, null]`, which
+    // never matches a list fetched with params, so it left the panel stale.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
   })
 }
 
@@ -78,9 +77,6 @@ export function useMarkAllNotificationsRead() {
           response: Response
         }>,
       ),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: qk.notifications.list() })
-      queryClient.invalidateQueries({ queryKey: ['notifications', 'unread-count'] })
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
   })
 }

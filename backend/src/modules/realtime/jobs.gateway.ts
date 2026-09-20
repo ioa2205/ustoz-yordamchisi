@@ -15,7 +15,12 @@ import type { Redis } from 'ioredis'
 import type { Namespace, Socket } from 'socket.io'
 import { WsAuthGuard } from '../../common/guards/ws-auth.guard.js'
 import { RedisService } from '../../redis/redis.service.js'
-import { ALL_QUEUE_NAMES, type JobDataByQueue, type QueueName } from '../jobs/queues.js'
+import {
+  ALL_QUEUE_NAMES,
+  QueueName,
+  SYSTEM_JOB_OWNER,
+  type JobDataByQueue,
+} from '../jobs/queues.js'
 import { NotificationsService } from '../notifications/in-app/notifications.service.js'
 import { PresenceService } from './presence.service.js'
 import { RedisAdapterService } from './redis-adapter.service.js'
@@ -23,6 +28,20 @@ import { SOCKET_CORS, userRoom, type RealtimeSocketData } from './realtime.types
 import { onUserRealtimeEvent } from './realtime-events.js'
 
 type QueueJob = Job<JobDataByQueue[QueueName], unknown, string>
+
+/**
+ * Queues whose result the user asked for and is waiting on — they get an
+ * in-app notification when a job finishes. The others (email, SMS, risk
+ * recomputes, virus scans, clean-ups) are plumbing: their events still reach
+ * the socket, but a teacher's bell shouldn't say "Recompute Risk ready".
+ */
+const NOTIFYING_QUEUES: ReadonlySet<QueueName> = new Set([
+  QueueName.AiGeneration,
+  QueueName.Export,
+  QueueName.SyncGoogleCalendar,
+  QueueName.SyncEmaktab,
+  QueueName.Admin,
+])
 
 @UseGuards(WsAuthGuard)
 @WebSocketGateway({ namespace: '/jobs', cors: SOCKET_CORS })
@@ -126,6 +145,10 @@ export class JobsGateway
     const job = (await queue.getJob(jobId)) as QueueJob | undefined
     const userId = job?.data?.userId
     if (!userId) return
+    // Scheduled/cron jobs carry the `system` sentinel rather than a real user
+    // id (see AdminJobsProducer.registerRepeatable). There is nobody to notify,
+    // and Notification.userId is a foreign key — inserting would fail.
+    if (userId === SYSTEM_JOB_OWNER) return
 
     this.namespace.to(userRoom(userId)).emit(event, {
       queue: queueName,
@@ -134,7 +157,7 @@ export class JobsGateway
       ...data,
     })
 
-    if (event === 'completed' || event === 'failed') {
+    if ((event === 'completed' || event === 'failed') && NOTIFYING_QUEUES.has(queueName)) {
       try {
         await this.notifications.create({
           userId,

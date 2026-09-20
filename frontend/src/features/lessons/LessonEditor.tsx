@@ -1,50 +1,39 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
-import {
-  ChevronLeft,
-  Download,
-  MoreVertical,
-  Sparkles,
-  Trash2,
-  Loader2,
-  ImagePlus,
-} from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import {
-  AppButton,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  ErrorState,
-  Input,
-  LoadingState,
-  PageContainer,
-  PageHeader,
-  Textarea,
-  toast,
-} from '@app/ui'
+  ArrowRight,
+  ChevronDown,
+  ClipboardCheck,
+  Clock,
+  FileText,
+  Plus,
+  Presentation,
+  RefreshCw,
+  Target,
+  Trash2,
+} from 'lucide-react'
+import { ActionDock, Button, Plate, Textarea } from '@/components/ua'
 import {
-  useDeleteLesson,
-  useExportLesson,
-  useLesson,
-  useUpdateLesson,
-} from './hooks'
-import { LessonRefinePanel } from './LessonRefinePanel'
-import { InlineList } from '@/features/_shared/InlineList'
+  EditorHead,
+  EditorMoreMenu,
+  EditorState,
+  ExportMenu,
+  InlineLines,
+  saveStatusOf,
+  useExportDownload,
+} from '@/features/_shared/editor'
 import { useEntityDraft } from '@/features/_shared/useEntityDraft'
-import { StickyActionBar } from '@/features/_shared/StickyActionBar'
-import { Reveal } from '@/lib/motion'
+import { useDeleteLesson, useExportLesson, useLesson, useUpdateLesson } from './hooks'
+import { LessonRefinePanel } from './LessonRefinePanel'
 
-interface LessonEditorProps {
-  lessonId: string
+interface Activity {
+  title?: string
+  description?: string
+  durationMinutes?: number | undefined
+  [k: string]: unknown
 }
 
 interface LessonShape {
@@ -53,380 +42,325 @@ interface LessonShape {
   subject?: string | null
   gradeLevel?: string | null
   language?: string | null
+  topic?: string | null
   objectives?: string[]
   materials?: string[]
-  activities?: Array<{
-    title?: string
-    description?: string
-    durationMinutes?: number
-    [k: string]: unknown
-  }>
+  activities?: Activity[]
   homework?: string | null
   boardPlan?: string | null
   imageUrl?: string | null
   tags?: string[]
 }
 
-export function LessonEditor({ lessonId }: LessonEditorProps) {
+/**
+ * A lesson plan (concept 20): the objective, the stages with their minutes,
+ * what's needed and the homework; beside them the board plan, reworking the
+ * plan in words, and making the matching slides, worksheet or quiz. Every
+ * field saves when it loses focus.
+ */
+export function LessonEditor({ lessonId }: { lessonId: string }) {
   const t = useTranslations('content.lessons')
   const tc = useTranslations('content.common')
+  const e = useTranslations('content.common.editor')
   const { data, isLoading, isError, refetch } = useLesson(lessonId)
   const update = useUpdateLesson()
   const del = useDeleteLesson()
   const exportJob = useExportLesson(lessonId)
+  const exportRunning = useExportDownload(exportJob)
   const [refineOpen, setRefineOpen] = useState(false)
+  const [openStage, setOpenStage] = useState<number | null>(null)
 
   const lesson = (data ?? {}) as LessonShape
+  // A working copy seeded once per lesson; refine results merge in explicitly.
+  const { draft, setDraft, mergeDraft } = useEntityDraft<LessonShape>(data as LessonShape | undefined, lessonId)
 
-  /** Local working copy for inline edits — committed on blur. Seeded once per
-   * lesson; refine results are merged in explicitly (see LessonRefinePanel). */
-  const { draft, setDraft, mergeDraft } = useEntityDraft<LessonShape>(
-    data as LessonShape | undefined,
-    lessonId,
-  )
+  const commit = (patch: Partial<LessonShape>) => update.mutate({ id: lessonId, body: patch as Record<string, unknown> })
 
-  const exportRunning =
-    exportJob.job?.status === 'queued' || exportJob.job?.status === 'active'
+  if (isLoading) return <EditorState status="loading" base="/lessons" onRetry={() => void refetch()} />
+  if (isError) return <EditorState status="error" base="/lessons" onRetry={() => void refetch()} />
 
-  useEffect(() => {
-    if (exportJob.job?.status === 'completed') {
-      const r = exportJob.job.result as { url?: string } | undefined
-      if (r?.url) {
-        if (typeof window !== 'undefined') window.open(r.url, '_blank')
-        toast.success(tc('exportReady'))
-      }
-      exportJob.reset()
-    } else if (exportJob.job?.status === 'failed') {
-      toast.error(exportJob.job.error?.message ?? tc('exportFailed'))
-      exportJob.reset()
-    }
-  }, [exportJob, tc])
-
-  const handleCommit = (patch: Partial<LessonShape>) => {
-    update.mutate(
-      { id: lessonId, body: patch as Record<string, unknown> },
-      {
-        onError: (err) =>
-          toast.error(err instanceof Error ? err.message : tc('saveFailed')),
-      },
-    )
+  const activities = draft.activities ?? []
+  const total = activities.reduce((sum, a) => sum + (typeof a.durationMinutes === 'number' ? a.durationMinutes : 0), 0)
+  const setActivities = (next: Activity[]) => setDraft((current) => ({ ...current, activities: next }))
+  const commitActivities = (next: Activity[]) => {
+    setActivities(next)
+    commit({ activities: next })
   }
+  const editActivity = (index: number, patch: Partial<Activity>) =>
+    setActivities(activities.map((a, i) => (i === index ? { ...a, ...patch } : a)))
 
-  const handleDelete = () => {
-    if (typeof window !== 'undefined' && !window.confirm(t('deleteConfirmBody'))) {
-      return
-    }
-    del.mutate(lessonId, {
-      onSuccess: () => {
-        toast.success(tc('saved'))
-        if (typeof window !== 'undefined') window.location.assign('/lessons')
-      },
-    })
-  }
+  const topic = draft.topic ?? draft.title ?? ''
+  const related = new URLSearchParams()
+  if (topic) related.set('topic', topic)
+  if (draft.subject) related.set('subject', draft.subject)
+  if (draft.gradeLevel) related.set('grade', draft.gradeLevel)
+  const query = related.size ? `?${related}` : ''
 
-  const titleValue = draft.title ?? ''
-
-  const activitiesPreview = useMemo(
-    () =>
-      (draft.activities ?? []).map((a, idx) => ({
-        title: a.title ?? `${t('activities')} ${idx + 1}`,
-        description: a.description ?? '',
-        duration: a.durationMinutes,
-      })),
-    [draft.activities, t],
+  const tools = (
+    <div className="ua-desk-tools">
+      <ExportMenu formats={['pdf', 'docx']} onExport={(format) => exportJob.exportAs({ format })} running={exportRunning} />
+      <EditorMoreMenu title={draft.title ?? ''} after="/lessons" onDelete={(done) => del.mutate(lessonId, { onSuccess: done })} />
+    </div>
   )
-
-  if (isLoading) return <LoadingState />
-  if (isError) return <ErrorState title={tc('saveFailed')} onRetry={() => refetch()} />
 
   return (
-    <PageContainer>
-      <PageHeader
-        title={
-          <Input
-            value={titleValue}
-            onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-            onBlur={() => {
-              if ((titleValue ?? '') !== (lesson.title ?? '')) {
-                handleCommit({ title: titleValue })
-              }
-            }}
-            aria-label={t('title')}
-            className="h-auto border-0 bg-transparent p-0 text-2xl font-semibold shadow-none focus-visible:ring-0"
-            placeholder={tc('untitled')}
-          />
+    <div className="ua-page">
+      <EditorHead
+        base="/lessons"
+        listLabel={t('title')}
+        title={draft.title ?? ''}
+        onTitleChange={(value) => setDraft((current) => ({ ...current, title: value }))}
+        onTitleCommit={() => {
+          if ((draft.title ?? '') !== (lesson.title ?? '')) commit({ title: draft.title ?? '' })
+        }}
+        meta={
+          <span className="ua-meta">
+            {draft.subject ? <span>{draft.subject}</span> : null}
+            {draft.gradeLevel ? <span>{tc('gradeOption', { grade: draft.gradeLevel })}</span> : null}
+            {total ? <span>{t('stagesTotal', { count: total })}</span> : null}
+          </span>
         }
-        description={[lesson.subject, lesson.gradeLevel]
-          .filter(Boolean)
-          .join(' · ')}
-        actions={
-          <div className="hidden items-center gap-2 lg:flex">
-            <AppButton variant="ghost" asChild>
-              <Link href="/lessons">
-                <ChevronLeft className="size-4" />
-                {tc('back')}
-              </Link>
-            </AppButton>
-            <AppButton onClick={() => setRefineOpen(true)} variant="ai">
-              <Sparkles className="size-4" />
-              {t('refineButton')}
-            </AppButton>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <AppButton variant="outline" disabled={exportRunning}>
-                  {exportRunning ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Download className="size-4" />
-                  )}
-                  {exportRunning ? tc('exporting') : tc('exportButton')}
-                </AppButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onSelect={() => exportJob.exportAs({ format: 'pdf' })}
-                  disabled={exportRunning}
-                >
-                  {tc('exportPdf')}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onSelect={() => exportJob.exportAs({ format: 'docx' })}
-                  disabled={exportRunning}
-                >
-                  {tc('exportDocx')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <AppButton variant="ghost" onClick={handleDelete}>
-              <Trash2 className="size-4" />
-            </AppButton>
-          </div>
-        }
+        status={saveStatusOf(update)}
+        actions={tools}
       />
 
-      <Reveal as="div" className="grid gap-4 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{t('objectives')}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <InlineList
-                value={draft.objectives ?? []}
-                onChange={(next) => {
-                  setDraft({ ...draft, objectives: next })
-                  handleCommit({ objectives: next })
-                }}
-                emptyLabel={t('objectivesEmpty')}
-                placeholder={t('objectives')}
-              />
-            </CardContent>
-          </Card>
+      <div className="ua-split">
+        <div className="ua-stack">
+          <section className="ua-card ua-in ua-objective" aria-labelledby="ls-obj">
+            <div className="ua-card-head ua-card-head-icon">
+              <Plate kind="accent" size="sm">
+                <Target size={18} />
+              </Plate>
+              <h2 id="ls-obj" className="ua-card-title">
+                {t('objectives')}
+              </h2>
+            </div>
+            <InlineLines
+              label={t('objectives')}
+              value={draft.objectives ?? []}
+              placeholder={t('objectivePlaceholder')}
+              emptyLabel={t('objectivesEmpty')}
+              onCommit={(next) => {
+                setDraft((current) => ({ ...current, objectives: next }))
+                commit({ objectives: next })
+              }}
+            />
+          </section>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{t('materials')}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <InlineList
-                value={draft.materials ?? []}
-                onChange={(next) => {
-                  setDraft({ ...draft, materials: next })
-                  handleCommit({ materials: next })
-                }}
-                emptyLabel={t('materialsEmpty')}
-                placeholder={t('materials')}
-              />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{t('activities')}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {activitiesPreview.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  {t('activitiesEmpty')}
-                </p>
-              ) : (
-                <ol className="space-y-3">
-                  {(draft.activities ?? []).map((activity, idx) => (
-                    <li key={idx} className="rounded-md border p-3">
-                      <Input
-                        value={activity.title ?? ''}
-                        onChange={(e) => {
-                          const next = [...(draft.activities ?? [])]
-                          next[idx] = { ...next[idx], title: e.target.value }
-                          setDraft({ ...draft, activities: next })
-                        }}
-                        onBlur={() => {
-                          if (draft.activities) {
-                            handleCommit({ activities: draft.activities })
-                          }
-                        }}
-                        placeholder={`${t('activities')} ${idx + 1}`}
-                        className="border-0 px-0 text-sm font-medium shadow-none focus-visible:ring-0"
-                      />
-                      <Textarea
-                        value={activity.description ?? ''}
-                        onChange={(e) => {
-                          const next = [...(draft.activities ?? [])]
-                          next[idx] = { ...next[idx], description: e.target.value }
-                          setDraft({ ...draft, activities: next })
-                        }}
-                        onBlur={() => {
-                          if (draft.activities) {
-                            handleCommit({ activities: draft.activities })
-                          }
-                        }}
-                        rows={3}
-                        className="mt-1 border-0 px-0 text-sm shadow-none focus-visible:ring-0"
-                      />
-                      {typeof activity.durationMinutes === 'number' ? (
-                        <p className="text-xs text-muted-foreground">
-                          {activity.durationMinutes} min
-                        </p>
-                      ) : null}
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{t('homework')}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Textarea
-                value={draft.homework ?? ''}
-                onChange={(e) => setDraft({ ...draft, homework: e.target.value })}
-                onBlur={() => {
-                  if ((draft.homework ?? '') !== (lesson.homework ?? '')) {
-                    handleCommit({ homework: draft.homework ?? null })
-                  }
-                }}
-                placeholder={t('homeworkEmpty')}
-                rows={4}
-              />
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{t('boardPlan')}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Textarea
-                value={draft.boardPlan ?? ''}
-                onChange={(e) => setDraft({ ...draft, boardPlan: e.target.value })}
-                onBlur={() => {
-                  if ((draft.boardPlan ?? '') !== (lesson.boardPlan ?? '')) {
-                    handleCommit({ boardPlan: draft.boardPlan ?? null })
-                  }
-                }}
-                placeholder={t('boardPlanEmpty')}
-                rows={6}
-              />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{t('visualBoardTitle')}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {lesson.imageUrl ? (
-                <a
-                  href={lesson.imageUrl}
-                  target="_blank"
-                  rel="noopener"
-                  className="block overflow-hidden rounded-md border"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={lesson.imageUrl}
-                    alt={t('visualBoardTitle')}
-                    className="aspect-video w-full object-cover"
-                  />
-                </a>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  {t('visualBoardEmpty')}
-                </p>
-              )}
-              <AppButton
-                variant="ai"
+          <section className="ua-card ua-in" style={{ ['--i' as string]: 1 }} aria-labelledby="ls-stages">
+            <div className="ua-card-head">
+              <div className="ua-card-head-icon">
+                <Plate size="sm">
+                  <Clock size={18} />
+                </Plate>
+                <h2 id="ls-stages" className="ua-card-title">
+                  {t('stages')}
+                  {total ? <span className="ua-card-title-note"> ({t('stagesTotal', { count: total })})</span> : null}
+                </h2>
+              </div>
+              <Button
                 size="sm"
-                onClick={() =>
-                  toast.info(
-                    'Visual-board image generation routes through /lessons/:id/refine with mode=image — roadmap.',
-                  )
-                }
+                icon={<Plus size={16} aria-hidden="true" />}
+                onClick={() => {
+                  commitActivities([...activities, { title: '', description: '', durationMinutes: 5 }])
+                  setOpenStage(activities.length)
+                }}
               >
-                <ImagePlus className="size-4" />
-                {t('visualBoardGenerate')}
-              </AppButton>
-            </CardContent>
-          </Card>
-        </div>
-      </Reveal>
+                {t('addStage')}
+              </Button>
+            </div>
+            {activities.length === 0 ? (
+              <p className="ua-hint">{t('activitiesEmpty')}</p>
+            ) : (
+              <ol className="ua-stages">
+                {activities.map((activity, index) => {
+                  const open = openStage === index
+                  return (
+                    <li key={index} className="ua-stage ua-reveal-host" data-open={open ? '' : undefined}>
+                      <span className="ua-stage-dot" aria-hidden="true" />
+                      <label className="ua-stage-min">
+                        <input
+                          type="number"
+                          min={0}
+                          max={240}
+                          inputMode="numeric"
+                          value={activity.durationMinutes ?? ''}
+                          aria-label={`${t('stageMinutes')}: ${activity.title || index + 1}`}
+                          onChange={(event) =>
+                            editActivity(index, {
+                              durationMinutes: event.target.value === '' ? undefined : Number(event.target.value),
+                            })
+                          }
+                          onBlur={() => commit({ activities })}
+                        />
+                        <span aria-hidden="true">{t('stageMinutesShort')}</span>
+                      </label>
+                      <div className="ua-stage-main">
+                        <input
+                          className="ua-inline-title ua-stage-title"
+                          value={activity.title ?? ''}
+                          placeholder={t('stageTitle')}
+                          aria-label={t('stageTitle')}
+                          onChange={(event) => editActivity(index, { title: event.target.value })}
+                          onBlur={() => commit({ activities })}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') event.currentTarget.blur()
+                          }}
+                        />
+                        {open ? (
+                          <Textarea
+                            value={activity.description ?? ''}
+                            placeholder={t('stageDescription')}
+                            aria-label={t('stageDescription')}
+                            rows={3}
+                            onChange={(event) => editActivity(index, { description: event.target.value })}
+                            onBlur={() => commit({ activities })}
+                          />
+                        ) : activity.description ? (
+                          <p className="ua-stage-desc">{activity.description}</p>
+                        ) : null}
+                      </div>
+                      <div className="ua-stage-end">
+                        <button
+                          type="button"
+                          className="ua-icon ua-stage-toggle"
+                          aria-expanded={open}
+                          aria-label={`${t('stageToggle')}: ${activity.title || index + 1}`}
+                          onClick={() => setOpenStage(open ? null : index)}
+                        >
+                          <ChevronDown size={18} aria-hidden="true" />
+                        </button>
+                        <Button
+                          tone="ghost"
+                          size="sm"
+                          iconOnly
+                          className="ua-reveal"
+                          aria-label={`${t('removeStage')}: ${activity.title || index + 1}`}
+                          onClick={() => {
+                            commitActivities(activities.filter((_, i) => i !== index))
+                            setOpenStage(null)
+                          }}
+                        >
+                          <Trash2 size={16} aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ol>
+            )}
+          </section>
 
-      {/* Mobile: primary AI action + overflow, anchored in the thumb zone. */}
-      <StickyActionBar>
-        <AppButton variant="ghost" size="icon" asChild>
-          <Link href="/lessons" aria-label={tc('back')}>
-            <ChevronLeft className="size-5" />
-          </Link>
-        </AppButton>
-        <AppButton
-          variant="ai"
-          className="flex-1"
-          onClick={() => setRefineOpen(true)}
-        >
-          <Sparkles className="size-4" />
+          <section className="ua-card ua-in" style={{ ['--i' as string]: 2 }} aria-labelledby="ls-mat">
+            <div className="ua-card-head">
+              <h2 id="ls-mat" className="ua-card-title">
+                {t('materials')}
+              </h2>
+            </div>
+            <InlineLines
+              label={t('materials')}
+              value={draft.materials ?? []}
+              placeholder={t('materialPlaceholder')}
+              emptyLabel={t('materialsEmpty')}
+              onCommit={(next) => {
+                setDraft((current) => ({ ...current, materials: next }))
+                commit({ materials: next })
+              }}
+            />
+          </section>
+
+          <section className="ua-card ua-in" style={{ ['--i' as string]: 3 }} aria-labelledby="ls-hw">
+            <div className="ua-card-head">
+              <h2 id="ls-hw" className="ua-card-title">
+                {t('homework')}
+              </h2>
+            </div>
+            <Textarea
+              value={draft.homework ?? ''}
+              placeholder={t('homeworkEmpty')}
+              aria-labelledby="ls-hw"
+              rows={4}
+              onChange={(event) => setDraft((current) => ({ ...current, homework: event.target.value }))}
+              onBlur={() => {
+                if ((draft.homework ?? '') !== (lesson.homework ?? '')) commit({ homework: draft.homework ?? null })
+              }}
+            />
+          </section>
+        </div>
+
+        <div className="ua-stack">
+          <section className="ua-card ua-in" style={{ ['--i' as string]: 1 }} aria-labelledby="ls-board">
+            <div className="ua-card-head">
+              <h2 id="ls-board" className="ua-card-title">
+                {t('boardPlan')}
+              </h2>
+            </div>
+            <Textarea
+              value={draft.boardPlan ?? ''}
+              placeholder={t('boardPlanEmpty')}
+              aria-labelledby="ls-board"
+              rows={6}
+              onChange={(event) => setDraft((current) => ({ ...current, boardPlan: event.target.value }))}
+              onBlur={() => {
+                if ((draft.boardPlan ?? '') !== (lesson.boardPlan ?? '')) commit({ boardPlan: draft.boardPlan ?? null })
+              }}
+            />
+            {lesson.imageUrl ? (
+              <a href={lesson.imageUrl} target="_blank" rel="noopener" className="ua-board-image">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={lesson.imageUrl} alt={t('visualBoardTitle')} />
+              </a>
+            ) : null}
+          </section>
+
+          <section className="ua-card ua-in" style={{ ['--i' as string]: 2 }} aria-labelledby="ls-refine">
+            <div className="ua-card-head">
+              <h2 id="ls-refine" className="ua-card-title">
+                {t('refineTitle')}
+              </h2>
+            </div>
+            <p className="ua-card-sub ua-card-sub-body">{t('refineBody')}</p>
+            <div className="ua-form-actions" data-start="">
+              <Button icon={<RefreshCw size={17} aria-hidden="true" />} onClick={() => setRefineOpen(true)}>
+                {t('refineButton')}
+              </Button>
+            </div>
+          </section>
+
+          <section className="ua-card ua-in" style={{ ['--i' as string]: 3 }} aria-labelledby="ls-related">
+            <div className="ua-card-head">
+              <h2 id="ls-related" className="ua-card-title">
+                {t('relatedTitle')}
+              </h2>
+            </div>
+            <ul className="ua-related">
+              {[
+                { href: `/presentations/new${query}`, label: t('relatedPresentation'), kind: 'presentation' as const, Icon: Presentation },
+                { href: `/resources/new${query}`, label: t('relatedWorksheet'), kind: 'resource' as const, Icon: FileText },
+                { href: `/quizzes/new${query}`, label: t('relatedQuiz'), kind: 'quiz' as const, Icon: ClipboardCheck },
+              ].map(({ href, label, kind, Icon }) => (
+                <li key={kind}>
+                  <Link href={href}>
+                    <Plate kind={kind} size="sm">
+                      <Icon size={18} />
+                    </Plate>
+                    <span>{label}</span>
+                    <ArrowRight size={17} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      <ActionDock label={e('dockLabel')}>
+        <Button icon={<RefreshCw size={17} aria-hidden="true" />} onClick={() => setRefineOpen(true)}>
           {t('refineButton')}
-        </AppButton>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <AppButton variant="outline" size="icon" aria-label={tc('moreActions')}>
-              {exportRunning ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <MoreVertical className="size-5" />
-              )}
-            </AppButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" side="top">
-            <DropdownMenuItem
-              onSelect={() => exportJob.exportAs({ format: 'pdf' })}
-              disabled={exportRunning}
-            >
-              <Download className="size-4" />
-              {tc('exportPdf')}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() => exportJob.exportAs({ format: 'docx' })}
-              disabled={exportRunning}
-            >
-              <Download className="size-4" />
-              {tc('exportDocx')}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onSelect={handleDelete}
-              className="text-destructive focus:text-destructive"
-            >
-              <Trash2 className="size-4" />
-              {tc('delete')}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </StickyActionBar>
+        </Button>
+        <ExportMenu compact formats={['pdf', 'docx']} onExport={(format) => exportJob.exportAs({ format })} running={exportRunning} />
+        <EditorMoreMenu side="top" title={draft.title ?? ''} after="/lessons" onDelete={(done) => del.mutate(lessonId, { onSuccess: done })} />
+      </ActionDock>
 
       <LessonRefinePanel
         lessonId={lessonId}
@@ -434,6 +368,6 @@ export function LessonEditor({ lessonId }: LessonEditorProps) {
         onOpenChange={setRefineOpen}
         onApplied={(proposed) => mergeDraft(proposed as Partial<LessonShape>)}
       />
-    </PageContainer>
+    </div>
   )
 }

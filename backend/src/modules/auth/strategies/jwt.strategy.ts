@@ -75,6 +75,8 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       email: payload.email,
       role: payload.role,
       sessionId: payload.sid,
+      schoolId: payload.schoolId,
+      regionId: payload.regionId,
     }
     if (payload.impersonator) user.impersonator = payload.impersonator
     if (payload.impSessionId) user.impersonationSessionId = payload.impSessionId

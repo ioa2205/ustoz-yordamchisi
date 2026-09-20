@@ -3,6 +3,7 @@ import { DSRKind, DSRStatus } from '@prisma/client'
 import type { Job } from 'bullmq'
 import { EnvService } from '../../../config/env.service.js'
 import { PrismaService } from '../../../prisma/prisma.service.js'
+import { TenantContextService } from '../../../prisma/tenant-context.service.js'
 import { RedisService } from '../../../redis/redis.service.js'
 import { R2Client } from '../../files/r2.client.js'
 import { EmailProducer } from '../../jobs/producers/email.producer.js'
@@ -30,12 +31,20 @@ export class AdminJobRunner {
     private readonly env: EnvService,
     private readonly r2: R2Client,
     private readonly email: EmailProducer,
+    private readonly tenant: TenantContextService,
   ) {}
 
   // ─── compute-daily-metrics (cron 30 0 * * *) ────────────────────────────────
 
   /** Roll the previous day into a single idempotent `DailyMetric` row. */
+  /** Platform-wide rollup: explicit ministry scope, not an unscoped read. */
   async computeDailyMetrics(forDay?: Date): Promise<{ date: string }> {
+    return this.tenant.runAsSystem('admin:daily-metrics', () =>
+      this.computeDailyMetricsImpl(forDay),
+    )
+  }
+
+  private async computeDailyMetricsImpl(forDay?: Date): Promise<{ date: string }> {
     const day = utcDay(forDay ?? new Date(Date.now() - DAY_MS))
     const dayEnd = new Date(day.getTime() + DAY_MS)
     const w7 = new Date(day.getTime() - 6 * DAY_MS)
@@ -97,7 +106,14 @@ export class AdminJobRunner {
   // ─── compute-ai-usage-daily (cron 15 0 * * *) ───────────────────────────────
 
   /** Roll `AiUsageEvent` into `AiUsageDaily` — delete-then-insert per day. */
+  /** Platform-wide rollup: explicit ministry scope. */
   async computeAiUsageDaily(forDay?: Date): Promise<{ date: string; rows: number }> {
+    return this.tenant.runAsSystem('admin:ai-usage-daily', () =>
+      this.computeAiUsageDailyImpl(forDay),
+    )
+  }
+
+  private async computeAiUsageDailyImpl(forDay?: Date): Promise<{ date: string; rows: number }> {
     const day = utcDay(forDay ?? new Date(Date.now() - DAY_MS))
     const dayEnd = new Date(day.getTime() + DAY_MS)
 
@@ -140,7 +156,12 @@ export class AdminJobRunner {
   // ─── detect-anomalies (cron 0 * * * *) ──────────────────────────────────────
 
   /** Cheap hourly anomaly checks → `admin:anomalies` Redis stream (7d TTL). */
+  /** Cross-school anomaly sweep: explicit ministry scope. */
   async detectAnomalies(): Promise<{ found: number }> {
+    return this.tenant.runAsSystem('admin:detect-anomalies', () => this.detectAnomaliesImpl())
+  }
+
+  private async detectAnomaliesImpl(): Promise<{ found: number }> {
     const since = new Date(Date.now() - 60 * 60 * 1000)
     let found = 0
 
@@ -190,7 +211,26 @@ export class AdminJobRunner {
 
   // ─── gdpr-export ────────────────────────────────────────────────────────────
 
+  /**
+   * Exports one subject's data, so it runs in that subject's own scope
+   * rather than ministry-wide — the export must not be able to reach beyond
+   * the school the subject belongs to.
+   */
   async runGdprExport(job: Job<AdminGdprJob>): Promise<{ dsrId: string; fileKey: string | null }> {
+    // Scope to the *data subject*, not the admin who queued the job:
+    // job.data.userId is the requester. DataSubjectRequest is a global table,
+    // so this lookup needs no scope of its own.
+    const dsr = await this.prisma.dataSubjectRequest.findUnique({
+      where: { id: job.data.dsrId },
+      select: { userId: true },
+    })
+    if (!dsr) return { dsrId: job.data.dsrId, fileKey: null }
+    return this.tenant.runForUserId(dsr.userId, 'admin:gdpr-export', () =>
+      this.runGdprExportImpl(job),
+    )
+  }
+
+  private async runGdprExportImpl(job: Job<AdminGdprJob>): Promise<{ dsrId: string; fileKey: string | null }> {
     const dsr = await this.prisma.dataSubjectRequest.findUnique({ where: { id: job.data.dsrId } })
     if (!dsr || dsr.status === DSRStatus.CANCELLED) return { dsrId: job.data.dsrId, fileKey: null }
     await this.prisma.dataSubjectRequest.update({

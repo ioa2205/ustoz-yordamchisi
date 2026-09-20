@@ -1,74 +1,54 @@
 'use client'
 
 import { useEffect, useMemo, type ReactNode } from 'react'
-import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Plus, School } from 'lucide-react'
 import type { Classroom } from '@app/types'
-import {
-  AppButton,
-  EmptyState,
-  ErrorState,
-  LoadingState,
-  PageContainer,
-  PageHeader,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@app/ui'
-import { Reveal } from '@/lib/motion'
+import { Empty, LinkButton, LoadingRows, PageHead, Problem } from '@/components/ua'
 import { useClassrooms } from '@/features/classrooms/hooks'
 import { getFromCacheList } from '@/features/_shared/format'
 
 /**
- * Shared shell for the top-level cross-classroom surfaces (Phase 7): the
- * standalone `/gradebook` and `/interventions` pages. Gradebooks and
- * interventions are per-classroom on the backend (no aggregate endpoint), so
- * this shell turns the single sidebar entry into a class-scoped view: it loads
- * the teacher's classrooms, lets them pick one, and renders that class's board
- * via `children(classroomId)` — reusing the exact Phase-6 components.
+ * The frame for the top-level pages that are really one class at a time
+ * (`/gradebook`, `/interventions`): the page head with a class picker, then
+ * that class's board via `children(classroomId)`.
  *
- * The selection lives in the `?classroomId=` query param so it survives reloads
- * and is shareable; it defaults to the first classroom.
+ * The choice lives in `?classroomId=` so it survives reloads and links; it
+ * defaults to the first class.
  */
 export function ClassroomScopePicker({
   eyebrow,
   title,
   description,
+  actions,
   children,
 }: {
   eyebrow: ReactNode
   title: ReactNode
   description: ReactNode
+  /** More head actions, after the class picker. */
+  actions?: ((classroomId: string) => ReactNode) | undefined
   children: (classroomId: string) => ReactNode
 }) {
   const ts = useTranslations('students')
-  const tc = useTranslations('classroom.common')
+  const common = useTranslations('common')
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const query = useClassrooms({})
+  // Same params as Today, the class list and the wizards: one shared cache.
+  const query = useClassrooms({ archived: false, pageSize: 50 })
 
-  // Pull every page so the selector lists all of the teacher's classrooms, not
-  // just the first cursor page (mirrors the gradebook's auto-load pattern).
+  // Every page, so the picker lists all the teacher's classes.
   useEffect(() => {
     if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage()
   }, [query.hasNextPage, query.isFetchingNextPage, query])
 
-  const classrooms = useMemo(
-    () => getFromCacheList<Classroom>(query.data?.pages),
-    [query.data],
-  )
+  const classrooms = useMemo(() => getFromCacheList<Classroom>(query.data?.pages), [query.data])
 
   const paramId = searchParams.get('classroomId')
-  const selectedId =
-    paramId && classrooms.some((c) => c.id === paramId)
-      ? paramId
-      : classrooms[0]?.id
+  const selectedId = paramId && classrooms.some((c) => c.id === paramId) ? paramId : classrooms[0]?.id
 
   function selectClassroom(id: string) {
     const params = new URLSearchParams(searchParams.toString())
@@ -76,56 +56,63 @@ export function ClassroomScopePicker({
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
   }
 
-  return (
-    <PageContainer>
-      <Reveal as="section" className="space-y-5">
-        <PageHeader eyebrow={eyebrow} title={title} description={description} />
+  const label = (c: Classroom) =>
+    c.subject && !c.name.toLowerCase().includes(c.subject.toLowerCase()) ? `${c.name} • ${c.subject}` : c.name
 
-        {classrooms.length > 0 && selectedId ? (
-          <div className="flex flex-col gap-1.5 sm:max-w-sm">
-            <span className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              {ts('selectClassroom')}
-            </span>
-            <Select value={selectedId} onValueChange={selectClassroom}>
-              <SelectTrigger className="w-full" aria-label={ts('selectClassroom')}>
-                <span className="flex min-w-0 items-center gap-2">
-                  <School className="size-4 shrink-0 text-muted-foreground" />
-                  <SelectValue placeholder={ts('selectClassroomPlaceholder')} />
-                </span>
-              </SelectTrigger>
-              <SelectContent>
-                {classrooms.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        ) : null}
-      </Reveal>
+  return (
+    <div className="ua-page">
+      <PageHead
+        eyebrow={eyebrow}
+        title={title}
+        sub={description}
+        actions={
+          classrooms.length > 0 && selectedId ? (
+            <>
+              <label className="ua-scope ua-raised">
+                <School size={18} aria-hidden="true" />
+                <select
+                  className="ua-select"
+                  value={selectedId}
+                  onChange={(e) => selectClassroom(e.target.value)}
+                  aria-label={ts('selectClassroom')}
+                >
+                  {classrooms.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {label(c)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {actions?.(selectedId)}
+            </>
+          ) : null
+        }
+      />
 
       {query.isLoading ? (
-        <LoadingState />
+        <section className="ua-card">
+          <LoadingRows rows={5} label={common('loading')} />
+        </section>
       ) : query.isError ? (
-        <ErrorState title={tc('loadFailed')} onRetry={() => query.refetch()} />
+        <section className="ua-card">
+          <Problem title={ts('loadFailed')} retryLabel={common('retry')} onRetry={() => void query.refetch()} />
+        </section>
       ) : classrooms.length === 0 ? (
-        <EmptyState
-          icon={<School className="size-5" />}
-          title={ts('noClassrooms')}
-          description={ts('noClassroomsDescription')}
-          action={
-            <AppButton asChild>
-              <Link href="/classrooms">
-                <Plus className="mr-1.5 h-4 w-4" />
+        <section className="ua-card ua-in">
+          <Empty
+            icon={<School size={22} />}
+            title={ts('noClassrooms')}
+            body={ts('noClassroomsDescription')}
+            action={
+              <LinkButton tone="primary" href="/classrooms" icon={<Plus size={18} aria-hidden="true" />}>
                 {ts('createClassroom')}
-              </Link>
-            </AppButton>
-          }
-        />
+              </LinkButton>
+            }
+          />
+        </section>
       ) : selectedId ? (
-        children(selectedId)
+        <div className="ua-stack">{children(selectedId)}</div>
       ) : null}
-    </PageContainer>
+    </div>
   )
 }

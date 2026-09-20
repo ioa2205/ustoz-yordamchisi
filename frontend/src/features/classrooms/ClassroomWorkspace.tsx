@@ -1,16 +1,30 @@
 'use client'
 
-import { useMemo, type ComponentType, type ReactNode } from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useState, type ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { AlertTriangle, GraduationCap, Users } from 'lucide-react'
-import type { RiskScore } from '@app/types'
-import { PageContainer, PageHeader, Skeleton, cn } from '@app/ui'
-import { Reveal } from '@/lib/motion'
-import { useClassroom, useClassroomDashboard } from './hooks'
-import { useRiskScores } from '@/features/interventions/hooks'
-import { getFromCacheList } from '@/features/_shared/format'
+import { Archive, ArchiveRestore, FilePlus2, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import {
+  Button,
+  LinkButton,
+  Menu,
+  MenuGap,
+  MenuItem,
+  Note,
+  PageHead,
+  Problem,
+  RouteTabs,
+  useConfirm,
+} from '@/components/ua'
+import { isApiError } from '@/lib/api/error'
+import {
+  useArchiveClassroom,
+  useClassroom,
+  useClassroomDashboard,
+  useDeleteClassroom,
+  useUnarchiveClassroom,
+} from './hooks'
+import { CreateClassroomDialog } from './CreateClassroomDialog'
 
 const TABS = [
   { seg: '', key: 'overview' },
@@ -20,154 +34,161 @@ const TABS = [
   { seg: 'gradebook', key: 'gradebook' },
   { seg: 'attendance', key: 'attendance' },
   { seg: 'interventions', key: 'interventions' },
-  { seg: 'notes', key: 'notes' },
 ] as const
 
-const STAT_TONES = {
-  accent: 'bg-accent-100 text-accent-700 dark:bg-accent-900/40 dark:text-accent-200',
-  tertiary: 'bg-tertiary-100 text-tertiary-700 dark:bg-tertiary-900/40 dark:text-tertiary-200',
-  warning: 'bg-warning/15 text-warning-foreground dark:bg-warning/15 dark:text-warning',
-  neutral: 'bg-secondary text-muted-foreground',
-} as const
-
-export function ClassroomWorkspace({
-  classroomId,
-  children,
-}: {
-  classroomId: string
-  children: ReactNode
-}) {
-  const t = useTranslations('classroom.tabs')
-  const tl = useTranslations('classroom.list')
-  const to = useTranslations('classroom.overview')
-  const pathname = usePathname()
-  const { data: classroom } = useClassroom(classroomId)
+/**
+ * One class (concept 22): breadcrumbs, the class name, who and when, the
+ * "create a lesson" action, then its sections as route tabs.
+ */
+export function ClassroomWorkspace({ classroomId, children }: { classroomId: string; children: ReactNode }) {
+  const t = useTranslations('classroom.workspace')
+  const tabs = useTranslations('classroom.tabs')
+  const list = useTranslations('classroom.list')
+  const common = useTranslations('common')
+  const router = useRouter()
+  const confirm = useConfirm()
+  const query = useClassroom(classroomId)
+  const classroom = query.data
   const dashboard = useClassroomDashboard(classroomId)
-  const riskQuery = useRiskScores(classroomId)
+  const archive = useArchiveClassroom()
+  const unarchive = useUnarchiveClassroom()
+  const remove = useDeleteClassroom()
+  const [editOpen, setEditOpen] = useState(false)
   const base = `/classrooms/${classroomId}`
 
-  const subtitle = classroom
-    ? [classroom.subject, classroom.gradeLevel, classroom.academicYear]
-        .filter(Boolean)
-        .join(' · ')
-    : ''
-
-  const atRisk = useMemo(
-    () =>
-      getFromCacheList<RiskScore>(riskQuery.data?.pages).filter(
-        (r) => r.level === 'HIGH' || r.level === 'CRITICAL',
-      ).length,
-    [riskQuery.data],
-  )
-
-  const avg = dashboard.data?.avgGrade
-  const stats: Array<{
-    icon: ComponentType<{ className?: string }>
-    label: string
-    value: string | number
-    tone: keyof typeof STAT_TONES
-  }> = [
-    {
-      icon: Users,
-      label: to('students'),
-      value: dashboard.data?.studentCount ?? 0,
-      tone: 'accent',
-    },
-    {
-      icon: GraduationCap,
-      label: to('avgGrade'),
-      value: avg !== null && avg !== undefined ? `${avg}%` : '—',
-      tone: 'tertiary',
-    },
-    {
-      icon: AlertTriangle,
-      label: to('atRisk'),
-      value: atRisk,
-      tone: atRisk > 0 ? 'warning' : 'neutral',
-    },
-  ]
-
-  return (
-    <PageContainer>
-      <Reveal as="section" className="space-y-5">
-        <PageHeader eyebrow={tl('title')} title={classroom?.name ?? '…'} description={subtitle} />
-        <div className="grid grid-cols-3 gap-2 sm:max-w-xl sm:gap-3">
-          {stats.map((s) => (
-            <QuickStat
-              key={s.label}
-              icon={s.icon}
-              label={s.label}
-              value={s.value}
-              tone={s.tone}
-              loading={dashboard.isLoading}
-            />
-          ))}
-        </div>
-      </Reveal>
-
-      <nav
-        aria-label={tl('title')}
-        className="-mb-2 flex gap-1 overflow-x-auto border-b border-border"
-      >
-        {TABS.map((tab) => {
-          const href = tab.seg ? `${base}/${tab.seg}` : base
-          const active = tab.seg ? pathname.startsWith(href) : pathname === base
-          return (
-            <Link
-              key={tab.key}
-              href={href}
-              aria-current={active ? 'page' : undefined}
-              className={cn(
-                'relative -mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring',
-                active
-                  ? 'border-accent text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {t(tab.key)}
-            </Link>
-          )
-        })}
-      </nav>
-
-      <div>{children}</div>
-    </PageContainer>
-  )
-}
-
-function QuickStat({
-  icon: Icon,
-  label,
-  value,
-  tone,
-  loading,
-}: {
-  icon: ComponentType<{ className?: string }>
-  label: string
-  value: string | number
-  tone: keyof typeof STAT_TONES
-  loading: boolean
-}) {
-  return (
-    <div className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 sm:px-3.5 sm:py-3">
-      <span
-        className={cn(
-          'flex size-9 shrink-0 items-center justify-center rounded-md',
-          STAT_TONES[tone],
-        )}
-      >
-        <Icon className="size-4" />
-      </span>
-      <div className="min-w-0">
-        {loading ? (
-          <Skeleton className="h-6 w-10" />
-        ) : (
-          <div className="font-display text-xl font-medium leading-none tracking-[-0.01em] tabular-nums">
-            {value}
+  if (query.isError) {
+    const missing = isApiError(query.error) && (query.error.status === 404 || query.error.status === 403)
+    return (
+      <div className="ua-page">
+        <PageHead
+          size="compact"
+          crumbs={[{ label: list('title'), href: '/classrooms' }, { label: '…' }]}
+          crumbsLabel={common('breadcrumbs')}
+          title={missing ? t('notFoundTitle') : list('errorTitle')}
+        />
+        <section className="ua-card">
+          {missing ? (
+            <Problem title={t('notFoundTitle')} body={t('notFoundBody')} />
+          ) : (
+            <Problem title={list('errorTitle')} retryLabel={common('retry')} onRetry={() => void query.refetch()} />
+          )}
+          <div className="ua-form-actions" data-start="">
+            <LinkButton href="/classrooms">{t('back')}</LinkButton>
           </div>
-        )}
-        <div className="mt-1 text-xs leading-tight text-muted-foreground">{label}</div>
+        </section>
       </div>
+    )
+  }
+
+  const archived = Boolean(classroom?.isArchived || classroom?.archivedAt)
+  const heading = classroom
+    ? classroom.subject && !classroom.name.toLowerCase().includes(classroom.subject.toLowerCase())
+      ? `${classroom.name} • ${classroom.subject}`
+      : classroom.name
+    : null
+
+  const lesson = new URLSearchParams({ classroomId })
+  if (classroom?.subject) lesson.set('subject', classroom.subject)
+  if (classroom?.gradeLevel) lesson.set('grade', classroom.gradeLevel)
+
+  async function onArchive() {
+    if (!classroom) return
+    if (archived) {
+      unarchive.mutate(classroom.id)
+      return
+    }
+    const ok = await confirm({
+      title: t('archiveTitle', { name: classroom.name }),
+      body: t('archiveBody'),
+      confirmLabel: t('archive'),
+      cancelLabel: common('cancel'),
+      closeLabel: common('close'),
+      tone: 'primary',
+    })
+    if (ok) archive.mutate(classroom.id)
+  }
+
+  async function onDelete() {
+    if (!classroom) return
+    const ok = await confirm({
+      title: t('deleteTitle', { name: classroom.name }),
+      body: t('deleteBody'),
+      confirmLabel: common('delete'),
+      cancelLabel: common('cancel'),
+      closeLabel: common('close'),
+    })
+    if (!ok) return
+    remove.mutate(classroom.id, { onSuccess: () => router.push('/classrooms') })
+  }
+
+  const sub = classroom ? (
+    <span className="ua-meta">
+      <span>{t('students', { count: dashboard.data?.studentCount ?? classroom.studentCount ?? 0 })}</span>
+      {classroom.academicYear ? <span>{t('yearValue', { year: classroom.academicYear })}</span> : null}
+    </span>
+  ) : (
+    <span className="ua-skel" style={{ width: 220, height: 16, marginTop: 6 }} />
+  )
+
+  return (
+    <div className="ua-page">
+      <PageHead
+        crumbs={[{ label: list('title'), href: '/classrooms' }, { label: classroom?.name ?? '…' }]}
+        crumbsLabel={common('breadcrumbs')}
+        title={heading ?? <span className="ua-skel" style={{ width: 260, height: 40 }} />}
+        sub={sub}
+        actions={
+          <>
+            <LinkButton
+              tone="primary"
+              href={`/lessons/new?${lesson}`}
+              icon={<FilePlus2 size={18} aria-hidden="true" />}
+            >
+              {t('createLesson')}
+            </LinkButton>
+            <Menu
+              trigger={
+                <Button iconOnly aria-label={t('more')} disabled={!classroom}>
+                  <MoreHorizontal size={20} aria-hidden="true" />
+                </Button>
+              }
+            >
+              <MenuItem icon={<Pencil size={17} aria-hidden="true" />} onSelect={() => setEditOpen(true)}>
+                {t('edit')}
+              </MenuItem>
+              <MenuItem
+                icon={archived ? <ArchiveRestore size={17} aria-hidden="true" /> : <Archive size={17} aria-hidden="true" />}
+                onSelect={() => void onArchive()}
+              >
+                {archived ? t('unarchive') : t('archive')}
+              </MenuItem>
+              <MenuGap />
+              <MenuItem tone="danger" icon={<Trash2 size={17} aria-hidden="true" />} onSelect={() => void onDelete()}>
+                {t('delete')}
+              </MenuItem>
+            </Menu>
+          </>
+        }
+      />
+
+      {archived ? (
+        <Note icon={<Archive size={18} aria-hidden="true" />} className="ua-in ua-gap-bottom">
+          {t('archivedNote')}
+        </Note>
+      ) : null}
+
+      <RouteTabs
+        label={tabs('label')}
+        items={TABS.map((tab) => ({
+          href: tab.seg ? `${base}/${tab.seg}` : base,
+          label: tabs(tab.key),
+          exact: !tab.seg,
+        }))}
+      />
+
+      <div className="ua-stack">{children}</div>
+
+      <CreateClassroomDialog open={editOpen} onOpenChange={setEditOpen} classroom={classroom} />
     </div>
   )
 }

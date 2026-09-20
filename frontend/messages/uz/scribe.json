@@ -4,39 +4,39 @@
   "level": "Ovoz darajasi",
   "recording": {
     "title": "Yozib olinmoqda",
-    "paused": "To'xtatildi",
+    "paused": "Pauza",
     "ready": "Tayyor"
   },
   "controls": {
-    "bookmark": "Xatcho'p",
-    "pause": "To'xtatish",
-    "resume": "Davom ettirish",
-    "end": "Sessiyani yakunlash"
+    "bookmark": "Belgilash",
+    "pause": "Pauza",
+    "resume": "Davom etish",
+    "end": "Darsni yakunlash"
   },
   "connection": {
     "idle": "Kutilmoqda",
     "connecting": "Ulanmoqda",
     "live": "Ulangan",
     "reconnecting": "Qayta ulanmoqda",
-    "offline": "Aloqa yo'q"
+    "offline": "Aloqa yo‘q"
   },
   "transcript": {
-    "empty": "Siz gapira boshlaganingizda transkript shu yerda paydo bo'ladi.",
+    "empty": "Siz gapira boshlaganingizda transkript shu yerda paydo bo‘ladi.",
     "ariaLabel": "Jonli transkript",
     "bookmarkMoment": "Ushbu lahzani belgilash",
     "live": "jonli"
   },
   "summary": {
-    "empty": "Xulosa mazmuni hali yo'q."
+    "empty": "Xulosa mazmuni hali yo‘q."
   },
   "consent": {
     "title": "Ushbu darsni ClassScribe bilan yozib olamizmi?",
     "versionLabel": "Siyosat versiyasi",
     "version": "2026-01-15",
-    "agreeCheckbox": "Men ushbu bildirishnomani o'qidim va bu dars sessiyasini yozib olishga roziman.",
+    "agreeCheckbox": "Men ushbu bildirishnomani o‘qidim va bu dars sessiyasini yozib olishga roziman.",
     "agree": "Roziman — yozishni boshlash",
     "cancel": "Bekor qilish",
-    "markdown": "## Yozib olish haqida bildirishnoma\n\nClassScribe ushbu dars ovozini yozib oladi va siz hamda o'quvchilaringiz uchun matnli transkript va qisqa xulosalar tayyorlaydi.\n\n### Biz nimani yozib olamiz\n- Yozish faol bo'lganda qurilmangiz mikrofonidan kelgan ovoz.\n- Shu ovozdan tayyorlangan matnli transkript.\n- Dars davomida qo'shgan xatcho'plaringiz.\n\n### Bu qanday ishlatiladi\n- O'qituvchi uchun xulosa va o'quvchilar uchun xulosa tayyorlash uchun.\n- Aytilganlarni ko'rib chiqish va muhim lahzalarga qaytish uchun.\n\n### Sizning mas'uliyatingiz\n- Boshlashdan oldin o'quvchilarga dars yozib olinayotganini ayting.\n- Faqat ruxsat berilgan sessiyalarni yozib oling.\n\n### Sizning tanlovingiz\n- Istalgan vaqtda yozishni to'xtatib turishingiz yoki tugatishingiz mumkin.\n- Keyinchalik sessiya va uning ovozini o'chirib tashlashingiz mumkin.\n\nDavom etish orqali siz ishtirokchilarni xabardor qilganingizni va ClassScribe ushbu sessiya ovozini qayta ishlashiga rozi ekanligingizni tasdiqlaysiz."
+    "markdown": "## Yozib olish haqida bildirishnoma\n\nClassScribe ushbu dars ovozini yozib oladi va siz hamda o‘quvchilaringiz uchun matnli transkript va qisqa xulosalar tayyorlaydi.\n\n### Biz nimani yozib olamiz\n- Yozish faol bo‘lganda qurilmangiz mikrofonidan kelgan ovoz.\n- Shu ovozdan tayyorlangan matnli transkript.\n- Dars davomida qo‘shgan xatcho‘plaringiz.\n\n### Bu qanday ishlatiladi\n- O‘qituvchi uchun xulosa va o‘quvchilar uchun xulosa tayyorlash uchun.\n- Aytilganlarni ko‘rib chiqish va muhim lahzalarga qaytish uchun.\n\n### Sizning mas’uliyatingiz\n- Boshlashdan oldin o‘quvchilarga dars yozib olinayotganini ayting.\n- Faqat ruxsat berilgan sessiyalarni yozib oling.\n\n### Sizning tanlovingiz\n- Istalgan vaqtda yozishni to‘xtatib turishingiz yoki tugatishingiz mumkin.\n- Keyinchalik sessiya va uning ovozini o‘chirib tashlashingiz mumkin.\n\nDavom etish orqali siz ishtirokchilarni xabardor qilganingizni va ClassScribe ushbu sessiya ovozini qayta ishlashiga rozi ekanligingizni tasdiqlaysiz."
   },
   "micError": {
     "title": "Mikrofon mavjud emas",
@@ -46,46 +46,54 @@
   },
   "processing": {
     "title": "Xulosalar tayyorlanmoqda…",
-    "body": "Biroz kuting — so'nggi lahzalarni transkripsiya qilyapmiz va o'qituvchi hamda o'quvchi xulosalarini yozyapmiz."
+    "body": "Oxirgi daqiqalar yozuvga o‘tkazilmoqda, keyin ustoz va o‘quvchi xulosalari yoziladi."
   },
   "complete": {
-    "title": "Sessiya yakunlandi",
-    "subtitle": "O'qituvchi va o'quvchi xulosalari tayyor.",
-    "aiBadge": "AI tomonidan yaratilgan",
-    "teacher": "O'qituvchi xulosasi",
-    "student": "O'quvchi xulosasi",
-    "download": "Ovozni yuklab olish",
-    "openRecap": "Dars yakunini ochish",
+    "title": "Dars yakunlandi",
+    "subtitle": "Ustoz va o‘quvchi xulosalari tayyor.",
+    "teacher": "Ustoz uchun xulosa",
+    "student": "O‘quvchilar uchun xulosa",
+    "download": "Audioni yuklab olish",
+    "openRecap": "Xulosani ochish",
     "close": "Yopish"
   },
   "liveClass": {
-    "title": "Jonli dars",
-    "readyTitle": "Tayyor bo'lsangiz, boshlaymiz",
-    "readyBody": "Jonli transkriptni olish, muhim lahzalarni xatcho'p bilan belgilash va yakunlaganda AI o'qituvchi hamda o'quvchi xulosalarini olish uchun yozishni boshlang.",
-    "consentHint": "Avval yozib olish bildirishnomasini ko'rib chiqib, tasdiqlaysiz.",
-    "aiSummaryEyebrow": "AI xulosalari",
+    "title": "ClassScribe",
+    "readyTitle": "Tayyor bo‘lsangiz, boshlang",
+    "readyBody": "Dars davomida gaplar qayd etiladi, muhim lahzalarni belgilaysiz, yakunda ustoz va o‘quvchilar uchun xulosa tayyor bo‘ladi.",
+    "consentHint": "Boshlashdan oldin yozib olish shartlarini ko‘rib chiqasiz.",
+    "aiSummaryEyebrow": "Dars xulosalari",
     "lessonPlanTitle": "Dars rejasi",
-    "noLessonPlan": "Bu sessiyaga dars rejasi bog'lanmagan.",
-    "noLessonPlanBody": "Rejani transkript yonida ko'rish uchun darsdan jonli darsni oching.",
-    "transcriptTitle": "Jonli transkript",
-    "askTitle": "Ushbu dars haqida so'rang",
-    "askPlaceholder": "Ushbu dars haqida istalgan narsani so'rang…",
-    "ask": "So'rash",
-    "askEmpty": "Dars rejasi va jonli transkriptga asoslangan savol bering.",
-    "thinking": "O'ylanmoqda…",
-    "highlightTitle": "Muhim lahzalar",
-    "highlight": "Oxirgisini ajratish",
-    "highlightEmpty": "Bu yerga mahkamlash uchun yaqindagi parchani ajrating.",
-    "exitTitle": "Jonli darsdan chiqasizmi?",
-    "exitBody": "Yozib olish davom etmoqda. Sahifani tark etish uni to'xtatmaydi, lekin bu ko'rinishni yo'qotasiz.",
+    "noLessonPlan": "Dars rejasi bog‘lanmagan",
+    "noLessonPlanBody": "Dars rejasini ochib, u yerdan ClassScribe’ni boshlasangiz, reja shu yerda ko‘rinadi.",
+    "transcriptTitle": "Jonli qaydlar",
+    "askTitle": "Savol berish",
+    "askPlaceholder": "Shu dars haqida so‘rang…",
+    "ask": "Yuborish",
+    "askEmpty": "Dars rejasi va qaydlarga tayanib savol bering.",
+    "thinking": "Javob tayyorlanmoqda…",
+    "highlightTitle": "Belgilangan lahzalar",
+    "highlight": "Oxirgi qaydni belgilash",
+    "highlightEmpty": "Muhim gapni eshitsangiz, oxirgi qaydni shu yerga belgilang.",
+    "exitTitle": "ClassScribe’dan chiqasizmi?",
+    "exitBody": "Yozib olish davom etmoqda. Chiqsangiz ham to‘xtamaydi, lekin bu oynani yopasiz.",
     "exit": "Chiqish",
-    "exitConfirm": "Baribir chiqish",
+    "exitConfirm": "Chiqish",
     "exitCancel": "Qolish",
     "tabPlan": "Reja",
-    "tabTranscript": "Transkript",
-    "tabAsk": "Yordamchi",
-    "startCta": "ClassScribe'ni ishga tushirish",
-    "recapTitle": "Sessiya yakuni",
-    "recapPending": "Bu sessiya uchun xulosalar hali tayyorlanmoqda."
+    "tabTranscript": "Yozuv",
+    "tabAsk": "Savol",
+    "startCta": "Yozishni boshlash",
+    "recapTitle": "Dars xulosasi",
+    "recapPending": "Bu dars uchun xulosalar hali tayyorlanmoqda.",
+    "subtitle": "Dars yozib olinadi: jonli qaydlar va yakunda xulosa.",
+    "privateChip": "Faqat ustoz uchun",
+    "audioNote": "Audio dars yakunida qayta ishlanadi.",
+    "askError": "Javob olib bo‘lmadi. Qayta urinib ko‘ring.",
+    "tabsLabel": "ClassScribe bo‘limlari"
+  },
+  "toast": {
+    "bookmarkAdded": "Lahza belgilandi",
+    "connectionLost": "Aloqa uzildi. Yozuv to‘xtatilib, bor qismi saqlanmoqda."
   }
 }

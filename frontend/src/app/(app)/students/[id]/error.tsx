@@ -1,10 +1,10 @@
 'use client'
 
-import { RouteError } from '@/components/errors/RouteError'
+import { PageError } from '@/components/app-shell/PageError'
 
 export default function StudentError(props: {
   error: Error & { digest?: string }
   reset: () => void
 }) {
-  return <RouteError {...props} title="Student could not load" />
+  return <PageError {...props} />
 }

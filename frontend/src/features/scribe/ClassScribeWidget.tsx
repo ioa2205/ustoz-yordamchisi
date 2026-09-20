@@ -3,19 +3,8 @@
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { AlertTriangle, Download, Loader2, Mic, Sparkles, X } from 'lucide-react'
-import {
-  Button,
-  Checkbox,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  ScrollArea,
-  cn,
-} from '@app/ui'
+import { AlertTriangle, CircleCheck, Download, Loader2, X } from 'lucide-react'
+import { Button, UaDialog, cx } from '@/components/ua'
 import { Markdown } from './Markdown'
 import { TranscriptView } from './TranscriptView'
 import {
@@ -29,14 +18,14 @@ import { useScribe } from './ScribeProvider'
 import { useScribeStore } from './scribe-store'
 import { useSessionAudioUrl, useSessionSummaries } from './hooks'
 
-// Below lg the glass bottom tab bar occupies the bottom edge, so the floating
-// widget sits above it (+ safe area); at lg the rail frees the bottom corner.
-const FLOATING =
-  'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 w-[22rem] max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-pop)] lg:bottom-4'
+// A card floating in the bottom corner, above the phone's tab bar; raised by
+// its shadow alone, like the rest of the shell.
+const FLOATING = 'ua-layer ua-float'
 
 /**
  * Floating ClassScribe widget, mounted once globally. Renders by phase:
- * idle FAB → consent modal → recording card → processing → complete recap.
+ * consent modal → recording card → processing → complete recap (idle renders
+ * nothing but the consent dialog, which the live-class start button opens).
  * On the LiveClassMode page the inline controls take over, so the floating
  * card hides there (consent / processing / complete stay global).
  */
@@ -53,7 +42,6 @@ export function ClassScribeWidget() {
   const micErrorMsg = useScribeStore((s) => s.micError)
   const errorMsg = useScribeStore((s) => s.error)
   const summaries = useScribeStore((s) => s.summaries)
-  const requestStart = useScribeStore((s) => s.requestStart)
   const cancelStart = useScribeStore((s) => s.cancelStart)
   const reset = useScribeStore((s) => s.reset)
   const setPhase = useScribeStore((s) => s.setPhase)
@@ -86,32 +74,37 @@ export function ClassScribeWidget() {
 
   // ── Consent modal (global) ───────────────────────────────────────────────
   const consentModal = (
-    <Dialog open={phase === 'consent'} onOpenChange={(open) => !open && cancelStart()}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t('consent.title')}</DialogTitle>
-          <DialogDescription>
-            {t('consent.versionLabel')}: {t('consent.version')}
-          </DialogDescription>
-        </DialogHeader>
-        <ScrollArea className="max-h-[50vh] pr-4">
-          <Markdown source={t('consent.markdown')} />
-        </ScrollArea>
-        <label className="mt-2 flex items-start gap-2 text-sm">
-          <Checkbox checked={agreed} onCheckedChange={(v) => setAgreed(v === true)} className="mt-0.5" />
-          <span>{t('consent.agreeCheckbox')}</span>
-        </label>
-        <DialogFooter>
-          <Button variant="ghost" onClick={cancelStart} disabled={controller.isBusy}>
+    <UaDialog
+      open={phase === 'consent'}
+      onOpenChange={(open) => !open && cancelStart()}
+      size="lg"
+      title={t('consent.title')}
+      description={`${t('consent.versionLabel')}: ${t('consent.version')}`}
+      closeLabel={t('complete.close')}
+      footer={
+        <>
+          <Button onClick={cancelStart} disabled={controller.isBusy}>
             {t('consent.cancel')}
           </Button>
-          <Button onClick={() => void controller.confirmConsent()} disabled={!agreed || controller.isBusy}>
-            {controller.isBusy ? <Loader2 className="mr-1 size-4 animate-spin" /> : null}
+          <Button
+            tone="primary"
+            busy={controller.isBusy}
+            onClick={() => void controller.confirmConsent()}
+            disabled={!agreed || controller.isBusy}
+          >
             {t('consent.agree')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </>
+      }
+    >
+      <div className="ua-consent-text">
+        <Markdown source={t('consent.markdown')} />
+      </div>
+      <label className="ua-consent-agree">
+        <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} />
+        <span>{t('consent.agreeCheckbox')}</span>
+      </label>
+    </UaDialog>
   )
 
   // On LiveClassMode the page renders all in-session UI inline; the widget only
@@ -124,11 +117,11 @@ export function ClassScribeWidget() {
       <>
         {consentModal}
         <div className={FLOATING} role="status" aria-live="polite">
-          <div className="ai-shimmer -mx-4 -mt-4 mb-3 flex items-center gap-2 rounded-t-xl px-4 py-3">
-            <Loader2 className="size-4 animate-spin text-ai-strong motion-reduce:animate-none" />
-            <p className="text-sm font-semibold text-ai-strong">{t('processing.title')}</p>
-          </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">{t('processing.body')}</p>
+          <p className="ua-float-title">
+            <Loader2 size={17} className="ua-spin" aria-hidden="true" />
+            {t('processing.title')}
+          </p>
+          <p className="ua-hint">{t('processing.body')}</p>
         </div>
       </>
     )
@@ -141,54 +134,39 @@ export function ClassScribeWidget() {
     return (
       <>
         {consentModal}
-        <div className={cn(FLOATING, 'w-[26rem]')}>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Sparkles className="size-4 text-ai-strong" aria-hidden />
-              <p className="text-sm font-semibold">{t('complete.title')}</p>
-            </div>
-            <Button variant="ghost" size="icon" aria-label={t('complete.close')} onClick={() => reset()}>
-              <X className="size-4" />
+        <div className={cx(FLOATING, 'ua-float-wide')}>
+          <div className="ua-float-head">
+            <p className="ua-float-title">
+              <CircleCheck size={18} className="ua-ok-ink" aria-hidden="true" />
+              {t('complete.title')}
+            </p>
+            <Button tone="ghost" size="sm" iconOnly aria-label={t('complete.close')} onClick={() => reset()}>
+              <X size={18} aria-hidden="true" />
             </Button>
           </div>
-          <ScrollArea className="mt-3 max-h-[55vh] pr-3">
-            <div className="space-y-3">
-              {teacher ? (
-                <section className="overflow-hidden rounded-lg border border-border">
-                  <h3 className="flex items-center gap-2 border-b border-border bg-ai-soft/60 px-3 py-2 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-ai-strong dark:bg-ai-soft/40">
-                    {t('complete.teacher')}
-                  </h3>
-                  <div className="p-3">
-                    <SummaryContent content={teacher.content} />
-                  </div>
-                </section>
-              ) : null}
-              {student ? (
-                <section className="overflow-hidden rounded-lg border border-border">
-                  <h3 className="flex items-center gap-2 border-b border-border bg-ai-soft/60 px-3 py-2 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-ai-strong dark:bg-ai-soft/40">
-                    {t('complete.student')}
-                  </h3>
-                  <div className="p-3">
-                    <SummaryContent content={student.content} />
-                  </div>
-                </section>
-              ) : null}
-            </div>
-          </ScrollArea>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="ua-float-scroll">
+            {teacher ? (
+              <section className="ua-summary-box">
+                <h3 className="ua-subhead">{t('complete.teacher')}</h3>
+                <SummaryContent content={teacher.content} />
+              </section>
+            ) : null}
+            {student ? (
+              <section className="ua-summary-box">
+                <h3 className="ua-subhead">{t('complete.student')}</h3>
+                <SummaryContent content={student.content} />
+              </section>
+            ) : null}
+          </div>
+          <div className="ua-float-actions">
             {audioUrl ? (
-              <Button asChild variant="outline" size="sm">
-                <a href={audioUrl} target="_blank" rel="noreferrer" download>
-                  <Download className="mr-1 size-4" />
-                  {t('complete.download')}
-                </a>
-              </Button>
+              <a className="ua-btn" data-size="sm" href={audioUrl} target="_blank" rel="noreferrer" download>
+                <Download size={16} aria-hidden="true" />
+                {t('complete.download')}
+              </a>
             ) : null}
             {sessionId && !onLiveClass ? (
-              <Button
-                size="sm"
-                onClick={() => router.push(`/live-class?recap=${sessionId}`)}
-              >
+              <Button size="sm" tone="primary" onClick={() => router.push(`/live-class?recap=${sessionId}`)}>
                 {t('complete.openRecap')}
               </Button>
             ) : null}
@@ -204,21 +182,19 @@ export function ClassScribeWidget() {
       <>
         {consentModal}
         <div className={FLOATING}>
-          <div className="flex items-center gap-2 text-destructive">
-            <AlertTriangle className="size-4" />
-            <p className="text-sm font-medium">{t('micError.title')}</p>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">{micErrorMsg ?? errorMsg}</p>
-          <div className="mt-3 flex items-center gap-2">
-            <Button size="sm" onClick={() => void controller.retryMic()}>
+          <p className="ua-float-title ua-danger-ink">
+            <AlertTriangle size={17} aria-hidden="true" />
+            {t('micError.title')}
+          </p>
+          <p className="ua-hint">{micErrorMsg ?? errorMsg}</p>
+          <div className="ua-float-actions">
+            <Button size="sm" tone="primary" onClick={() => void controller.retryMic()}>
               {t('micError.retry')}
             </Button>
-            <Button asChild variant="outline" size="sm">
-              <a href={t('micError.docsUrl')} target="_blank" rel="noreferrer">
-                {t('micError.help')}
-              </a>
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => reset()}>
+            <a className="ua-btn" data-size="sm" href={t('micError.docsUrl')} target="_blank" rel="noreferrer">
+              {t('micError.help')}
+            </a>
+            <Button size="sm" tone="ghost" onClick={() => reset()}>
               {t('consent.cancel')}
             </Button>
           </div>
@@ -233,51 +209,34 @@ export function ClassScribeWidget() {
       <>
         {consentModal}
         <div className={FLOATING}>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span
-                className={cn(
-                  'size-2.5 rounded-full',
-                  phase === 'recording' ? 'bg-destructive animate-pulse motion-reduce:animate-none' : 'bg-warning',
-                )}
-              />
-              <span className="text-sm font-semibold">
-                {phase === 'paused' ? t('recording.paused') : t('recording.title')}
-              </span>
-              <SessionTimer className="text-xs text-muted-foreground" />
-            </div>
+          <div className="ua-float-head">
+            <p className="ua-float-title">
+              <span className="ua-rec-dot" data-paused={phase === 'paused' ? '' : undefined} aria-hidden="true" />
+              <span>{phase === 'paused' ? t('recording.paused') : t('recording.title')}</span>
+              <SessionTimer className="ua-muted" />
+            </p>
             <ConnectionBadge connection={connection} />
           </div>
-          <LevelMeter level={controller.level} className="my-3" />
-          <div className="h-32">
-            <TranscriptView onBookmarkAt={(at) => controller.addBookmark(at)} className="h-full" />
+          <LevelMeter level={controller.level} className="ua-level-sm" />
+          <div className="ua-float-transcript">
+            <TranscriptView onBookmarkAt={(at) => controller.addBookmark(at)} />
           </div>
-          <div className="mt-3">
-            <RecordingControls
-              phase={phase}
-              size="sm"
-              onBookmark={() => controller.addBookmark()}
-              onTogglePause={controller.togglePause}
-              onEnd={() => void controller.endSession()}
-            />
-          </div>
+          <RecordingControls
+            phase={phase}
+            size="sm"
+            onBookmark={() => controller.addBookmark()}
+            onTogglePause={controller.togglePause}
+            onEnd={() => void controller.endSession()}
+          />
         </div>
       </>
     )
   }
 
-  // ── Idle FAB ────────────────────────────────────────────────────────────────
-  return (
-    <>
-      {consentModal}
-      <Button
-        onClick={() => requestStart()}
-        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 h-12 gap-2 rounded-full shadow-panel lg:bottom-4"
-        aria-label={t('start')}
-      >
-        <Mic className="size-5" />
-        <span className="hidden sm:inline">{t('start')}</span>
-      </Button>
-    </>
-  )
+  // ── Idle ────────────────────────────────────────────────────────────────────
+  // No floating button while idle: it sat over page content on every screen.
+  // Sessions start on the ClassScribe page (the rail, Today and the command
+  // palette all lead there); its start button opens the consent dialog, which
+  // stays mounted here.
+  return consentModal
 }

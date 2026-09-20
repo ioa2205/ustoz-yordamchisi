@@ -123,8 +123,8 @@ export class GradesService {
 
   async delete(user: AuthUser, id: string): Promise<void> {
     const existing = await this.gradeOwned(user, id)
-    await this.classrooms.prisma.$transaction([
-      this.classrooms.prisma.gradeChangeLog.create({
+    await this.classrooms.prisma.$transaction(async (tx) => {
+      await tx.gradeChangeLog.create({
         data: {
           gradeId: id,
           changedBy: user.userId,
@@ -134,9 +134,9 @@ export class GradesService {
           newFeedback: null,
           reason: 'DELETE',
         },
-      }),
-      this.classrooms.prisma.grade.delete({ where: { id } }),
-    ])
+      })
+      await tx.grade.delete({ where: { id } })
+    })
     await this.risk.enqueue({ userId: user.userId, classroomId: existing.assignment.classroomId, studentId: existing.studentId })
   }
 

@@ -4,28 +4,25 @@ import { Fragment, useState, type KeyboardEvent } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { ChevronDown } from 'lucide-react'
-import type { Assignment, GradeCategory, Grade, RiskScore, Student } from '@app/types'
-import { cn } from '@app/ui'
-import { RiskScoreBadge } from '@/features/_shared/RiskScoreBadge'
+import type { Assignment, GradeCategory, Grade, RiskLevel, Student } from '@app/types'
+import { Initials } from '@/components/ua'
 import { parseScore } from './gradebook-paste'
-import { gradeKey, heatClass, weightedAverage, type HeatmapThresholds } from './gradebook-compute'
+import { gradeKey, heatTone, weightedAverage, type HeatmapThresholds } from './gradebook-compute'
 
 /**
- * Mobile gradebook (plan.md §2.7 / Phase 6): a per-student card drill-down so
- * the dense desktop matrix stays genuinely usable at 360px. Each card expands to
- * an accordion of that student's assignments — grouped by category — with a large
- * tap-friendly number input per cell.
+ * The gradebook on a phone: a card per pupil that opens into their
+ * assignments (grouped by category), each with a large number field.
  *
- * Edits route through the exact same `commitCell` as the desktop grid (resolved
- * by stable {assignmentId, studentId} ids), so the reason-modal flow and the
- * sort↔row-identity guarantees are shared, never duplicated.
+ * Edits route through the grid's own `commitCell` (addressed by stable ids),
+ * so the reason step and the sort-safe identity rules are shared, never
+ * duplicated.
  */
 export function GradebookCards({
   students,
   assignments,
   categories,
   gradeMap,
-  riskByStudent,
+  flagged,
   thresholds,
   classroomId,
   saved,
@@ -37,7 +34,7 @@ export function GradebookCards({
   assignments: Assignment[]
   categories: GradeCategory[]
   gradeMap: Map<string, Grade>
-  riskByStudent: Map<string, RiskScore>
+  flagged: Map<string, RiskLevel>
   thresholds: HeatmapThresholds
   classroomId: string
   saved: Set<string>
@@ -58,56 +55,33 @@ export function GradebookCards({
   }
 
   return (
-    <ul className="space-y-2">
+    <ul className="ua-gbc">
       {students.map((s) => {
         const total = weightedAverage(s.id, assignments, gradeMap, categories)
         const isOpen = expanded.has(s.id)
         return (
-          <li key={s.id} className="overflow-hidden rounded-lg border border-border bg-card">
-            <button
-              type="button"
-              onClick={() => toggle(s.id)}
-              aria-expanded={isOpen}
-              className="flex w-full items-center gap-3 px-3 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-            >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold uppercase text-muted-foreground">
-                {initials(s.fullName)}
+          <li key={s.id} className="ua-gbc-card">
+            <button type="button" className="ua-gbc-head" onClick={() => toggle(s.id)} aria-expanded={isOpen}>
+              <Initials name={s.fullName} tone={flagged.has(s.id) ? 'danger' : 'accent'} />
+              <span className="ua-gbc-name">
+                <b>{s.fullName}</b>
+                <small>{total === null ? t('noTotal') : t('totalValue', { value: total })}</small>
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{s.fullName}</span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">
-                  {total === null ? t('noTotal') : t('totalValue', { value: total })}
-                </span>
-              </span>
-              <RiskScoreBadge score={riskByStudent.get(s.id)} size="sm" />
-              <ChevronDown
-                className={cn(
-                  'size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none',
-                  isOpen && 'rotate-180',
-                )}
-                aria-hidden="true"
-              />
+              <ChevronDown size={18} className="ua-gbc-chev" data-open={isOpen ? '' : undefined} aria-hidden="true" />
             </button>
 
             {isOpen ? (
-              <div className="border-t border-border px-3 py-2">
+              <div className="ua-gbc-body">
                 {assignments.length === 0 ? (
-                  <p className="py-3 text-sm text-muted-foreground">{t('noAssignments')}</p>
+                  <p className="ua-hint">{t('noAssignments')}</p>
                 ) : (
                   assignments.map((a, i) => {
                     const prev = assignments[i - 1]
-                    const showCat =
-                      i === 0 || (prev && prev.categoryId !== a.categoryId)
-                    const label = a.categoryId
-                      ? catName.get(a.categoryId) ?? t('uncategorized')
-                      : t('uncategorized')
+                    const showCat = categories.length > 0 && (i === 0 || (prev && prev.categoryId !== a.categoryId))
+                    const label = a.categoryId ? catName.get(a.categoryId) ?? t('uncategorized') : t('uncategorized')
                     return (
                       <Fragment key={a.id}>
-                        {showCat ? (
-                          <p className="mt-2 mb-0.5 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground first:mt-0">
-                            {label}
-                          </p>
-                        ) : null}
+                        {showCat ? <p className="ua-subhead">{label}</p> : null}
                         <GradeCardRow
                           assignment={a}
                           student={s}
@@ -121,14 +95,9 @@ export function GradebookCards({
                     )
                   })
                 )}
-                <div className="mt-2 border-t border-border pt-2">
-                  <Link
-                    href={`/students/${s.id}?classroomId=${classroomId}`}
-                    className="text-xs font-medium text-accent underline-offset-4 hover:underline"
-                  >
-                    {t('openStudent')}
-                  </Link>
-                </div>
+                <Link href={`/students/${s.id}?classroomId=${classroomId}`} className="ua-card-link ua-gap-top-sm">
+                  {t('openStudent')}
+                </Link>
               </div>
             ) : null}
           </li>
@@ -172,10 +141,10 @@ function GradeCardRow({
   }
 
   return (
-    <div className="flex items-center justify-between gap-3 py-1.5">
-      <div className="min-w-0">
-        <p className="truncate text-sm">{assignment.title}</p>
-        <p className="text-[0.7rem] text-muted-foreground">{t('max', { max: assignment.maxScore })}</p>
+    <div className="ua-gbc-row">
+      <div className="ua-gbc-what">
+        <span>{assignment.title}</span>
+        <small>{t('max', { max: assignment.maxScore })}</small>
       </div>
       <input
         type="text"
@@ -186,22 +155,11 @@ function GradeCardRow({
         onBlur={(e) => commit(e.target.value)}
         aria-label={t('cellAria', { student: student.fullName, assignment: assignment.title })}
         placeholder="·"
-        className={cn(
-          'h-10 w-20 shrink-0 rounded-md border text-center text-sm tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-          heatClass(current, assignment.maxScore, thresholds) || 'bg-background',
-          saved ? 'border-success ring-1 ring-success' : failed ? 'border-destructive ring-1 ring-destructive' : 'border-border',
-        )}
+        className="ua-gbc-input"
+        data-heat={heatTone(current, assignment.maxScore, thresholds)}
+        data-saved={saved ? '' : undefined}
+        data-failed={failed ? '' : undefined}
       />
     </div>
   )
-}
-
-function initials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0] ?? '')
-    .join('')
-    .toUpperCase()
 }

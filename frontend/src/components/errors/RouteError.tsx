@@ -5,6 +5,19 @@ import { ErrorState, PageContainer } from '@app/ui'
 import * as Sentry from '@sentry/nextjs'
 import { isApiError } from '@/lib/api/error'
 
+/** Logs a route error and sends it to Sentry, tagged with the request id. */
+export function reportRouteError(error: Error & { digest?: string }): void {
+  console.error(error)
+  const requestId = isApiError(error) ? error.requestId : error.digest
+  Sentry.captureException(error, {
+    tags: {
+      errorCode: isApiError(error) ? error.code : 'ROUTE_ERROR',
+      requestId: requestId ?? 'unknown',
+    },
+    extra: { requestId },
+  })
+}
+
 export function RouteError({
   error,
   reset,
@@ -15,15 +28,7 @@ export function RouteError({
   title?: string
 }) {
   useEffect(() => {
-    console.error(error)
-    const requestId = isApiError(error) ? error.requestId : error.digest
-    Sentry.captureException(error, {
-      tags: {
-        errorCode: isApiError(error) ? error.code : 'ROUTE_ERROR',
-        requestId: requestId ?? 'unknown',
-      },
-      extra: { requestId },
-    })
+    reportRouteError(error)
   }, [error])
 
   return (

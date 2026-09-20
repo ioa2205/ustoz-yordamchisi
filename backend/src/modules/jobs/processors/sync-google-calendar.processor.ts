@@ -6,6 +6,7 @@ import { CalendarEventType, IntegrationProvider } from '@prisma/client'
 import { PrismaService } from '../../../prisma/prisma.service.js'
 import { EnvService } from '../../../config/env.service.js'
 import { decryptTokens, encryptTokens } from '../../../prisma/encryption.js'
+import { TenantContextService } from '../../../prisma/tenant-context.service.js'
 import { QueueName, type SyncGoogleCalendarJob } from '../queues.js'
 
 /** A trimmed view of the Google Calendar `events.list` item shape we consume. */
@@ -41,11 +42,19 @@ export class SyncGoogleCalendarProcessor extends WorkerHost {
   constructor(
     private readonly prisma: PrismaService,
     private readonly env: EnvService,
+    private readonly tenant: TenantContextService,
   ) {
     super()
   }
 
+  /** Phase 3: writes CalendarEvent rows, so it runs in the owner's scope. */
   async process(job: Job<SyncGoogleCalendarJob>): Promise<{ upserted: number; deleted: number }> {
+    return this.tenant.runForUserId(job.data.userId, 'job:sync-google-calendar', () =>
+      this.sync(job),
+    )
+  }
+
+  private async sync(job: Job<SyncGoogleCalendarJob>): Promise<{ upserted: number; deleted: number }> {
     const { userId, calendarId } = job.data
     const integration = await this.prisma.userIntegration.findUnique({
       where: { userId_provider: { userId, provider: IntegrationProvider.GOOGLE_CALENDAR } },

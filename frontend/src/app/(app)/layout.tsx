@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { auth } from '@/lib/auth'
@@ -23,5 +24,10 @@ export default async function AppLayout({
       redirect('/onboarding')
     }
   }
-  return <AppShell user={session.user}>{children}</AppShell>
+  const railMini = (await cookies()).get('app-rail')?.value === 'mini'
+  return (
+    <AppShell user={session.user} railMini={railMini}>
+      {children}
+    </AppShell>
+  )
 }

@@ -33,6 +33,38 @@ const telemetry: TelemetryHook = (crumb) => {
   })
 }
 
+// `getSession()` is a round trip to /api/auth/session, and every request needs
+// the bearer: Today starts seven requests at once, and search two per pause in
+// typing. So one read is shared for a short while — never past the point where
+// Auth.js would rotate the token (REFRESH_SKEW_MS in lib/auth-refresh.ts), and
+// dropped on any 401.
+const SESSION_REUSE_MS = 30_000
+const ROTATE_EARLY_MS = 60_000
+let sharedSession: { token: Promise<string | null>; until: number } | null = null
+
+function sessionToken(): Promise<string | null> {
+  const now = Date.now()
+  if (sharedSession && now < sharedSession.until) return sharedSession.token
+  const entry: { token: Promise<string | null>; until: number } = {
+    until: now + SESSION_REUSE_MS,
+    token: getSession().then(
+      (session) => {
+        const expiresAt = session?.accessTokenExpiresAt
+        if (typeof expiresAt === 'number') entry.until = Math.min(entry.until, expiresAt - ROTATE_EARLY_MS)
+        // Nothing to share when signed out or mid-failure: ask again next time.
+        if (!session?.accessToken || session.error) entry.until = 0
+        return session?.accessToken ?? null
+      },
+      () => {
+        entry.until = 0
+        return null
+      },
+    ),
+  }
+  sharedSession = entry
+  return entry.token
+}
+
 const authMiddleware: Middleware = {
   async onRequest({ request }) {
     // RSC has no `getSession`; the caller passes a session-bound bearer via
@@ -45,9 +77,9 @@ const authMiddleware: Middleware = {
       if (impersonation) {
         request.headers.set('authorization', `Bearer ${impersonation}`)
       } else {
-        const session = await getSession()
-        if (session?.accessToken) {
-          request.headers.set('authorization', `Bearer ${session.accessToken}`)
+        const token = await sessionToken()
+        if (token) {
+          request.headers.set('authorization', `Bearer ${token}`)
         }
       }
     }
@@ -84,6 +116,8 @@ async function refreshSessionOnce(): Promise<boolean> {
 const refreshMiddleware: Middleware = {
   async onResponse({ request, response }) {
     if (response.status !== 401) return response
+    // Whatever token was shared, the server just refused it.
+    sharedSession = null
     if (request.headers.get('x-skip-refresh') === '1') return response
 
     const ok = await refreshSessionOnce()

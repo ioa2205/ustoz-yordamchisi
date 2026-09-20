@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Bookmark, Pause, Play, Square } from 'lucide-react'
-import { Button, cn } from '@app/ui'
+import { Button, cx } from '@/components/ua'
 import { Markdown } from './Markdown'
 import { useScribeStore } from './scribe-store'
 import type { ScribeConnection, ScribePhase } from './types'
@@ -26,67 +26,42 @@ export function SessionTimer({ className }: { className?: string }) {
     return () => clearInterval(id)
   }, [])
   const elapsed = startedAt ? now - startedAt : 0
-  return <span className={cn('font-mono tabular-nums', className)}>{formatElapsed(elapsed)}</span>
+  return <span className={cx('ua-timer', className)}>{formatElapsed(elapsed)}</span>
 }
 
-const LEVEL_SEGMENTS = 24
+const LEVEL_BARS = 40
 
 /**
- * A calm segmented input meter — an equalizer of hairline bars filling left to
- * right with the smoothed mic level. Decorative (the live transcript is the real
- * signal), so it's `aria-hidden`; only color transitions, which is reduced-motion
- * safe.
+ * The microphone level as a row of bars filling from the left. Decorative
+ * (the notes are the real signal), so it is hidden from assistive tech; only
+ * colours change, which is motion-safe.
  */
 export function LevelMeter({ level, className }: { level: number; className?: string }) {
-  const lit = Math.min(LEVEL_SEGMENTS, Math.round(Math.min(1, level * 1.4) * LEVEL_SEGMENTS))
+  const lit = Math.min(LEVEL_BARS, Math.round(Math.min(1, level * 1.4) * LEVEL_BARS))
   return (
-    <div className={cn('flex items-center gap-[3px]', className)} aria-hidden>
-      {Array.from({ length: LEVEL_SEGMENTS }).map((_, i) => (
-        <span
-          key={i}
-          className={cn(
-            'h-3.5 flex-1 rounded-full transition-colors duration-75',
-            i < lit ? (i > LEVEL_SEGMENTS - 4 ? 'bg-warning' : 'bg-primary') : 'bg-muted',
-          )}
-        />
+    <div className={cx('ua-level', className)} aria-hidden="true">
+      {Array.from({ length: LEVEL_BARS }).map((_, i) => (
+        <span key={i} data-on={i < lit ? '' : undefined} style={{ height: `${30 + ((i * 37) % 70)}%` }} />
       ))}
     </div>
   )
 }
 
-const CONNECTION_META: Record<ScribeConnection, { key: string; dot: string; ring: string; pulse: boolean }> = {
-  idle: { key: 'idle', dot: 'bg-muted-foreground', ring: 'border-border', pulse: false },
-  connecting: { key: 'connecting', dot: 'bg-warning', ring: 'border-warning/50', pulse: true },
-  live: { key: 'live', dot: 'bg-success', ring: 'border-success/45', pulse: false },
-  reconnecting: { key: 'reconnecting', dot: 'bg-warning', ring: 'border-warning/55', pulse: true },
-  offline: { key: 'offline', dot: 'bg-destructive', ring: 'border-destructive/55', pulse: false },
+const CONNECTION_TONE: Record<ScribeConnection, { key: string; tone: 'ok' | 'warn' | 'danger' | undefined }> = {
+  idle: { key: 'idle', tone: undefined },
+  connecting: { key: 'connecting', tone: 'warn' },
+  live: { key: 'live', tone: 'ok' },
+  reconnecting: { key: 'reconnecting', tone: 'warn' },
+  offline: { key: 'offline', tone: 'danger' },
 }
 
-/**
- * Always-legible connection pill: a colored status dot on a tinted hairline
- * border, with a foreground-color label so it passes AA in every state. Pulses
- * (motion-reduce safe) only while connecting / reconnecting.
- */
-export function ConnectionBadge({
-  connection,
-  className,
-}: {
-  connection: ScribeConnection
-  className?: string
-}) {
+/** Whether the recording reaches the server: a dot and a word, always legible. */
+export function ConnectionBadge({ connection, className }: { connection: ScribeConnection; className?: string }) {
   const t = useTranslations('scribe')
-  const meta = CONNECTION_META[connection]
+  const meta = CONNECTION_TONE[connection]
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border bg-card/70 px-2.5 py-1 text-xs font-medium text-foreground/85',
-        meta.ring,
-        className,
-      )}
-      role="status"
-      aria-live="polite"
-    >
-      <span className={cn('size-2 rounded-full', meta.dot, meta.pulse && 'animate-pulse motion-reduce:animate-none')} />
+    <span className={cx('ua-chip ua-conn', className)} data-tone={meta.tone} role="status" aria-live="polite">
+      <i aria-hidden="true" data-pulse={connection === 'connecting' || connection === 'reconnecting' ? '' : undefined} />
       {t(`connection.${meta.key}`)}
     </span>
   )
@@ -111,20 +86,21 @@ export function RecordingControls({
 }) {
   const t = useTranslations('scribe')
   const paused = phase === 'paused'
-  // Mobile: buttons stretch to fill the thumb zone; desktop: natural width.
-  const grow = 'flex-1 sm:flex-none'
+  const btnSize = size === 'sm' ? 'sm' : undefined
   return (
-    <div className={cn('flex items-center gap-2', className)}>
-      <Button variant="outline" size={size} onClick={onBookmark} disabled={busy} className={grow}>
-        <Bookmark className="size-4" />
+    <div className={cx('ua-rec-controls', className)}>
+      <Button size={btnSize} icon={<Bookmark size={17} aria-hidden="true" />} onClick={onBookmark} disabled={busy}>
         {t('controls.bookmark')}
       </Button>
-      <Button variant="outline" size={size} onClick={onTogglePause} disabled={busy} className={grow}>
-        {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+      <Button
+        size={btnSize}
+        icon={paused ? <Play size={17} aria-hidden="true" /> : <Pause size={17} aria-hidden="true" />}
+        onClick={onTogglePause}
+        disabled={busy}
+      >
         {paused ? t('controls.resume') : t('controls.pause')}
       </Button>
-      <Button variant="destructive" size={size} onClick={onEnd} disabled={busy} className={grow}>
-        <Square className="size-4" />
+      <Button size={btnSize} tone="danger" icon={<Square size={16} aria-hidden="true" />} onClick={onEnd} disabled={busy}>
         {t('controls.end')}
       </Button>
     </div>
@@ -132,17 +108,16 @@ export function RecordingControls({
 }
 
 /**
- * Tolerant renderer for an AI summary `content` JSON of unknown exact shape:
- * strings render as markdown, string arrays as bullet lists, and nested
- * objects recurse — so it degrades gracefully whatever the summary schema is.
+ * A summary's `content` of no fixed shape: strings as markdown, string lists
+ * as bullets, objects section by section — whatever the summary schema is.
  */
 export function SummaryContent({ content }: { content: unknown }) {
   const t = useTranslations('scribe')
-  if (content == null) return <p className="text-sm text-muted-foreground">{t('summary.empty')}</p>
+  if (content == null) return <p className="ua-hint">{t('summary.empty')}</p>
   if (typeof content === 'string') return <Markdown source={content} />
   if (Array.isArray(content)) {
     return (
-      <ul className="ml-5 list-disc space-y-1 text-sm">
+      <ul className="ua-bullets">
         {content.map((item, i) => (
           <li key={i}>{typeof item === 'string' ? item : JSON.stringify(item)}</li>
         ))}
@@ -151,21 +126,17 @@ export function SummaryContent({ content }: { content: unknown }) {
   }
   if (typeof content === 'object') {
     return (
-      <div className="space-y-3">
+      <div className="ua-summary-sections">
         {Object.entries(content as Record<string, unknown>).map(([key, value]) => (
           <div key={key}>
-            <p className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-              {humanize(key)}
-            </p>
-            <div className="mt-1.5">
-              <SummaryContent content={value} />
-            </div>
+            <p className="ua-subhead">{humanize(key)}</p>
+            <SummaryContent content={value} />
           </div>
         ))}
       </div>
     )
   }
-  return <p className="text-sm">{String(content)}</p>
+  return <p>{String(content)}</p>
 }
 
 function humanize(key: string): string {

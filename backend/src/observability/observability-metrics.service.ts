@@ -2,6 +2,7 @@ import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@ne
 import { ClassSessionStatus } from '@prisma/client'
 import { setBackendGaugeValues } from '@app/observability'
 import { PrismaService } from '../prisma/prisma.service.js'
+import { TenantContextService } from '../prisma/tenant-context.service.js'
 import { RedisService } from '../redis/redis.service.js'
 
 const POLL_INTERVAL_MS = 30_000
@@ -15,6 +16,7 @@ export class ObservabilityMetricsService implements OnModuleInit, OnModuleDestro
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
+    private readonly tenant: TenantContextService,
   ) {}
 
   onModuleInit(): void {
@@ -29,8 +31,13 @@ export class ObservabilityMetricsService implements OnModuleInit, OnModuleDestro
 
   private async collect(): Promise<void> {
     try {
+      // Platform-wide gauge: this poller has no user and deliberately counts
+      // sessions across every school, so it runs under an explicit ministry
+      // scope rather than silently unscoped.
       const [scribeActiveSessions, dbPoolInUse, redisInfo, presenceCount] = await Promise.all([
-        this.prisma.classSession.count({ where: { status: ClassSessionStatus.IN_PROGRESS } }),
+        this.tenant.runAsSystem('observability:active-sessions', () =>
+          this.prisma.classSession.count({ where: { status: ClassSessionStatus.IN_PROGRESS } }),
+        ),
         this.activeDatabaseConnections(),
         this.redis.client.info('stats'),
         this.countPresence(),

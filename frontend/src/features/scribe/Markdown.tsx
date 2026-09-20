@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment, type ReactNode } from 'react'
-import { cn } from '@app/ui'
+import { cx } from '@/components/ua/cx'
 
 /**
  * Deliberately tiny markdown renderer — enough for the consent policy and
@@ -11,7 +11,7 @@ import { cn } from '@app/ui'
 export function Markdown({ source, className }: { source: string; className?: string }) {
   const blocks = parseBlocks(source)
   return (
-    <div className={cn('space-y-3 text-sm leading-relaxed', className)}>
+    <div className={cx('ua-md', className)}>
       {blocks.map((block, i) => (
         <Fragment key={i}>{renderBlock(block)}</Fragment>
       ))}
@@ -81,17 +81,15 @@ function parseBlocks(source: string): Block[] {
 function renderBlock(block: Block): ReactNode {
   switch (block.kind) {
     case 'heading': {
-      const sizes: Record<number, string> = {
-        1: 'text-lg font-semibold',
-        2: 'text-base font-semibold',
-        3: 'text-sm font-semibold',
-        4: 'text-sm font-medium',
-      }
-      return <p className={sizes[block.level] ?? 'font-semibold'}>{renderInline(block.text)}</p>
+      return (
+        <p className="ua-md-heading" data-level={block.level}>
+          {renderInline(block.text)}
+        </p>
+      )
     }
     case 'ul':
       return (
-        <ul className="ml-5 list-disc space-y-1">
+        <ul className="ua-bullets">
           {block.items.map((item, i) => (
             <li key={i}>{renderInline(item)}</li>
           ))}
@@ -99,14 +97,14 @@ function renderBlock(block: Block): ReactNode {
       )
     case 'ol':
       return (
-        <ol className="ml-5 list-decimal space-y-1">
+        <ol className="ua-bullets" data-numbered="">
           {block.items.map((item, i) => (
             <li key={i}>{renderInline(item)}</li>
           ))}
         </ol>
       )
     default:
-      return <p className="text-muted-foreground">{renderInline(block.text)}</p>
+      return <p>{renderInline(block.text)}</p>
   }
 }
 

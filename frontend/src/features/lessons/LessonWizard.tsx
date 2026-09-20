@@ -2,96 +2,116 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import {
-  AppButton,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Input,
-  Label,
-  PageContainer,
-  PageHeader,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Textarea,
-  toast,
-  cn,
-} from '@app/ui'
-import { useGenerateLesson } from './hooks'
+import type { Classroom } from '@app/types'
+import { toast } from '@app/ui'
+import { Field, Input, Select, Textarea } from '@/components/ua'
 import { useClassrooms } from '@/features/classrooms/hooks'
 import { useClassroomSyllabus } from '@/features/syllabus/hooks'
 import { JobProgressCard } from '@/features/_shared/JobProgressCard'
-import { Reveal } from '@/lib/motion'
+import { getFromCacheList } from '@/features/_shared/format'
+import {
+  GradeSelect,
+  LanguagePicker,
+  WizardFrame,
+  WizardIdle,
+  focusFirstInvalid,
+  useDefaultContentLanguage,
+  type ContentLanguage,
+} from '@/features/_shared/WizardFrame'
+import { useGenerateLesson } from './hooks'
 
-type Step = 1 | 2 | 3
+const DURATIONS = [30, 40, 45, 60, 80, 90]
+const FORM_ID = 'lesson-form'
 
-const NONE = '__none__'
+export interface LessonWizardInitial {
+  topic?: string | undefined
+  subject?: string | undefined
+  classroomId?: string | undefined
+  grade?: string | undefined
+}
 
-export function LessonWizard() {
+/**
+ * A new lesson plan (concept 20, left side): one form, then the plan is
+ * generated beside it and opens in the editor. Links may prefill it, e.g.
+ * "Prepare the lesson" on Today passes the class and the topic.
+ */
+export function LessonWizard({ initial }: { initial?: LessonWizardInitial | undefined } = {}) {
   const t = useTranslations('content.lessons')
   const tc = useTranslations('content.common')
+  const w = useTranslations('content.common.wizard')
+  const common = useTranslations('common')
   const router = useRouter()
+  const generate = useGenerateLesson()
+  const defaultLanguage = useDefaultContentLanguage()
 
-  const [step, setStep] = useState<Step>(1)
   const [form, setForm] = useState({
-    subject: '',
-    gradeLevel: '',
-    topic: '',
-    language: 'en' as 'en' | 'ru' | 'uz',
+    subject: initial?.subject ?? '',
+    gradeLevel: initial?.grade ?? '',
+    topic: initial?.topic ?? '',
+    language: defaultLanguage as ContentLanguage,
     durationMinutes: 45,
-    classroomId: '',
-    topicId: '',
+    classroomId: initial?.classroomId ?? '',
     extraContext: '',
   })
+  const [errors, setErrors] = useState<{ subject?: string | undefined; gradeLevel?: string | undefined; topic?: string | undefined }>({})
 
-  const classrooms = useClassrooms({ archived: false, pageSize: 50 })
+  // Same params as Today and the class list, so they share a cache.
+  const classroomsQuery = useClassrooms({ archived: false, pageSize: 50 })
+  const classrooms = useMemo(() => getFromCacheList<Classroom>(classroomsQuery.data?.pages), [classroomsQuery.data])
   const syllabus = useClassroomSyllabus(form.classroomId || undefined)
-  const generate = useGenerateLesson()
 
-  const topicList = useMemo(() => {
-    const units = syllabus.data?.units ?? []
-    return units.flatMap((u) =>
-      u.topics.map((tp) => ({ id: tp.id, label: `${u.title} · ${tp.title}` })),
-    )
-  }, [syllabus.data])
+  const topics = useMemo(
+    () => (syllabus.data?.units ?? []).flatMap((unit) => unit.topics.map((topic) => topic.title)),
+    [syllabus.data],
+  )
+  const subjects = useMemo(
+    () => [...new Set(classrooms.map((c) => c.subject?.trim()).filter((s): s is string => Boolean(s)))],
+    [classrooms],
+  )
 
-  /** When the lesson job completes the result contains the persisted row id. */
+  // A class from the link (or picked) fills in what it knows, once.
+  useEffect(() => {
+    const picked = classrooms.find((c) => c.id === form.classroomId)
+    if (!picked) return
+    setForm((current) => ({
+      ...current,
+      subject: current.subject || picked.subject || '',
+      gradeLevel: current.gradeLevel || (picked.gradeLevel && /^\d{1,2}$/.test(picked.gradeLevel) ? picked.gradeLevel : ''),
+    }))
+  }, [form.classroomId, classrooms])
+
+  // The job's result carries the saved lesson's id: open it.
   useEffect(() => {
     if (generate.job?.status === 'completed') {
-      const id =
-        (generate.job.result as { id?: string; lessonId?: string } | undefined)?.id ??
-        (generate.job.result as { id?: string; lessonId?: string } | undefined)?.lessonId
-      if (id) {
-        toast.success(tc('saved'))
-        router.push(`/lessons/${id}`)
-      }
+      const result = generate.job.result as { id?: string; lessonId?: string } | undefined
+      const id = result?.id ?? result?.lessonId
+      if (id) router.push(`/lessons/${id}`)
     } else if (generate.job?.status === 'failed') {
-      toast.error(generate.job.error?.message ?? tc('saveFailed'))
+      toast.error(tc('wizard.failedTitle'))
     }
   }, [generate.job, router, tc])
 
-  const canAdvance =
-    (step === 1 && form.subject.trim() && form.topic.trim() && form.gradeLevel.trim()) ||
-    step === 2 ||
-    step === 3
+  const set = <K extends keyof typeof form>(key: K) => (value: (typeof form)[K]) => {
+    setForm((current) => ({ ...current, [key]: value }))
+    if (key in errors) setErrors((current) => ({ ...current, [key]: undefined }))
+  }
 
-  const handleSubmit = () => {
-    if (!form.subject.trim() || !form.topic.trim() || !form.gradeLevel.trim()) {
-      toast.error(t('subject'))
+  function submit() {
+    const found = {
+      subject: form.subject.trim() ? undefined : w('required'),
+      gradeLevel: form.gradeLevel.trim() ? undefined : w('required'),
+      topic: form.topic.trim() ? undefined : w('required'),
+    }
+    setErrors(found)
+    if (found.subject || found.gradeLevel || found.topic) {
+      focusFirstInvalid(FORM_ID)
       return
     }
-    // `/lessons/generate` validates the nested `{ language, input, options? }`
-    // envelope (strict). Send only the supported fields; the syllabus topic
-    // picked in step 2 is folded into the free-text notes since the endpoint
-    // has no first-class topicId/classroomId binding.
-    const topicLabel = topicList.find((tp) => tp.id === form.topicId)?.label
-    const notes = [form.extraContext.trim(), topicLabel ? `Syllabus: ${topicLabel}` : '']
+    // `/lessons/generate` takes a strict `{ language, input }` envelope; the
+    // class context travels in the free-text notes.
+    const picked = classrooms.find((c) => c.id === form.classroomId)
+    const notes = [form.extraContext.trim(), picked ? `${w('classroom')}: ${picked.name}` : '']
       .filter(Boolean)
       .join('\n')
     generate.enqueue({
@@ -106,287 +126,93 @@ export function LessonWizard() {
     })
   }
 
-  const classroomList: Array<{ id: string; name: string }> = useMemo(() => {
-    const pages = classrooms.data?.pages ?? []
-    return pages.flatMap((p) =>
-      (p.items ?? []).map((c) => ({ id: c.id, name: c.name })),
-    )
-  }, [classrooms.data])
-
-  const streamingPreview = useMemo(() => {
-    const r = generate.job?.result as { preview?: string } | undefined
-    return r?.preview ?? null
-  }, [generate.job])
-
-  const isStreaming =
-    generate.job?.status === 'queued' || generate.job?.status === 'active'
+  const running = generate.isPending || generate.job?.status === 'queued' || generate.job?.status === 'active'
+  const preview = (generate.job?.result as { preview?: string } | undefined)?.preview ?? null
 
   return (
-    <PageContainer>
-      <PageHeader
-        eyebrow={t('title')}
-        title={t('wizardTitle')}
-        description={t('description')}
-        actions={
-          <AppButton variant="ghost" onClick={() => router.push('/lessons')}>
-            <ChevronLeft className="size-4" />
-            {tc('back')}
-          </AppButton>
-        }
-      />
-
-      <ol className="flex items-center gap-2 sm:gap-3">
-        {[1, 2, 3].map((n, i) => {
-          const state = step > n ? 'done' : step === n ? 'current' : 'upcoming'
-          const label = n === 1 ? t('wizardStep1') : n === 2 ? t('wizardStep2') : t('wizardStep3')
-          return (
-            <li key={n} className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span
-                  className={cn(
-                    'flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-xs transition-colors',
-                    state === 'done' && 'border-accent bg-accent text-accent-foreground',
-                    state === 'current' && 'border-accent text-accent',
-                    state === 'upcoming' && 'border-border text-muted-foreground',
-                  )}
-                >
-                  {state === 'done' ? <Check className="size-3.5" aria-hidden="true" /> : n}
-                </span>
-                <span
-                  className={cn(
-                    'hidden truncate text-sm sm:inline',
-                    state === 'upcoming' ? 'text-muted-foreground' : 'font-medium text-foreground',
-                  )}
-                >
-                  {label}
-                </span>
-              </div>
-              {i < 2 ? (
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'h-px flex-1 transition-colors',
-                    step > n ? 'bg-accent' : 'bg-border',
-                  )}
-                />
-              ) : null}
-            </li>
-          )
-        })}
-      </ol>
-
-      {step === 1 ? (
-        <Reveal as="div">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('wizardStep1')}</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label htmlFor="subject">{t('subject')}</Label>
-              <Input
-                id="subject"
-                value={form.subject}
-                onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                placeholder={t('subjectPlaceholder')}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="grade">{t('gradeLevel')}</Label>
-              <Input
-                id="grade"
-                value={form.gradeLevel}
-                onChange={(e) => setForm({ ...form, gradeLevel: e.target.value })}
-                placeholder={t('gradeLevelPlaceholder')}
-              />
-            </div>
-            <div className="space-y-1 sm:col-span-2">
-              <Label htmlFor="topic">{t('topic')}</Label>
-              <Input
-                id="topic"
-                value={form.topic}
-                onChange={(e) => setForm({ ...form, topic: e.target.value })}
-                placeholder={t('topicPlaceholder')}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="duration">{t('duration')}</Label>
-              <Input
-                id="duration"
-                type="number"
-                min={5}
-                max={240}
-                value={form.durationMinutes}
-                onChange={(e) =>
-                  setForm({ ...form, durationMinutes: Number(e.target.value) || 45 })
-                }
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="lang">{tc('languageLabel')}</Label>
-              <Select
-                value={form.language}
-                onValueChange={(v) =>
-                  setForm({ ...form, language: v as 'en' | 'ru' | 'uz' })
-                }
-              >
-                <SelectTrigger id="lang">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="en">{tc('languageEnglish')}</SelectItem>
-                  <SelectItem value="ru">{tc('languageRussian')}</SelectItem>
-                  <SelectItem value="uz">{tc('languageUzbek')}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </CardContent>
-        </Card>
-        </Reveal>
-      ) : null}
-
-      {step === 2 ? (
-        <Reveal as="div">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('wizardStep2')}</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label htmlFor="classroom">{t('classroom')}</Label>
-              <Select
-                value={form.classroomId || NONE}
-                onValueChange={(v) =>
-                  setForm({
-                    ...form,
-                    classroomId: v === NONE ? '' : v,
-                    topicId: '',
-                  })
-                }
-              >
-                <SelectTrigger id="classroom">
-                  <SelectValue placeholder={t('classroomNone')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NONE}>{t('classroomNone')}</SelectItem>
-                  {classroomList.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <Label htmlFor="syl-topic">{t('syllabusTopic')}</Label>
-              <Select
-                value={form.topicId || NONE}
-                onValueChange={(v) =>
-                  setForm({ ...form, topicId: v === NONE ? '' : v })
-                }
-                disabled={!form.classroomId || topicList.length === 0}
-              >
-                <SelectTrigger id="syl-topic">
-                  <SelectValue placeholder={t('syllabusTopicNone')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NONE}>{t('syllabusTopicNone')}</SelectItem>
-                  {topicList.map((tp) => (
-                    <SelectItem key={tp.id} value={tp.id}>
-                      {tp.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1 sm:col-span-2">
-              <Label htmlFor="extra">{t('extraContext')}</Label>
-              <Textarea
-                id="extra"
-                value={form.extraContext}
-                onChange={(e) => setForm({ ...form, extraContext: e.target.value })}
-                placeholder={t('extraContextPlaceholder')}
-                rows={4}
-              />
-            </div>
-          </CardContent>
-        </Card>
-        </Reveal>
-      ) : null}
-
-      {step === 3 ? (
-        <Reveal as="div" className="space-y-4">
-          <Card className="border-ai/30 bg-ai-soft/40">
-            <CardHeader>
-              <CardTitle>{t('wizardStep3')}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 text-sm">
-              <dl className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <dt className="text-xs text-muted-foreground">{t('subject')}</dt>
-                  <dd className="font-medium">{form.subject || '—'}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">{t('topic')}</dt>
-                  <dd className="font-medium">{form.topic || '—'}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">{t('gradeLevel')}</dt>
-                  <dd className="font-medium">{form.gradeLevel || '—'}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">{t('duration')}</dt>
-                  <dd className="font-medium">{form.durationMinutes} min</dd>
-                </div>
-              </dl>
-              <AppButton
-                variant="ai"
-                size="lg"
-                onClick={handleSubmit}
-                disabled={generate.isPending || isStreaming}
-                className="w-full transition-transform active:scale-[0.98] sm:w-auto"
-              >
-                <Sparkles className="size-4" />
-                {generate.isPending || isStreaming
-                  ? t('generating')
-                  : t('generateButton')}
-              </AppButton>
-            </CardContent>
-          </Card>
-
-          {generate.jobId ? (
-            <JobProgressCard
-              job={generate.job}
-              previewText={streamingPreview}
-              doneTitle={tc('saved')}
-              failedTitle={tc('saveFailed')}
-              onRetry={handleSubmit}
-            />
-          ) : null}
-        </Reveal>
-      ) : null}
-
-      <div className="sticky bottom-0 z-20 flex items-center justify-between gap-3 border-t border-border bg-background/85 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:py-2 lg:backdrop-blur-none">
-        <AppButton
-          variant="ghost"
-          onClick={() => setStep((s) => (s > 1 ? ((s - 1) as Step) : s))}
-          disabled={step === 1}
-        >
-          <ChevronLeft className="size-4" />
-          {tc('back')}
-        </AppButton>
-        {step < 3 ? (
-          <AppButton
-            onClick={() => setStep((s) => ((s + 1) as Step))}
-            disabled={!canAdvance}
-          >
-            {step === 1 ? t('wizardStep2') : t('wizardStep3')}
-            <ChevronRight className="size-4" />
-          </AppButton>
-        ) : null}
+    <WizardFrame
+      formId={FORM_ID}
+      listHref="/lessons"
+      listLabel={t('title')}
+      title={t('wizardTitle')}
+      sub={t('wizardSub')}
+      submitLabel={running ? tc('thinking') : t('generateButton')}
+      busy={running}
+      onSubmit={submit}
+      canvas={
+        <JobProgressCard
+          job={generate.jobId ? generate.job : null}
+          previewText={preview}
+          idle={<WizardIdle items={t.raw('produces') as string[]} />}
+          doneTitle={w('doneTitle')}
+          doneBody={w('doneBody')}
+          failedTitle={w('failedTitle')}
+          onRetry={submit}
+        />
+      }
+    >
+      <div className="ua-form-grid" data-cols="2">
+        <Field label={w('classroom')} optional={common('optional')} hint={w('classroomHint')} className="ua-span-all">
+          <Select value={form.classroomId} onChange={(e) => set('classroomId')(e.target.value)}>
+            <option value="">{w('classroomNone')}</option>
+            {classrooms.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.subject && !c.name.toLowerCase().includes(c.subject.toLowerCase()) ? `${c.name} • ${c.subject}` : c.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label={w('subject')} error={errors.subject} id="subject">
+          <Input
+            value={form.subject}
+            onChange={(e) => set('subject')(e.target.value)}
+            placeholder={w('subjectPlaceholder')}
+            list="lesson-subjects"
+            maxLength={120}
+          />
+        </Field>
+        <Field label={w('grade')} error={errors.gradeLevel} id="grade">
+          <GradeSelect value={form.gradeLevel} onChange={set('gradeLevel')} />
+        </Field>
+        <Field label={w('topic')} error={errors.topic} id="topic" className="ua-span-all">
+          <Input
+            value={form.topic}
+            onChange={(e) => set('topic')(e.target.value)}
+            placeholder={w('topicPlaceholder')}
+            list={topics.length ? 'lesson-topics' : undefined}
+            maxLength={200}
+          />
+        </Field>
+        <Field label={t('duration')}>
+          <Select value={form.durationMinutes} onChange={(e) => set('durationMinutes')(Number(e.target.value))}>
+            {DURATIONS.map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {t('durationValue', { count: minutes })}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <LanguagePicker value={form.language} onChange={set('language')} />
+        <Field label={w('extra')} optional={common('optional')} className="ua-span-all">
+          <Textarea
+            value={form.extraContext}
+            onChange={(e) => set('extraContext')(e.target.value)}
+            placeholder={w('extraPlaceholder')}
+            rows={3}
+            maxLength={2000}
+          />
+        </Field>
       </div>
-    </PageContainer>
+      <datalist id="lesson-subjects">
+        {subjects.map((subject) => (
+          <option key={subject} value={subject} />
+        ))}
+      </datalist>
+      <datalist id="lesson-topics">
+        {topics.map((topic) => (
+          <option key={topic} value={topic} />
+        ))}
+      </datalist>
+    </WizardFrame>
   )
 }

@@ -38,12 +38,16 @@ if (typeof test === 'function') {
 
     await page.getByLabel('Email').fill(email)
     await page.getByLabel('Password').fill(password)
-    await page.getByRole('button', { name: /Log in/ }).click()
+    await page.getByRole('button', { name: /Sign in/ }).click()
 
     await page.waitForURL(/\/dashboard/)
-    await expect(page.getByText(`Hello, ${fullName}`)).toBeVisible()
+    // Today greets by first name: "Good morning, PW."
+    await expect(
+      page.getByRole('heading', { level: 1, name: new RegExp(`, ${fullName.split(' ')[0]}\\.`) }),
+    ).toBeVisible()
 
-    await page.getByRole('button', { name: /Log out/ }).click()
+    await page.getByRole('button', { name: /Account menu/ }).click()
+    await page.getByRole('button', { name: /Sign out/ }).click()
     await page.waitForURL(/\/login/)
 
     await page.goto('/dashboard')

@@ -3,19 +3,25 @@
 import { SessionProvider } from 'next-auth/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { Toaster } from 'sonner'
+// From @app/ui, not 'sonner': features call `toast` from @app/ui, and the
+// Toaster only renders toasts sent through the same copy of sonner.
+import { Toaster } from '@app/ui'
 import { useState, type ReactNode } from 'react'
 import { ThemeProvider } from '@/components/theme/ThemeProvider'
 import { createAppQueryClient } from '@/lib/query/client'
+import { ErrorCopyBridge } from '@/lib/query/ErrorCopyBridge'
 import { JobsSocketProvider } from '@/lib/jobs/JobsSocketProvider'
 import { NotificationsSocketProvider } from '@/lib/notifications/NotificationsSocketProvider'
+import { useUiStore } from '@/stores/ui-store'
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() => createAppQueryClient())
+  const theme = useUiStore((state) => state.theme)
 
   return (
     <SessionProvider>
       <QueryClientProvider client={queryClient}>
+        <ErrorCopyBridge />
         <ThemeProvider>
           <JobsSocketProvider>
             <NotificationsSocketProvider>{children}</NotificationsSocketProvider>
@@ -23,8 +29,8 @@ export function Providers({ children }: { children: ReactNode }) {
         </ThemeProvider>
         <Toaster
           position="top-right"
+          theme={theme}
           closeButton
-          richColors
           toastOptions={{ duration: 6000 }}
         />
         {process.env.NODE_ENV === 'development' ? (

@@ -6,6 +6,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator.js'
 import { BusinessException } from '../../common/exceptions/business.exception.js'
 import { ErrorCodes } from '../../common/errors/error-codes.js'
 import type { AuthUser } from '../../common/types/auth.types.js'
+import { resolveTenantScope } from '../../prisma/resolve-tenant-scope.js'
 import { ALL_QUEUE_NAMES, QueueName } from './queues.js'
 
 export interface JobStatusResponse {
@@ -21,7 +22,7 @@ export interface JobStatusResponse {
   finishedAt: string | null
 }
 
-const ADMIN_ROLES = new Set(['ADMIN', 'SUPERADMIN', 'SUPPORT', 'SECURITY', 'OPS'])
+
 
 @ApiTags('jobs')
 @Controller('jobs')
@@ -64,8 +65,11 @@ export class JobsController {
     const { job, queueName } = found
 
     const ownerId = (job.data as { userId?: string } | undefined)?.userId
-    const isAdmin = ADMIN_ROLES.has(user.role)
-    if (!isAdmin && ownerId !== user.userId) {
+    // Phase 3: the old ADMIN_ROLES set is replaced by the scope model. A job
+    // belonging to someone else is visible only to a user whose request
+    // resolved to a wider scope than their own school.
+    const readsAcrossOwners = resolveTenantScope(user).scope !== 'school'
+    if (!readsAcrossOwners && ownerId !== user.userId) {
       // Mirror the 404 shape — never leak existence of someone else's job.
       throw new BusinessException({
         status: HttpStatus.NOT_FOUND,

@@ -1,22 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { Upload, ScanLine } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import {
-  AppButton,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Label,
-  Progress,
-  toast,
-  cn,
-} from '@app/ui'
+import { FileUp, ScanLine } from 'lucide-react'
+import { toast } from '@app/ui'
+import { Button, Progress, UaDialog } from '@/components/ua'
 import { api, call } from '@/lib/api/client'
 import { useScanQuiz } from './hooks'
 
@@ -28,18 +16,19 @@ interface QuizScanModalProps {
 
 const MAX_SIZE = 20 * 1024 * 1024
 
+/** Check a finished paper quiz from a photo or scan. */
 export function QuizScanModal({ quizId, open, onOpenChange }: QuizScanModalProps) {
   const t = useTranslations('content.quizzes')
   const tc = useTranslations('content.common')
+  const common = useTranslations('common')
   const scan = useScanQuiz(quizId)
   const [file, setFile] = useState<File | null>(null)
-  const [studentId, setStudentId] = useState('')
   const [uploading, setUploading] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (!open) {
       setFile(null)
-      setStudentId('')
       setUploading(false)
       scan.reset()
     }
@@ -50,11 +39,11 @@ export function QuizScanModal({ quizId, open, onOpenChange }: QuizScanModalProps
       toast.success(tc('saved'))
       onOpenChange(false)
     } else if (scan.job?.status === 'failed') {
-      toast.error(scan.job.error?.message ?? tc('saveFailed'))
+      toast.error(tc('saveFailed'))
     }
   }, [scan.job, onOpenChange, tc])
 
-  const handleUpload = async () => {
+  async function upload() {
     if (!file) return
     if (file.size > MAX_SIZE) {
       toast.error(t('scanPaperSizeLimit'))
@@ -62,7 +51,7 @@ export function QuizScanModal({ quizId, open, onOpenChange }: QuizScanModalProps
     }
     setUploading(true)
     try {
-      const upload = await call(
+      const slot = await call(
         api.POST('/files/uploads', {
           body: {
             scope: 'quiz-scan',
@@ -72,104 +61,65 @@ export function QuizScanModal({ quizId, open, onOpenChange }: QuizScanModalProps
           },
         }),
       )
-      const upRes = await fetch(upload.uploadUrl, {
+      const put = await fetch(slot.uploadUrl, {
         method: 'PUT',
         body: file,
         headers: { 'content-type': file.type || 'application/octet-stream' },
       })
-      if (!upRes.ok) throw new Error('Upload failed')
-      scan.scan({
-        fileId: upload.fileId,
-        studentId: studentId.trim() || undefined,
-      })
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : tc('saveFailed'))
+      if (!put.ok) throw new Error('upload')
+      scan.scan({ fileId: slot.fileId })
+    } catch {
+      toast.error(tc('saveFailed'))
     } finally {
       setUploading(false)
     }
   }
 
-  const running =
-    uploading ||
-    scan.isPending ||
-    scan.job?.status === 'queued' ||
-    scan.job?.status === 'active'
+  const grading = scan.isPending || scan.job?.status === 'queued' || scan.job?.status === 'active'
+  const running = uploading || grading
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('scanPaperTitle')}</DialogTitle>
-          <DialogDescription>{t('scanPaperBody')}</DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-3">
-          <div className="space-y-1">
-            <Label htmlFor="quiz-scan-file">{t('scanPaperUpload')}</Label>
-            <Input
-              id="quiz-scan-file"
-              type="file"
-              accept="image/*,application/pdf"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            />
-            <p className="text-xs text-muted-foreground">{t('scanPaperSizeLimit')}</p>
-          </div>
-
-          <div className="space-y-1">
-            <Label htmlFor="quiz-scan-student">{t('scanPaperStudent')}</Label>
-            <Input
-              id="quiz-scan-student"
-              value={studentId}
-              onChange={(e) => setStudentId(e.target.value)}
-              placeholder="student-id (optional)"
-            />
-          </div>
-
-          {scan.job ? (
-            <div className="space-y-2" aria-live="polite">
-              {scan.job.status === 'queued' || scan.job.status === 'active' ? (
-                <Progress
-                  value={scan.job.progress ?? 8}
-                  aria-label={t('scanPaperGrading')}
-                />
-              ) : null}
-              <p
-                className={cn(
-                  'flex items-center gap-2 text-xs',
-                  scan.job.status === 'completed' && 'text-success',
-                  scan.job.status === 'failed' && 'text-destructive',
-                  (scan.job.status === 'queued' || scan.job.status === 'active') &&
-                    'text-ai-strong dark:text-ai',
-                )}
-              >
-                {scan.job.status === 'queued' || scan.job.status === 'active'
-                  ? t('scanPaperGrading')
-                  : scan.job.status === 'completed'
-                    ? tc('saved')
-                    : scan.job.error?.message ?? tc('saveFailed')}
-              </p>
-            </div>
-          ) : null}
-        </div>
-
-        <DialogFooter>
-          <AppButton variant="ghost" onClick={() => onOpenChange(false)} disabled={running}>
+    <UaDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      title={t('scanPaperTitle')}
+      description={t('scanPaperBody')}
+      closeLabel={common('close')}
+      footer={
+        <>
+          <Button onClick={() => onOpenChange(false)} disabled={running}>
             {t('scanPaperCancel')}
-          </AppButton>
-          <AppButton variant="ai" onClick={handleUpload} disabled={!file || running}>
-            {uploading ? (
-              <Upload className="size-4" />
-            ) : (
-              <ScanLine className="size-4" />
-            )}
-            {uploading
-              ? t('scanPaperUploading')
-              : scan.job?.status === 'active' || scan.job?.status === 'queued'
-                ? t('scanPaperGrading')
-                : t('scanPaperSubmit')}
-          </AppButton>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </Button>
+          <Button
+            tone="primary"
+            icon={<ScanLine size={17} aria-hidden="true" />}
+            busy={running}
+            disabled={!file || running}
+            onClick={() => void upload()}
+          >
+            {uploading ? t('scanPaperUploading') : grading ? t('scanPaperGrading') : t('scanPaperSubmit')}
+          </Button>
+        </>
+      }
+    >
+      <button type="button" className="ua-drop" onClick={() => inputRef.current?.click()} disabled={running}>
+        <FileUp size={22} aria-hidden="true" />
+        <b>{file ? file.name : t('scanPaperUpload')}</b>
+        <small>{t('scanPaperSizeLimit')}</small>
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*,application/pdf"
+        hidden
+        onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+      />
+      {grading ? (
+        <div className="ua-gap-top" aria-live="polite">
+          <Progress value={scan.job?.progress ?? 8} label={t('scanPaperGrading')} />
+        </div>
+      ) : null}
+    </UaDialog>
   )
 }

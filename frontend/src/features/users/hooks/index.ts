@@ -1,4 +1,5 @@
 export { useMe } from './useMe'
 export { useProfile, useUpdateProfile, useCompleteOnboarding } from './useProfile'
-export { usePreferences, useUpdatePreferences } from './usePreferences'
+export { usePreferences, useUpdatePreferences, useTogglePreference, type PreferenceGroup } from './usePreferences'
+export { useChangePassword, useLogoutAll } from './useAccountSecurity'
 export { useIntegrations } from './useIntegrations'

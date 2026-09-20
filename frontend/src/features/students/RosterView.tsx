@@ -1,51 +1,186 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Plus, Trash2, Upload, Users } from 'lucide-react'
-import type { RiskScore, Student } from '@app/types'
+import { useQuery } from '@tanstack/react-query'
+import { MoreHorizontal, Plus, SearchX, Trash2, Upload, UserRound, Users } from 'lucide-react'
+import type { RiskLevel, Student } from '@app/types'
 import {
-  AppButton,
-  AppFormField,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  EmptyState,
-  ErrorState,
+  Button,
+  Empty,
+  Field,
+  Initials,
   Input,
-  LoadingState,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  toast,
-} from '@app/ui'
-import { useStudents, useCreateStudent, useDeleteStudent } from './hooks'
-import { useRiskScores } from '@/features/interventions/hooks'
-import { BulkAddStudentsDialog } from './BulkAddStudentsDialog'
-import { RiskScoreBadge } from '@/features/_shared/RiskScoreBadge'
+  LoadingRows,
+  Menu,
+  MenuGap,
+  MenuItem,
+  MenuLink,
+  Pill,
+  Problem,
+  SearchBox,
+  UaDialog,
+  useConfirm,
+} from '@/components/ua'
+import { toast } from '@app/ui'
+import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { getFromCacheList } from '@/features/_shared/format'
+import { latestPerStudent, riskDigestQuery } from '@/features/classrooms/class-pulse'
+import { useCreateStudent, useDeleteStudent, useStudents } from './hooks'
+import { BulkAddStudentsDialog } from './BulkAddStudentsDialog'
 
-function studentInitials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0] ?? '')
-    .join('')
-    .toUpperCase()
+const RISK_TONE: Partial<Record<RiskLevel, 'warn' | 'danger'>> = {
+  MEDIUM: 'warn',
+  HIGH: 'danger',
+  CRITICAL: 'danger',
 }
 
-function Avatar({ name }: { name: string }) {
+/** A class's pupils: find one, open their profile, add or remove. */
+export function RosterView({ classroomId }: { classroomId: string }) {
+  const t = useTranslations('classroom.roster')
+  const levels = useTranslations('classroom.risk.level')
+  const common = useTranslations('common')
+  const confirm = useConfirm()
+  const [search, setSearch] = useState('')
+  const q = useDebouncedValue(search.trim(), 250)
+  const [addOpen, setAddOpen] = useState(false)
+  const [bulkOpen, setBulkOpen] = useState(false)
+
+  const query = useStudents(classroomId, q ? { search: q } : {})
+  const risk = useQuery(riskDigestQuery(classroomId))
+  const remove = useDeleteStudent(classroomId)
+
+  const students = useMemo(() => getFromCacheList<Student>(query.data?.pages), [query.data])
+  const levelOf = useMemo(() => {
+    const map = new Map<string, RiskLevel>()
+    for (const score of latestPerStudent(risk.data?.items ?? [])) map.set(score.studentId, score.level ?? score.riskLevel)
+    return map
+  }, [risk.data])
+
+  async function onRemove(student: Student) {
+    const ok = await confirm({
+      title: t('confirmDrop', { name: student.fullName }),
+      body: t('confirmDropBody'),
+      confirmLabel: t('remove'),
+      cancelLabel: common('cancel'),
+      closeLabel: common('close'),
+    })
+    if (!ok) return
+    remove.mutate(student.id, { onSuccess: () => toast.success(t('removed')) })
+  }
+
+  let body
+  if (query.isLoading) {
+    body = <LoadingRows rows={5} label={common('loading')} />
+  } else if (query.isError) {
+    body = <Problem title={t('errorTitle')} retryLabel={common('retry')} onRetry={() => void query.refetch()} />
+  } else if (students.length === 0) {
+    body = q ? (
+      <Empty
+        icon={<SearchX size={22} />}
+        title={t('noResultsTitle')}
+        body={t('noResultsBody')}
+        action={
+          <Button tone="text" onClick={() => setSearch('')}>
+            {common('clearSearch')}
+          </Button>
+        }
+      />
+    ) : (
+      <Empty
+        icon={<Users size={22} />}
+        title={t('emptyTitle')}
+        body={t('emptyBody')}
+        action={
+          <Button tone="primary" icon={<Plus size={18} aria-hidden="true" />} onClick={() => setAddOpen(true)}>
+            {t('add')}
+          </Button>
+        }
+      />
+    )
+  } else {
+    body = (
+      <ul className="ua-list" aria-label={t('listLabel')}>
+        <li className="ua-list-head ua-roster-row" aria-hidden="true">
+          <span>{t('colName')}</span>
+          <span>{t('colContact')}</span>
+          <span>{t('colRisk')}</span>
+        </li>
+        {students.map((student) => {
+          const level = levelOf.get(student.id)
+          const tone = level ? RISK_TONE[level] : undefined
+          const parent = student.parentEmail ?? student.parentPhoneE164 ?? student.parentPhone ?? null
+          const contact = student.email ?? (parent ? t('parentShort', { contact: parent }) : null)
+          const href = `/students/${student.id}?classroomId=${classroomId}`
+          return (
+            <li key={student.id} className="ua-row ua-roster-row">
+              <div className="ua-row-main">
+                <Initials name={student.fullName} tone={tone === 'danger' ? 'danger' : 'accent'} />
+                <div className="ua-row-text">
+                  <Link href={href} className="ua-row-link ua-row-title">
+                    {student.fullName}
+                  </Link>
+                  <span className="ua-row-sub ua-cr-narrow">{contact ?? t('noContact')}</span>
+                </div>
+              </div>
+              <span className="ua-row-cell ua-cr-col">{contact ?? <span className="ua-muted">{t('noContact')}</span>}</span>
+              <span className="ua-roster-status">{level && tone ? <Pill tone={tone}>{levels(level)}</Pill> : null}</span>
+              <Menu
+                trigger={
+                  <Button tone="ghost" size="sm" iconOnly aria-label={`${common('moreActions')}: ${student.fullName}`}>
+                    <MoreHorizontal size={18} aria-hidden="true" />
+                  </Button>
+                }
+              >
+                <MenuLink href={href} icon={<UserRound size={17} aria-hidden="true" />}>
+                  {t('open')}
+                </MenuLink>
+                <MenuGap />
+                <MenuItem tone="danger" icon={<Trash2 size={17} aria-hidden="true" />} onSelect={() => void onRemove(student)}>
+                  {t('remove')}
+                </MenuItem>
+              </Menu>
+            </li>
+          )
+        })}
+      </ul>
+    )
+  }
+
   return (
-    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold uppercase text-muted-foreground">
-      {studentInitials(name)}
-    </span>
+    <>
+      <div className="ua-toolbar ua-in">
+        <SearchBox
+          value={search}
+          onChange={setSearch}
+          placeholder={t('searchPlaceholder')}
+          clearLabel={common('clearSearch')}
+        />
+        <div className="ua-toolbar-end">
+          <Button icon={<Upload size={17} aria-hidden="true" />} onClick={() => setBulkOpen(true)}>
+            {t('addBulk')}
+          </Button>
+          <Button icon={<Plus size={18} aria-hidden="true" />} onClick={() => setAddOpen(true)}>
+            {t('add')}
+          </Button>
+        </div>
+      </div>
+
+      <section className="ua-card ua-in" style={{ ['--i' as string]: 1 }} aria-busy={query.isLoading || undefined}>
+        {body}
+        {query.hasNextPage ? (
+          <div className="ua-loadmore">
+            <Button busy={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+              {common('loadMore')}
+            </Button>
+          </div>
+        ) : null}
+      </section>
+
+      <AddStudentDialog classroomId={classroomId} open={addOpen} onOpenChange={setAddOpen} />
+      <BulkAddStudentsDialog classroomId={classroomId} open={bulkOpen} onOpenChange={setBulkOpen} />
+    </>
   )
 }
 
@@ -59,213 +194,87 @@ function AddStudentDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const t = useTranslations('classroom.roster')
-  const tc = useTranslations('classroom.common')
+  const common = useTranslations('common')
   const create = useCreateStudent(classroomId)
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
-  const [parentEmail, setParentEmail] = useState('')
+  const [parent, setParent] = useState('')
+  const [error, setError] = useState<string | undefined>(undefined)
 
-  async function submit() {
-    if (!fullName.trim()) return
+  function reset() {
+    setFullName('')
+    setEmail('')
+    setParent('')
+    setError(undefined)
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault()
+    const name = fullName.trim()
+    if (!name) {
+      setError(t('nameRequired'))
+      return
+    }
+    const contact = parent.trim()
     try {
       await create.mutateAsync({
-        fullName: fullName.trim(),
+        fullName: name,
         email: email.trim() || undefined,
-        parentEmail: parentEmail.trim() || undefined,
+        // One field for either: an address goes to email, anything else to phone.
+        ...(contact ? (contact.includes('@') ? { parentEmail: contact } : { parentPhoneE164: contact }) : {}),
       })
-      setFullName('')
-      setEmail('')
-      setParentEmail('')
+      reset()
       onOpenChange(false)
     } catch {
-      /* global toast */
+      /* the global handler says what went wrong */
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('add')}</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-3">
-          <AppFormField id="st-name" label={t('name')} required>
-            <Input id="st-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
-          </AppFormField>
-          <AppFormField id="st-email" label={t('email')}>
-            <Input id="st-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          </AppFormField>
-          <AppFormField id="st-parent" label={t('parent')}>
-            <Input id="st-parent" value={parentEmail} onChange={(e) => setParentEmail(e.target.value)} />
-          </AppFormField>
+    <UaDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) reset()
+        onOpenChange(next)
+      }}
+      title={t('add')}
+      closeLabel={common('close')}
+    >
+      <form className="ua-form" onSubmit={onSubmit} noValidate>
+        <div className="ua-form-grid">
+          <Field label={t('name')} error={error}>
+            <Input
+              value={fullName}
+              onChange={(e) => {
+                setFullName(e.target.value)
+                setError(undefined)
+              }}
+              autoComplete="off"
+              maxLength={120}
+              autoFocus
+            />
+          </Field>
+          <Field label={t('email')} optional={common('optional')}>
+            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
+          </Field>
+          <Field label={t('parent')} optional={common('optional')}>
+            <Input
+              value={parent}
+              onChange={(e) => setParent(e.target.value)}
+              placeholder={t('parentPlaceholder')}
+              autoComplete="off"
+            />
+          </Field>
         </div>
-        <DialogFooter>
-          <AppButton variant="outline" onClick={() => onOpenChange(false)} disabled={create.isPending}>
-            {tc('cancel')}
-          </AppButton>
-          <AppButton onClick={submit} disabled={create.isPending || !fullName.trim()}>
+        <div className="ua-form-actions">
+          <Button onClick={() => onOpenChange(false)} disabled={create.isPending}>
+            {common('cancel')}
+          </Button>
+          <Button tone="primary" type="submit" busy={create.isPending} disabled={create.isPending}>
             {t('add')}
-          </AppButton>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-export function RosterView({ classroomId }: { classroomId: string }) {
-  const t = useTranslations('classroom.roster')
-  const tc = useTranslations('classroom.common')
-  const [search, setSearch] = useState('')
-  const [addOpen, setAddOpen] = useState(false)
-  const [bulkOpen, setBulkOpen] = useState(false)
-
-  const query = useStudents(classroomId, { search: search || undefined })
-  const riskQuery = useRiskScores(classroomId)
-  const remove = useDeleteStudent(classroomId)
-
-  const students = useMemo(() => getFromCacheList<Student>(query.data?.pages), [query.data])
-  const riskByStudent = useMemo(() => {
-    const map = new Map<string, RiskScore>()
-    for (const r of getFromCacheList<RiskScore>(riskQuery.data?.pages)) map.set(r.studentId, r)
-    return map
-  }, [riskQuery.data])
-
-  function onRemove(student: Student) {
-    if (!confirm(t('confirmDrop', { name: student.fullName }))) return
-    remove.mutate(student.id, {
-      onSuccess: () => toast.success(t('remove')),
-    })
-  }
-
-  return (
-    <div className="space-y-4 pt-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t('searchPlaceholder')}
-          className="max-w-xs"
-        />
-        <div className="flex items-center gap-2">
-          <AppButton variant="outline" onClick={() => setBulkOpen(true)}>
-            <Upload className="mr-1.5 h-4 w-4" />
-            <span className="hidden sm:inline">{t('addBulk')}</span>
-          </AppButton>
-          <AppButton onClick={() => setAddOpen(true)}>
-            <Plus className="mr-1.5 h-4 w-4" />
-            {t('add')}
-          </AppButton>
+          </Button>
         </div>
-      </div>
-
-      {query.isLoading ? (
-        <LoadingState />
-      ) : query.isError ? (
-        <ErrorState title={tc('loadFailed')} onRetry={() => query.refetch()} />
-      ) : students.length === 0 ? (
-        <EmptyState
-          icon={<Users className="size-5" />}
-          title={t('empty')}
-          action={
-            <AppButton onClick={() => setAddOpen(true)}>
-              <Plus className="mr-1.5 h-4 w-4" />
-              {t('add')}
-            </AppButton>
-          }
-        />
-      ) : (
-        <>
-          {/* Desktop table */}
-          <div className="hidden overflow-hidden rounded-lg border border-border md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('name')}</TableHead>
-                  <TableHead>{t('email')}</TableHead>
-                  <TableHead>{t('parent')}</TableHead>
-                  <TableHead className="w-24">{t('risk')}</TableHead>
-                  <TableHead className="w-16 text-right">{t('actions')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {students.map((s) => (
-                  <TableRow key={s.id}>
-                    <TableCell className="font-medium">
-                      <Link
-                        href={`/students/${s.id}?classroomId=${classroomId}`}
-                        className="flex items-center gap-3 hover:underline"
-                      >
-                        <Avatar name={s.fullName} />
-                        <span className="truncate">{s.fullName}</span>
-                      </Link>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">{s.email ?? '—'}</TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {s.parentEmail ?? s.parentPhoneE164 ?? '—'}
-                    </TableCell>
-                    <TableCell>
-                      <RiskScoreBadge score={riskByStudent.get(s.id)} size="sm" />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <AppButton
-                        variant="ghost"
-                        size="icon"
-                        aria-label={t('remove')}
-                        onClick={() => onRemove(s)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </AppButton>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Mobile card list */}
-          <ul className="space-y-2 md:hidden">
-            {students.map((s) => (
-              <li
-                key={s.id}
-                className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-3"
-              >
-                <Avatar name={s.fullName} />
-                <Link
-                  href={`/students/${s.id}?classroomId=${classroomId}`}
-                  className="min-w-0 flex-1"
-                >
-                  <span className="block truncate text-sm font-medium">{s.fullName}</span>
-                  {s.email || s.parentEmail || s.parentPhoneE164 ? (
-                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                      {s.email ?? s.parentEmail ?? s.parentPhoneE164}
-                    </span>
-                  ) : null}
-                </Link>
-                <RiskScoreBadge score={riskByStudent.get(s.id)} size="sm" />
-                <AppButton
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t('remove')}
-                  onClick={() => onRemove(s)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </AppButton>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      {query.hasNextPage ? (
-        <div className="flex justify-center">
-          <AppButton variant="outline" onClick={() => query.fetchNextPage()} disabled={query.isFetchingNextPage}>
-            {query.isFetchingNextPage ? tc('loading') : tc('loadMore')}
-          </AppButton>
-        </div>
-      ) : null}
-
-      <AddStudentDialog classroomId={classroomId} open={addOpen} onOpenChange={setAddOpen} />
-      <BulkAddStudentsDialog classroomId={classroomId} open={bulkOpen} onOpenChange={setBulkOpen} />
-    </div>
+      </form>
+    </UaDialog>
   )
 }

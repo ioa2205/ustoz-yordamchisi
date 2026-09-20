@@ -125,8 +125,11 @@ describe('ClassScribeWidget — happy path', () => {
       </Wrapper>,
     )
 
-    // idle → click the start FAB
-    fireEvent.click(screen.getByRole('button', { name: /start session/i }))
+    // idle → start, as the live-class page's start button does (the widget
+    // renders nothing while idle; it owns the consent dialog that follows).
+    act(() => {
+      useScribeStore.getState().requestStart()
+    })
 
     // consent modal: agree, then start
     fireEvent.click(await screen.findByRole('checkbox'))

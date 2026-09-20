@@ -1,65 +1,42 @@
-import type { ReactNode } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, cn } from '@app/ui'
-import { Reveal } from '@/lib/motion'
+import { useId, type ReactNode } from 'react'
+import { cx } from '@/components/ua/cx'
 
 /**
- * The content column for a settings sub-page. The global "Settings" masthead and
- * the section rail live in the settings layout; this renders the active section's
- * own header (a calm display-serif title + description) and its cards, with one
- * orchestrated reveal so the section springs in beneath the masthead.
- */
-export function SettingsPageShell({
-  title,
-  description,
-  children,
-}: {
-  title: string
-  description: string
-  children: ReactNode
-}) {
-  return (
-    <Reveal className="flex flex-col gap-6" delay={0.04}>
-      <div className="space-y-1.5">
-        <h2 className="font-display text-2xl font-medium leading-tight tracking-[-0.01em]">
-          {title}
-        </h2>
-        <p className="text-pretty text-sm leading-relaxed text-muted-foreground">{description}</p>
-      </div>
-      {children}
-    </Reveal>
-  )
-}
-
-/**
- * A titled panel inside a settings section. Hairline-bordered, warm surface, and
- * an optional supporting line — the calm "color-block first, shadow rare" device
- * (plan.md §2.6).
+ * One sheet of settings: a title, one grey line, then its fields or rows.
+ * `index` staggers the entrance when a section shows several.
  */
 export function SettingsCard({
   title,
-  description,
+  sub,
   actions,
+  index = 0,
   className,
   children,
 }: {
-  title?: string
-  description?: string
+  title: ReactNode
+  sub?: ReactNode
   actions?: ReactNode
-  className?: string
+  index?: number
+  className?: string | undefined
   children: ReactNode
 }) {
+  const id = useId()
   return (
-    <Card className={className}>
-      {title || actions ? (
-        <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
-          <div className="min-w-0 space-y-1.5">
-            {title ? <CardTitle className="text-base">{title}</CardTitle> : null}
-            {description ? <CardDescription>{description}</CardDescription> : null}
-          </div>
-          {actions ? <div className="shrink-0">{actions}</div> : null}
-        </CardHeader>
-      ) : null}
-      <CardContent className={cn(!title && !actions && 'pt-6')}>{children}</CardContent>
-    </Card>
+    <section
+      className={cx('ua-card ua-in', className)}
+      style={{ ['--i' as string]: index }}
+      aria-labelledby={id}
+    >
+      <div className="ua-card-head">
+        <div>
+          <h2 id={id} className="ua-card-title">
+            {title}
+          </h2>
+          {sub ? <p className="ua-card-sub">{sub}</p> : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </section>
   )
 }

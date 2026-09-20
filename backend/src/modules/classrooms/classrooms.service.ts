@@ -36,7 +36,7 @@ export class ClassroomsService {
     const rows = await this.repo.prisma.classroom.findMany({
       where: {
         deletedAt: null,
-        ...(this.repo.canBypassOwnership(user) ? {} : { teacherId: user.userId }),
+        ...(this.repo.canReadAcrossOwners(user) ? {} : { teacherId: user.userId }),
         ...(q.archived ? { archivedAt: { not: null } } : { archivedAt: null }),
         ...(q.q
           ? {
@@ -111,10 +111,12 @@ export class ClassroomsService {
   async softDelete(user: AuthUser, id: string): Promise<void> {
     await this.repo.requireClassroom(user, id)
     const now = new Date()
-    await this.repo.prisma.$transaction([
-      this.repo.prisma.classroom.update({ where: { id }, data: { deletedAt: now, archivedAt: now, isActive: false } }),
-      this.repo.prisma.enrollment.updateMany({ where: { classroomId: id }, data: { status: 'DROPPED', droppedAt: now } }),
-    ])
+    // Callback form: inside a tenant scope each array element would open its
+    // own scoped transaction, so the two writes would not be atomic.
+    await this.repo.prisma.$transaction(async (tx) => {
+      await tx.classroom.update({ where: { id }, data: { deletedAt: now, archivedAt: now, isActive: false } })
+      await tx.enrollment.updateMany({ where: { classroomId: id }, data: { status: 'DROPPED', droppedAt: now } })
+    })
     await this.invalidateDashboard(id)
   }
 
@@ -274,12 +276,12 @@ export class ClassroomsService {
       where: { id: { in: input.standardIds }, classroomId: assignment.classroomId },
     })
     if (count !== new Set(input.standardIds).size) throw validation('All standards must belong to the assignment classroom')
-    await this.repo.prisma.$transaction([
-      this.repo.prisma.assignmentStandard.deleteMany({ where: { assignmentId: id } }),
-      ...input.standardIds.map((standardId) =>
-        this.repo.prisma.assignmentStandard.create({ data: { assignmentId: id, standardId } }),
-      ),
-    ])
+    await this.repo.prisma.$transaction(async (tx) => {
+      await tx.assignmentStandard.deleteMany({ where: { assignmentId: id } })
+      for (const standardId of input.standardIds) {
+        await tx.assignmentStandard.create({ data: { assignmentId: id, standardId } })
+      }
+    })
     const row = await this.repo.prisma.assignment.findUniqueOrThrow({ where: { id }, include: { standards: true } })
     return serializeAssignment(row)
   }

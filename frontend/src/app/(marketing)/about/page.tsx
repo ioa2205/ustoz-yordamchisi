@@ -1,104 +1,90 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { getTranslations } from 'next-intl/server'
-import { Atmosphere } from '@/components/marketing/Atmosphere'
-import { SectionHeading, Eyebrow } from '@/components/marketing/SectionHeading'
-import { GlassCard } from '@/components/marketing/GlassCard'
-import { MotionGroup, RevealItem, Reveal } from '@/components/marketing/Reveal'
-import { CtaBlock } from '@/components/marketing/CtaBlock'
-import { TEAM_KEYS, VALUE_ICONS, VALUE_KEYS } from '@/components/marketing/config'
+import { MapPin } from 'lucide-react'
 import { buildMarketingMetadata } from '@/lib/marketing/seo'
+import { Reveal } from '@/components/site/Reveal'
+import { CtaLink, Eyebrow, TextLink, Wrap } from '@/components/site/primitives'
 
 export function generateMetadata(): Promise<Metadata> {
   return buildMarketingMetadata('about')
 }
 
 export default async function AboutPage() {
-  const t = await getTranslations('marketing')
+  const t = await getTranslations('site.about')
+  const principles = ['decision', 'uzbek', 'data', 'pricing'] as const
+  const roles = ['product', 'pedagogy', 'schools'] as const
 
   return (
     <>
-      <section className="relative overflow-hidden">
-        <Atmosphere variant="soft" />
-        <div className="relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 lg:py-28">
-          <Reveal>
-            <SectionHeading
-              as="h1"
-              align="center"
-              title={t('aboutPage.title')}
-              subtitle={t('aboutPage.subtitle')}
-              titleClassName="text-[clamp(2.4rem,5vw,3.75rem)] leading-[1.04]"
-            />
-          </Reveal>
-        </div>
+      <section className="uya-about-head" aria-labelledby="about-title">
+        <Wrap>
+          <div className="uya-about-grid">
+            <Reveal className="uya-about-copy">
+              <Eyebrow accent>{t('eyebrow')}</Eyebrow>
+              <h1 id="about-title" className="uya-display">{t('lead')} <span>{t('tail')}</span></h1>
+              <p>{t('body')}</p>
+              <small><MapPin aria-hidden="true" /> {t('place')}</small>
+            </Reveal>
+            <Reveal delay={80}>
+              <figure className="uya-tashkent-photo">
+                <Image
+                  src="/marketing/tashkent-skyline-2019.jpg"
+                  alt={t('photoAlt')}
+                  width={1280}
+                  height={854}
+                  priority
+                  sizes="(max-width: 899px) 100vw, 48vw"
+                />
+                <figcaption>
+                  <span>{t('photoCaption')}</span>
+                  <a href="https://commons.wikimedia.org/wiki/File:Tashkent_skyline_2019.jpg" target="_blank" rel="noreferrer">{t('photoCredit')}</a>
+                </figcaption>
+              </figure>
+            </Reveal>
+          </div>
+        </Wrap>
       </section>
 
-      <section className="mx-auto max-w-3xl px-4 sm:px-6">
-        <Reveal y={20}>
-          <GlassCard variant="glass" className="p-8 sm:p-10">
-            <Eyebrow>{t('aboutPage.missionTitle')}</Eyebrow>
-            <p className="mt-5 text-pretty font-serif text-2xl leading-snug tracking-[-0.01em] text-foreground sm:text-[1.75rem]">
-              {t('aboutPage.mission')}
-            </p>
-          </GlassCard>
-        </Reveal>
+      <section className="uya-sky uya-about-statement" aria-labelledby="about-statement-title">
+        <Wrap><Reveal><h2 id="about-statement-title">{t('band.lead')} <span>{t('band.tail')}</span></h2><p>{t('band.body')}</p></Reveal></Wrap>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
-        <Reveal>
-          <SectionHeading align="center" title={t('aboutPage.valuesTitle')} />
-        </Reveal>
-        <MotionGroup className="mt-12 grid gap-5 md:grid-cols-3" stagger={0.08}>
-          {VALUE_KEYS.map((key) => {
-            const Icon = VALUE_ICONS[key]
-            return (
-              <RevealItem key={key}>
-                <GlassCard variant="paper" className="h-full p-7">
-                  <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-accent-50 text-accent">
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  <h3 className="mt-5 font-serif text-xl tracking-tight text-foreground">
-                    {t(`aboutPage.values.${key}.title`)}
-                  </h3>
-                  <p className="mt-2.5 text-[0.95rem] leading-relaxed text-muted-foreground">
-                    {t(`aboutPage.values.${key}.body`)}
-                  </p>
-                </GlassCard>
-              </RevealItem>
-            )
-          })}
-        </MotionGroup>
+      <section className="uya-section" aria-labelledby="principles-title">
+        <Wrap>
+          <Reveal className="uya-principles-head"><Eyebrow accent>{t('principles.eyebrow')}</Eyebrow><h2 id="principles-title" className="uya-h2">{t('principles.lead')} {t('principles.tail')}</h2></Reveal>
+          <ol className="uya-principles">
+            {principles.map((key, index) => (
+              <Reveal as="li" key={key} delay={index * 55}>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <div><h3>{t(`principles.items.${key}.name`)}</h3><p>{t(`principles.items.${key}.text`)}</p></div>
+              </Reveal>
+            ))}
+          </ol>
+        </Wrap>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
-        <Reveal>
-          <SectionHeading
-            align="center"
-            title={t('aboutPage.teamTitle')}
-            subtitle={t('aboutPage.teamNote')}
-          />
-        </Reveal>
-        <MotionGroup className="mx-auto mt-12 grid max-w-3xl gap-6 sm:grid-cols-3" stagger={0.08}>
-          {TEAM_KEYS.map((key) => (
-            <RevealItem key={key} className="text-center">
-              <div
-                aria-hidden
-                className="mx-auto size-20 rounded-full bg-gradient-to-br from-accent-200 to-accent-500 ring-1 ring-border"
-              />
-              <h3 className="mt-4 font-semibold text-foreground">{t(`aboutPage.team.${key}.name`)}</h3>
-              <p className="text-sm text-muted-foreground">{t(`aboutPage.team.${key}.role`)}</p>
-            </RevealItem>
-          ))}
-        </MotionGroup>
+      <section className="uya-section" aria-labelledby="team-title">
+        <Wrap>
+          <div className="uya-editorial-split uya-team-split">
+            <Reveal><h2 id="team-title" className="uya-h2">{t('team.lead')} <span>{t('team.tail')}</span></h2></Reveal>
+            <Reveal delay={70}>
+              <dl className="uya-role-ledger">
+                {roles.map((role) => <div key={role}><dt>{t(`team.roles.${role}.name`)}</dt><dd>{t(`team.roles.${role}.text`)}</dd></div>)}
+              </dl>
+              <TextLink href="/contact">{t('team.joinCta')}</TextLink>
+            </Reveal>
+          </div>
+        </Wrap>
       </section>
 
-      <CtaBlock
-        title={t('cta.title')}
-        subtitle={t('cta.subtitle')}
-        primaryHref="/register"
-        primaryLabel={t('cta.primary')}
-        secondaryHref="/contact"
-        secondaryLabel={t('cta.secondary')}
-      />
+      <section className="uya-pale-section uya-refusal" aria-labelledby="refusal-title">
+        <Wrap><Reveal><h2 id="refusal-title" className="uya-h2">{t('refusal.title')}</h2><p>{t('refusal.body')}</p></Reveal></Wrap>
+      </section>
+
+      <section className="uya-sky uya-final-cta" aria-labelledby="about-cta-title">
+        <Wrap><Reveal><h2 id="about-cta-title">{t('cta.title')}</h2><div><CtaLink href="/contact" arrow={false}>{t('cta.primary')}</CtaLink><TextLink href="/product">{t('cta.secondary')}</TextLink></div></Reveal></Wrap>
+      </section>
     </>
   )
 }

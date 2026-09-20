@@ -19,7 +19,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:seed:e2e": "tsx prisma/seed-e2e.ts",
     "db:studio": "prisma studio",
-    "clean": "rm -rf .turbo dist node_modules/.prisma"
+    "clean": "rm -rf .turbo dist node_modules/.prisma",
+    "db:seed:demo": "tsx prisma/seed-demo.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

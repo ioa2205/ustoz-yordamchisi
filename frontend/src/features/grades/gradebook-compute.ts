@@ -79,21 +79,20 @@ export interface HeatmapThresholds {
 
 export const DEFAULT_THRESHOLDS: HeatmapThresholds = { low: 60, mid: 75 }
 
+export type HeatTone = 'low' | 'mid' | 'high'
+
 /**
- * Tailwind classes for a score cell based on its percentage vs thresholds.
- * Color is carried by a soft tint (green / amber / red, never coral) while the
- * number stays ink (`text-foreground`) so every cell clears WCAG AA — the
- * semantic `*-foreground` tokens are white/dark for use *on* the solid color,
- * not over a 15–25% tint, where they fail contrast.
+ * Which soft tint a score cell wears against the thresholds: red, amber or
+ * green. The number itself stays ink, so every cell keeps its contrast.
  */
-export function heatClass(
+export function heatTone(
   score: number | null | undefined,
   maxScore: number,
   thresholds: HeatmapThresholds,
-): string {
-  if (score === null || score === undefined || !maxScore) return ''
+): HeatTone | undefined {
+  if (score === null || score === undefined || !maxScore) return undefined
   const pct = (score / maxScore) * 100
-  if (pct < thresholds.low) return 'bg-destructive/15 text-foreground'
-  if (pct < thresholds.mid) return 'bg-warning/25 text-foreground'
-  return 'bg-success/20 text-foreground'
+  if (pct < thresholds.low) return 'low'
+  if (pct < thresholds.mid) return 'mid'
+  return 'high'
 }

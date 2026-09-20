@@ -27,16 +27,12 @@ export function useStudents(classroomId: string, params: { search?: string | und
     initialPageParam: null as string | null,
     enabled: Boolean(classroomId),
     queryFn: async ({ pageParam }): Promise<Paginated<Student>> => {
-      const query: Record<string, unknown> = {}
+      // The roster lives on the flat students collection, filtered by
+      // classroom — there is no /classrooms/{id}/students route.
+      const query: Record<string, unknown> = { classroomId }
       if (params.search) query.q = params.search
       if (pageParam) query.cursor = pageParam
-      return toPage(
-        await call(
-          api.GET('/classrooms/{id}/students', {
-            params: { path: { id: classroomId }, query },
-          }),
-        ),
-      )
+      return toPage(await call(api.GET('/students', { params: { query } })))
     },
     getNextPageParam: (last) => last.pageInfo.nextCursor,
   })
@@ -55,12 +51,7 @@ export function useCreateStudent(classroomId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (body: Record<string, unknown>): Promise<Student> =>
-      call(
-        api.POST('/classrooms/{id}/students', {
-          params: { path: { id: classroomId } },
-          body,
-        }),
-      ),
+      call(api.POST('/students', { body: { ...body, classroomId } })),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['students', 'list', classroomId] })
     },
@@ -71,12 +62,7 @@ export function useCreateStudent(classroomId: string) {
 export function useBulkCreateStudents(classroomId: string) {
   return useMutation({
     mutationFn: async (body: Record<string, unknown>): Promise<{ jobId: string }> =>
-      call(
-        api.POST('/classrooms/{id}/students/bulk', {
-          params: { path: { id: classroomId } },
-          body,
-        }),
-      ),
+      call(api.POST('/students/bulk', { body: { ...body, classroomId } })),
   })
 }
 

@@ -5,6 +5,11 @@ export interface AccessTokenClaims {
   role: Role
   sid: string // sessionId
   email: string
+  // `| undefined` is explicit because the project compiles with
+  // `exactOptionalPropertyTypes`: these are built from nullable DB columns and
+  // are assigned `undefined` when the user has no school/region.
+  schoolId?: string | undefined // Phase 2: user's school (for RLS scope)
+  regionId?: string | undefined // Phase 2: user's region (for RLS scope)
   impersonator?: string
   impSessionId?: string
 }

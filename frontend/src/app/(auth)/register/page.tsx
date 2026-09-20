@@ -2,21 +2,22 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { CheckCircle2, Circle } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { signIn } from 'next-auth/react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { ArrowRight, Timer } from 'lucide-react'
 import { passwordRule } from '@app/zod-schemas/common/password'
-import { AppButton, Form, Input, Label, Progress } from '@app/ui'
 import { register as backendRegister } from '@/features/auth/api'
 import { ApiError } from '@/lib/api/error'
-import { AuthShell } from '@/components/auth/AuthShell'
-import { GoogleButton } from '@/components/auth/GoogleButton'
-import { AuthMethodTabs, type AuthMethod } from '@/components/auth/AuthMethodTabs'
-import { PhoneAuthForm } from '@/components/auth/PhoneAuthForm'
+import { AccountShell, type AccountAsideCopy } from '@/components/account/AccountShell'
+import { GoogleButton } from '@/components/account/GoogleButton'
+import { MethodTabs, type AuthMethod } from '@/components/account/MethodTabs'
+import { PhoneAuthForm, maskPhone, type PhoneStage } from '@/components/account/PhoneAuthForm'
+import { Field, PasswordField } from '@/components/account/fields'
+import { PasswordMeter } from '@/components/account/PasswordMeter'
 
 const schema = z.object({
   fullName: z.string().min(2),
@@ -26,17 +27,19 @@ const schema = z.object({
 
 type RegisterInput = z.infer<typeof schema>
 
+const ASIDE_POINTS = ['free', 'noCard', 'languages'] as const
+
 export default function RegisterPage() {
   const t = useTranslations('auth')
   const router = useRouter()
   const [method, setMethod] = useState<AuthMethod>('email')
+  const [stage, setStage] = useState<PhoneStage>({ step: 'phone', phone: '' })
   const form = useForm<RegisterInput>({
     resolver: zodResolver(schema),
     defaultValues: { fullName: '', email: '', password: '' },
   })
   const password = form.watch('password')
-  const checks = passwordChecks(password)
-  const score = (checks.filter(Boolean).length / checks.length) * 100
+  const verifying = method === 'phone' && stage.step === 'code'
 
   async function onSubmit(values: RegisterInput) {
     try {
@@ -63,80 +66,103 @@ export default function RegisterPage() {
     }
   }
 
+  const registerAside: AccountAsideCopy = {
+    eyebrow: t('asides.register.eyebrow'),
+    lead: t('asides.register.lead'),
+    tail: t('asides.register.tail'),
+    body: t('asides.register.body'),
+    points: ASIDE_POINTS.map((key) => t(`asides.register.points.${key}`)),
+    note: t('asides.register.note'),
+  }
+  const verifyAside: AccountAsideCopy = {
+    eyebrow: t('asides.verify.eyebrow'),
+    lead: t('asides.verify.lead'),
+    tail: t('asides.verify.tail'),
+    body: t('asides.verify.body'),
+    note: t('asides.verify.note'),
+    noteIcon: Timer,
+  }
+
   return (
-    <AuthShell title={t('registerTitle')} subtitle={t('registerSubtitle')}>
-      <div className="space-y-6">
-        <AuthMethodTabs value={method} onChange={setMethod} />
+    <AccountShell
+      wide
+      variant={verifying ? 'verification' : 'sky-right'}
+      aside={verifying ? verifyAside : registerAside}
+      eyebrow={verifying ? t('verifyEyebrow') : t('registerEyebrow')}
+      title={verifying ? t('verifyTitle') : t('registerTitle')}
+      subtitle={
+        verifying ? t('codeSentTo', { phone: maskPhone(stage.phone) }) : t('registerSubtitle')
+      }
+      back={{ href: '/', label: t('backToHome') }}
+    >
+      {verifying ? null : (
+        <MethodTabs
+          value={method}
+          onChange={(nextMethod) => {
+            setMethod(nextMethod)
+            setStage({ step: 'phone', phone: '' })
+          }}
+        />
+      )}
 
-        {method === 'email' ? (
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="fullName">{t('fullName')}</Label>
-                <Input id="fullName" autoComplete="name" {...form.register('fullName')} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">{t('email')}</Label>
-                <Input id="email" type="email" autoComplete="email" {...form.register('email')} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">{t('password')}</Label>
-                <Input id="password" type="password" autoComplete="new-password" {...form.register('password')} />
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>{t('passwordStrength')}</span>
-                    <span>{Math.round(score)}%</span>
-                  </div>
-                  <Progress value={score} />
-                  <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
-                    {['length', 'lower', 'upper', 'digit', 'special'].map((key, index) => {
-                      const ok = checks[index]
-                      const Icon = ok ? CheckCircle2 : Circle
-                      return (
-                        <span key={key} className="flex items-center gap-1">
-                          <Icon className={ok ? 'size-3 text-success' : 'size-3'} />
-                          {t(`passwordChecks.${key}`)}
-                        </span>
-                      )
-                    })}
-                  </div>
-                </div>
-              </div>
-              {form.formState.errors.root?.message ? (
-                <p role="alert" className="text-sm text-destructive">{form.formState.errors.root.message}</p>
-              ) : null}
-              <AppButton type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? t('creating') : t('createAccount')}
-              </AppButton>
-            </form>
-          </Form>
-        ) : (
-          <PhoneAuthForm mode="register" redirectTo="/dashboard" />
-        )}
+      {method === 'email' ? (
+        <form className="uy-ac-form" onSubmit={form.handleSubmit(onSubmit)} noValidate>
+          <Field
+            label={t('fullName')}
+            autoComplete="name"
+            placeholder={t('namePlaceholder')}
+            error={form.formState.errors.fullName ? t('nameRequired') : undefined}
+            {...form.register('fullName')}
+          />
+          <Field
+            label={t('email')}
+            type="email"
+            autoComplete="email"
+            placeholder={t('emailPlaceholder')}
+            error={form.formState.errors.email ? t('emailInvalid') : undefined}
+            {...form.register('email')}
+          />
+          <PasswordField
+            label={t('password')}
+            autoComplete="new-password"
+            error={form.formState.errors.password ? t('passwordTooWeak') : undefined}
+            {...form.register('password')}
+          >
+            <PasswordMeter value={password} />
+          </PasswordField>
+          {form.formState.errors.root?.message ? (
+            <p role="alert" className="uy-ac-error">
+              {form.formState.errors.root.message}
+            </p>
+          ) : null}
+          <button
+            type="submit"
+            className="uy-btn uy-btn-block uy-ac-submit"
+            disabled={form.formState.isSubmitting}
+          >
+            {form.formState.isSubmitting ? t('creating') : t('createAccount')}
+            <ArrowRight size={17} aria-hidden="true" />
+          </button>
+        </form>
+      ) : (
+        <PhoneAuthForm mode="register" redirectTo="/dashboard" onStageChange={setStage} />
+      )}
 
-        <div className="flex items-center gap-3 py-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          <span className="h-px flex-1 bg-border" />
-          {t('or')}
-          <span className="h-px flex-1 bg-border" />
-        </div>
-        <GoogleButton />
-        <p className="pt-2 text-center text-sm text-muted-foreground">
-          {t('hasAccount')}{' '}
-          <Link href="/login" className="font-medium text-accent hover:underline">
-            {t('login')}
-          </Link>
-        </p>
-      </div>
-    </AuthShell>
+      {verifying ? null : (
+        <>
+          <p className="uy-ac-or">{t('or')}</p>
+          <GoogleButton />
+          <p className="uy-ac-foot">
+            {t('hasAccount')} <Link href="/login">{t('login')}</Link>
+          </p>
+          <p className="uy-ac-terms">
+            {t.rich('termsNote', {
+              terms: (chunks) => <Link href="/terms">{chunks}</Link>,
+              privacy: (chunks) => <Link href="/privacy">{chunks}</Link>,
+            })}
+          </p>
+        </>
+      )}
+    </AccountShell>
   )
-}
-
-function passwordChecks(value: string) {
-  return [
-    value.length >= 12,
-    /[a-z]/.test(value),
-    /[A-Z]/.test(value),
-    /[0-9]/.test(value),
-    /[^A-Za-z0-9]/.test(value),
-  ]
 }

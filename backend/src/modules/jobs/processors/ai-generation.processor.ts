@@ -4,6 +4,7 @@ import type { Job } from 'bullmq'
 import { Locale, Prisma, SummaryAudience } from '@prisma/client'
 import type { CreateLessonPlanRequest, LessonPlanResponse } from '@app/zod-schemas/ai'
 import { PrismaService } from '../../../prisma/prisma.service.js'
+import { TenantContextService } from '../../../prisma/tenant-context.service.js'
 import { AiGatewayService } from '../../ai-gateway/ai-gateway.service.js'
 import { emitUserRealtimeEvent } from '../../realtime/realtime-events.js'
 import { EmailService } from '../../notifications/email/email.service.js'
@@ -34,11 +35,24 @@ export class AiGenerationProcessor extends WorkerHost {
     private readonly aiGateway: AiGatewayService,
     private readonly prisma: PrismaService,
     private readonly email: EmailService,
+    private readonly tenant: TenantContextService,
   ) {
     super()
   }
 
+  /**
+   * Phase 3: everything this job persists (lesson plans, interventions,
+   * learning goals, assignments, summaries) is tenant data, so the whole run
+   * executes inside the owning user's scope. The scope is read from the
+   * database rather than the payload — see `runForUserId`.
+   */
   async process(job: Job<AiGenerationJob>): Promise<LessonPlanJobResult | { feature: AiGenerationJob['feature']; requestId: string; persistedId?: string; queuedOnly?: true; sessionId?: string; audience?: 'teacher' | 'student' }> {
+    return this.tenant.runForUserId(job.data.userId, 'job:ai-generation', () =>
+      this.run(job),
+    )
+  }
+
+  private async run(job: Job<AiGenerationJob>): Promise<LessonPlanJobResult | { feature: AiGenerationJob['feature']; requestId: string; persistedId?: string; queuedOnly?: true; sessionId?: string; audience?: 'teacher' | 'student' }> {
     await job.updateProgress(10)
     const { feature, userId, requestId, payload } = job.data
 

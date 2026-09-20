@@ -4,16 +4,10 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@app/ui'
 import {
-  Button,
-  ScrollArea,
-  Separator,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  cn,
-} from '@app/ui'
-import {
+  helpNavItem,
+  isNavActive,
   navigationSections,
   settingsNavItem,
   type NavigationItem,
@@ -21,138 +15,101 @@ import {
 import { isFeatureEnabled } from '@/config/feature-flags'
 import { useUiStore } from '@/stores/ui-store'
 import { Brand } from './Brand'
+import { NavPending } from './NavPending'
 
 /**
- * Desktop (≥ lg) navigation rail. A Liquid Glass chrome surface (§2.4) — the
- * warm canvas + accent bloom reads through the blur — flush to the left edge
- * with a hairline right border. Collapsible to an icon rail; below lg the rail
- * is hidden and the glass bottom tab bar (BottomTabBar) takes over.
+ * Desktop rail (≥ 1024px): the dark, full-height column from the navigation
+ * sheet — brand, three groups in the order a teacher's day runs, and settings
+ * and help at the foot. Collapses to icons; AppShell resolves the persisted
+ * state (and owns the layout attribute), so it arrives here as a prop.
  */
-export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+export function Sidebar({ mini }: { mini: boolean }) {
   const pathname = usePathname()
   const t = useTranslations('nav')
-  const collapsed = useUiStore((state) => state.sidebarCollapsed)
-  const setCollapsed = useUiStore((state) => state.setSidebarCollapsed)
+  const setMini = useUiStore((state) => state.setSidebarCollapsed)
 
   return (
-    <aside
-      className={cn(
-        'glass-chrome flex h-full flex-col border-r border-border/70 transition-[width] duration-200 ease-standard',
-        collapsed ? 'w-shell-sidebar-collapsed' : 'w-shell-sidebar',
-      )}
-    >
-      <div className="flex h-16 items-center gap-3 px-4">
-        <Brand showWordmark={!collapsed} {...(onNavigate ? { onNavigate } : {})} />
-        <Button
-          variant="ghost"
-          size="icon"
-          className="ml-auto hidden size-9 lg:inline-flex"
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-expanded={!collapsed}
-          onClick={() => setCollapsed(!collapsed)}
+    <aside className="uy ua-rail">
+      <div className="ua-rail-head">
+        <Brand />
+        <button
+          type="button"
+          className="ua-rail-toggle"
+          onClick={() => setMini(!mini)}
+          aria-label={mini ? t('shell.expand') : t('shell.collapse')}
+          title={mini ? t('shell.expand') : t('shell.collapse')}
         >
-          {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
-        </Button>
+          {mini ? (
+            <PanelLeftOpen size={18} aria-hidden="true" />
+          ) : (
+            <PanelLeftClose size={18} aria-hidden="true" />
+          )}
+        </button>
       </div>
 
-      <ScrollArea className="flex-1 px-3">
-        <nav className="flex flex-col gap-5 py-3" aria-label="Primary navigation">
-          {navigationSections.map((section) => {
-            const items = section.items.filter((item) => isFeatureEnabled(item.featureFlag))
-            if (items.length === 0) return null
-            return (
-              <div key={section.key} className="space-y-1.5">
-                {!collapsed ? (
-                  <p className="px-3 font-mono text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
-                    {t(section.key)}
-                  </p>
-                ) : null}
-                <div className="space-y-1">
-                  {items.map((item) => {
-                    const props = onNavigate ? { onNavigate } : {}
-                    return (
-                      <SidebarLink
-                        key={item.key}
-                        item={item}
-                        label={t(item.key)}
-                        active={isActive(pathname, item.href)}
-                        collapsed={collapsed}
-                        {...props}
-                      />
-                    )
-                  })}
-                </div>
-              </div>
-            )
-          })}
-        </nav>
-      </ScrollArea>
+      <nav className="ua-rail-nav" aria-label={t('shell.primary')}>
+        {navigationSections.map((section) => {
+          const items = section.items.filter((item) => isFeatureEnabled(item.featureFlag))
+          if (items.length === 0) return null
+          const labelId = `ua-rail-${section.key}`
+          return (
+            <div key={section.key} className="ua-rail-group" role="group" aria-labelledby={labelId}>
+              <p id={labelId} className="ua-rail-label">
+                {t(section.key)}
+              </p>
+              {items.map((item) => (
+                <RailLink
+                  key={item.key}
+                  item={item}
+                  label={t(item.key)}
+                  active={isNavActive(pathname, item.href)}
+                  mini={mini}
+                />
+              ))}
+            </div>
+          )
+        })}
+      </nav>
 
-      <div className="p-3">
-        <Separator className="mb-3 bg-border/70" />
-        <SidebarLink
+      <div className="ua-rail-foot">
+        <RailLink
           item={settingsNavItem}
           label={t('settings')}
-          active={pathname.startsWith('/settings')}
-          collapsed={collapsed}
-          {...(onNavigate ? { onNavigate } : {})}
+          active={isNavActive(pathname, settingsNavItem.href)}
+          mini={mini}
         />
+        <RailLink item={helpNavItem} label={t('help')} active={false} mini={mini} />
       </div>
     </aside>
   )
 }
 
-function SidebarLink({
+function RailLink({
   item,
   label,
   active,
-  collapsed,
-  onNavigate,
+  mini,
 }: {
   item: NavigationItem
   label: string
   active: boolean
-  collapsed: boolean
-  onNavigate?: () => void
+  mini: boolean
 }) {
   const Icon = item.icon
-  const content = (
-    <Link
-      href={item.href}
-      aria-current={active ? 'page' : undefined}
-      {...(onNavigate ? { onClick: onNavigate } : {})}
-      className={cn(
-        'group relative flex h-11 items-center gap-3 rounded-lg px-3 text-label font-medium text-muted-foreground outline-none transition-[color,background-color,transform] duration-150 ease-standard hover:bg-accent-50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-[0.98]',
-        active && 'bg-accent-100 text-accent-900 hover:bg-accent-100 hover:text-accent-900',
-        collapsed && 'justify-center px-0',
-      )}
-    >
-      {active ? (
-        <span
-          aria-hidden="true"
-          className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-accent"
-        />
-      ) : null}
-      <Icon
-        className={cn(
-          'size-[1.125rem] shrink-0 transition-colors',
-          active ? 'text-accent-700' : 'text-muted-foreground group-hover:text-foreground',
-        )}
-        aria-hidden="true"
-      />
-      {!collapsed ? <span className="truncate">{label}</span> : null}
+  const link = (
+    <Link href={item.href} className="ua-rail-item" aria-current={active ? 'page' : undefined}>
+      <Icon aria-hidden="true" strokeWidth={1.85} />
+      <span>{label}</span>
+      <NavPending />
     </Link>
   )
-
-  if (!collapsed) return content
+  if (!mini) return link
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{content}</TooltipTrigger>
-      <TooltipContent side="right">{label}</TooltipContent>
+      <TooltipTrigger asChild>{link}</TooltipTrigger>
+      <TooltipContent side="right" sideOffset={10} className="uy ua-tip">
+        {label}
+      </TooltipContent>
     </Tooltip>
   )
-}
-
-function isActive(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`)
 }

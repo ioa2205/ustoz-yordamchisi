@@ -30,10 +30,11 @@ export class StudentsService {
 
   async list(user: AuthUser, q: StudentListQuery) {
     if (q.classroomId) await this.classrooms.requireClassroom(user, q.classroomId)
+    const acrossOwners = this.classrooms.canReadAcrossOwners(user)
     const rows = await this.students.prisma.student.findMany({
       where: {
         deletedAt: null,
-        ...(this.classrooms.canBypassOwnership(user) ? {} : { createdById: user.userId }),
+        ...(acrossOwners ? {} : { createdById: user.userId }),
         ...(q.classroomId ? { enrollments: { some: { classroomId: q.classroomId, status: 'ACTIVE' } } } : {}),
         ...(q.q
           ? {
@@ -47,8 +48,23 @@ export class StudentsService {
       orderBy: [{ fullName: 'asc' }, { id: 'asc' }],
       take: q.limit + 1,
       ...(q.cursor ? { cursor: { id: q.cursor }, skip: 1 } : {}),
+      // The classes each student is in, so two children with the same name
+      // can be told apart in a list (and a search hit can open the right class).
+      include: {
+        enrollments: {
+          where: {
+            status: 'ACTIVE',
+            classroom: { deletedAt: null, archivedAt: null, ...(acrossOwners ? {} : { teacherId: user.userId }) },
+          },
+          orderBy: { enrolledAt: 'asc' },
+          select: { classroom: { select: { id: true, name: true } } },
+        },
+      },
     })
-    const data = rows.slice(0, q.limit).map(serializeStudent)
+    const data = rows.slice(0, q.limit).map((row) => ({
+      ...serializeStudent(row),
+      classrooms: row.enrollments.map((enrollment) => enrollment.classroom),
+    }))
     return { data, pageInfo: { nextCursor: rows.length > q.limit ? data.at(-1)?.id ?? null : null } }
   }
 
@@ -78,10 +94,10 @@ export class StudentsService {
   async softDelete(user: AuthUser, id: string): Promise<void> {
     await this.classrooms.requireStudent(user, id)
     const now = new Date()
-    await this.students.prisma.$transaction([
-      this.students.prisma.student.update({ where: { id }, data: { deletedAt: now, isActive: false } }),
-      this.students.prisma.enrollment.updateMany({ where: { studentId: id }, data: { status: 'DROPPED', droppedAt: now } }),
-    ])
+    await this.students.prisma.$transaction(async (tx) => {
+      await tx.student.update({ where: { id }, data: { deletedAt: now, isActive: false } })
+      await tx.enrollment.updateMany({ where: { studentId: id }, data: { status: 'DROPPED', droppedAt: now } })
+    })
   }
 
   async bulk(user: AuthUser, input: BulkStudentsInput) {

@@ -55,12 +55,21 @@ export interface ResetDbOptions {
 /**
  * Truncates every table in the current schema except seeded reference data.
  * Call from a `beforeEach` (or `afterEach`) to give each test a clean slate.
+ *
+ * Phase 2 note: sets `app.scope = 'ministry'` on the connection so RLS
+ * policies allow full visibility. This `SET` (without LOCAL) persists for the
+ * connection lifetime — appropriate for non-pooled test connections.
  */
 export async function resetDb(
   app: NestFastifyApplication,
   options: ResetDbOptions = {},
 ): Promise<void> {
   const prisma = app.get(PrismaService)
+
+  // Phase 2: ensure the connection has ministry-level RLS visibility before
+  // any TRUNCATE (which may cascade into RLS-protected tables).
+  await prisma.$executeRawUnsafe(`SET app.scope = 'ministry'`)
+
   const preserved = new Set([...DEFAULT_PRESERVED_TABLES, ...(options.preserve ?? [])])
   const tables = (await discoverTables(prisma)).filter((t) => !preserved.has(t))
   if (tables.length === 0) return

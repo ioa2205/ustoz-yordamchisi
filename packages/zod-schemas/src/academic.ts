@@ -1,5 +1,31 @@
 import { z } from 'zod'
 
+/**
+ * A boolean that arrives as a *query-string* value.
+ *
+ * `z.coerce.boolean()` is the wrong tool here and fails silently: it applies
+ * JavaScript's `Boolean(value)`, so every non-empty string is `true` —
+ * `?archived=false` parses to `true` and the handler returns the opposite of
+ * what the caller asked for. There is no validation error to notice, just
+ * wrong rows.
+ *
+ * Accepts the spellings an HTTP client actually sends (`true`/`false`, `1`/`0`,
+ * and the bare-flag form `?archived`), plus a real boolean for callers that
+ * already parsed the query; anything else fails validation.
+ *
+ * Deliberately not extracted into a shared module. The frontend bundles this
+ * file into its *client* layer, where webpack does not extension-alias the
+ * `.js` relative specifiers that this package's NodeNext build requires — so
+ * any `import ... from './x.js'` added here breaks the frontend build. (Same
+ * reason `index.ts` is unusable from the frontend: import subpaths, not the
+ * barrel.) Keep this copy and the ones in `library.ts` / `notifications.ts`
+ * in sync.
+ */
+const queryBoolean = z
+  .union([z.boolean(), z.enum(['true', 'false', '1', '0', ''])])
+  .transform((value) => value === true || value === 'true' || value === '1' || value === '')
+
+
 const id = z.string().min(1)
 const shortText = z.string().trim().min(1).max(200)
 const optionalText = z.string().trim().max(4000).nullable().optional()
@@ -32,7 +58,7 @@ export const cursorQuerySchema = z.object({ cursor: id.optional(), limit }).stri
 export type CursorQuery = z.infer<typeof cursorQuerySchema>
 
 export const classroomListQuerySchema = cursorQuerySchema.extend({
-  archived: z.coerce.boolean().default(false),
+  archived: queryBoolean.default(false),
   q: z.string().trim().min(1).max(120).optional(),
 })
 export type ClassroomListQuery = z.infer<typeof classroomListQuerySchema>
@@ -221,7 +247,7 @@ export type UpdateCommunicationLogInput = z.infer<typeof updateCommunicationLogS
 
 export const riskScoresQuerySchema = cursorQuerySchema.extend({
   level: z.enum(riskLevels).optional(),
-  recomputed: z.coerce.boolean().optional(),
+  recomputed: queryBoolean.optional(),
 })
 export type RiskScoresQuery = z.infer<typeof riskScoresQuerySchema>
 

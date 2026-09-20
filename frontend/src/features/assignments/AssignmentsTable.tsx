@@ -1,213 +1,182 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { useTranslations } from 'next-intl'
-import { ClipboardList, Pencil, Plus, Trash2 } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
+import { ClipboardList, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
 import { assignmentTypes } from '@app/zod-schemas/academic'
 import type { Assignment } from '@app/types'
 import {
-  AppButton,
-  Badge,
-  EmptyState,
-  ErrorState,
-  LoadingState,
+  Button,
+  Empty,
+  LoadingRows,
+  Menu,
+  MenuGap,
+  MenuItem,
+  Plate,
+  Problem,
   Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Switch,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@app/ui'
-import {
-  useAssignments,
-  useDeleteAssignment,
-  useSetAssignmentPublished,
-} from './hooks'
-import { AssignmentDialog } from './AssignmentDialog'
+  UaSwitch,
+  useConfirm,
+} from '@/components/ua'
+import { formatDayMonth } from '@/lib/dates'
 import { getFromCacheList } from '@/features/_shared/format'
+import { useAssignments, useDeleteAssignment, useSetAssignmentPublished } from './hooks'
+import { AssignmentDialog } from './AssignmentDialog'
 
-const ALL = '__all__'
-
+/** A class's assignments: what was set, when it is due, and whether pupils see it. */
 export function AssignmentsTable({ classroomId }: { classroomId: string }) {
   const t = useTranslations('classroom.assignments')
-  const tType = useTranslations('classroom.assignmentType')
-  const tad = useTranslations('classroom.assignmentDialog')
-  const tc = useTranslations('classroom.common')
-  const [typeFilter, setTypeFilter] = useState<string>(ALL)
+  const types = useTranslations('classroom.assignmentType')
+  const common = useTranslations('common')
+  const locale = useLocale()
+  const confirm = useConfirm()
+  const [type, setType] = useState('')
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<Assignment | undefined>(undefined)
 
-  const query = useAssignments(classroomId, typeFilter === ALL ? {} : { type: typeFilter })
+  const query = useAssignments(classroomId, type ? { type } : {})
   const setPublished = useSetAssignmentPublished(classroomId)
   const remove = useDeleteAssignment(classroomId)
-
   const items = useMemo(() => getFromCacheList<Assignment>(query.data?.pages), [query.data])
 
-  function openCreate() {
+  const openCreate = () => {
     setEditing(undefined)
     setDialogOpen(true)
   }
-  function openEdit(a: Assignment) {
-    setEditing(a)
+  const openEdit = (assignment: Assignment) => {
+    setEditing(assignment)
     setDialogOpen(true)
+  }
+  async function onDelete(assignment: Assignment) {
+    const ok = await confirm({
+      title: t('confirmDelete', { title: assignment.title }),
+      body: t('confirmDeleteBody'),
+      confirmLabel: common('delete'),
+      cancelLabel: common('cancel'),
+      closeLabel: common('close'),
+    })
+    if (ok) remove.mutate(assignment.id)
+  }
+
+  let body
+  if (query.isLoading) {
+    body = <LoadingRows rows={4} label={common('loading')} />
+  } else if (query.isError) {
+    body = <Problem title={t('errorTitle')} retryLabel={common('retry')} onRetry={() => void query.refetch()} />
+  } else if (items.length === 0) {
+    body = type ? (
+      <Empty
+        icon={<ClipboardList size={22} />}
+        title={t('noResultsTitle')}
+        action={
+          <Button tone="text" onClick={() => setType('')}>
+            {common('clearFilters')}
+          </Button>
+        }
+      />
+    ) : (
+      <Empty
+        icon={<ClipboardList size={22} />}
+        title={t('emptyTitle')}
+        body={t('emptyBody')}
+        action={
+          <Button tone="primary" icon={<Plus size={18} aria-hidden="true" />} onClick={openCreate}>
+            {t('create')}
+          </Button>
+        }
+      />
+    )
+  } else {
+    body = (
+      <ul className="ua-list" aria-label={t('listLabel')}>
+        <li className="ua-list-head ua-asg-row" aria-hidden="true">
+          <span>{t('colTitle')}</span>
+          <span>{t('colDue')}</span>
+          <span>{t('colScore')}</span>
+          <span>{t('colPublished')}</span>
+        </li>
+        {items.map((assignment) => {
+          const due = assignment.dueAt ? formatDayMonth(new Date(assignment.dueAt), locale) : t('noDue')
+          return (
+            <li key={assignment.id} className="ua-row ua-asg-row">
+              <div className="ua-row-main">
+                <Plate kind="accent">
+                  <ClipboardList size={19} />
+                </Plate>
+                <div className="ua-row-text">
+                  <button type="button" className="ua-row-link ua-row-title" onClick={() => openEdit(assignment)}>
+                    {assignment.title}
+                  </button>
+                  <span className="ua-row-sub">
+                    <span className="ua-cr-col">{types(assignment.type)}</span>
+                    <span className="ua-cr-narrow">
+                      {[types(assignment.type), due, t('maxScore', { max: assignment.maxScore })].join(' • ')}
+                    </span>
+                  </span>
+                </div>
+              </div>
+              <span className="ua-row-cell ua-cr-col">{due}</span>
+              <span className="ua-row-cell ua-cr-col ua-num-cell">{t('maxScore', { max: assignment.maxScore })}</span>
+              <span className="ua-asg-pub">
+                <UaSwitch
+                  checked={assignment.isPublished}
+                  onCheckedChange={(checked) => setPublished.mutate({ id: assignment.id, published: checked })}
+                  aria-label={t('publish', { title: assignment.title })}
+                />
+                <span className="ua-asg-pub-label">{assignment.isPublished ? t('published') : t('draft')}</span>
+              </span>
+              <Menu
+                trigger={
+                  <Button tone="ghost" size="sm" iconOnly aria-label={`${common('moreActions')}: ${assignment.title}`}>
+                    <MoreHorizontal size={18} aria-hidden="true" />
+                  </Button>
+                }
+              >
+                <MenuItem icon={<Pencil size={17} aria-hidden="true" />} onSelect={() => openEdit(assignment)}>
+                  {t('edit')}
+                </MenuItem>
+                <MenuGap />
+                <MenuItem tone="danger" icon={<Trash2 size={17} aria-hidden="true" />} onSelect={() => void onDelete(assignment)}>
+                  {t('delete')}
+                </MenuItem>
+              </Menu>
+            </li>
+          )
+        })}
+      </ul>
+    )
   }
 
   return (
-    <div className="space-y-4 pt-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger className="w-44">
-            <SelectValue placeholder={t('filterType')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>{t('allTypes')}</SelectItem>
-            {assignmentTypes.map((ty) => (
-              <SelectItem key={ty} value={ty}>
-                {tType(ty)}
-              </SelectItem>
-            ))}
-          </SelectContent>
+    <>
+      <div className="ua-toolbar ua-in">
+        <Select value={type} onChange={(e) => setType(e.target.value)} aria-label={t('filterType')}>
+          <option value="">{t('allTypes')}</option>
+          {assignmentTypes.map((value) => (
+            <option key={value} value={value}>
+              {types(value)}
+            </option>
+          ))}
         </Select>
-        <AppButton onClick={openCreate}>
-          <Plus className="mr-1.5 h-4 w-4" />
-          {t('create')}
-        </AppButton>
+        <div className="ua-toolbar-end">
+          <Button icon={<Plus size={18} aria-hidden="true" />} onClick={openCreate}>
+            {t('create')}
+          </Button>
+        </div>
       </div>
 
-      {query.isLoading ? (
-        <LoadingState />
-      ) : query.isError ? (
-        <ErrorState title={tc('loadFailed')} onRetry={() => query.refetch()} />
-      ) : items.length === 0 ? (
-        <EmptyState
-          icon={<ClipboardList className="size-5" />}
-          title={t('empty')}
-          action={
-            <AppButton onClick={openCreate}>
-              <Plus className="mr-1.5 h-4 w-4" />
-              {t('create')}
-            </AppButton>
-          }
-        />
-      ) : (
-        <>
-          {/* Desktop table */}
-          <div className="hidden overflow-hidden rounded-lg border border-border md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('title')}</TableHead>
-                  <TableHead className="w-28">{t('filterType')}</TableHead>
-                  <TableHead className="w-20">{t('maxScore')}</TableHead>
-                  <TableHead className="w-32">{tad('dueAt')}</TableHead>
-                  <TableHead className="w-28">{t('published')}</TableHead>
-                  <TableHead className="w-24 text-right" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((a) => (
-                  <TableRow key={a.id}>
-                    <TableCell className="font-medium">{a.title}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="font-normal">
-                        {tType(a.type)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="font-mono tabular-nums">{a.maxScore}</TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
-                      {a.dueAt ? a.dueAt.slice(0, 10) : t('noDue')}
-                    </TableCell>
-                    <TableCell>
-                      <Switch
-                        checked={a.isPublished}
-                        onCheckedChange={(checked) => setPublished.mutate({ id: a.id, published: checked })}
-                        aria-label={t('publish')}
-                      />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <AppButton size="icon" variant="ghost" onClick={() => openEdit(a)} aria-label="edit">
-                        <Pencil className="h-4 w-4" />
-                      </AppButton>
-                      <AppButton
-                        size="icon"
-                        variant="ghost"
-                        aria-label={t('delete')}
-                        onClick={() => confirm(t('confirmDelete')) && remove.mutate(a.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </AppButton>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+      <section className="ua-card ua-in" style={{ ['--i' as string]: 1 }} aria-busy={query.isLoading || undefined}>
+        {body}
+        {query.hasNextPage ? (
+          <div className="ua-loadmore">
+            <Button busy={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+              {common('loadMore')}
+            </Button>
           </div>
+        ) : null}
+      </section>
 
-          {/* Mobile card list */}
-          <ul className="space-y-2 md:hidden">
-            {items.map((a) => (
-              <li key={a.id} className="rounded-lg border border-border bg-card p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="min-w-0 flex-1 text-sm font-medium">{a.title}</p>
-                  <div className="flex shrink-0 -mr-1">
-                    <AppButton size="icon" variant="ghost" onClick={() => openEdit(a)} aria-label="edit">
-                      <Pencil className="h-4 w-4" />
-                    </AppButton>
-                    <AppButton
-                      size="icon"
-                      variant="ghost"
-                      aria-label={t('delete')}
-                      onClick={() => confirm(t('confirmDelete')) && remove.mutate(a.id)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </AppButton>
-                  </div>
-                </div>
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-                  <Badge variant="outline" className="font-normal">
-                    {tType(a.type)}
-                  </Badge>
-                  <span className="font-mono tabular-nums">
-                    {t('maxScore')} {a.maxScore}
-                  </span>
-                  <span>{a.dueAt ? a.dueAt.slice(0, 10) : t('noDue')}</span>
-                </div>
-                <div className="mt-3 flex items-center justify-between border-t border-border pt-2.5">
-                  <span className="text-xs text-muted-foreground">
-                    {a.isPublished ? t('published') : t('draft')}
-                  </span>
-                  <Switch
-                    checked={a.isPublished}
-                    onCheckedChange={(checked) => setPublished.mutate({ id: a.id, published: checked })}
-                    aria-label={t('publish')}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      {query.hasNextPage ? (
-        <div className="flex justify-center">
-          <AppButton variant="outline" onClick={() => query.fetchNextPage()} disabled={query.isFetchingNextPage}>
-            {query.isFetchingNextPage ? tc('loading') : tc('loadMore')}
-          </AppButton>
-        </div>
-      ) : null}
-
-      <AssignmentDialog
-        classroomId={classroomId}
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        assignment={editing}
-      />
-    </div>
+      <AssignmentDialog classroomId={classroomId} open={dialogOpen} onOpenChange={setDialogOpen} assignment={editing} />
+    </>
   )
 }

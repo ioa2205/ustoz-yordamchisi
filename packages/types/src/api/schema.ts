@@ -43,6 +43,12 @@ export interface paths {
       { status: 'ok' }
     >
   }
+  '/auth/password/change': {
+    post: Operation<{ currentPassword: string; newPassword: string }, undefined>
+  }
+  '/auth/logout/all': {
+    post: Operation<undefined, undefined>
+  }
   '/auth/google/url': {
     get: Operation<undefined, { authUrl: string; state: string }>
   }
@@ -83,13 +89,6 @@ export interface paths {
   }
   '/classrooms/{id}/dashboard': {
     get: Operation<undefined, ClassroomDashboard>
-  }
-  '/classrooms/{id}/students': {
-    get: Operation<undefined, CursorPage<Student>>
-    post: Operation<Record<string, unknown>, Student>
-  }
-  '/classrooms/{id}/students/bulk': {
-    post: Operation<Record<string, unknown>, { jobId: string }>
   }
   '/assignments': {
     get: Operation<undefined, Paginated<Record<string, unknown>>>
@@ -365,6 +364,9 @@ export interface paths {
     get: Operation<undefined, CursorPage<Student>>
     post: Operation<Record<string, unknown>, Student>
   }
+  '/students/bulk': {
+    post: Operation<Record<string, unknown>, { jobId: string }>
+  }
   '/students/{id}': {
     get: Operation<undefined, Student>
     patch: Operation<Record<string, unknown>, Student>
@@ -494,6 +496,8 @@ export interface Classroom {
 export interface Student {
   id: string
   fullName: string
+  /** Active classes, on `GET /students` rows only. */
+  classrooms?: Array<{ id: string; name: string }>
   name?: string
   email?: string | null
   phoneE164?: string | null
