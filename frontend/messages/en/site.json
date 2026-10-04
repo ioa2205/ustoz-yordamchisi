@@ -75,7 +75,12 @@
       "primary": "Start with a class",
       "secondary": "See the product",
       "caption": "Drafted from",
-      "note": "Free during early access. No card needed to start."
+      "note": "Free during early access. No card needed to start.",
+      "lines": {
+        "one": "An assistant",
+        "two": "that knows",
+        "three": "your class."
+      }
     },
     "workflow": {
       "eyebrow": "The difference",
@@ -149,6 +154,107 @@
           "q": "What does it cost to start?",
           "a": "Nothing. Teachers can create an account and prepare lessons for free, and no payment is taken during early access."
         }
+      }
+    },
+    "note": {
+      "today": "Algebra with <b>9-A</b> at 09:00 today.",
+      "taught": "On Friday you taught <b>linear equations</b>.",
+      "checked": "In the check, <mark>six students</mark> needed another example.",
+      "next": "Today’s draft starts there.",
+      "facts": "Room 204 · 28 students",
+      "open": "Open the draft"
+    },
+    "compare": {
+      "prompt": "A lesson plan on quadratic equations",
+      "generic": {
+        "label": "Generic AI",
+        "ask": "Which class is it for? How many students? What have you covered so far?",
+        "steps": {
+          "a": "Explain the topic",
+          "b": "Work through examples",
+          "c": "Set homework"
+        }
+      },
+      "plan": {
+        "title": "Quadratic equations · 45 minutes",
+        "steps": {
+          "a": {
+            "why": "With the six: from a linear equation to a quadratic.",
+            "name": "Visual model",
+            "time": "8 minutes"
+          },
+          "b": {
+            "name": "New material",
+            "time": "15 minutes"
+          },
+          "c": {
+            "name": "Pair work",
+            "time": "12 minutes"
+          },
+          "d": {
+            "name": "Short check",
+            "time": "10 minutes"
+          }
+        }
+      },
+      "fields": {
+        "class": {
+          "label": "Class",
+          "value": "9-A · 28 students"
+        },
+        "lesson": {
+          "label": "Last lesson",
+          "value": "Linear equations"
+        },
+        "result": {
+          "label": "Result",
+          "value": "6 need another example"
+        },
+        "note": {
+          "label": "Note",
+          "value": "Explaining with a graph worked well"
+        }
+      }
+    },
+    "thread": {
+      "lead": "One class,",
+      "tail": "carried forward.",
+      "taughtProof": "Friday · 27 of 28 present",
+      "nextProof": "Draft ready",
+      "initials": "SA,JK,DN,BT,MY,OX"
+    },
+    "register": {
+      "title": "9-A · Algebra",
+      "kind": "Class register",
+      "check": "Check",
+      "more": "… 20 more students",
+      "need": "Need another example",
+      "decide": "The next step is yours",
+      "choices": {
+        "a": "Another example",
+        "b": "Small group",
+        "c": "Teach it again"
+      },
+      "names": {
+        "a": "Abrorov Sardor",
+        "b": "Azimova Sevara",
+        "c": "Ergashev Otabek",
+        "d": "Karimov Jasur",
+        "e": "Nurmatova Dilnoza",
+        "f": "Rahimova Shahzoda",
+        "g": "Saidova Nigora",
+        "h": "Tursunov Bekzod"
+      }
+    },
+    "draft": {
+      "kind": "Draft · 9-A",
+      "title": "Quadratic equations",
+      "pen": "8 is enough",
+      "steps": {
+        "a": "Visual model — 8 minutes",
+        "b": "New material — 15 minutes",
+        "c": "Independent work — 12 problems",
+        "d": "Homework — textbook, p. 47"
       }
     }
   },
@@ -311,9 +417,18 @@
     },
     "roles": {
       "title": "One system. Different responsibilities.",
-      "teacher": { "name": "Teacher", "scope": "Own classes and materials" },
-      "head": { "name": "Head of department", "scope": "Shared subject library" },
-      "admin": { "name": "Administration", "scope": "School setup and records" }
+      "teacher": {
+        "name": "Teacher",
+        "scope": "Own classes and materials"
+      },
+      "head": {
+        "name": "Head of department",
+        "scope": "Shared subject library"
+      },
+      "admin": {
+        "name": "Administration",
+        "scope": "School setup and records"
+      }
     },
     "rollout": {
       "eyebrow": "Getting started",
@@ -592,7 +707,8 @@
     "schools": "For schools",
     "contact": "Talk to us",
     "pricing": "See pricing",
-    "note": "Free during early access"
+    "note": "Free during early access",
+    "node": "Next — your class"
   },
   "mock": {
     "rail": {
@@ -624,7 +740,7 @@
     },
     "dashboard": {
       "greeting": "Good morning, Madina.",
-      "date": "Sunday, 13 September",
+      "date": "Monday, 14 September",
       "summary": "Four lessons today. Next: 9-A Algebra in 35 minutes.",
       "nextLesson": "Next lesson",
       "lessonOne": "7-B · Mathematics",
@@ -917,5 +1033,8 @@
         }
       }
     }
+  },
+  "clock": {
+    "city": "Tashkent"
   }
 }

@@ -79,7 +79,7 @@ export function ContactForm() {
 
   if (status === 'sent') {
     return (
-      <div className="uya-contact-form-success">
+      <div className="uyd-contact-form-success">
         <div className="uy-notice uy-notice-ok" role="status">
           <CheckCircle2 size={18} aria-hidden="true" />
           <span>
@@ -100,9 +100,9 @@ export function ContactForm() {
   }
 
   return (
-    <div className="uya-contact-form-shell">
-      <form className="uy-form uya-contact-form" onSubmit={onSubmit} noValidate>
-        <div className="uya-contact-form-short">
+    <div className="uyd-contact-form-shell">
+      <form className="uy-form uyd-contact-form" onSubmit={onSubmit} noValidate>
+        <div className="uyd-contact-form-short">
           <label htmlFor={fieldId('name')}>
             <span>{t('name')}</span>
           </label>
@@ -122,7 +122,7 @@ export function ContactForm() {
           ) : null}
         </div>
 
-        <div className="uya-contact-form-short">
+        <div className="uyd-contact-form-short">
           <label htmlFor={fieldId('email')}>
             <span>{t('email')}</span>
           </label>

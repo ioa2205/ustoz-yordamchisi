@@ -2,13 +2,17 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { buildMarketingMetadata } from '@/lib/marketing/seo'
 import { Reveal } from '@/components/site/Reveal'
-import { CtaLink, Eyebrow, TextLink, Wrap } from '@/components/site/primitives'
-import { ClosingCta, TrustStrip } from '@/components/site/sections'
+import { CtaLink, Wrap } from '@/components/site/primitives'
+import { ClosingCta } from '@/components/site/sections'
+import { DayHeadline, DaySection, ThreadLink, Vows } from '@/components/site/day/kit'
+import { HeroVeil } from '@/components/site/day/HeroVeil'
 import {
-  ContinuityPreview,
-  DashboardPreview,
-  ResultBarsPreview,
-} from '@/components/site/approved-mocks'
+  CompareSheets,
+  DraftSheet,
+  MorningNote,
+  RegisterSheet,
+  ThreadCard,
+} from '@/components/site/day/sheets-home'
 
 export function generateMetadata(): Promise<Metadata> {
   return buildMarketingMetadata('home')
@@ -16,81 +20,90 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const t = await getTranslations('site.home')
-
   return (
     <>
-      <section className="uya-sky uya-home-hero" aria-labelledby="home-title">
-        <Wrap>
-          <Reveal className="uya-hero-copy">
-            <Eyebrow>{t('hero.eyebrow')}</Eyebrow>
-            <h1 id="home-title" className="uya-display">
-              {t('hero.lead')} <span>{t('hero.tail')}</span>
+      <DaySection day={0} cover={0.5} minute={460} className="uyd-hero" labelledBy="home-title">
+        <Wrap className="uyd-hero-grid">
+          <div className="uyd-hero-type">
+            <p className="uyd-eyebrow">{t('hero.eyebrow')}</p>
+            <h1 className="uyd-h1" id="home-title">
+              <span className="uyd-l uyd-l1">{t('hero.lines.one')}</span>
+              <span className="uyd-l uyd-l2">
+                <em>{t('hero.lines.two')}</em>
+              </span>
+              <span className="uyd-l uyd-l3">{t('hero.lines.three')}</span>
             </h1>
-            <p>{t('hero.body')}</p>
-            <div className="uya-hero-actions">
-              <CtaLink href="/register" arrow={false}>{t('hero.primary')}</CtaLink>
-              <TextLink href="/product">{t('hero.secondary')}</TextLink>
+            <HeroVeil />
+          </div>
+          <div className="uyd-hero-foot">
+            <p className="uyd-body">{t('hero.body')}</p>
+            <div className="uyd-actions">
+              <CtaLink href="/register" arrow={false}>
+                {t('hero.primary')}
+              </CtaLink>
+              <ThreadLink href="/product">{t('hero.secondary')}</ThreadLink>
             </div>
-          </Reveal>
-
-          <Reveal className="uya-dashboard-wrap" delay={100}>
-            <DashboardPreview />
-          </Reveal>
-        </Wrap>
-      </section>
-
-      <section className="uya-section uya-difference" aria-labelledby="difference-title">
-        <Wrap>
-          <div className="uya-editorial-split">
-            <Reveal>
-              <Eyebrow accent>{t('workflow.eyebrow')}</Eyebrow>
-              <h2 id="difference-title" className="uya-h2">
-                {t('workflow.lead')} <span>{t('workflow.tail')}</span>
-              </h2>
-            </Reveal>
-            <Reveal className="uya-rule-copy" delay={80}>
-              <p>{t('workflow.body')}</p>
-            </Reveal>
+            <p className="uyd-fine">{t('hero.note')}</p>
+          </div>
+          <div className="uyd-note-slot">
+            <MorningNote />
           </div>
         </Wrap>
-      </section>
-
-      <section className="uya-section uya-continuity-section" aria-labelledby="continuity-title">
+      </DaySection>
+      <DaySection day={0.2} cover={0.46} minute={500} labelledBy="difference-title">
         <Wrap>
-          <Reveal>
-            <h2 id="continuity-title" className="uya-h2 uya-center">{t('workflow.continuityTitle')}</h2>
-          </Reveal>
-          <Reveal className="uya-sky-panel" delay={80}>
-            <ContinuityPreview />
-          </Reveal>
-        </Wrap>
-      </section>
-
-      <section className="uya-section uya-results" aria-labelledby="results-title">
-        <Wrap>
-          <div className="uya-editorial-split">
-            <Reveal>
-              <h2 id="results-title" className="uya-h2">
-                {t('scribe.lead')} <span>{t('scribe.tail')}</span>
-              </h2>
+          <div className="uyd-diff-head">
+            <Reveal className="uyd-txt">
+              <p className="uyd-eyebrow">{t('workflow.eyebrow')}</p>
+              <DayHeadline
+                id="difference-title"
+                lead={t('workflow.lead')}
+                tail={t('workflow.tail')}
+              />
             </Reveal>
-            <Reveal className="uya-rule-copy" delay={80}>
-              <p>{t('scribe.body')}</p>
-              <ResultBarsPreview />
+            <Reveal className="uyd-body" as="p" delay={120}>
+              {t('workflow.body')}
             </Reveal>
           </div>
+          <CompareSheets />
         </Wrap>
-      </section>
-
-      <section className="uya-trust" aria-labelledby="trust-title">
-        <Wrap>
-          <Reveal>
-            <h2 id="trust-title">{t('control.lead')} {t('control.tail')}</h2>
+      </DaySection>
+      <DaySection day={0.38} cover={0.8} minute={630} className="uyd-thr" labelledBy="thread-title">
+        <Reveal>
+          <DayHeadline id="thread-title" lead={t('thread.lead')} tail={t('thread.tail')} />
+        </Reveal>
+        <ThreadCard />
+      </DaySection>
+      <DaySection day={0.58} cover={0.5} minute={810} labelledBy="results-title">
+        <Wrap className="uyd-res-grid">
+          <Reveal className="uyd-txt">
+            <p className="uyd-eyebrow">{t('scribe.eyebrow')}</p>
+            <DayHeadline id="results-title" lead={t('scribe.lead')} tail={t('scribe.tail')} />
+            <p className="uyd-body">{t('scribe.body')}</p>
           </Reveal>
-          <TrustStrip />
+          <Reveal className="uyd-journal-slot" delay={140}>
+            <RegisterSheet />
+          </Reveal>
         </Wrap>
-      </section>
-
+      </DaySection>
+      <DaySection day={0.8} cover={0.33} minute={1120} labelledBy="boundary-title">
+        <Wrap className="uyd-ctl-grid">
+          <Reveal className="uyd-draft-slot">
+            <DraftSheet />
+          </Reveal>
+          <Reveal className="uyd-txt" delay={140}>
+            <p className="uyd-eyebrow">{t('control.eyebrow')}</p>
+            <DayHeadline id="boundary-title" lead={t('control.lead')} tail={t('control.tail')} />
+            <p className="uyd-body">{t('control.body')}</p>
+          </Reveal>
+          <Vows
+            items={(['edit', 'privacy', 'languages'] as const).map((key) => ({
+              name: t(`control.items.${key}.name`),
+              text: t(`control.items.${key}.text`),
+            }))}
+          />
+        </Wrap>
+      </DaySection>
       <ClosingCta />
     </>
   )

@@ -75,7 +75,12 @@
       "primary": "Bir sinfdan boshlash",
       "secondary": "Mahsulotni ko‘rish",
       "caption": "Shu to‘rt maydondan",
-      "note": "Erta foydalanish davrida bepul. Boshlash uchun karta kerak emas."
+      "note": "Erta foydalanish davrida bepul. Boshlash uchun karta kerak emas.",
+      "lines": {
+        "one": "Sinfingizni",
+        "two": "biladigan",
+        "three": "yordamchi."
+      }
     },
     "workflow": {
       "eyebrow": "Farqi",
@@ -149,6 +154,107 @@
           "q": "Boshlash uchun qancha to‘lanadi?",
           "a": "Hech narsa. O‘qituvchi ro‘yxatdan o‘tib darslarni bepul tayyorlaydi, erta foydalanish davrida to‘lov olinmaydi."
         }
+      }
+    },
+    "note": {
+      "today": "Bugun soat 09:00 da <b>9-A</b> bilan algebra.",
+      "taught": "Juma kuni <b>chiziqli tenglamalarni</b> o‘tgansiz.",
+      "checked": "Nazorat ishida <mark>olti o‘quvchiga</mark> yana bir misol kerak bo‘ldi.",
+      "next": "Bugungi qoralama shu yerdan boshlanadi.",
+      "facts": "204-xona · 28 o‘quvchi",
+      "open": "Qoralamani ochish"
+    },
+    "compare": {
+      "prompt": "Kvadrat tenglamalar bo‘yicha dars rejasi",
+      "generic": {
+        "label": "Oddiy AI",
+        "ask": "Qaysi sinf uchun? Nechta o‘quvchi? Oldin nimani o‘tgansiz?",
+        "steps": {
+          "a": "Mavzuni tushuntirish",
+          "b": "Misollar ishlash",
+          "c": "Uy vazifasi berish"
+        }
+      },
+      "plan": {
+        "title": "Kvadrat tenglamalar · 45 daqiqa",
+        "steps": {
+          "a": {
+            "why": "Olti o‘quvchi bilan: chiziqli tenglamadan kvadrat tenglamaga.",
+            "name": "Ko‘rgazmali model",
+            "time": "8 daqiqa"
+          },
+          "b": {
+            "name": "Yangi mavzu",
+            "time": "15 daqiqa"
+          },
+          "c": {
+            "name": "Juftlikda ishlash",
+            "time": "12 daqiqa"
+          },
+          "d": {
+            "name": "Qisqa tekshiruv",
+            "time": "10 daqiqa"
+          }
+        }
+      },
+      "fields": {
+        "class": {
+          "label": "Sinf",
+          "value": "9-A · 28 o‘quvchi"
+        },
+        "lesson": {
+          "label": "Oxirgi dars",
+          "value": "Chiziqli tenglamalar"
+        },
+        "result": {
+          "label": "Natija",
+          "value": "6 o‘quvchiga yana bir misol kerak"
+        },
+        "note": {
+          "label": "Qayd",
+          "value": "Grafik bilan tushuntirish yaxshi ishladi"
+        }
+      }
+    },
+    "thread": {
+      "lead": "Bitta sinf.",
+      "tail": "Davomi uzilmaydi.",
+      "taughtProof": "Juma · 27/28 qatnashdi",
+      "nextProof": "Qoralama tayyor",
+      "initials": "SA,JK,DN,BT,MY,OX"
+    },
+    "register": {
+      "title": "9-A · Algebra",
+      "kind": "Sinf jurnali",
+      "check": "Nazorat",
+      "more": "… yana 20 o‘quvchi",
+      "need": "Yana bir misol kerak",
+      "decide": "Keyingi qadam sizdan",
+      "choices": {
+        "a": "Yana bir misol",
+        "b": "Kichik guruh",
+        "c": "Qayta tushuntirish"
+      },
+      "names": {
+        "a": "Abrorov Sardor",
+        "b": "Azimova Sevara",
+        "c": "Ergashev Otabek",
+        "d": "Karimov Jasur",
+        "e": "Nurmatova Dilnoza",
+        "f": "Rahimova Shahzoda",
+        "g": "Saidova Nigora",
+        "h": "Tursunov Bekzod"
+      }
+    },
+    "draft": {
+      "kind": "Qoralama · 9-A",
+      "title": "Kvadrat tenglamalar",
+      "pen": "8 ta yetadi",
+      "steps": {
+        "a": "Ko‘rgazmali model — 8 daqiqa",
+        "b": "Yangi mavzu — 15 daqiqa",
+        "c": "Mustaqil ish — 12 ta misol",
+        "d": "Uy vazifasi — darslik, 47-bet"
       }
     }
   },
@@ -311,9 +417,18 @@
     },
     "roles": {
       "title": "Bitta tizim. Turli mas’uliyatlar.",
-      "teacher": { "name": "O‘qituvchi", "scope": "O‘z sinflari va materiallari" },
-      "head": { "name": "Metodbirlashma rahbari", "scope": "Fan bo‘yicha umumiy kutubxona" },
-      "admin": { "name": "Ma’muriyat", "scope": "Maktab sozlamalari va yozuvlari" }
+      "teacher": {
+        "name": "O‘qituvchi",
+        "scope": "O‘z sinflari va materiallari"
+      },
+      "head": {
+        "name": "Metodbirlashma rahbari",
+        "scope": "Fan bo‘yicha umumiy kutubxona"
+      },
+      "admin": {
+        "name": "Ma’muriyat",
+        "scope": "Maktab sozlamalari va yozuvlari"
+      }
     },
     "rollout": {
       "eyebrow": "Boshlash",
@@ -592,7 +707,8 @@
     "schools": "Maktablar uchun",
     "contact": "Bog‘lanish",
     "pricing": "Tariflarni ko‘rish",
-    "note": "Erta foydalanish davrida bepul"
+    "note": "Erta foydalanish davrida bepul",
+    "node": "Keyingi — sizning sinfingiz"
   },
   "mock": {
     "rail": {
@@ -624,7 +740,7 @@
     },
     "dashboard": {
       "greeting": "Xayrli tong, Madina.",
-      "date": "Yakshanba, 13-sentabr",
+      "date": "Dushanba, 14-sentabr",
       "summary": "Bugun to‘rtta dars. Keyingisi: 35 daqiqadan so‘ng 9-A algebra.",
       "nextLesson": "Keyingi dars",
       "lessonOne": "7-B · Matematika",
@@ -917,5 +1033,8 @@
         }
       }
     }
+  },
+  "clock": {
+    "city": "Toshkent"
   }
 }

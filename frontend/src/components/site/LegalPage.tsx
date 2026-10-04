@@ -1,12 +1,8 @@
 import { getTranslations } from 'next-intl/server'
+import type { CSSProperties } from 'react'
 import { Reveal } from './Reveal'
-import { Eyebrow, Headline, Section, Wrap } from './primitives'
+import { dayTint, PageOpening, Sheet } from './day/kit'
 
-/**
- * Shared shell for the two legal pages. They have the same shape — an opening,
- * a dated note, and a run of short sections — so they share one component and
- * differ only in which subtree of `site.legal` they read.
- */
 export async function LegalPage({
   doc,
   sections,
@@ -16,34 +12,33 @@ export async function LegalPage({
 }) {
   const t = await getTranslations(`site.legal.${doc}`)
   const tl = await getTranslations('site.legal')
-
   return (
     <>
-      <Section tight className="uy-page-head" labelledBy="legal-title">
-        <Wrap narrow>
-          <Reveal className="uy-head">
-            <Eyebrow>{t('eyebrow')}</Eyebrow>
-            <Headline id="legal-title" level={1} lead={t('lead')} tail={t('tail')} display />
-            <p className="uy-lede">{t('body')}</p>
-            <p className="uy-small">
-              {tl('updated')}: {tl('updatedValue')}
-            </p>
-          </Reveal>
-        </Wrap>
-      </Section>
-
-      <Section tight>
-        <Wrap narrow>
-          <div className="uy-prose">
-            {sections.map((section, index) => (
-              <Reveal key={section} delay={index * 40}>
-                <h2>{t(`sections.${section}.title`)}</h2>
-                <p>{t(`sections.${section}.body`)}</p>
-              </Reveal>
-            ))}
-          </div>
-        </Wrap>
-      </Section>
+      <PageOpening
+        day={0.3}
+        cover={0.18}
+        minute={600}
+        className="uyd-legal-opening"
+        eyebrow={t('eyebrow')}
+        lead={t('lead')}
+        tail={t('tail')}
+        body={t('body')}
+        id="legal-title"
+      >
+        <p className="uyd-fine">
+          {tl('updated')}: {tl('updatedValue')}
+        </p>
+      </PageOpening>
+      <div className="uyd-legal-body" style={{ '--uyd-bg': dayTint(0.3) } as CSSProperties}>
+        <Sheet variant="solid" className="uy-prose">
+          {sections.map((section, i) => (
+            <Reveal key={section} delay={i * 40}>
+              <h2>{t(`sections.${section}.title`)}</h2>
+              <p>{t(`sections.${section}.body`)}</p>
+            </Reveal>
+          ))}
+        </Sheet>
+      </div>
     </>
   )
 }

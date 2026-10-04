@@ -1,14 +1,9 @@
 # Marketing image notes
 
-## `sky-field-v1.png`
-
-- Generated for Ustoz-Yordamchisi with OpenAI image generation on 14 September 2026.
-- Decorative atmospheric background; no people, places, or documentary claim.
-
 ## `sky-field-v2.png`
 
 - Generated for Ustoz-Yordamchisi with OpenAI image generation on 15 September 2026.
-- A quieter, cloud-rich replacement composed for the Home and Product heroes so the first viewport reads as sky rather than a flat blue field.
+- Retained for the account screens. Marketing uses the procedural Bir kun sky shader instead.
 - Decorative atmospheric background; no people, places, or documentary claim.
 
 ## `tashkent-skyline-2019.jpg`

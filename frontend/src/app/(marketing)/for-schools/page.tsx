@@ -1,110 +1,121 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { Database, FileDown, LockKeyhole } from 'lucide-react'
 import { buildMarketingMetadata } from '@/lib/marketing/seo'
 import { Reveal } from '@/components/site/Reveal'
-import { CtaLink, Eyebrow, TextLink, Wrap } from '@/components/site/primitives'
+import { CtaLink, Wrap } from '@/components/site/primitives'
+import { ClosingCta } from '@/components/site/sections'
+import { DayHeadline, DaySection, PageOpening, Sheet, Vows } from '@/components/site/day/kit'
 import {
-  PilotTimeline,
-  SchoolOverviewPreview,
-  SharedLibraryPreview,
-} from '@/components/site/approved-mocks'
+  SchoolWeekSheet,
+  SharedLibrarySheet,
+  PilotThread,
+} from '@/components/site/day/sheets-schools'
 
 export function generateMetadata(): Promise<Metadata> {
   return buildMarketingMetadata('schools')
 }
 
-const ASSURANCES = [
-  { key: 'data', icon: Database },
-  { key: 'exit', icon: FileDown },
-  { key: 'pricing', icon: LockKeyhole },
-] as const
-
 export default async function ForSchoolsPage() {
   const t = await getTranslations('site.schools')
-  const steps = ['one', 'two', 'three'] as const
-
   return (
     <>
-      <section className="uya-sky uya-sub-hero" aria-labelledby="schools-title">
+      <PageOpening
+        day={0.3}
+        cover={0.45}
+        minute={600}
+        eyebrow={t('eyebrow')}
+        lead={t('lead')}
+        tail={t('tail')}
+        body={t('body')}
+        action={
+          <CtaLink href="/contact" arrow={false}>
+            {t('cta.primary')}
+          </CtaLink>
+        }
+        aside={<SchoolWeekSheet />}
+      />
+      <DaySection day={0.36} cover={0.42} minute={660} labelledBy="value-title">
         <Wrap>
-          <Reveal className="uya-hero-copy">
-            <Eyebrow>{t('eyebrow')}</Eyebrow>
-            <h1 id="schools-title" className="uya-display">{t('lead')} <span>{t('tail')}</span></h1>
-            <p>{t('body')}</p>
-            <CtaLink href="/contact" arrow={false}>{t('cta.primary')}</CtaLink>
+          <Reveal className="uyd-txt">
+            <DayHeadline id="value-title" lead={t('value.lead')} tail={t('value.tail')} />
+            <p className="uyd-body">{t('value.body')}</p>
           </Reveal>
-          <Reveal className="uya-school-preview-wrap" delay={90}><SchoolOverviewPreview /></Reveal>
+          <Reveal>
+            <Sheet className="uyd-value-grid">
+              {(['consistency', 'library', 'visibility', 'roles'] as const).map((key) => (
+                <div key={key}>
+                  <h3>{t(`value.items.${key}.name`)}</h3>
+                  <p>{t(`value.items.${key}.text`)}</p>
+                </div>
+              ))}
+            </Sheet>
+          </Reveal>
         </Wrap>
-      </section>
-
-      <section className="uya-section" aria-labelledby="school-change-title">
-        <Wrap>
-          <div className="uya-editorial-split">
-            <Reveal>
-              <Eyebrow accent>{t('value.eyebrow')}</Eyebrow>
-              <h2 id="school-change-title" className="uya-h2">{t('value.lead')} <span>{t('value.tail')}</span></h2>
-            </Reveal>
-            <Reveal className="uya-rule-copy" delay={80}><p>{t('value.body')}</p></Reveal>
-          </div>
-        </Wrap>
-      </section>
-
-      <section className="uya-section uya-library-section" aria-labelledby="library-title">
-        <Wrap>
-          <Reveal><h2 id="library-title" className="uya-h2">{t('library.title')}</h2></Reveal>
-          <Reveal delay={70}><SharedLibraryPreview /></Reveal>
-          <p className="uya-caption">{t('library.caption')}</p>
-        </Wrap>
-      </section>
-
-      <section className="uya-section" aria-labelledby="roles-title">
-        <Wrap>
-          <div className="uya-editorial-split uya-roles-split">
-            <Reveal><h2 id="roles-title" className="uya-h2">{t('roles.title')}</h2></Reveal>
-            <Reveal delay={70}>
-              <dl className="uya-role-ledger">
-                {(['teacher', 'head', 'admin'] as const).map((role) => (
-                  <div key={role}><dt>{t(`roles.${role}.name`)}</dt><dd>{t(`roles.${role}.scope`)}</dd></div>
-                ))}
-              </dl>
-            </Reveal>
-          </div>
-        </Wrap>
-      </section>
-
-      <section className="uya-pale-section" aria-labelledby="pilot-title">
-        <Wrap>
-          <Reveal><h2 id="pilot-title" className="uya-h2">{t('rollout.lead')} {t('rollout.tail')}</h2></Reveal>
-          <PilotTimeline labels={steps.map((step) => t(`rollout.steps.${step}.name`)) as [string, string, string]} />
-          <p>{t('rollout.note')}</p>
-        </Wrap>
-      </section>
-
-      <section className="uya-section" aria-labelledby="record-title">
-        <Wrap>
-          <div className="uya-editorial-split uya-record-split">
-            <Reveal><h2 id="record-title" className="uya-h2">{t('assurance.eyebrow')}</h2></Reveal>
-            <Reveal delay={70}>
-              <ul className="uya-record-list">
-                {ASSURANCES.map(({ key, icon: Icon }) => (
-                  <li key={key}><Icon aria-hidden="true" /><span><strong>{t(`assurance.items.${key}.name`)}</strong><small>{t(`assurance.items.${key}.text`)}</small></span></li>
-                ))}
-              </ul>
-            </Reveal>
-          </div>
-        </Wrap>
-      </section>
-
-      <section className="uya-sky uya-final-cta" aria-labelledby="school-cta-title">
+      </DaySection>
+      <DaySection day={0.42} cover={0.5} minute={720} labelledBy="library-title">
         <Wrap>
           <Reveal>
-            <h2 id="school-cta-title">{t('cta.lead')} {t('cta.tail')}</h2>
-            <p>{t('cta.body')}</p>
-            <div><CtaLink href="/contact" arrow={false}>{t('cta.primary')}</CtaLink><TextLink href="/pricing">{t('cta.secondary')}</TextLink></div>
+            <DayHeadline id="library-title" lead={t('library.title')} />
+          </Reveal>
+          <Reveal className="uyd-section-sheet" delay={120}>
+            <SharedLibrarySheet />
+          </Reveal>
+          <p className="uyd-fine">{t('library.caption')}</p>
+        </Wrap>
+      </DaySection>
+      <DaySection day={0.48} cover={0.45} minute={780} labelledBy="roles-title">
+        <Wrap className="uyd-split-grid">
+          <Reveal className="uyd-split-copy">
+            <DayHeadline id="roles-title" lead={t('roles.title')} />
+          </Reveal>
+          <Reveal className="uyd-split-sheet" delay={120}>
+            <Sheet className="uyd-product-sheet">
+              <dl className="uyd-ledger">
+                {(['teacher', 'head', 'admin'] as const).map((key) => (
+                  <div key={key}>
+                    <dt>{t(`roles.${key}.name`)}</dt>
+                    <dd>{t(`roles.${key}.scope`)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Sheet>
           </Reveal>
         </Wrap>
-      </section>
+      </DaySection>
+      <DaySection day={0.56} cover={0.6} minute={870} labelledBy="rollout-title">
+        <Wrap>
+          <Reveal>
+            <DayHeadline id="rollout-title" lead={t('rollout.lead')} tail={t('rollout.tail')} />
+          </Reveal>
+          <PilotThread />
+          <p className="uyd-fine">{t('rollout.note')}</p>
+        </Wrap>
+      </DaySection>
+      <DaySection day={0.8} cover={0.33} minute={1110} labelledBy="assurance-title">
+        <Wrap>
+          <Reveal className="uyd-txt">
+            <p className="uyd-eyebrow">{t('assurance.eyebrow')}</p>
+            <DayHeadline
+              id="assurance-title"
+              lead={t('assurance.lead')}
+              tail={t('assurance.tail')}
+            />
+          </Reveal>
+          <Vows
+            items={(['data', 'exit', 'pricing'] as const).map((key) => ({
+              name: t(`assurance.items.${key}.name`),
+              text: t(`assurance.items.${key}.text`),
+            }))}
+          />
+        </Wrap>
+      </DaySection>
+      <ClosingCta
+        lead={t('cta.lead')}
+        tail={t('cta.tail')}
+        body={t('cta.body')}
+        primary={{ label: t('cta.primary'), href: '/contact' }}
+        secondary={{ label: t('cta.secondary'), href: '/pricing' }}
+      />
     </>
   )
 }

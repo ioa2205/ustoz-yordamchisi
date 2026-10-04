@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { Clock3 } from 'lucide-react'
 import { buildMarketingMetadata } from '@/lib/marketing/seo'
 import { Reveal } from '@/components/site/Reveal'
-import { Eyebrow, Wrap } from '@/components/site/primitives'
+import { Wrap } from '@/components/site/primitives'
 import { ContactForm } from '@/components/site/ContactForm'
+import { DayHeadline, DaySection, PageOpening, Sheet } from '@/components/site/day/kit'
 
 export function generateMetadata(): Promise<Metadata> {
   return buildMarketingMetadata('contact')
@@ -12,64 +12,66 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default async function ContactPage() {
   const t = await getTranslations('site.contact')
-  const direct: Array<{
-    key: 'general' | 'schools' | 'place'
-    href?: string
-  }> = [
-    { key: 'general', href: `mailto:${t('direct.general.value')}` },
-    { key: 'schools', href: `mailto:${t('direct.schools.value')}` },
-    { key: 'place' },
-  ] as const
-
   return (
     <>
-      <section className="uya-contact-intro" aria-labelledby="contact-title">
-        <Wrap>
-          <div className="uya-contact-intro-grid">
-            <Reveal className="uya-contact-title">
-              <Eyebrow accent>{t('eyebrow')}</Eyebrow>
-              <h1 id="contact-title" className="uya-display">{t('lead')} <span>{t('tail')}</span></h1>
-            </Reveal>
-            <Reveal className="uya-contact-note" delay={80}>
-              <p>{t('body')}</p>
-              <small><Clock3 aria-hidden="true" /> {t('response')}</small>
-            </Reveal>
-            <div className="uya-contact-sky" aria-hidden="true" />
-          </div>
+      <PageOpening
+        day={0.8}
+        cover={0.3}
+        minute={1110}
+        eyebrow={t('eyebrow')}
+        lead={t('lead')}
+        tail={t('tail')}
+        body={t('body')}
+      >
+        <p className="uyd-fine">{t('response')}</p>
+      </PageOpening>
+      <DaySection day={0.86} cover={0.3} minute={1170} labelledBy="compose-title">
+        <Wrap className="uyd-split-grid">
+          <Reveal className="uyd-split-copy uyd-txt">
+            <p className="uyd-eyebrow">{t('form.title')}</p>
+            <DayHeadline id="compose-title" lead={t('form.subtitle')} />
+            <p className="uyd-body">{t('form.guidance')}</p>
+          </Reveal>
+          <Reveal className="uyd-split-sheet" delay={80}>
+            <Sheet variant="lamp" className="uyd-product-sheet">
+              <ContactForm />
+            </Sheet>
+          </Reveal>
         </Wrap>
-      </section>
-
-      <section className="uya-contact-compose">
-        <Wrap>
-          <div className="uya-contact-compose-grid">
-            <Reveal className="uya-contact-form-intro">
-              <Eyebrow>{t('form.title')}</Eyebrow>
-              <h2>{t('form.subtitle')}</h2>
-              <p>{t('form.guidance')}</p>
-            </Reveal>
-            <Reveal delay={80}><ContactForm /></Reveal>
-          </div>
-        </Wrap>
-      </section>
-
-      <section className="uya-contact-direct" aria-label={t('direct.eyebrow')}>
+      </DaySection>
+      <DaySection
+        day={0.92}
+        cover={0.3}
+        minute={1220}
+        labelledBy="direct-title"
+        className="uyd-contact-direct"
+      >
         <Wrap>
           <Reveal>
-            <Eyebrow>{t('direct.eyebrow')}</Eyebrow>
+            <Sheet variant="night">
+              <h2 className="sr-only" id="direct-title">
+                {t('direct.eyebrow')}
+              </h2>
+              <dl className="uyd-direct">
+                {(['general', 'schools', 'place'] as const).map((key) => (
+                  <div key={key}>
+                    <dt>{t(`direct.${key}.label`)}</dt>
+                    <dd>
+                      {key === 'place' ? (
+                        t(`direct.${key}.value`)
+                      ) : (
+                        <a href={`mailto:${t(`direct.${key}.value`)}`}>
+                          {t(`direct.${key}.value`)}
+                        </a>
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Sheet>
           </Reveal>
-          <ul>
-            {direct.map((item, index) => (
-              <Reveal as="li" key={item.key} delay={index * 60}>
-                <span>{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <strong>{t(`direct.${item.key}.label`)}</strong>
-                  {item.href ? <a href={item.href}>{t(`direct.${item.key}.value`)}</a> : <p>{t(`direct.${item.key}.value`)}</p>}
-                </div>
-              </Reveal>
-            ))}
-          </ul>
         </Wrap>
-      </section>
+      </DaySection>
     </>
   )
 }

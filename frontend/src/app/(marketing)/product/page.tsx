@@ -2,15 +2,23 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { buildMarketingMetadata } from '@/lib/marketing/seo'
 import { Reveal } from '@/components/site/Reveal'
-import { CtaLink, Eyebrow, Wrap } from '@/components/site/primitives'
-import { ClosingCta, TrustStrip } from '@/components/site/sections'
+import { CtaLink, Wrap } from '@/components/site/primitives'
+import { ClosingCta } from '@/components/site/sections'
 import {
-  ClassBriefPreview,
-  ContinuityPreview,
-  DashboardPreview,
-  LiveLessonPreview,
-  ResultsPreview,
-} from '@/components/site/approved-mocks'
+  DayHeadline,
+  DaySection,
+  PageOpening,
+  Sheet,
+  ThreadLink,
+  Vows,
+} from '@/components/site/day/kit'
+import {
+  TodaySheet,
+  BriefSheet,
+  LiveSheet,
+  ResultsSheet,
+} from '@/components/site/day/sheets-product'
+import { ThreadCard } from '@/components/site/day/sheets-home'
 
 export function generateMetadata(): Promise<Metadata> {
   return buildMarketingMetadata('product')
@@ -18,88 +26,131 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default async function ProductPage() {
   const t = await getTranslations('site.features')
-
-  const moments = [
-    { key: 'copilot', id: 'before-the-bell', preview: <ClassBriefPreview /> },
-    { key: 'scribe', id: 'while-you-teach', preview: <LiveLessonPreview /> },
-    { key: 'gradebook', id: 'after-the-bell', preview: <ResultsPreview /> },
+  const th = await getTranslations('site.home.control')
+  const stages = [
+    {
+      key: 'copilot',
+      id: 'before-the-bell',
+      day: 0.24,
+      cover: 0.46,
+      minute: 510,
+      sheet: <BriefSheet />,
+    },
+    {
+      key: 'scribe',
+      id: 'while-you-teach',
+      day: 0.38,
+      cover: 0.6,
+      minute: 600,
+      sheet: <LiveSheet />,
+      mirrored: true,
+    },
+    {
+      key: 'gradebook',
+      id: 'after-the-bell',
+      day: 0.5,
+      cover: 0.5,
+      minute: 810,
+      sheet: <ResultsSheet />,
+    },
   ] as const
-
   return (
     <>
-      <section className="uya-sky uya-sub-hero" aria-labelledby="product-title">
-        <Wrap>
-          <Reveal className="uya-hero-copy">
-            <Eyebrow>{t('eyebrow')}</Eyebrow>
-            <h1 id="product-title" className="uya-display">
-              {t('lead')} <span>{t('tail')}</span>
-            </h1>
-            <p>{t('body')}</p>
-            <CtaLink href="/register" arrow={false}>{t('primary')}</CtaLink>
+      <PageOpening
+        day={0.04}
+        cover={0.5}
+        minute={450}
+        eyebrow={t('eyebrow')}
+        lead={t('lead')}
+        tail={t('tail')}
+        body={t('body')}
+        action={
+          <CtaLink href="/register" arrow={false}>
+            {t('primary')}
+          </CtaLink>
+        }
+        aside={<TodaySheet />}
+      />
+      <DaySection day={0.14} cover={0.4} minute={480} labelledBy="difference-title">
+        <Wrap className="uyd-diff-head">
+          <Reveal className="uyd-txt">
+            <p className="uyd-eyebrow">{t('difference.eyebrow')}</p>
+            <DayHeadline
+              id="difference-title"
+              lead={t('difference.lead')}
+              tail={t('difference.tail')}
+            />
           </Reveal>
-          <Reveal className="uya-dashboard-wrap" delay={90}>
-            <DashboardPreview />
+          <Reveal as="p" className="uyd-body" delay={120}>
+            {t('difference.body')}
           </Reveal>
         </Wrap>
-      </section>
-
-      <section className="uya-section" aria-labelledby="product-difference-title">
-        <Wrap>
-          <div className="uya-editorial-split">
-            <Reveal>
-              <Eyebrow accent>{t('difference.eyebrow')}</Eyebrow>
-              <h2 id="product-difference-title" className="uya-h2">
-                {t('difference.lead')} <span>{t('difference.tail')}</span>
-              </h2>
+      </DaySection>
+      {stages.map((stage) => (
+        <DaySection
+          key={stage.key}
+          id={stage.id}
+          day={stage.day}
+          cover={stage.cover}
+          minute={stage.minute}
+          labelledBy={`${stage.id}-title`}
+        >
+          <Wrap className={`uyd-split-grid ${'mirrored' in stage ? 'uyd-mirrored' : ''}`}>
+            <Reveal className="uyd-split-copy uyd-txt">
+              <p className="uyd-eyebrow">{t(`${stage.key}.eyebrow`)}</p>
+              <DayHeadline
+                id={`${stage.id}-title`}
+                lead={t(`${stage.key}.lead`)}
+                tail={t(`${stage.key}.tail`)}
+              />
+              <p className="uyd-body">{t(`${stage.key}.body`)}</p>
+              <Sheet className="uyd-section-sheet">
+                <ul className="uyd-points">
+                  {(['a', 'b', 'c', 'd'] as const).map((key) => (
+                    <li key={key}>{t(`${stage.key}.points.${key}`)}</li>
+                  ))}
+                </ul>
+              </Sheet>
             </Reveal>
-            <Reveal className="uya-rule-copy" delay={80}>
-              <p>{t('difference.body')}</p>
+            <Reveal className="uyd-split-sheet" delay={120}>
+              {stage.sheet}
             </Reveal>
-          </div>
-        </Wrap>
-      </section>
-
-      <div className="uya-moments">
-        {moments.map((moment, index) => (
-          <section className="uya-moment" id={moment.id} key={moment.key} aria-labelledby={`${moment.id}-title`}>
-            <Wrap>
-              <Reveal className="uya-moment-head">
-                <Eyebrow accent>{t(`${moment.key}.eyebrow`)}</Eyebrow>
-                <h2 id={`${moment.id}-title`} className="uya-h2">
-                  {t(`${moment.key}.lead`)} <span>{t(`${moment.key}.tail`)}</span>
-                </h2>
-                <p>{t(`${moment.key}.body`)}</p>
-              </Reveal>
-              <Reveal delay={80}>{moment.preview}</Reveal>
-              {index < moments.length - 1 ? <hr /> : null}
-            </Wrap>
-          </section>
-        ))}
-      </div>
-
-      <section className="uya-sky uya-continuity-band" aria-labelledby="nothing-over-title">
-        <Wrap>
+          </Wrap>
+        </DaySection>
+      ))}
+      <DaySection
+        day={0.6}
+        cover={0.8}
+        minute={900}
+        className="uyd-thr"
+        labelledBy="continuity-title"
+      >
+        <Wrap className="uyd-centered">
           <Reveal>
-            <h2 id="nothing-over-title" className="uya-h2 uya-center">
-              {t('library.lead')} <span>{t('library.tail')}</span>
-            </h2>
-            <p>{t('library.body')}</p>
+            <DayHeadline id="continuity-title" lead={t('library.lead')} tail={t('library.tail')} />
+            <p className="uyd-body">{t('library.body')}</p>
           </Reveal>
-          <Reveal delay={70}><ContinuityPreview /></Reveal>
         </Wrap>
-      </section>
-
-      <section className="uya-trust uya-product-trust" aria-labelledby="boundary-title">
+        <ThreadCard />
+      </DaySection>
+      <DaySection day={0.8} cover={0.33} minute={1120} labelledBy="boundary-title">
         <Wrap>
-          <Reveal>
-            <Eyebrow accent>{t('honest.eyebrow')}</Eyebrow>
-            <h2 id="boundary-title">{t('honest.lead')}</h2>
-            <p>{t('honest.body')}</p>
+          <Reveal className="uyd-txt">
+            <p className="uyd-eyebrow">{t('honest.eyebrow')}</p>
+            <DayHeadline id="boundary-title" lead={t('honest.lead')} />
+            <p className="uyd-body">{t('honest.body')}</p>
+            <div className="uyd-actions">
+              <ThreadLink href="/about">{t('honest.cta')}</ThreadLink>
+            </div>
           </Reveal>
-          <TrustStrip />
+          <Vows
+            items={(['edit', 'privacy', 'languages'] as const).map((key) => ({
+              name: th(`items.${key}.name`),
+              text: th(`items.${key}.text`),
+            }))}
+          />
         </Wrap>
-      </section>
-
+      </DaySection>
       <ClosingCta />
     </>
   )
