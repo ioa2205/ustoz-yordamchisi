@@ -65,7 +65,7 @@ describe('public site i18n', () => {
   })
 
   it('every page has metadata in every locale', () => {
-    const pages = ['home', 'product', 'features', 'how', 'schools', 'pricing', 'about', 'contact', 'privacy', 'terms']
+    const pages = ['home', 'product', 'features', 'how', 'schools', 'pricing', 'contact', 'privacy', 'terms']
     for (const dict of [siteEn, siteRu, siteUz]) {
       for (const page of pages) {
         expect(String(valueAt(dict, `meta.${page}.title`)).length).toBeGreaterThan(0)

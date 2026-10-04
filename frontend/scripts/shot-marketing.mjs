@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs'
 /**
  * Marketing-site redesign verification screenshots. The marketing pages are
  * public (no auth / no mock data), so this shoots the REAL routes directly:
- * all eight routes in uz/ru/en, at desktop + 390px, with motion reduced.
+ * all seven routes in uz/ru/en, at desktop + 390px, with motion reduced.
  * Also sweeps 360/390/414/768 for horizontal overflow and reports offenders.
  * Set THEMES=light,dark to include both preferences; marketing keeps its palette.
  *
@@ -20,7 +20,6 @@ const flows = [
   { name: 'product', url: '/product' },
   { name: 'for-schools', url: '/for-schools' },
   { name: 'pricing', url: '/pricing' },
-  { name: 'about', url: '/about' },
   { name: 'contact', url: '/contact' },
   { name: 'privacy', url: '/privacy' },
   { name: 'terms', url: '/terms' },

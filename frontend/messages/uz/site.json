@@ -3,7 +3,7 @@
   "skipToContent": "Asosiy qismga o‘tish",
   "nav": {
     "primary": "Asosiy",
-    "product": "Mahsulot",
+    "product": "Imkoniyatlar",
     "features": "Imkoniyatlar",
     "how": "Qanday ishlaydi",
     "schools": "Maktablar uchun",
@@ -21,11 +21,11 @@
   "meta": {
     "home": {
       "title": "Sinfingizni biladigan yordamchi",
-      "description": "Ustoz-Yordamchisi sinfni, o‘tilgan darsni va natijani eslab qoladi — keyingi material kerakli joydan boshlanadi."
+      "description": "Dars rejasi, taqdimot va testlarni sinfingizga moslab tayyorlang. Baholar, davomat va dars qaydlarini bir joyda yuriting."
     },
     "product": {
-      "title": "Mahsulot",
-      "description": "Sinf haqidagi kontekst tayyorgarlikdan darsga, natijaga va keyingi qadamga qanday o‘tishini ko‘ring."
+      "title": "Imkoniyatlar",
+      "description": "Dars rejasi, qaydlar va elektron jurnal. O‘tilgan mavzular va sinf natijalari doim yoningizda."
     },
     "features": {
       "title": "Imkoniyatlar",
@@ -37,19 +37,15 @@
     },
     "schools": {
       "title": "Maktablar uchun",
-      "description": "Har bir o‘qituvchiga bir xil tayyorgarlik vositalari, umumiy kutubxona va qo‘shimcha hisobotsiz aniq manzara."
+      "description": "Maktab uchun umumiy dars materiallari, davomat va baholar."
     },
     "pricing": {
       "title": "Tariflar",
-      "description": "Bepul boshlang va erta foydalanish davrida bepul davom eting. O‘qituvchi va maktablar uchun sodda tariflar — yashirin shartlarsiz."
-    },
-    "about": {
-      "title": "Biz haqimizda",
-      "description": "Toshkentda, o‘zbek sinflari uchun qurilgan: milliy dastur, haqiqiy sinf hajmlari va uchta til — birinchi kundan boshlab."
+      "description": "Bir sinf uchun bepul. O‘qituvchi tarifi oyiga 39 000 so‘m. Sinov davrida to‘lov olinmaydi."
     },
     "contact": {
       "title": "Bog‘lanish",
-      "description": "Savol, taklif yoki maktabingizga joriy qilish bo‘yicha yozing — 2 ish kuni ichida javob beramiz."
+      "description": "Platforma yoki undan maktabda foydalanish bo‘yicha bizga yozing."
     },
     "privacy": {
       "title": "Maxfiylik",
@@ -68,14 +64,14 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "O‘zbekiston sinflari uchun",
+      "eyebrow": "Dars rejasi · Elektron jurnal",
       "lead": "Sinfingizni biladigan",
       "tail": "yordamchi.",
-      "body": "U o‘quvchilarni, o‘tilgan darsni va natijani eslab qoladi. Keyingi material shu sinfga kerak bo‘lgan joydan boshlanadi.",
-      "primary": "Bir sinfdan boshlash",
-      "secondary": "Mahsulotni ko‘rish",
-      "caption": "Shu to‘rt maydondan",
-      "note": "Erta foydalanish davrida bepul. Boshlash uchun karta kerak emas.",
+      "body": "Dars rejasi, taqdimot va testlarni sinfingiz natijalariga moslab tayyorlang. Baholar va davomatni ham shu yerda yuriting.",
+      "primary": "Bepul boshlash",
+      "secondary": "Qanday ishlaydi",
+      "caption": "Sinf haqida",
+      "note": "Sinov davrida bepul. Karta kerak emas.",
       "lines": {
         "one": "Sinfingizni",
         "two": "biladigan",
@@ -83,50 +79,50 @@
       }
     },
     "workflow": {
-      "eyebrow": "Farqi",
-      "lead": "Oddiy AI mavzuni biladi.",
-      "tail": "Ustoz-Yordamchisi esa kimga dars berishingizni.",
-      "body": "Sinf ro‘yxati, oxirgi dars, baholar va qaydlar ish bilan birga yuradi. Kontekstni qayta-qayta yozmaysiz. Yordamchi taxmin qilmaydi.",
-      "continuityTitle": "Bitta sinf. Davomi uzilmaydi.",
+      "eyebrow": "Darsga tayyorgarlik",
+      "lead": "Har bir sinfning",
+      "tail": "o‘z dars rejasi.",
+      "body": "Yordamchi sinf ro‘yxati, o‘tilgan darslar, baholar va qaydlaringizdan foydalanadi. Har safar ularni qayta kiritmaysiz.",
+      "continuityTitle": "Darsdan darsga.",
       "steps": {
         "one": {
           "name": "O‘tildi",
-          "text": "Dars sinf tarixining bir qismiga aylanadi."
+          "text": "Mavzu va dars qaydlarini saqlang."
         },
         "two": {
           "name": "Tekshirildi",
-          "text": "Natija tushuntirish qayerda yetib bormaganini ko‘rsatadi."
+          "text": "Qaysi mavzularni takrorlash kerakligini ko‘ring."
         },
         "three": {
           "name": "Keyingi",
-          "text": "Yangi qoralama shu dalildan boshlanadi."
+          "text": "Natijalarga qarab keyingi darsni rejalang."
         }
       }
     },
     "scribe": {
-      "eyebrow": "Natija",
-      "lead": "Nima yetib borganini ko‘ring.",
-      "tail": "Keyingisini o‘zingiz belgilang.",
-      "body": "Baholar, davomat va dars qaydlari sinf bilan qoladi. Signal ko‘rinadi; qaror sizniki.",
+      "eyebrow": "Sinf natijalari",
+      "lead": "Kimga yordam kerakligini",
+      "tail": "bilib boring.",
+      "body": "Baholar, davomat va qaydlar qaysi mavzuni takrorlash kerakligini ko‘rsatadi.",
       "cta": "ClassScribe qanday ishlaydi"
     },
     "control": {
-      "eyebrow": "Chegara",
-      "lead": "Siz dars berasiz.",
-      "tail": "Ustoz-Yordamchisi eslab qoladi.",
-      "body": "Yordamchi kontekstni olib yuradi. Qarorni o‘qituvchi qiladi.",
+      "eyebrow": "Sizning tanlovingiz",
+      "lead": "Yordamchi tayyorlaydi.",
+      "tail": "Siz tanlaysiz.",
+      "body": "Darsdan oldin materialni tekshiring va kerakli joyini o‘zgartiring.",
       "items": {
         "edit": {
-          "name": "Har bir qoralama tahrirlanadi",
-          "text": "Bitta jumlani o‘zgartiring, bo‘limni qayta tayyorlang yoki butunlay olib tashlang. Hech narsa qulflanmagan."
+          "name": "Istalgan joyini o‘zgartiring",
+          "text": "Bo‘limni tahrirlang, qayta tayyorlang yoki olib tashlang."
         },
         "privacy": {
-          "name": "O‘quvchi ma’lumotlari himoyalangan",
-          "text": "Sinf ma’lumotlari faqat uni kiritgan maktab uchun saqlanadi va hech kimga sotilmaydi."
+          "name": "Maktab ma’lumotlari himoyada",
+          "text": "Har bir maktabning ma’lumotlari alohida saqlanadi va sotilmaydi."
         },
         "languages": {
-          "name": "Uchta til, bitta mahsulot",
-          "text": "O‘zbekcha, ruscha va inglizcha — interfeysda ham, tayyorlanadigan materialda ham."
+          "name": "Uch tilda",
+          "text": "Platformadan foydalanish va material tayyorlash uchun o‘zbek, rus yoki ingliz tilini tanlang."
         }
       }
     },
@@ -160,7 +156,7 @@
       "today": "Bugun soat 09:00 da <b>9-A</b> bilan algebra.",
       "taught": "Juma kuni <b>chiziqli tenglamalarni</b> o‘tgansiz.",
       "checked": "Nazorat ishida <mark>olti o‘quvchiga</mark> yana bir misol kerak bo‘ldi.",
-      "next": "Bugungi qoralama shu yerdan boshlanadi.",
+      "next": "Bugungi rejada qo‘shimcha misol bor.",
       "facts": "204-xona · 28 o‘quvchi",
       "open": "Qoralamani ochish"
     },
@@ -217,8 +213,8 @@
       }
     },
     "thread": {
-      "lead": "Bitta sinf.",
-      "tail": "Davomi uzilmaydi.",
+      "lead": "Darslar va natijalar —",
+      "tail": "bir joyda.",
       "taughtProof": "Juma · 27/28 qatnashdi",
       "nextProof": "Qoralama tayyor",
       "initials": "SA,JK,DN,BT,MY,OX"
@@ -229,10 +225,10 @@
       "check": "Nazorat",
       "more": "… yana 20 o‘quvchi",
       "need": "Yana bir misol kerak",
-      "decide": "Keyingi qadam sizdan",
+      "decide": "Keyin nima qilamiz?",
       "choices": {
         "a": "Yana bir misol",
-        "b": "Kichik guruh",
+        "b": "Guruhda mashq",
         "c": "Qayta tushuntirish"
       },
       "names": {
@@ -259,58 +255,58 @@
     }
   },
   "features": {
-    "eyebrow": "Mahsulot",
-    "lead": "Sinf —",
-    "tail": "asosiy kontekst.",
-    "body": "O‘quvchilar, darslar, natijalar va materiallar bir-biridan uzilmaydi. Har yangi qoralama avval bo‘lgan ishga tayanadi.",
-    "primary": "Bir sinfdan boshlash",
+    "eyebrow": "Imkoniyatlar",
+    "lead": "Darsni rejalang.",
+    "tail": "Natijalarni kuzating.",
+    "body": "Har bir sinf uchun dars rejalari, materiallar va elektron jurnal. Telefon yoki kompyuter brauzerida ishlaydi.",
+    "primary": "Bepul boshlash",
     "difference": {
-      "eyebrow": "Nega boshqacha",
-      "lead": "Dars",
-      "tail": "bo‘sh so‘rovdan boshlanmaydi.",
-      "body": "Ustoz-Yordamchisi sinfni, dastur va oxirgi darsni allaqachon biladi. Siz oldingi hamma narsani emas, faqat o‘zgarganini qo‘shasiz."
+      "eyebrow": "O‘tilgan darslar",
+      "lead": "O‘tilgan mavzular",
+      "tail": "yangi rejaga asos bo‘ladi.",
+      "body": "Saqlangan mavzular, baholar va qaydlar asosida yordamchi yangi reja tuzadi. Siz faqat so‘nggi o‘zgarishlarni qo‘shasiz."
     },
     "copilot": {
-      "eyebrow": "Qo‘ng‘iroqdan oldin",
-      "lead": "Aynan shu sinfga",
-      "tail": "tayyorlangan.",
-      "body": "Sinf brifini oching. Oxirgi natija, dastur va o‘quvchilar shu yerning o‘zida. Reja, taqdimot yoki testni shu nuqtadan tayyorlang.",
+      "eyebrow": "Darsdan oldin",
+      "lead": "Mavzuni tanlang,",
+      "tail": "rejani tayyorlang.",
+      "body": "Mavzu va sinfni tanlang. Yordamchi O‘zbekiston o‘quv dasturi va sinfning so‘nggi natijalariga tayangan reja tuzadi.",
       "points": {
-        "a": "Milliy dasturga tayangan maqsadlar",
-        "b": "45 daqiqaga sig‘adigan bosqichma-bosqich reja",
-        "c": "Taqdimot, tarqatma va test bir vaqtda",
-        "d": "Bitta bo‘limni qolganiga tegmasdan qayta yozish"
+        "a": "O‘quv dasturiga mos maqsadlar",
+        "b": "45 daqiqalik dars rejasi",
+        "c": "Taqdimotlar, tarqatmalar va testlar",
+        "d": "Har bir bo‘limni alohida tahrirlash"
       }
     },
     "gradebook": {
-      "eyebrow": "Qo‘ng‘iroqdan keyin",
-      "lead": "Nima yetib borganini ko‘ring.",
-      "tail": "Keyingi qadamni belgilang.",
-      "body": "Davomat, baholar va qaydlar bitta sinf tarixiga aylanadi. Tizim signalni ko‘rsatadi, lekin uni hukmga aylantirmaydi.",
+      "eyebrow": "Darsdan keyin",
+      "lead": "Natijalarni ko‘ring.",
+      "tail": "Mashqlarni moslang.",
+      "body": "Baholar, davomat va qaydlarni birga kuzating. Kimga yordam kerakligini ko‘rib, keyingi mashqlarni tanlang.",
       "points": {
-        "a": "Davomat va baholar yonma-yon",
-        "b": "O‘rtacha ball va dinamika avtomatik",
-        "c": "E’tibor kerak bo‘lgan o‘quvchilar bo‘yicha erta signal",
-        "d": "Ota-onalar bilan suhbatga tayyor eksport"
+        "a": "Baholar va davomat bir joyda",
+        "b": "O‘rtacha ball va uning o‘zgarishi",
+        "c": "Yordam kerak bo‘lgan o‘quvchilar",
+        "d": "Ota-onalar uchun natijalarni yuklab olish"
       }
     },
     "scribe": {
       "eyebrow": "Dars paytida",
-      "lead": "Xonadan chiqmasdan",
-      "tail": "qayd eting.",
-      "body": "Davomatni belgilang, o‘qituvchi qaydini yozing va kerak bo‘lsa ClassScribe bilan darsni saqlang. Qayd aynan shu sinf va darsga birikadi.",
+      "lead": "Davomat va qaydlar",
+      "tail": "dars davomida.",
+      "body": "Davomatni belgilang, qaydlarni yozing. ClassScribe dars yozuvini matnga aylantirib, qisqacha mazmunini tayyorlaydi.",
       "points": {
-        "a": "Uchala tilda jonli transkript",
-        "b": "Ulashsa bo‘ladigan tartibli yozuvlar",
-        "c": "Har bir o‘quvchi bo‘yicha aniq keyingi qadam",
-        "d": "Har bir darsning qidiriladigan tarixi"
+        "a": "Uch tilda ovozni matnga aylantirish",
+        "b": "Ulashish mumkin bo‘lgan dars qaydlari",
+        "c": "Har bir o‘quvchi uchun tavsiyalar",
+        "d": "Oldingi darslardan izlash"
       }
     },
     "library": {
-      "eyebrow": "Davomiylik",
-      "lead": "Hech narsa",
-      "tail": "boshidan boshlanmaydi.",
-      "body": "Nima o‘tilgani, nima tekshirilgani va keyin nima kelishi bitta ip bo‘lib qoladi. Yaxshi ishni nega yaratilganini yo‘qotmasdan qayta ishlating.",
+      "eyebrow": "Saqlangan materiallar",
+      "lead": "Tayyor materiallardan",
+      "tail": "qayta foydalaning.",
+      "body": "Rejalar, testlar va natijalar sinf bilan birga saqlanadi. Kerakli darsni topib, yangi mavzuga moslang.",
       "points": {
         "a": "Barcha rejalar, taqdimotlar va testlar",
         "b": "Fan, sinf yoki tur bo‘yicha filtr",
@@ -319,10 +315,9 @@
       }
     },
     "honest": {
-      "eyebrow": "Chegara",
-      "lead": "Qoralamalar tahrirlanadi. Qaror sizniki.",
-      "body": "Ustoz-Yordamchisi AI tavsiyasini yakuniy bahoga aylantirmaydi va o‘qituvchi o‘quvchi bilan qilishi kerak bo‘lgan suhbatning o‘rnini bosmaydi.",
-      "cta": "Bu haqda qanday o‘ylaymiz"
+      "eyebrow": "O‘qituvchi qarori",
+      "lead": "Tekshirasiz. O‘zingiz qaror qilasiz.",
+      "body": "Sun’iy intellekt xato qilishi mumkin. Materialni ishlatishdan oldin tekshiring. Yakuniy baho va o‘quvchiga oid qarorlarni o‘zingiz qabul qilasiz."
     }
   },
   "how": {
@@ -384,176 +379,176 @@
   },
   "schools": {
     "eyebrow": "Maktablar uchun",
-    "lead": "Yana bir hisobot so‘ramay,",
-    "tail": "maktabni ko‘ring.",
-    "body": "Rejalar, davomat va baholar o‘qituvchi ishlaydigan joyning o‘zida. Rahbarlar hech kimga ikkinchi ish yaratmasdan umumiy manzarani ko‘radi.",
+    "lead": "Maktabdagi o‘quv ishlari",
+    "tail": "bir joyda.",
+    "body": "O‘qituvchi reja, davomat va baholarni bir marta kiritadi. Rahbariyat shu ma’lumotlarni ko‘ra oladi.",
     "value": {
       "eyebrow": "Nima o‘zgaradi",
-      "lead": "Ish natijasi",
-      "tail": "ish bilan birga qoladi.",
-      "body": "Reja bir marta yoziladi. Davomat bir marta belgilanadi. Shu yozuvning o‘zi metodbirlashma rahbariga kerakli ko‘rinishga aylanadi.",
+      "lead": "Ma’lumotni bir marta kiriting.",
+      "tail": "Qayta hisobot tuzmang.",
+      "body": "Sinf jurnalidagi ma’lumotlar orqali darslar, davomat va natijalarni maktab bo‘yicha kuzating.",
       "items": {
         "consistency": {
-          "name": "Bir xil tayyorgarlik",
-          "text": "Yosh va tajribali o‘qituvchi bir xil, dasturga mos qoralamadan boshlaydi — sifat kimning bo‘sh kechasi ko‘pligiga bog‘liq bo‘lmaydi."
+          "name": "Dasturga mos rejalar",
+          "text": "Har bir o‘qituvchi rejani o‘z sinfiga moslaydi."
         },
         "library": {
-          "name": "Umumiy kutubxona",
-          "text": "O‘qituvchi ishdan ketsa ham materiallar maktabda qoladi — shaxsiy papkada emas, fan va sinf bo‘yicha belgilangan holda."
+          "name": "Umumiy materiallar",
+          "text": "Hamkasblar materiallarini fan va sinf bo‘yicha toping."
         },
         "visibility": {
-          "name": "Qo‘shimcha hisobotsiz manzara",
-          "text": "Davomat va baholar allaqachon tizimda, shuning uchun sinf yoki parallel bo‘yicha manzara — so‘rov emas, oddiy ko‘rinish."
+          "name": "Maktab natijalari",
+          "text": "Alohida hisobot so‘ramasdan davomat va baholarni ko‘ring."
         },
         "roles": {
-          "name": "Maktabga mos rollar",
-          "text": "O‘qituvchi, metodbirlashma rahbari va ma’muriyat — har biri kerakligini ko‘radi, ortiqchasini emas."
+          "name": "Vazifaga qarab ruxsat",
+          "text": "Har bir xodimga ishiga kerakli ruxsatni bering."
         }
       }
     },
     "library": {
-      "title": "Foydali ish bitta jadvaldan uzoqroq yashashi kerak.",
-      "caption": "Materiallar maktabda qoladi."
+      "title": "Maktab uchun umumiy kutubxona.",
+      "caption": "O‘qituvchi almashsa ham, umumiy materiallar saqlanadi."
     },
     "roles": {
-      "title": "Bitta tizim. Turli mas’uliyatlar.",
+      "title": "Har kimga o‘z vazifasiga mos ruxsat.",
       "teacher": {
         "name": "O‘qituvchi",
         "scope": "O‘z sinflari va materiallari"
       },
       "head": {
         "name": "Metodbirlashma rahbari",
-        "scope": "Fan bo‘yicha umumiy kutubxona"
+        "scope": "Fan bo‘yicha umumiy materiallar"
       },
       "admin": {
         "name": "Ma’muriyat",
-        "scope": "Maktab sozlamalari va yozuvlari"
+        "scope": "Maktab sozlamalari va ma’lumotlari"
       }
     },
     "rollout": {
       "eyebrow": "Boshlash",
-      "lead": "Sinab ko‘rishga bir chorak,",
-      "tail": "joriy qilishga bir yil emas.",
+      "lead": "Avval kichik guruhda",
+      "tail": "sinab ko‘ring.",
       "steps": {
         "one": {
-          "name": "Suhbat",
-          "text": "Maktab hajmi, fanlar va hozir eng qiyin joyini ayting. Yordam bera olamizmi — ochiq aytamiz."
+          "name": "Ehtiyojlaringizni ayting",
+          "text": "Fanlar, sinflar va yengillashtirmoqchi bo‘lgan ishlaringizni muhokama qilamiz."
         },
         "two": {
-          "name": "Sinov guruhi",
-          "text": "Bir chorak davomida bitta metodbirlashma yoki bitta parallel bilan boshlang. Haqiqiy darslar, ikkilanma hujjatsiz."
+          "name": "Bir chorak sinang",
+          "text": "Bitta metodbirlashma yoki parallel sinflardan boshlang."
         },
         "three": {
-          "name": "Butun maktab",
-          "text": "Agar o‘z o‘rnini oqlasa, hisoblar, rollar va umumiy kutubxonani sozlaymiz hamda xohlagan xodimlarni o‘qitamiz."
+          "name": "Boshqa o‘qituvchilarni qo‘shing",
+          "text": "Hisoblar, ruxsatlar va umumiy materiallarni sozlashda yordam beramiz."
         }
       },
-      "note": "Haqiqiy darslar. Takroriy qog‘ozbozliksiz."
+      "note": "Odatdagi darslaringizda foydalanib ko‘ring."
     },
     "assurance": {
-      "eyebrow": "Ochiq shartlar",
-      "lead": "Maktablarga bergan",
-      "tail": "majburiyatlarimiz.",
+      "eyebrow": "Ma’lumotlar va shartlar",
+      "lead": "Ma’lumotlar maktabniki.",
+      "tail": "Tanlov ham sizniki.",
       "items": {
         "data": {
-          "name": "Ma’lumot maktabniki",
-          "text": "Yozuvlar maktabga tegishli, boshqa har bir maktabnikidan ajratilgan holda saqlanadi va istalgan vaqtda to‘liq yuklab olinadi."
+          "name": "Ma’lumotlar alohida saqlanadi",
+          "text": "Ma’lumotlar maktabingizga tegishli va sotilmaydi. Boshqa maktablar ularni ko‘ra olmaydi."
         },
         "exit": {
-          "name": "Bog‘lab qo‘yish yo‘q",
-          "text": "Rejalar, testlar va baholar oddiy formatlarda eksport qilinadi. Ketish bir chorak emas, bir kunlik ish bo‘lishi kerak."
+          "name": "Materiallarni yuklab oling",
+          "text": "Rejalar, testlar va baholarni odatiy fayl formatlarida yuklab oling."
         },
         "pricing": {
-          "name": "Rejalashtirsa bo‘ladigan narx",
-          "text": "O‘quv yiliga bitta kelishilgan summa, majburiyatdan oldin aytiladi — foydalanishga qarab o‘zgaradigan hisob emas."
+          "name": "Bir o‘quv yili uchun narx",
+          "text": "Narxni boshlashdan oldin kelishamiz. Foydalanish hajmi uni o‘zgartirmaydi."
         }
       }
     },
     "cta": {
-      "lead": "Maktabingiz haqida",
-      "tail": "yozing.",
-      "body": "Maktab hajmi va o‘qitiladigan fanlarni yozib yuboring. 2 ish kuni ichida javob beramiz va birinchi suhbat tayyor matn bo‘yicha taqdimot emas, oddiy suhbat bo‘ladi.",
-      "primary": "Bizga yozing",
+      "lead": "Maktabingizda",
+      "tail": "sinab ko‘ring.",
+      "body": "Nechta o‘qituvchi qatnashmoqchi ekanini yozing. Odatda ikki ish kuni ichida javob beramiz.",
+      "primary": "Bog‘lanish",
       "secondary": "Tariflarni ko‘rish"
     }
   },
   "pricing": {
     "eyebrow": "Tariflar",
-    "lead": "Bitta sinf — bepul.",
-    "tail": "To‘liq jadval — 39 000 so‘m.",
-    "body": "Bitta sinf bilan xohlaganingizcha ishlang. Ustoz-Yordamchisi har kungi ishga aylanganda O‘qituvchi tarifiga o‘ting.",
-    "earlyAccess": "Erta foydalanish davrida to‘lov olinmaydi.",
-    "mostPopular": "Eng ko‘p tanlanadi",
+    "lead": "Bir sinf uchun bepul.",
+    "tail": "Barcha sinflar uchun oyiga 39 000 so‘m.",
+    "body": "Dars beradigan sinflaringizga mos tarifni tanlang.",
+    "earlyAccess": "Sinov davrida to‘lov olinmaydi.",
+    "mostPopular": "Barcha sinflaringiz uchun",
     "plans": {
       "free": {
         "name": "Bepul",
         "price": "0 so‘m",
         "unit": "doimiy",
-        "note": "Bitta sinfga puxta tayyorlanish uchun yetarli.",
+        "note": "Bitta sinf uchun.",
         "cta": "Bepul boshlash",
         "features": {
-          "a": "Oyiga 10 ta tayyorlash",
+          "a": "Oyiga 10 ta material",
           "b": "1 ta sinf",
           "c": "Uchala til",
-          "d": "Tayyorlagan hamma narsangiz kutubxonada"
+          "d": "Materiallarni saqlash"
         }
       },
       "teacher": {
         "name": "O‘qituvchi",
         "price": "39 000 so‘m",
         "unit": "oyiga",
-        "note": "Kunlik ishingiz uchun to‘liq imkoniyatlar.",
-        "cta": "O‘qituvchini tanlash",
+        "note": "Kundalik darslar uchun.",
+        "cta": "Tarifni tanlash",
         "features": {
-          "a": "Cheksiz tayyorlash",
+          "a": "Cheksiz material tayyorlash",
           "b": "Barcha sinflaringiz",
           "c": "Taqdimot, test va ClassScribe",
-          "d": "Baholar, davomat va eksport"
+          "d": "Baholar, davomat va yuklab olish"
         }
       },
       "school": {
         "name": "Maktab",
-        "price": "Kelishilgan",
+        "price": "Kelishiladi",
         "unit": "o‘quv yiliga",
-        "note": "Metodbirlashma va butun maktablar uchun.",
+        "note": "Metodbirlashma yoki maktab uchun.",
         "cta": "Bog‘lanish",
         "features": {
-          "a": "Har bir ustozga to‘liq kirish",
+          "a": "Har bir o‘qituvchiga barcha imkoniyatlar",
           "b": "Umumiy maktab kutubxonasi",
-          "c": "Rollar va boshqaruv",
-          "d": "Joriy qilish va doimiy yordam"
+          "c": "Xodimlar uchun ruxsatlar",
+          "d": "Sozlashda yordam va mas’ul xodim"
         }
       }
     },
     "assurances": {
       "cancel": {
         "name": "Istalgan payt bekor qiling",
-        "text": "Majburiy muddat ham, bekor qilish uchun suhbat ham yo‘q."
+        "text": "Eng kam obuna muddati belgilanmagan."
       },
       "keep": {
-        "name": "Materiallaringiz sizda qoladi",
-        "text": "Har bir reja, test va fayl eksport qilinadi — to‘lovni to‘xtatgandan keyin ham."
+        "name": "Materiallaringiz saqlanadi",
+        "text": "Pulli tarif tugasa ham, materiallarni yuklab olishingiz mumkin."
       },
       "card": {
-        "name": "Boshlash uchun karta shart emas",
-        "text": "Ro‘yxatdan o‘tishda to‘lov ma’lumoti emas, elektron pochta so‘raladi."
+        "name": "Karta kerak emas",
+        "text": "Email orqali ro‘yxatdan o‘ting."
       }
     },
     "faq": {
-      "lead": "Pul haqida",
-      "tail": "aniq javoblar.",
+      "lead": "Tariflar va",
+      "tail": "to‘lovlar.",
       "items": {
         "free": {
-          "q": "Bepul tarif rostdan bepulmi?",
-          "a": "Ha, va shunday qoladi. Bitta sinf uchun oyiga 10 ta tayyorlash, kartasiz va muddatsiz. Bu — sanoq emas, shunchaki kichikroq tarif."
+          "q": "Bepul tarifning muddati bormi?",
+          "a": "Yo‘q. Bitta sinf uchun oyiga 10 ta material tayyorlash mumkin. Karta kerak emas."
         },
         "when": {
-          "q": "Pullik tariflar qachon boshlanadi?",
-          "a": "Erta foydalanish davrida emas. To‘lov boshlanishidan kamida bir oy oldin xabar beramiz, erta qo‘shilgan o‘qituvchilar esa keng limitlarni saqlab qoladi."
+          "q": "Pulli tariflar qachon boshlanadi?",
+          "a": "Sinov davridan keyin. Kamida bir oy oldin xabar beramiz. Erta qo‘shilgan o‘qituvchilar uchun yuqoriroq limitlar saqlanadi."
         },
         "school": {
           "q": "Maktab tarifi qanday hisoblanadi?",
-          "a": "Foydalanadigan o‘qituvchilar soniga qarab o‘quv yiliga bitta kelishilgan summa. Uni majburiyatdan oldin aytamiz va u foydalanishga qarab o‘zgarmaydi."
+          "a": "Yillik narx o‘qituvchilar soniga bog‘liq. Uni boshlashdan oldin kelishamiz; foydalanish hajmi narxga ta’sir qilmaydi."
         },
         "payment": {
           "q": "Qanday to‘lov usullari bo‘ladi?",
@@ -561,93 +556,19 @@
         },
         "cancel": {
           "q": "To‘lovni to‘xtatsam nima bo‘ladi?",
-          "a": "Hisobingiz bepul tarifga o‘tadi. Tayyorlagan narsangiz o‘chirilmaydi va uni baribir eksport qilish mumkin."
+          "a": "Bepul tarifga qaytasiz. Materiallaringiz saqlanadi va ularni yuklab olish mumkin."
         }
       }
-    }
-  },
-  "about": {
-    "eyebrow": "Biz haqimizda",
-    "lead": "Toshkentda yaratilgan.",
-    "tail": "Sinf oldida mas’ul.",
-    "body": "Ustoz-Yordamchisi dars atrofidagi ishni qisqartirish uchun bor — dars ichidagi mulohazani emas.",
-    "place": "Toshkent, O‘zbekiston",
-    "photoAlt": "Toshkent shahrining keng manzarasi",
-    "photoCaption": "Joy mahsulotning fe’lini belgilaydi.",
-    "photoCredit": "Surat: Guidecity · CC BY-SA 4.0",
-    "band": {
-      "lead": "O‘qituvchi dars beradi.",
-      "tail": "Tizim eslab qoladi.",
-      "body": "Mahsulot tayyorgarlikni, qaydni va keyingi qadamni olib yuradi. Mulohazani o‘qituvchi qiladi.",
-      "cycle": {
-        "plan": "Reja",
-        "teach": "Dars",
-        "follow": "Kuzatuv"
-      }
-    },
-    "principles": {
-      "eyebrow": "Qanday quramiz",
-      "lead": "Biz kesib o‘tmaydigan",
-      "tail": "to‘rtta chiziq.",
-      "items": {
-        "decision": {
-          "name": "Qaror o‘qituvchiniki",
-          "text": "Har bir natija — qoralama. Mahsulot bo‘ysunish uchun emas, bahslashish uchun mo‘ljallangan."
-        },
-        "uzbek": {
-          "name": "Avval o‘zbekcha",
-          "text": "Milliy dastur, maktab amaliyoti va o‘zbek tili — boshlang‘ich nuqta, oxirida qo‘shilgan tarjima qatlami emas."
-        },
-        "data": {
-          "name": "Ma’lumot maktabniki",
-          "text": "O‘quvchi ma’lumoti uni kiritgan maktab uchun, boshqa maktablardan ajratilgan holda saqlanadi va hech qachon sotilmaydi."
-        },
-        "pricing": {
-          "name": "Har bir funksiya vaqtni qaytarishi shart",
-          "text": "Agar u o‘qituvchiga yana bir vazifa yaratsa, chiqarilmaydi."
-        }
-      }
-    },
-    "team": {
-      "eyebrow": "Kim qilyapti",
-      "lead": "Tinglay oladigan darajada",
-      "tail": "kichik.",
-      "body": "Toshkentdagi kichik jamoa — mahsulot qayerda xalaqit berayotganini eshitishga yetarlicha yaqin.",
-      "roles": {
-        "product": {
-          "name": "Mahsulot va muhandislik",
-          "text": "Mahsulotni quramiz va o‘qituvchining vaqtini qaytarmaydigan funksiyalarni olib tashlaymiz."
-        },
-        "pedagogy": {
-          "name": "Pedagogik amaliyot",
-          "text": "Amaldagi o‘qituvchilar yordamchi tayyorlagan materialni haqiqatan dars o‘tsa bo‘ladimi — shuni tekshiradi."
-        },
-        "schools": {
-          "name": "Maktablar bilan ishlash",
-          "text": "Maktab ehtiyojini tinglaymiz, sinov loyihalarini o‘tkazamiz va sinov tugagach ham qolamiz."
-        }
-      },
-      "join": "Shu ish ustida ishlashni yoki maktabingizda sinab ko‘rishni xohlaysizmi?",
-      "joinCta": "Bizga yozing"
-    },
-    "refusal": {
-      "title": "Biz avtomatlashtirmaydigan narsalar.",
-      "body": "O‘qituvchining mulohazasi. Yakuniy baho. O‘quvchi bilan suhbat. Ustoz-Yordamchisi shu qarorlar atrofidagi ishni tayyorlaydi."
-    },
-    "cta": {
-      "title": "Bizga eng og‘ir bir o‘quv haftangizni bering.",
-      "primary": "Bizga yozing",
-      "secondary": "Mahsulotni ko‘rish"
     }
   },
   "contact": {
     "eyebrow": "Bog‘lanish",
-    "lead": "Nima yaxshiroq",
-    "tail": "ishlashi kerak?",
-    "body": "Sinfdagi savol, maktab bo‘ylab joriy qilish yoki mahsulotdagi xato haqida batafsil yozing. Xabaringiz uni qurayotgan jamoaga boradi.",
-    "response": "Odatda 2 ish kuni ichida odamning o‘zi javob beradi.",
+    "lead": "Savolingiz bormi?",
+    "tail": "Bizga yozing.",
+    "body": "Platforma, texnik muammo yoki maktabda foydalanish bo‘yicha yozing.",
+    "response": "Odatda ikki ish kuni ichida javob beramiz.",
     "direct": {
-      "eyebrow": "To‘g‘ridan-to‘g‘ri",
+      "eyebrow": "Email orqali",
       "general": {
         "label": "Umumiy savollar",
         "value": "salom@ustoz-yordamchisi.uz"
@@ -655,16 +576,12 @@
       "schools": {
         "label": "Maktablar uchun",
         "value": "maktab@ustoz-yordamchisi.uz"
-      },
-      "place": {
-        "label": "Joylashuv",
-        "value": "Toshkent, O‘zbekiston"
       }
     },
     "form": {
-      "title": "Bizga yozing",
-      "subtitle": "Qisqa xabarning o‘zi yetarli.",
-      "guidance": "Bir-ikki aniq tafsilot foydali javob berishimizga yordam beradi.",
+      "title": "Xabar yuborish",
+      "subtitle": "Qanday yordam kerak?",
+      "guidance": "Savol yoki muammoni qisqacha yozing.",
       "name": "Ismingiz",
       "namePlaceholder": "Madina Karimova",
       "email": "Email",
@@ -674,19 +591,19 @@
       "topics": {
         "general": "Umumiy savol",
         "school": "Maktab uchun",
-        "support": "Mahsulot bo‘yicha yordam",
+        "support": "Texnik yordam",
         "partnership": "Hamkorlik"
       },
       "message": "Xabar",
-      "messagePlaceholder": "Nimada yordam bera olishimizni yozing…",
+      "messagePlaceholder": "Nima haqida so‘ramoqchisiz?",
       "submit": "Xabarni yuborish",
       "sending": "Yuborilmoqda…",
       "privacy": "Ma’lumotlaringiz faqat javob berish uchun ishlatiladi.",
-      "successTitle": "Xabar yuborildi.",
-      "successBody": "Rahmat — 2 ish kuni ichida javob beramiz.",
+      "successTitle": "Xabar yuborildi",
+      "successBody": "Odatda ikki ish kuni ichida javob beramiz.",
       "again": "Yana xabar yuborish",
-      "errorTitle": "Yuborilmadi.",
-      "errorBody": "Bizning tomonda xatolik yuz berdi. Qayta urinib ko‘ring yoki salom@ustoz-yordamchisi.uz ga yozing.",
+      "errorTitle": "Xabar yuborilmadi",
+      "errorBody": "Qayta urinib ko‘ring yoki salom@ustoz-yordamchisi.uz manziliga yozing.",
       "errors": {
         "name": "Ismingizni kiriting (kamida 2 ta belgi).",
         "email": "To‘g‘ri elektron pochta manzilini kiriting.",
@@ -695,20 +612,20 @@
     }
   },
   "faq": {
-    "body": "Savolingiz shu yerda bo‘lmasa, to‘g‘ridan-to‘g‘ri so‘rang —",
-    "contactLink": "pochtamizga o‘zimiz javob beramiz."
+    "body": "Boshqa savolingiz bormi?",
+    "contactLink": "Bizga yozing."
   },
   "closing": {
     "eyebrow": "Boshlash",
-    "lead": "Ertangi darsni",
-    "tail": "bugun tayyorlang.",
-    "body": "Hisob yarating va birinchi darsingizni bir necha daqiqada tayyorlang. Karta ham, sozlash ham, o‘quv kuni ham kerak emas.",
+    "lead": "Birinchi darsingizni",
+    "tail": "tayyorlang.",
+    "body": "Ro‘yxatdan o‘ting, sinf qo‘shing va mavzuni tanlang.",
     "primary": "Bepul boshlash",
     "schools": "Maktablar uchun",
     "contact": "Bog‘lanish",
     "pricing": "Tariflarni ko‘rish",
-    "note": "Erta foydalanish davrida bepul",
-    "node": "Keyingi — sizning sinfingiz"
+    "note": "Sinov davrida bepul",
+    "node": "Boshlash"
   },
   "mock": {
     "rail": {
@@ -765,19 +682,19 @@
       "attendance": "Davomat",
       "recent": "So‘nggi o‘rtacha",
       "viewAll": "Yana 1 o‘quvchi · Barchasi",
-      "brief": "Sinf brifi",
+      "brief": "Dars haqida",
       "needExample": "yana bir misol kerak",
       "outputs": "Natijalar",
       "class": "Sinf",
       "allPresent": "Barcha o‘quvchilar keldi",
       "recording": "Yozilmoqda…",
-      "liveNotes": "Jonli qaydlar",
+      "liveNotes": "Dars matni",
       "teacherNotes": "O‘qituvchi qaydlari",
       "notePrompt": "Dars vaqtida qayd qo‘shing…",
-      "wholeClass": "Butun sinf",
+      "wholeClass": "Sinf o‘rtachasi",
       "mark": "Baho",
       "notes": "Qaydlar",
-      "goodWork": "Yaxshi ish",
+      "goodWork": "Mavzuni tushundi",
       "taught": "O‘tildi",
       "taughtText": "Chiziqli tenglamalar",
       "checked": "Tekshirildi",
@@ -933,7 +850,6 @@
     }
   },
   "footer": {
-    "tagline": "O‘zbekiston sinflari uchun qurilgan o‘qituvchi yordamchisi.",
     "groups": {
       "product": "Mahsulot",
       "company": "Kompaniya",
@@ -951,8 +867,7 @@
       "privacy": "Maxfiylik",
       "terms": "Shartlar"
     },
-    "rights": "Barcha huquqlar himoyalangan.",
-    "place": "Toshkentda yaratilgan"
+    "rights": "Barcha huquqlar himoyalangan."
   },
   "legal": {
     "updated": "Oxirgi yangilanish",
@@ -961,7 +876,7 @@
       "eyebrow": "Maxfiylik",
       "lead": "Qanday ma’lumot yig‘amiz",
       "tail": "va nima uchun.",
-      "body": "O‘qish uchun yozilgan. Biror joyi tushunarsiz bo‘lsa, ayting — matnni tuzatamiz.",
+      "body": "Ma’lumotlaringizni qanday yig‘amiz, ishlatamiz va himoya qilamiz.",
       "sections": {
         "collect": {
           "title": "Qanday ma’lumot yig‘amiz",
@@ -997,7 +912,7 @@
       "eyebrow": "Shartlar",
       "lead": "Foydalanish",
       "tail": "shartlari.",
-      "body": "Qisqasi: siz kasbiy maqsadda foydalanasiz, biz xizmatni tartibli yuritamiz va ikkalamiz ham qoralamani qaror deb hisoblamaymiz.",
+      "body": "Platformadan foydalanishdagi huquq va majburiyatlaringiz.",
       "sections": {
         "accounts": {
           "title": "Hisoblar",
@@ -1033,8 +948,5 @@
         }
       }
     }
-  },
-  "clock": {
-    "city": "Toshkent"
   }
 }

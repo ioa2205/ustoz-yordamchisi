@@ -2,7 +2,15 @@
 
 Implemented the whole marketing surface from `design-concepts/home-bir-kun/IMPLEMENTATION_PLAN.md` on branch `feat/marketing-bir-kun`. The work was initially kept uncommitted as requested; the user subsequently authorized committing and pushing it. No pull requests or deployments were made. The pre-existing changes and untracked files in `design-concepts/` were left alone.
 
-## Files by phase
+## October 4 polish
+
+- Removed outlines from sheets, cards, form fields, notices and secondary controls. Form fields use a soft fill; keyboard focus remains visible.
+- Retired About from navigation and the sitemap; `/about` permanently redirects to `/product`. Useful curriculum, teacher-control and school-data points remain on Product and Schools.
+- Rewrote the active marketing copy independently in English, Uzbek and Russian. Removed location taglines and the empty popularity claim. Prices, plan limits and legal clauses retain their meaning; legal introductions are shorter.
+- Replaced the icon with a navy U and amber dot, plus ICO, Apple touch and 192/512px app icons. Icon URLs are versioned to refresh cached favicons.
+- Typecheck, locale-key validation and the existing 17 marketing tests passed. Targeted desktop/mobile previews of Pricing, Contact and Home showed no box borders or horizontal overflow. The About redirect, favicon and manifest worked, with no browser errors. Screenshots are in `screenshots/marketing/polish/`. The full original audit below was not repeated.
+
+## Original implementation: files by phase
 
 Paths below are relative to `frontend/`.
 
@@ -18,7 +26,7 @@ Paths below are relative to `frontend/`.
 | 7 — contact and legal | `src/app/(marketing)/contact/page.tsx`; `src/components/site/{ContactForm,LegalPage}.tsx`. Contact form changes are wrapper class names only. Privacy and Terms share the new opening and reading sheet; their route files and all legal text remain unchanged. |
 | 8 — cleanup and checks | Removed `src/styles/marketing-aside.css`, `src/components/site/{approved-mocks,mocks}.tsx`, `public/marketing/sky-field-v1.png`. Updated `public/marketing/ASSET_NOTES.md`; retained v2 for account screens. Updated `scripts/{shot-marketing,axe-marketing}.mjs`; added `scripts/check-marketing-day.mjs`, `test/marketing/day.spec.ts` and this report. |
 
-## Verification
+## Original implementation: verification
 
 | Check | Result |
 | --- | --- |

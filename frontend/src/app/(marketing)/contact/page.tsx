@@ -53,17 +53,13 @@ export default async function ContactPage() {
                 {t('direct.eyebrow')}
               </h2>
               <dl className="uyd-direct">
-                {(['general', 'schools', 'place'] as const).map((key) => (
+                {(['general', 'schools'] as const).map((key) => (
                   <div key={key}>
                     <dt>{t(`direct.${key}.label`)}</dt>
                     <dd>
-                      {key === 'place' ? (
-                        t(`direct.${key}.value`)
-                      ) : (
-                        <a href={`mailto:${t(`direct.${key}.value`)}`}>
-                          {t(`direct.${key}.value`)}
-                        </a>
-                      )}
+                      <a href={`mailto:${t(`direct.${key}.value`)}`}>
+                        {t(`direct.${key}.value`)}
+                      </a>
                     </dd>
                   </div>
                 ))}

@@ -21,11 +21,11 @@
   "meta": {
     "home": {
       "title": "An assistant that knows your class",
-      "description": "Ustoz-Yordamchisi remembers the class, the lesson, and the result, so each new draft begins in the right place."
+      "description": "Prepare lessons, slides and quizzes for your class. Keep marks, attendance and lesson notes together."
     },
     "product": {
       "title": "Product",
-      "description": "See how class context carries from preparation to the lesson, the result, and whatever comes next."
+      "description": "Lesson planning, class notes and a gradebook, with your class history at hand."
     },
     "features": {
       "title": "Features",
@@ -37,19 +37,15 @@
     },
     "schools": {
       "title": "For schools",
-      "description": "Give every teacher the same preparation tools, keep materials in one library, and see how the school is doing without extra paperwork."
+      "description": "Shared teaching materials, attendance and marks for your school."
     },
     "pricing": {
       "title": "Pricing",
-      "description": "Start free and stay free during early access. Simple plans for individual teachers and for whole schools — no hidden terms."
-    },
-    "about": {
-      "title": "About",
-      "description": "Built in Tashkent for Uzbek classrooms — the national curriculum, real class sizes, and three languages, from the first line of code."
+      "description": "One class is free. The Teacher plan is 39 000 so‘m a month. No charges during early access."
     },
     "contact": {
       "title": "Contact",
-      "description": "Questions, feedback, or bringing Ustoz-Yordamchisi to your school — write to us and we'll reply within two working days."
+      "description": "Contact us about the platform or using it at your school."
     },
     "privacy": {
       "title": "Privacy",
@@ -68,14 +64,14 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Made for Uzbek classrooms",
+      "eyebrow": "Lesson plans · Class records",
       "lead": "An assistant that",
       "tail": "knows your class.",
-      "body": "It remembers the students, the lesson and the result. So the next material begins in the right place.",
-      "primary": "Start with a class",
-      "secondary": "See the product",
-      "caption": "Drafted from",
-      "note": "Free during early access. No card needed to start.",
+      "body": "Prepare lesson plans, slides and quizzes using your class notes and results. Keep marks and attendance in the same place.",
+      "primary": "Start free",
+      "secondary": "See how it works",
+      "caption": "Class details",
+      "note": "Free during early access. No card needed.",
       "lines": {
         "one": "An assistant",
         "two": "that knows",
@@ -83,50 +79,50 @@
       }
     },
     "workflow": {
-      "eyebrow": "The difference",
-      "lead": "Generic AI knows the topic.",
-      "tail": "Ustoz-Yordamchisi knows who you teach.",
-      "body": "The roster, last lesson, marks and notes travel with the work. You stop repeating context. Ustoz-Yordamchisi stops guessing.",
-      "continuityTitle": "One class, carried forward.",
+      "eyebrow": "Lesson planning",
+      "lead": "A lesson plan",
+      "tail": "for this class.",
+      "body": "The assistant uses the roster, previous lessons, marks and your notes. You do not need to enter them again for each draft.",
+      "continuityTitle": "From one lesson to the next.",
       "steps": {
         "one": {
           "name": "Taught",
-          "text": "The lesson becomes part of the class record."
+          "text": "Save the topic and lesson notes."
         },
         "two": {
           "name": "Checked",
-          "text": "Results show where the explanation did not land."
+          "text": "See which topics need more practice."
         },
         "three": {
           "name": "Next",
-          "text": "The next draft starts from that evidence."
+          "text": "Use the results to plan the next lesson."
         }
       }
     },
     "scribe": {
-      "eyebrow": "The result",
-      "lead": "See what landed.",
-      "tail": "Decide what comes next.",
-      "body": "Marks, attendance and lesson notes stay with the class. The signal is visible; the judgment remains yours.",
+      "eyebrow": "Class results",
+      "lead": "See who needs",
+      "tail": "another explanation.",
+      "body": "Marks, attendance and notes help you decide what to practise next.",
       "cta": "How ClassScribe works"
     },
     "control": {
-      "eyebrow": "The boundary",
-      "lead": "You teach.",
-      "tail": "Ustoz-Yordamchisi remembers.",
-      "body": "The assistant carries context. The teacher makes the decision.",
+      "eyebrow": "Your choice",
+      "lead": "The assistant drafts.",
+      "tail": "You decide.",
+      "body": "Review each draft and adapt it before the lesson.",
       "items": {
         "edit": {
-          "name": "Every draft is editable",
-          "text": "Rewrite a line, redo a section, or throw the whole thing out. Nothing is locked."
+          "name": "Edit any part",
+          "text": "Change, regenerate or remove a section."
         },
         "privacy": {
-          "name": "Student data stays protected",
-          "text": "Class information is kept for the school that entered it, and is never sold on."
+          "name": "School data stays private",
+          "text": "Each school’s records are kept separate and never sold."
         },
         "languages": {
-          "name": "Three languages, one product",
-          "text": "Uzbek, Russian and English — in the interface and in everything it drafts."
+          "name": "Three languages",
+          "text": "Use the platform and prepare materials in Uzbek, Russian or English."
         }
       }
     },
@@ -160,7 +156,7 @@
       "today": "Algebra with <b>9-A</b> at 09:00 today.",
       "taught": "On Friday you taught <b>linear equations</b>.",
       "checked": "In the check, <mark>six students</mark> needed another example.",
-      "next": "Today’s draft starts there.",
+      "next": "Today’s plan includes another example.",
       "facts": "Room 204 · 28 students",
       "open": "Open the draft"
     },
@@ -217,8 +213,8 @@
       }
     },
     "thread": {
-      "lead": "One class,",
-      "tail": "carried forward.",
+      "lead": "From one lesson",
+      "tail": "to the next.",
       "taughtProof": "Friday · 27 of 28 present",
       "nextProof": "Draft ready",
       "initials": "SA,JK,DN,BT,MY,OX"
@@ -229,10 +225,10 @@
       "check": "Check",
       "more": "… 20 more students",
       "need": "Need another example",
-      "decide": "The next step is yours",
+      "decide": "What will you do next?",
       "choices": {
         "a": "Another example",
-        "b": "Small group",
+        "b": "Small-group practice",
         "c": "Teach it again"
       },
       "names": {
@@ -260,57 +256,57 @@
   },
   "features": {
     "eyebrow": "Product",
-    "lead": "The class is",
-    "tail": "the context.",
-    "body": "Students, lessons, results and materials stay connected. Every new draft begins with what has already happened.",
-    "primary": "Start with a class",
+    "lead": "Plan the lesson.",
+    "tail": "Keep the results.",
+    "body": "Lesson plans, materials and a gradebook for each class. Works in your phone or computer browser.",
+    "primary": "Start free",
     "difference": {
-      "eyebrow": "Why it feels different",
-      "lead": "Teaching does not begin",
-      "tail": "with a blank prompt.",
-      "body": "Ustoz-Yordamchisi already knows the class, the curriculum and the last lesson. You add what changed—not everything that came before."
+      "eyebrow": "Class history",
+      "lead": "Previous lessons",
+      "tail": "inform the next plan.",
+      "body": "Saved topics, marks and notes help the assistant prepare a suitable draft. Add what has changed since the last lesson."
     },
     "copilot": {
-      "eyebrow": "Before the bell",
-      "lead": "Prepared for",
-      "tail": "this class.",
-      "body": "Open the class brief. The last result is already there, beside the curriculum and the students. Prepare a plan, slides or a quiz from that starting point.",
+      "eyebrow": "Before the lesson",
+      "lead": "A topic becomes",
+      "tail": "a lesson plan.",
+      "body": "Choose a topic and class. Get a draft based on Uzbekistan’s curriculum and your students’ recent results.",
       "points": {
-        "a": "Objectives written against the national curriculum",
-        "b": "A timed flow that fits a 45-minute period",
-        "c": "Slides, worksheet and quiz drafted in one pass",
-        "d": "Rewrite any section without redoing the rest"
+        "a": "Objectives from the curriculum",
+        "b": "A timed plan for a 45-minute lesson",
+        "c": "Slides, worksheets and quizzes",
+        "d": "Edit one section at a time"
       }
     },
     "gradebook": {
-      "eyebrow": "After the bell",
-      "lead": "See what landed.",
-      "tail": "Decide what follows.",
-      "body": "Attendance, marks and notes become one class record. Patterns are surfaced without turning a signal into a verdict.",
+      "eyebrow": "After the lesson",
+      "lead": "See progress.",
+      "tail": "Plan more practice.",
+      "body": "Keep marks, attendance and notes together. See who may need help and choose what to do next.",
       "points": {
-        "a": "Attendance and marks side by side",
-        "b": "Averages and trends calculated for you",
-        "c": "Early signals on students who need attention",
-        "d": "Clean export when it's time to talk to parents"
+        "a": "Marks and attendance in one view",
+        "b": "Automatic averages and progress trends",
+        "c": "Students who may need support",
+        "d": "Download results for parent meetings"
       }
     },
     "scribe": {
       "eyebrow": "While you teach",
-      "lead": "Keep the record",
-      "tail": "without leaving the room.",
-      "body": "Take attendance, keep teacher notes and, when useful, record with ClassScribe. The record stays attached to this class and this lesson.",
+      "lead": "Attendance and notes,",
+      "tail": "as you teach.",
+      "body": "Mark attendance and add notes. ClassScribe can turn the lesson recording into text and a summary.",
       "points": {
-        "a": "Live transcript in all three languages",
-        "b": "Structured notes you can share",
-        "c": "Per-student follow-ups, ready to act on",
-        "d": "Searchable history of every lesson"
+        "a": "Transcription in three languages",
+        "b": "Lesson notes you can share",
+        "c": "Follow-up notes for each student",
+        "d": "Search across past lessons"
       }
     },
     "library": {
-      "eyebrow": "Continuity",
-      "lead": "Nothing",
-      "tail": "starts over.",
-      "body": "What was taught, what was checked and what comes next remain one thread. Reuse good work without losing why it was made.",
+      "eyebrow": "Saved work",
+      "lead": "Keep your materials.",
+      "tail": "Use them again.",
+      "body": "Plans, quizzes and results stay with the class. Find a past lesson and adapt it when you need it.",
       "points": {
         "a": "Every plan, slide deck and quiz you've made",
         "b": "Filter by subject, grade or type",
@@ -319,10 +315,9 @@
       }
     },
     "honest": {
-      "eyebrow": "The boundary",
-      "lead": "Drafts are editable. Decisions are yours.",
-      "body": "Ustoz-Yordamchisi does not turn an AI suggestion into a final mark or replace the conversation a teacher needs to have with a student.",
-      "cta": "How we think about this"
+      "eyebrow": "Teacher control",
+      "lead": "You review. You decide.",
+      "body": "AI can make mistakes. Check every draft before use. Final marks and decisions about students remain yours."
     }
   },
   "how": {
@@ -384,176 +379,176 @@
   },
   "schools": {
     "eyebrow": "For schools",
-    "lead": "See the school without",
-    "tail": "asking for another report.",
-    "body": "Plans, attendance and marks are already where teachers work. Leaders see the picture without creating a second job.",
+    "lead": "Your school’s records,",
+    "tail": "in one place.",
+    "body": "Teachers enter plans, attendance and marks once. School leaders can view those same records.",
     "value": {
       "eyebrow": "What changes",
-      "lead": "The work stays",
-      "tail": "with the work.",
-      "body": "A plan is written once. Attendance is marked once. The same record becomes the view a head of department needs.",
+      "lead": "Fewer separate files.",
+      "tail": "Less repeated work.",
+      "body": "Use existing class records to follow lessons, attendance and results across the school.",
       "items": {
         "consistency": {
-          "name": "Consistent preparation",
-          "text": "New and experienced teachers start from the same curriculum-aligned draft, so quality doesn't depend on who has the most free evenings."
+          "name": "Plans based on the curriculum",
+          "text": "Teachers adapt drafts to their classes."
         },
         "library": {
-          "name": "A shared library",
-          "text": "Materials stay with the school when a teacher moves on, tagged by subject and grade instead of sitting in a personal folder."
+          "name": "Shared materials",
+          "text": "Find colleagues’ work by subject and grade."
         },
         "visibility": {
-          "name": "Visibility without extra reports",
-          "text": "Attendance and marks are already in the system, so the picture of a class or a year group is a view, not a request."
+          "name": "School results",
+          "text": "View attendance and marks without requesting another report."
         },
         "roles": {
-          "name": "Roles that match the building",
-          "text": "Teachers, heads of department and administration each see what they need and nothing they shouldn't."
+          "name": "Access by role",
+          "text": "Give each staff member the access they need."
         }
       }
     },
     "library": {
-      "title": "Useful work should outlast one timetable.",
-      "caption": "Materials stay with the school."
+      "title": "A library for the whole school.",
+      "caption": "Shared materials stay when staff change."
     },
     "roles": {
-      "title": "One system. Different responsibilities.",
+      "title": "Each role has its own access.",
       "teacher": {
         "name": "Teacher",
-        "scope": "Own classes and materials"
+        "scope": "Their classes and materials"
       },
       "head": {
         "name": "Head of department",
-        "scope": "Shared subject library"
+        "scope": "Shared subject materials"
       },
       "admin": {
         "name": "Administration",
-        "scope": "School setup and records"
+        "scope": "School settings and records"
       }
     },
     "rollout": {
       "eyebrow": "Getting started",
-      "lead": "A term to try it,",
-      "tail": "not a year to install it.",
+      "lead": "Try it with",
+      "tail": "a few teachers first.",
       "steps": {
         "one": {
-          "name": "A conversation",
-          "text": "Tell us the size of the school, the subjects and what is painful right now. We'll be honest about whether we help."
+          "name": "Tell us what you need",
+          "text": "Discuss subjects, class sizes and the work you want to simplify."
         },
         "two": {
-          "name": "A pilot group",
-          "text": "Start with one department or one year group for a term. Real lessons, real classes, no parallel paperwork."
+          "name": "Try it for a term",
+          "text": "Start with one department or year group."
         },
         "three": {
-          "name": "The whole school",
-          "text": "If it earns its place, we set up accounts, roles and the shared library, and train the staff who want it."
+          "name": "Add more teachers",
+          "text": "We help set up accounts, access and shared materials."
         }
       },
-      "note": "Real lessons. No parallel paperwork."
+      "note": "Try it in your usual lessons."
     },
     "assurance": {
-      "eyebrow": "On the record",
-      "lead": "The commitments",
-      "tail": "we make to schools.",
+      "eyebrow": "Data and terms",
+      "lead": "Your school’s data.",
+      "tail": "Your school’s choice.",
       "items": {
         "data": {
-          "name": "The data is the school's",
-          "text": "Records belong to the school, stay separated from every other school, and can be exported in full at any time."
+          "name": "Separate school records",
+          "text": "Your records belong to your school and are never sold. Other schools cannot access them."
         },
         "exit": {
-          "name": "No lock-in",
-          "text": "Plans, quizzes and marks export in ordinary formats. Leaving should cost you an afternoon, not a term."
+          "name": "Download your work",
+          "text": "Export plans, quizzes and marks in standard file formats."
         },
         "pricing": {
-          "name": "Pricing you can budget",
-          "text": "One agreed figure per school year, quoted before you commit — not a per-click bill that changes with usage."
+          "name": "An annual price",
+          "text": "Agree on the cost before starting. It does not change with usage."
         }
       }
     },
     "cta": {
-      "lead": "Tell us about",
+      "lead": "Try it at",
       "tail": "your school.",
-      "body": "Write to us with the size of the school and the subjects you teach. We reply within two working days, and the first conversation is a conversation rather than a demo script.",
-      "primary": "Write to us",
+      "body": "Tell us how many teachers would like to take part. We usually reply within two working days.",
+      "primary": "Contact us",
       "secondary": "See pricing"
     }
   },
   "pricing": {
     "eyebrow": "Pricing",
     "lead": "One class is free.",
-    "tail": "The whole timetable is 39 000 so‘m.",
-    "body": "Use it with one class for as long as you need. Move to Teacher when Ustoz-Yordamchisi becomes part of every teaching day.",
-    "earlyAccess": "No payment is taken during early access.",
-    "mostPopular": "Most chosen",
+    "tail": "All classes: 39 000 so‘m a month.",
+    "body": "Choose a plan for the number of classes you teach.",
+    "earlyAccess": "No charges during early access.",
+    "mostPopular": "For all your classes",
     "plans": {
       "free": {
         "name": "Free",
         "price": "0 so‘m",
         "unit": "always",
-        "note": "Enough to prepare properly for one class.",
+        "note": "For one class.",
         "cta": "Start free",
         "features": {
-          "a": "10 preparations a month",
+          "a": "10 lesson materials a month",
           "b": "One class",
           "c": "All three languages",
-          "d": "Library of everything you make"
+          "d": "Saved materials"
         }
       },
       "teacher": {
         "name": "Teacher",
         "price": "39 000 so‘m",
         "unit": "per month",
-        "note": "The full set of tools for your teaching week.",
-        "cta": "Choose Teacher",
+        "note": "For your daily teaching.",
+        "cta": "Choose this plan",
         "features": {
-          "a": "Unlimited preparation",
+          "a": "Unlimited materials",
           "b": "All your classes",
           "c": "Slides, quizzes and ClassScribe",
-          "d": "Marks, attendance and exports"
+          "d": "Marks, attendance and downloads"
         }
       },
       "school": {
         "name": "School",
-        "price": "Agreed",
+        "price": "By agreement",
         "unit": "per school year",
-        "note": "For departments and whole schools.",
+        "note": "For a department or school.",
         "cta": "Talk to us",
         "features": {
           "a": "Full access for every teacher",
           "b": "Shared school library",
-          "c": "Roles and administration",
-          "d": "Onboarding and named support"
+          "c": "Staff roles and access",
+          "d": "Setup help and a support contact"
         }
       }
     },
     "assurances": {
       "cancel": {
-        "name": "Cancel whenever",
-        "text": "No minimum term and no cancellation call to sit through."
+        "name": "Cancel anytime",
+        "text": "No minimum subscription term."
       },
       "keep": {
-        "name": "Your materials stay yours",
-        "text": "Every plan, quiz and file can be exported, including after you stop paying."
+        "name": "Keep your materials",
+        "text": "Download your work even after your paid plan ends."
       },
       "card": {
-        "name": "No card to start",
-        "text": "Creating an account asks for an email address, not payment details."
+        "name": "No card needed",
+        "text": "Sign up with your email."
       }
     },
     "faq": {
-      "lead": "Clear answers",
-      "tail": "about money.",
+      "lead": "Plans and",
+      "tail": "payments.",
       "items": {
         "free": {
-          "q": "Is the free plan really free?",
-          "a": "Yes, and it stays free. Ten preparations a month for one class, with no card and no expiry. It is a smaller plan, not a countdown."
+          "q": "Does the free plan expire?",
+          "a": "No. You can create 10 lesson materials a month for one class. No card required."
         },
         "when": {
-          "q": "When do paid plans start charging?",
-          "a": "Not during early access. We will give at least a month's notice before anything is billed, and teachers who joined early keep generous limits."
+          "q": "When will paid plans begin?",
+          "a": "After early access. We will give at least a month’s notice. Teachers who joined early will keep higher limits."
         },
         "school": {
           "q": "How does school pricing work?",
-          "a": "One agreed figure for the school year based on how many teachers use it. We quote it before you commit, and it doesn't move with usage."
+          "a": "The annual price depends on the number of teachers. We agree on it before you start; usage does not change it."
         },
         "payment": {
           "q": "Which payment methods will you take?",
@@ -561,93 +556,19 @@
         },
         "cancel": {
           "q": "What happens if I stop paying?",
-          "a": "Your account drops to the free plan. Nothing you made is deleted, and everything can still be exported."
+          "a": "You return to the free plan. Your materials are saved and remain available to download."
         }
       }
-    }
-  },
-  "about": {
-    "eyebrow": "About",
-    "lead": "Built in Tashkent.",
-    "tail": "Answerable to the classroom.",
-    "body": "Ustoz-Yordamchisi exists to shorten the work around teaching—not the judgment inside it.",
-    "place": "Tashkent, Uzbekistan",
-    "photoAlt": "A wide view across Tashkent, Uzbekistan",
-    "photoCaption": "The place shapes the product.",
-    "photoCredit": "Photo: Guidecity · CC BY-SA 4.0",
-    "band": {
-      "lead": "Teachers teach.",
-      "tail": "The system remembers.",
-      "body": "The product carries the preparation, record and follow-up. The teacher carries the judgment.",
-      "cycle": {
-        "plan": "Plan",
-        "teach": "Teach",
-        "follow": "Follow up"
-      }
-    },
-    "principles": {
-      "eyebrow": "How we build",
-      "lead": "Four lines",
-      "tail": "we do not cross.",
-      "items": {
-        "decision": {
-          "name": "The decision is the teacher's",
-          "text": "Every output is a draft. The product is designed to be argued with, not obeyed."
-        },
-        "uzbek": {
-          "name": "Uzbek first",
-          "text": "The national curriculum, school practice and the Uzbek language are the starting point — not a translation layer added at the end."
-        },
-        "data": {
-          "name": "The data belongs to the school",
-          "text": "Student information is kept for the school that entered it, kept separate from every other school, and never sold."
-        },
-        "pricing": {
-          "name": "A feature must give time back",
-          "text": "If it creates another task for the teacher, it does not ship."
-        }
-      }
-    },
-    "team": {
-      "eyebrow": "Who is behind it",
-      "lead": "Small enough",
-      "tail": "to listen.",
-      "body": "A small team in Tashkent, close enough to hear when the product gets in the way.",
-      "roles": {
-        "product": {
-          "name": "Product and engineering",
-          "text": "Building the thing, and cutting the features that don't earn a teacher's time back."
-        },
-        "pedagogy": {
-          "name": "Teaching practice",
-          "text": "Working teachers who check that what the assistant drafts is something you could actually stand up and teach."
-        },
-        "schools": {
-          "name": "Working with schools",
-          "text": "Listening to what schools need, running pilots, and staying around after the pilot ends."
-        }
-      },
-      "join": "Want to work on this, or try it in your school?",
-      "joinCta": "Write to us"
-    },
-    "refusal": {
-      "title": "What we will not automate.",
-      "body": "A teacher's judgment. A final mark. A conversation with a student. Ustoz-Yordamchisi prepares the work around those decisions."
-    },
-    "cta": {
-      "title": "Bring us one difficult teaching week.",
-      "primary": "Write to us",
-      "secondary": "See the product"
     }
   },
   "contact": {
     "eyebrow": "Contact",
-    "lead": "Tell us what",
-    "tail": "needs to work better.",
-    "body": "A classroom question, a school rollout, or something the product got wrong—send the details. It reaches the people building it.",
-    "response": "A person usually replies within two working days.",
+    "lead": "Questions or feedback?",
+    "tail": "Write to us.",
+    "body": "Ask about the platform, report a problem or arrange a school trial.",
+    "response": "We usually reply within two working days.",
     "direct": {
-      "eyebrow": "Direct",
+      "eyebrow": "Email us",
       "general": {
         "label": "General questions",
         "value": "salom@ustoz-yordamchisi.uz"
@@ -655,17 +576,13 @@
       "schools": {
         "label": "For schools",
         "value": "maktab@ustoz-yordamchisi.uz"
-      },
-      "place": {
-        "label": "Where we are",
-        "value": "Tashkent, Uzbekistan"
       }
     },
     "form": {
-      "title": "Write to us",
-      "subtitle": "A short note is enough.",
-      "guidance": "A few concrete details help us give you a useful answer.",
-      "name": "Your name",
+      "title": "Contact form",
+      "subtitle": "How can we help?",
+      "guidance": "Describe the question or problem briefly.",
+      "name": "Name",
       "namePlaceholder": "Madina Karimova",
       "email": "Email",
       "emailPlaceholder": "madina@maktab.uz",
@@ -674,19 +591,19 @@
       "topics": {
         "general": "General question",
         "school": "For a school",
-        "support": "Help with the product",
-        "partnership": "Working together"
+        "support": "Technical help",
+        "partnership": "Partnership"
       },
       "message": "Message",
-      "messagePlaceholder": "Tell us what you need help with…",
+      "messagePlaceholder": "What would you like to ask?",
       "submit": "Send message",
       "sending": "Sending…",
       "privacy": "Your details are used only to reply to you.",
-      "successTitle": "Message sent.",
-      "successBody": "Thank you — we'll reply within two working days.",
+      "successTitle": "Message sent",
+      "successBody": "We usually reply within two working days.",
       "again": "Send another message",
-      "errorTitle": "That didn't send.",
-      "errorBody": "Something went wrong on our side. Please try again, or email salom@ustoz-yordamchisi.uz.",
+      "errorTitle": "Message not sent",
+      "errorBody": "Try again or email salom@ustoz-yordamchisi.uz.",
       "errors": {
         "name": "Please enter your name (at least 2 characters).",
         "email": "Please enter a valid email address.",
@@ -695,20 +612,20 @@
     }
   },
   "faq": {
-    "body": "If yours isn't here, ask us directly —",
-    "contactLink": "we answer our own email."
+    "body": "Have another question?",
+    "contactLink": "Contact us."
   },
   "closing": {
     "eyebrow": "Get started",
-    "lead": "Prepare tomorrow's lesson",
-    "tail": "today.",
-    "body": "Create an account and draft your first lesson in a few minutes. No card, no setup, no training day.",
+    "lead": "Prepare your",
+    "tail": "first lesson.",
+    "body": "Create an account, add a class and choose a topic.",
     "primary": "Start free",
     "schools": "For schools",
     "contact": "Talk to us",
     "pricing": "See pricing",
     "note": "Free during early access",
-    "node": "Next — your class"
+    "node": "Get started"
   },
   "mock": {
     "rail": {
@@ -765,19 +682,19 @@
       "attendance": "Attendance",
       "recent": "Recent average",
       "viewAll": "1 more student · View all",
-      "brief": "Lesson brief",
+      "brief": "Lesson details",
       "needExample": "need another example",
       "outputs": "Outputs",
       "class": "Class",
       "allPresent": "All students present",
       "recording": "Recording…",
-      "liveNotes": "Live notes",
+      "liveNotes": "Lesson transcript",
       "teacherNotes": "Teacher notes",
       "notePrompt": "Add a note during the lesson…",
-      "wholeClass": "Whole class",
+      "wholeClass": "Class average",
       "mark": "Mark",
       "notes": "Notes",
-      "goodWork": "Good work",
+      "goodWork": "Understood the topic",
       "taught": "Taught",
       "taughtText": "Linear equations",
       "checked": "Checked",
@@ -933,7 +850,6 @@
     }
   },
   "footer": {
-    "tagline": "The teaching assistant built for classrooms in Uzbekistan.",
     "groups": {
       "product": "Product",
       "company": "Company",
@@ -951,8 +867,7 @@
       "privacy": "Privacy",
       "terms": "Terms"
     },
-    "rights": "All rights reserved.",
-    "place": "Made in Tashkent"
+    "rights": "All rights reserved."
   },
   "legal": {
     "updated": "Last updated",
@@ -961,7 +876,7 @@
       "eyebrow": "Privacy",
       "lead": "What we collect,",
       "tail": "and why.",
-      "body": "Written to be read. If anything here is unclear, ask us and we'll fix the wording.",
+      "body": "How we collect, use and protect your data.",
       "sections": {
         "collect": {
           "title": "What we collect",
@@ -997,7 +912,7 @@
       "eyebrow": "Terms",
       "lead": "The terms",
       "tail": "of using this.",
-      "body": "The short version: use it professionally, we'll run it properly, and neither of us pretends a draft is a decision.",
+      "body": "Your rights and responsibilities when using the platform.",
       "sections": {
         "accounts": {
           "title": "Accounts",
@@ -1033,8 +948,5 @@
         }
       }
     }
-  },
-  "clock": {
-    "city": "Tashkent"
   }
 }

@@ -12,7 +12,6 @@ const routes = [
   '/product',
   '/for-schools',
   '/pricing',
-  '/about',
   '/contact',
   '/privacy',
   '/terms',

@@ -7,7 +7,6 @@ const LINKS = [
   { key: 'nav.product', href: '/product' },
   { key: 'nav.schools', href: '/for-schools' },
   { key: 'nav.pricing', href: '/pricing' },
-  { key: 'nav.about', href: '/about' },
   { key: 'nav.contact', href: '/contact' },
   { key: 'footer.links.privacy', href: '/privacy' },
   { key: 'footer.links.terms', href: '/terms' },
@@ -19,7 +18,6 @@ export async function SiteFooter() {
       <Wrap>
         <div>
           <SiteBrand />
-          <p className="uyd-tag">{t('footer.tagline')}</p>
         </div>
         <nav aria-label={t('footer.groups.product')}>
           {LINKS.map((item) => (
@@ -32,7 +30,6 @@ export async function SiteFooter() {
           <span>
             © {new Date().getFullYear()} {t('brand')}
           </span>
-          <span>{t('footer.place')}</span>
         </p>
       </Wrap>
     </DaySection>

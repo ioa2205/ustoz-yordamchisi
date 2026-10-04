@@ -13,12 +13,11 @@ const routes = [
   '/product',
   '/for-schools',
   '/pricing',
-  '/about',
   '/contact',
   '/privacy',
   '/terms',
 ]
-const counts = [6, 8, 7, 5, 6, 3, 1, 1]
+const counts = [6, 8, 7, 5, 3, 1, 1]
 const browser = await chromium.launch({
   args: [
     '--use-angle=swiftshader',

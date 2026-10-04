@@ -7,7 +7,6 @@ export const MARKETING_PATHS = {
   product: '/product',
   schools: '/for-schools',
   pricing: '/pricing',
-  about: '/about',
   contact: '/contact',
   privacy: '/privacy',
   terms: '/terms',

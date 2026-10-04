@@ -4,14 +4,7 @@ import { buildMarketingMetadata } from '@/lib/marketing/seo'
 import { Reveal } from '@/components/site/Reveal'
 import { CtaLink, Wrap } from '@/components/site/primitives'
 import { ClosingCta } from '@/components/site/sections'
-import {
-  DayHeadline,
-  DaySection,
-  PageOpening,
-  Sheet,
-  ThreadLink,
-  Vows,
-} from '@/components/site/day/kit'
+import { DayHeadline, DaySection, PageOpening, Sheet, Vows } from '@/components/site/day/kit'
 import {
   TodaySheet,
   BriefSheet,
@@ -140,7 +133,6 @@ export default async function ProductPage() {
             <DayHeadline id="boundary-title" lead={t('honest.lead')} />
             <p className="uyd-body">{t('honest.body')}</p>
             <div className="uyd-actions">
-              <ThreadLink href="/about">{t('honest.cta')}</ThreadLink>
             </div>
           </Reveal>
           <Vows

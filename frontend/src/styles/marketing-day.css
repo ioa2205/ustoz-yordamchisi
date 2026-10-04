@@ -252,7 +252,7 @@
   background: rgba(255, 255, 255, 0.78);
   -webkit-backdrop-filter: blur(22px) saturate(1.25);
   backdrop-filter: blur(22px) saturate(1.25);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  border: 0;
   border-radius: 26px;
   box-shadow:
     0 46px 90px -48px rgba(6, 34, 84, 0.55),
@@ -649,7 +649,7 @@
   justify-content: space-between;
   gap: 16px;
   padding-top: 16px;
-  border-top: 1px solid rgba(10, 26, 48, 0.1);
+  border-top: 0;
 }
 .uyd .uyd-note-foot .uyd-sheet-caps {
   font-size: 13.5px;
@@ -1162,7 +1162,7 @@
   gap: 10px;
   margin-top: 20px;
   padding-top: 20px;
-  border-top: 1px solid rgba(10, 26, 48, 0.1);
+  border-top: 0;
 }
 .uyd .uyd-tally div {
   display: grid;
@@ -1218,17 +1218,16 @@
   padding: 0 16px;
   border-radius: 999px;
   cursor: pointer;
-  background: transparent;
-  border: 1.5px solid rgba(10, 26, 48, 0.2);
+  background: rgba(10, 26, 48, 0.06);
+  border: 0;
   font: 500 14.5px/1 var(--ui);
   color: var(--ink-2);
   transition:
     background 0.2s,
-    color 0.2s,
-    border-color 0.2s;
+    color 0.2s;
 }
 .uyd .uyd-chip:hover {
-  border-color: var(--ink);
+  background: rgba(10, 26, 48, 0.1);
   color: var(--ink);
 }
 .uyd .uyd-chip[aria-pressed='true'] {
@@ -1351,7 +1350,7 @@
   margin-top: clamp(36px, 7vh, 84px);
   padding: 40px 44px 42px;
   background: rgba(8, 20, 56, 0.46);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 0;
   border-radius: 26px;
   -webkit-backdrop-filter: blur(22px) saturate(1.2);
   backdrop-filter: blur(22px) saturate(1.2);
@@ -1813,12 +1812,11 @@
   font-size: 15px;
 }
 .uyd .uy-btn-outline {
-  border: 1.5px solid rgba(10, 26, 48, 0.2);
-  background: transparent;
+  background: rgba(10, 26, 48, 0.06);
   color: var(--ink);
 }
 .uyd .uy-btn-outline:hover {
-  background: rgba(10, 26, 48, 0.06);
+  background: rgba(10, 26, 48, 0.1);
   color: var(--ink);
   box-shadow: none;
 }
@@ -1832,7 +1830,7 @@
   color: #fff;
 }
 .uyd .uyd-sheet .uy-btn-outline {
-  background: transparent;
+  background: rgba(10, 26, 48, 0.06);
   color: var(--ink);
 }
 .uyd .uyd-sheet-night .uy-btn {
@@ -1840,7 +1838,7 @@
   color: var(--ink);
 }
 .uyd .uyd-sheet-night .uy-btn-outline {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.12);
   color: #fff;
   border-color: rgba(255, 255, 255, 0.5);
 }
@@ -2448,9 +2446,9 @@
 .uyd .uy-input,
 .uyd .uy-select,
 .uyd .uy-textarea {
-  background: #fff;
+  background: rgba(10, 26, 48, 0.05);
   color: var(--ink);
-  border: 1.5px solid rgba(10, 26, 48, 0.16);
+  border: 0;
   border-radius: 14px;
   box-shadow: none;
 }
@@ -2474,6 +2472,7 @@
   font-weight: 600;
 }
 .uyd .uy-notice {
+  border: 0;
   border-radius: 14px;
   color: var(--ink);
 }
@@ -2493,7 +2492,7 @@
 .uyd .uyd-direct {
   padding: 36px 40px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px;
 }
 .uyd .uyd-contact-direct {
