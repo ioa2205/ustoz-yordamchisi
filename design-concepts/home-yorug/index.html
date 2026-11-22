@@ -1,0 +1,790 @@
+<title>Ustoz-Yordamchisi landing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: asymmetric hero (type left, three product objects on a shaded wall lit by morning window light, right); white and mist bands; one inset navy panel; evening light on the closing; no borders anywhere */
+:root{
+--white:#FFFFFF;--mist:#F3F6F9;--mist-2:#E8EDF3;--zebra:#F7F9FB;
+--wall:#EAEEF3;--dash:#C3CEDA;
+--ink:#0B1A2C;--ink-2:#3A4757;--ink-3:#5D6978;--soft:#7F8A99;
+--sky:#2F9BF0;--sky-ink:#0A64B8;--sky-wash:#E6F1FC;
+--amber:#FFAA24;--amber-ink:#8F5100;--amber-wash:#FFF0D6;
+--green:#0E7A50;--green-wash:#E0F3E9;--red:#B23A31;--red-wash:#FBE8E5;
+--navy:#0B1A2C;--navy-2:#15293F;--navy-ink:#A9B7C7;--navy-sky:#8CC6FF;
+--font:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+--display:var(--font);
+--head:76px;
+--e1:0 1px 2px rgba(11,26,44,.07),0 2px 6px rgba(11,26,44,.04);
+--e2:0 1px 2px rgba(11,26,44,.05),0 12px 32px -12px rgba(11,26,44,.18);
+--e3:0 1px 1px rgba(11,26,44,.04),0 16px 32px -12px rgba(11,26,44,.14),0 48px 96px -32px rgba(11,26,44,.28);
+--ease:cubic-bezier(.2,.75,.15,1);
+color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--white);color:var(--ink);font:400 17px/1.6 var(--font);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
+a{color:inherit}
+p{margin:0}
+button{font:inherit;color:inherit}
+.frame{max-width:1240px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tab{font-variant-numeric:tabular-nums}
+
+.h1,.h2{margin:0;font-family:var(--display);font-weight:500;color:var(--ink);text-wrap:balance}
+.h1{font-size:clamp(48px,6.2vw,90px);line-height:.97;letter-spacing:-.046em}
+.h2{font-size:clamp(34px,4.2vw,60px);line-height:1.04;letter-spacing:-.038em}
+.soft{color:var(--soft)}
+.lede{font-size:clamp(17.5px,1.4vw,20px);line-height:1.52;color:var(--ink-2);letter-spacing:-.005em;max-width:31em;text-wrap:pretty}
+.fine{font-size:14px;line-height:1.45;color:var(--ink-3)}
+.w{display:inline-block}
+.dot{display:inline-block;width:.16em;height:.16em;margin-left:.05em;border-radius:50%;background:var(--amber)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border:0;border-radius:999px;font:500 16px/1 var(--font);letter-spacing:-.01em;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .2s,transform .25s var(--ease),box-shadow .25s}
+.btn-ink{background:var(--ink);color:#fff;box-shadow:0 1px 2px rgba(11,26,44,.18),0 10px 22px -12px rgba(11,26,44,.6)}
+.btn-ink:hover{background:#17304D;transform:translateY(-1px)}
+.btn-soft{background:var(--mist);color:var(--ink)}
+.btn-soft:hover{background:var(--mist-2)}
+.hero .btn-soft,.close .btn-soft{background:#fff;box-shadow:var(--e1)}
+.hero .btn-soft:hover,.close .btn-soft:hover{background:#fff;transform:translateY(-1px)}
+.btn-sm{height:36px;padding:0 16px;font-size:13.5px}
+.btn:focus-visible,.lang button:focus-visible,.seg button:focus-visible,.ctx button:focus-visible,.nav a:focus-visible,.menu:focus-visible,summary:focus-visible,.choices label:focus-within{outline:3px solid var(--sky);outline-offset:3px}
+.btn .arr{transition:transform .25s var(--ease)}
+.btn:hover .arr{transform:translateX(3px)}
+
+/* Header: transparent over the hero wall, white glass once the page scrolls */
+.top{position:sticky;top:0;z-index:50;padding-top:env(safe-area-inset-top,0px);transition:background .25s,box-shadow .25s}
+.top[data-stuck=true]{background:rgba(255,255,255,.84);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);box-shadow:0 14px 32px -26px rgba(11,26,44,.4)}
+.top-in{display:flex;align-items:center;gap:28px;height:var(--head)}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+.nav{display:flex;gap:2px}
+.nav a{padding:8px 14px;border-radius:999px;color:var(--ink-2);font-size:15px;font-weight:500;text-decoration:none;transition:background .2s}
+.nav a:hover{background:rgba(255,255,255,.7);color:var(--ink)}
+.top[data-stuck=true] .nav a:hover{background:var(--mist)}
+.top-end{margin-left:auto;display:flex;align-items:center;gap:10px}
+.lang,.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--mist)}
+.top .lang{background:rgba(255,255,255,.6)}
+.top[data-stuck=true] .lang{background:var(--mist)}
+.lang button,.seg button{border:0;background:none;font-size:12.5px;font-weight:600;letter-spacing:.03em;color:var(--ink-3);padding:7px 10px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed=true],.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:var(--e1)}
+.signin{font-size:15px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:8px 6px}
+.top .btn{height:42px;padding:0 18px;font-size:15px}
+.menu{display:none;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.7);place-items:center;cursor:pointer}
+.top[data-stuck=true] .menu{background:var(--mist)}
+.menu .ic{width:18px;height:18px}
+
+/* Hero: a shaded wall; morning light through a window falls behind the product */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--wall);margin-top:calc(-1*(var(--head) + env(safe-area-inset-top,0px)));padding:calc(var(--head) + env(safe-area-inset-top,0px) + 8px) 0 120px}
+.sun{position:absolute;left:0;right:0;top:0;height:min(100%,1040px);z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(#000 58%,transparent 97%);mask-image:linear-gradient(#000 58%,transparent 97%);animation:drift 22s ease-in-out infinite alternate}
+.sun svg{position:absolute;inset:0;width:100%;height:100%}
+.sun-leaves{transform-origin:100% 0;animation:sway 9s ease-in-out infinite alternate}
+.leaf{fill:var(--wall)}
+.leaf-stem{fill:none;stroke:var(--wall);stroke-width:6;stroke-linecap:round}
+.hero-in{position:relative;z-index:1;min-height:740px}
+.hero-copy{position:relative;z-index:3;max-width:560px;padding-top:84px}
+.hero .lede{margin-top:28px;max-width:26.5em}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.hero .fine{margin-top:18px}
+.facts{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,max-content);gap:12px 32px}
+.facts li{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:500;color:var(--ink-2)}
+.facts .ic{color:var(--sky-ink);stroke-width:2}
+
+.stage{position:absolute;z-index:2;top:40px;right:-20px;width:620px;height:700px;--ex:-318px;--ey:-59px}
+.card{position:absolute;background:var(--white);border-radius:22px}
+.today{left:0;top:20px;width:348px;padding:22px;box-shadow:var(--e2)}
+.hello{display:flex;align-items:center;gap:12px}
+.hello-t{font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.hello-d{font-size:12.5px;color:var(--ink-3);line-height:1.3}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.a1{background:var(--sky-wash);color:var(--sky-ink)}.a2{background:var(--amber-wash);color:var(--amber-ink)}.a3{background:var(--green-wash);color:var(--green)}.a4{background:var(--red-wash);color:var(--red)}.a5{background:var(--mist-2);color:var(--ink-2)}
+.next{margin-top:18px;padding:18px;border-radius:16px;background:var(--mist)}
+.next-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:500;color:var(--ink-3)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-sky{background:var(--sky-wash);color:var(--sky-ink)}.c-green{background:var(--green-wash);color:var(--green)}.c-amber{background:var(--amber-wash);color:var(--amber-ink)}.c-red{background:var(--red-wash);color:var(--red)}.c-white{background:#fff;color:var(--ink-2)}
+.time{margin-top:8px;font-size:30px;line-height:1.1;font-weight:500;letter-spacing:-.03em}
+.cls{margin-top:6px;font-size:17px;font-weight:600;letter-spacing:-.012em;line-height:1.3}
+.meta{font-size:12.5px;line-height:1.4;color:var(--ink-3)}
+.day{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:2px}
+.day li{display:grid;grid-template-columns:46px 1fr auto;align-items:center;height:38px;padding:0 10px;border-radius:10px;font-size:13.5px;font-weight:500}
+.day .t{font-size:12.5px;color:var(--ink-3)}
+.day li[data-now]{background:var(--mist)}
+.day li[data-past]{color:var(--ink-3)}
+.prep{margin-top:14px;height:44px;padding:0 20px;font-size:14.5px}
+.spark{position:relative;display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.spark::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:var(--amber);opacity:0}
+.plan{left:236px;top:236px;width:384px;padding:22px;box-shadow:var(--e3);z-index:3}
+.plan-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.plan-k{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;color:var(--amber-ink)}
+.status{position:relative;display:grid}
+.status>*{grid-area:1/1;justify-self:end}
+.s-draft{opacity:0}
+.plan-t{margin:14px 0 0;font-size:21px;line-height:1.2;font-weight:600;letter-spacing:-.02em}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px}
+.steps li{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:baseline;padding:10px 12px;border-radius:12px;background:var(--zebra);transition:background .25s}
+.steps .m{font-size:12.5px;font-weight:500;color:var(--ink-3)}
+.steps .n{font-size:14.5px;font-weight:500;line-height:1.35}
+.why{grid-column:2;display:flex;gap:8px;align-items:baseline;margin-top:5px;font-size:12.5px;line-height:1.4;color:var(--amber-ink)}
+.why .spark{width:7px;height:7px;transform:translateY(-1px)}
+.plan-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.check{left:-44px;top:506px;width:236px;padding:16px 18px;box-shadow:var(--e2);z-index:2}
+.faces{display:flex}
+.faces .av{width:28px;height:28px;font-size:10.5px;margin-left:-6px;box-shadow:0 0 0 2.5px #fff}
+.faces .av:first-child{margin-left:0}
+.check b{display:block;margin-top:10px;font-size:14.5px;font-weight:600;line-height:1.3}
+
+@keyframes rise{from{opacity:0;transform:translateY(var(--y,24px))}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.2)}65%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:none}}
+@keyframes drop{0%{opacity:0;transform:translateY(-1.1em)}55%{opacity:1;transform:translateY(.05em)}75%{transform:translateY(-.06em)}100%{opacity:1;transform:none}}
+@keyframes emerge{from{opacity:0;transform:translate(var(--ex),var(--ey)) scale(.22)}to{opacity:1;transform:none}}
+@keyframes press{0%,100%{transform:none}45%{transform:scale(.95)}}
+@keyframes ping{from{opacity:.5;transform:scale(.5)}to{opacity:0;transform:scale(2.6)}}
+@keyframes flash{0%{opacity:0}10%{opacity:1}88%{opacity:1}100%{opacity:0}}
+@keyframes swapin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes sunup{from{opacity:0}to{opacity:1}}
+@keyframes sway{from{transform:rotate(-1.2deg)}to{transform:rotate(1.5deg)}}
+@keyframes drift{from{transform:translateX(-10px)}to{transform:translateX(10px)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes run{0%{offset-distance:0%;opacity:0}15%{opacity:1}85%{opacity:1}100%{offset-distance:100%;opacity:0}}
+
+.hero.go .h1 .w{animation:rise .9s var(--ease) both;animation-delay:calc(.06s + var(--i)*.05s);--y:.42em}
+.hero.go .h1 .dot{animation:drop .7s var(--ease) both;animation-delay:calc(.5s + var(--n)*.05s)}
+.hero.go .lede{animation:rise .9s var(--ease) .32s both;--y:14px}
+.hero.go .actions{animation:rise .9s var(--ease) .42s both;--y:14px}
+.hero.go .fine,.hero.go .facts{animation:rise .9s var(--ease) .52s both;--y:10px}
+.hero.go .sun-light{animation:sunup 2.4s ease .2s both}
+.hero.go .sun-leaves{animation:sunup 2.4s ease .5s both,sway 9s ease-in-out 2.9s infinite alternate}
+.hero.go .today{animation:rise 1.1s var(--ease) .2s both;--y:44px}
+.hero.go .check{animation:rise 1s var(--ease) .7s both;--y:28px}
+.hero.go .prep .spark{animation:pop .5s var(--ease) 1.4s both}
+.hero.go .prep .spark::after{animation:ping 1.1s ease-out 1.75s 2}
+.hero.go .prep{animation:press .4s ease 2.05s both}
+.hero.go .plan{animation:emerge .85s var(--ease) 2.15s both}
+.hero.go .plan .steps li{animation:rise .5s var(--ease) both;--y:10px}
+.hero.go .plan .steps li:nth-child(1){animation-delay:2.8s}
+.hero.go .plan .steps li:nth-child(2){animation-delay:3s}
+.hero.go .plan .steps li:nth-child(3){animation-delay:3.2s}
+.hero.go .plan .steps li:nth-child(4){animation-delay:3.4s}
+.hero.go .plan .why{animation:rise .5s var(--ease) 3.65s both;--y:6px}
+.hero.go .s-draft{animation:flash 1.75s linear 2.2s both}
+.hero.go .s-ready{animation:swapin .4s var(--ease) 3.95s both}
+.hero.go .plan-foot{animation:rise .5s var(--ease) 4.05s both;--y:8px}
+
+.sec{padding:152px 0}
+.mist{background:var(--mist)}
+.head{display:grid;gap:24px;max-width:880px}
+.head-split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px;align-items:end}
+.head-split .lede{justify-self:end}
+
+/* Difference: the same request, two answers */
+.vs{margin-top:64px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+.ask{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:10px 10px 10px 24px;border-radius:999px;background:var(--mist)}
+.ask span{font-size:12.5px;font-weight:600;color:var(--ink-3);white-space:nowrap}
+.ask b{min-width:0;font-weight:500;font-size:16px;line-height:1.3}
+.send{margin-left:auto;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none}
+.gen{background:var(--mist);border-radius:24px;padding:28px}
+.ours{background:#fff;border-radius:24px;padding:28px;box-shadow:var(--e3)}
+.who{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--ink-3)}
+.ours .who{color:var(--ink)}
+.gen-dot{width:22px;height:22px;border-radius:7px;background:var(--mist-2)}
+.gen .q{margin-top:18px;font-size:16px;line-height:1.5;color:var(--ink-2)}
+.gen ol{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.gen ol li{padding:11px 14px;border-radius:12px;background:var(--mist-2);color:var(--ink-3);font-size:14.5px}
+.ctx{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ctx button{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border:0;border-radius:999px;background:var(--sky-wash);color:var(--sky-ink);font-size:13px;font-weight:600;cursor:pointer;transition:background .2s,color .2s,transform .5s var(--ease),opacity .5s}
+.ctx button:hover,.ctx button:focus-visible{background:var(--sky-ink);color:#fff}
+.ctx .ic{width:14px;height:14px}
+.ours .plan-t{font-size:18px;margin-top:22px}
+.ours .steps li.hit{background:var(--sky-wash)}
+.hint{margin-top:14px;font-size:13px;color:var(--ink-3)}
+.vs .gen{transition:opacity .6s ease .15s}
+.vs .ours{transition:transform 1s var(--ease) .35s,opacity .8s ease .35s}
+.vs[data-play=ready] .gen{opacity:0}
+.vs[data-play=ready] .ours{transform:translateY(40px);opacity:0}
+.vs[data-play=ready] .ctx button{transform:translateY(10px);opacity:0}
+.vs[data-play=on] .ctx button{transition-delay:calc(.8s + var(--k)*.12s)}
+
+/* Outputs: four documents fan out from one stack */
+.fan{--s:1;position:relative;height:480px;margin-top:64px}
+.doc{--x:0px;--y:0px;--r:0deg;position:absolute;left:50%;top:16px;width:272px;height:360px;margin-left:-136px;padding:20px;border-radius:20px;background:#fff;box-shadow:var(--e3);display:flex;flex-direction:column;transform:translate(calc(var(--x)*var(--s)),var(--y)) rotate(var(--r));transition:transform 1s var(--ease),box-shadow .35s}
+.doc:nth-child(1){--x:-438px;--y:34px;--r:-8deg}
+.doc:nth-child(2){--x:-148px;--y:4px;--r:-2.5deg}
+.doc:nth-child(3){--x:148px;--y:4px;--r:2.5deg}
+.doc:nth-child(4){--x:438px;--y:34px;--r:8deg}
+.doc:hover{transform:translate(calc(var(--x)*var(--s)),calc(var(--y) - 18px)) rotate(calc(var(--r)*.35));z-index:5;transition-duration:.45s}
+.fan[data-play=ready] .doc{transform:translate(calc(var(--x)*.05),56px) rotate(calc(var(--r)*.3))}
+.fan .doc:nth-child(2){transition-delay:.05s}.fan .doc:nth-child(3){transition-delay:.1s}.fan .doc:nth-child(4){transition-delay:.15s}
+.fan .doc:hover{transition-delay:0s}
+.doc-tag{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.doc-tag i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--sky))}
+.doc-t{margin:14px 0 2px;font-size:17px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+.rows{margin-top:14px;display:grid;gap:6px}
+.rows>div{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px;padding:7px 11px;border-radius:10px;background:var(--zebra);font-size:13px;line-height:1.3}
+.rows .m{color:var(--ink-3);font-size:12px;font-weight:500;white-space:nowrap}
+.rows .ok{background:var(--green-wash);color:var(--green);font-weight:600}
+.doc-foot{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3)}
+.slide{margin-top:14px;border-radius:12px;background:var(--sky-wash);padding:14px 14px 10px;display:grid;gap:4px}
+.slide b{font-size:19px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.slide svg{width:100%;height:auto;display:block}
+.slide small{font-size:11.5px;color:var(--sky-ink);font-weight:600}
+.thumbs{display:flex;gap:6px;margin-top:12px}
+.thumbs i{flex:1;height:30px;border-radius:7px;background:var(--mist)}
+.thumbs i.on{background:var(--sky-wash)}
+.fan-cap{margin:8px auto 0;max-width:40em;text-align:center;font-size:14.5px;color:var(--ink-2)}
+.fan-cap .spark{margin-right:10px;vertical-align:1px}
+
+/* Continuity: three moments climb from Friday to Monday */
+.track{margin-top:72px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:72px;align-items:start}
+.stop{position:relative;background:#fff;border-radius:22px;padding:24px;box-shadow:var(--e2);display:flex;flex-direction:column;gap:6px}
+.stop:nth-child(1){margin-top:112px}
+.stop:nth-child(2){margin-top:56px}
+.stop .meta{font-weight:500}
+.stop-t{font-size:19px;font-weight:600;letter-spacing:-.015em;line-height:1.3}
+.link{position:absolute;left:100%;top:-12px;width:72px;height:56px;pointer-events:none}
+.link svg{display:block;width:72px;height:56px;overflow:visible}
+.link path{fill:none;stroke:var(--dash);stroke-width:2;stroke-dasharray:3 7;stroke-linecap:round}
+.run{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 6px rgba(255,170,36,.22);offset-path:path('M0 56C36 56 36 0 72 0');offset-rotate:0deg;opacity:0}
+.track[data-play=on] .run{animation:run .9s var(--ease) var(--d,.3s) both}
+.att{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin:14px 0 6px;max-width:250px}
+.att i{aspect-ratio:1;border-radius:50%;background:var(--sky-wash)}
+.att i.x{background:var(--red)}
+.proof{font-size:14px;color:var(--ink-2);font-weight:500}
+.quote{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--mist);font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.line{margin-top:12px;display:flex;align-items:baseline;gap:8px;font-size:13.5px;line-height:1.45;color:var(--amber-ink);font-weight:500}
+.ready-chip{transition:transform .5s var(--ease),opacity .4s}
+.line{transition:opacity .5s,transform .5s var(--ease)}
+.track[data-play=ready] .ready-chip{transform:scale(.6);opacity:0}
+.track[data-play=ready] .line{opacity:0;transform:translateY(6px)}
+.track[data-play=on] .ready-chip{transition-delay:2.05s}
+.track[data-play=on] .line{transition-delay:2.3s}
+
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:80px;align-items:center}
+.split-rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.split .lede{margin-top:24px}
+
+/* Results: a register you can act on */
+.reg{background:#fff;border-radius:24px;padding:26px;box-shadow:var(--e3)}
+.reg-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.reg-top b{display:block;font-size:18px;font-weight:600;letter-spacing:-.015em;line-height:1.3}
+.tbl{margin-top:18px;display:grid;gap:3px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) 92px 64px;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font-size:14.5px}
+.tr:nth-child(even){background:var(--zebra)}
+.th{min-height:28px;font-size:12px;font-weight:600;color:var(--ink-3)}
+.tr .nm{display:flex;align-items:center;gap:10px;min-width:0}
+.tr .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr.flag .nm::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber);flex:none}
+.mk{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:600;font-size:14px;transition:transform .45s var(--ease)}
+.m5{background:var(--green-wash);color:var(--green)}.m4{background:var(--sky-wash);color:var(--sky-ink)}.m3{background:var(--amber-wash);color:var(--amber-ink)}.m2{background:var(--red-wash);color:var(--red)}
+.pres{font-size:12.5px;color:var(--ink-3);font-weight:500}
+.pres.abs{color:var(--red)}
+.more{padding:10px 14px 0;font-size:13px;color:var(--ink-3)}
+.more b{color:var(--amber-ink);font-weight:600}
+.reg[data-play=ready] .mk{transform:scale(.4)}
+.reg .tr:nth-child(3) .mk{transition-delay:.05s}.reg .tr:nth-child(4) .mk{transition-delay:.1s}.reg .tr:nth-child(5) .mk{transition-delay:.15s}.reg .tr:nth-child(6) .mk{transition-delay:.2s}.reg .tr:nth-child(7) .mk{transition-delay:.25s}.reg .tr:nth-child(8) .mk{transition-delay:.3s}.reg .tr:nth-child(9) .mk{transition-delay:.35s}
+.decide{margin-top:18px;padding:20px;border-radius:18px;background:var(--mist)}
+.decide-q{font-size:15px;font-weight:600}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.choices label{position:relative;display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:999px;background:#fff;font-size:14px;font-weight:500;cursor:pointer;transition:background .2s,color .2s}
+.choices input{position:absolute;opacity:0;pointer-events:none}
+.choices label:has(input:checked){background:var(--ink);color:#fff}
+.outcome{margin-top:16px;display:flex;align-items:baseline;gap:10px;font-size:14.5px;line-height:1.45;color:var(--ink-2)}
+.outcome b{color:var(--ink);font-weight:600}
+
+/* Control: the teacher edits the draft */
+.draft{background:#fff;border-radius:24px;padding:26px;box-shadow:var(--e3)}
+.draft-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.draft-k{font-size:12.5px;font-weight:600;color:var(--ink-3)}
+.draft .plan-t{font-size:22px;margin-top:18px}
+.dl{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px}
+.dl li{padding:12px 14px;border-radius:12px;background:var(--zebra);font-size:15px;line-height:1.45}
+.dl li.edit{background:#fff;box-shadow:0 0 0 2px var(--sky-wash),var(--e1)}
+.dl del{color:var(--ink-3);text-decoration-color:var(--red);text-decoration-thickness:2px}
+.dl ins{text-decoration:none;color:var(--sky-ink);font-weight:600}
+.caret{display:inline-block;width:2px;height:1.05em;margin-left:2px;background:var(--sky-ink);vertical-align:-.16em;animation:blink 1.1s steps(1) infinite}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tools span{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;background:var(--mist);font-size:12.5px;font-weight:500;color:var(--ink-2)}
+.draft-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}
+.vows{list-style:none;margin:40px 0 0;padding:0;display:grid;gap:26px}
+.vows li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:16px;align-items:start}
+.vi{width:46px;height:46px;border-radius:14px;background:var(--mist);display:grid;place-items:center}
+.vi .ic{width:20px;height:20px}
+.vow-t{font-size:17px;font-weight:600;letter-spacing:-.012em;line-height:1.35}
+.vow-d{margin-top:3px;font-size:15.5px;line-height:1.5;color:var(--ink-2)}
+
+/* Schools: the one dark surface */
+.night{margin:0 16px;border-radius:36px;background:var(--navy);color:#fff;padding:128px 0}
+.night .h2{color:#fff}
+.night .lede{color:var(--navy-ink)}
+.eyebrow{display:block;margin-bottom:20px;font-size:14px;font-weight:600;color:var(--navy-sky)}
+.btn-white{background:#fff;color:var(--ink)}
+.btn-white:hover{background:#E9F0F7}
+.btn-dim{background:rgba(255,255,255,.08);color:#fff}
+.btn-dim:hover{background:rgba(255,255,255,.14)}
+.roles-t{font-size:15px;font-weight:600;color:#fff;margin-bottom:16px}
+.roles{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.role{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:center;padding:20px 22px;border-radius:20px;background:var(--navy-2);transition:transform .8s var(--ease),opacity .8s}
+.role:nth-child(2){margin-left:32px}.role:nth-child(3){margin-left:64px}
+.ri{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.07);display:grid;place-items:center;color:var(--navy-sky)}
+.ri .ic{width:20px;height:20px}
+.role-t{font-size:17px;font-weight:600;letter-spacing:-.012em;line-height:1.35}
+.role-d{font-size:14.5px;line-height:1.45;color:var(--navy-ink)}
+.sep{display:flex;gap:10px;align-items:center;margin-top:22px;font-size:14.5px;color:var(--navy-ink)}
+.roles-wrap[data-play=ready] .role{transform:translateX(40px);opacity:0}
+.roles-wrap .role:nth-child(2){transition-delay:.1s}.roles-wrap .role:nth-child(3){transition-delay:.2s}
+
+/* Questions */
+.faq{display:grid;gap:10px}
+.faq details{border-radius:20px;background:var(--mist)}
+.faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 24px;cursor:pointer;font-size:18px;font-weight:500;letter-spacing:-.012em;line-height:1.4;border-radius:20px}
+.faq summary::-webkit-details-marker{display:none}
+.pm{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;transition:transform .35s var(--ease)}
+.faq details[open] .pm{transform:rotate(45deg)}
+.faq details p{padding:0 24px 24px;max-width:62ch;color:var(--ink-2);font-size:16px;line-height:1.6}
+.link-t{color:var(--sky-ink);font-weight:500;text-decoration:none}
+.link-t:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* Closing: the same wall, evening light */
+.close{position:relative;isolation:isolate;overflow:hidden;background:var(--wall);padding:160px 0 176px}
+.close .split{position:relative;z-index:1}
+.eve{position:absolute;inset:0;z-index:0;pointer-events:none}
+.eve svg{width:100%;height:100%;display:block}
+.newl{background:#fff;border-radius:24px;padding:26px;box-shadow:var(--e3);display:grid;gap:14px;width:100%;max-width:440px;justify-self:end}
+.newl-t{font-size:15px;font-weight:600}
+.field{display:grid;gap:6px}
+.field>span{font-size:12.5px;font-weight:600;color:var(--ink-3)}
+.field>div{min-height:48px;border-radius:12px;background:var(--mist);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;font-size:15px;font-weight:500}
+.newl .btn{margin-top:6px;width:100%}
+
+.foot{background:var(--white);padding:88px 0 40px}
+.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px}
+.foot-tag{margin-top:16px;max-width:22em;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.foot h2{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--ink-3)}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.foot ul a{text-decoration:none;color:var(--ink-2);font-size:15px}
+.foot ul a:hover{color:var(--ink)}
+.foot-bottom{margin-top:64px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;font-size:13.5px;color:var(--ink-3)}
+
+@media (max-width:1240px){.stage{transform:scale(.88);transform-origin:100% 0}.fan{--s:.74}}
+@media (max-width:1100px){
+.hero-in{min-height:0}
+.hero-copy{max-width:660px;padding-top:56px}
+.stage{position:relative;right:auto;top:auto;transform:none;margin:64px auto 0;max-width:100%}
+.split,.split-rev,.head-split,.vs{grid-template-columns:minmax(0,1fr);gap:40px}
+.head-split .lede{justify-self:start}
+.split-rev .draft{order:2}
+.newl{justify-self:start}
+}
+@media (max-width:1023px){
+.fan{height:auto;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:48px calc(-1*max(24px,env(safe-area-inset-left,0px))) 0;padding:12px max(24px,env(safe-area-inset-left,0px)) 28px;scrollbar-width:none}
+.fan::-webkit-scrollbar{display:none}
+.doc,.fan[data-play=ready] .doc,.doc:hover{position:relative;left:auto;top:auto;margin:0;flex:0 0 260px;transform:none;scroll-snap-align:center}
+.track{grid-template-columns:minmax(0,1fr);row-gap:16px;max-width:560px}
+.stop:nth-child(n){margin-top:0}
+.link{display:none}
+}
+@media (max-width:960px){.nav,.signin{display:none}.menu{display:grid}}
+@media (max-width:760px){
+:root{--head:64px}
+.top-in{gap:12px}
+.top .lang{display:none}
+.sec{padding:96px 0}
+.hero{padding-bottom:80px}
+.hero-copy{padding-top:36px}
+.facts{grid-template-columns:minmax(0,1fr);margin-top:36px}
+.stage{height:auto;width:100%;margin-top:48px;--ex:-75px;--ey:-273px}
+.card{position:relative;left:auto;top:auto}
+.today{width:auto}
+.plan{width:auto;margin:-14px -6px 0 22px}
+.check{display:none}
+.tr{grid-template-columns:minmax(0,1fr) 70px 44px;padding:0 10px}
+.night{margin:0;border-radius:28px;padding:96px 0}
+.role:nth-child(n){margin-left:0}
+.foot-grid{grid-template-columns:1fr 1fr}
+.foot-grid>div:first-child{grid-column:1/-1}
+.close{padding:112px 0 120px}
+}
+@media (max-width:420px){.top .btn{display:none}.ask span{display:none}.ask{padding-left:18px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<filter id="f-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="38"/></filter>
+<filter id="f-edge" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="f-leaf" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.5"/></filter>
+<path id="lf" d="M0 0C18-13 50-15 76 0 50 15 18 13 0 0Z"/>
+<g id="panes"><rect x="1120" y="40" width="320" height="430" rx="6"/><rect x="1470" y="40" width="320" height="430" rx="6"/><rect x="1120" y="500" width="320" height="430" rx="6"/><rect x="1470" y="500" width="320" height="430" rx="6"/></g>
+</defs>
+<symbol id="i-check" viewBox="0 0 16 16"><path d="M3.4 8.5 6.5 11.5 12.6 4.8"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 8h9.6M8.6 4l4 4-4 4"/></symbol>
+<symbol id="i-users" viewBox="0 0 16 16"><path d="M6 7.4a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6ZM1.8 13.2c.5-2.2 2.1-3.4 4.2-3.4s3.7 1.2 4.2 3.4M10.9 3a2.2 2.2 0 0 1 0 4.3M12.3 9.8c1.1.5 1.8 1.6 2 3.2"/></symbol>
+<symbol id="i-book" viewBox="0 0 16 16"><path d="M2.5 3.6c2-.8 3.8-.8 5.5.4 1.7-1.2 3.5-1.2 5.5-.4v8.8c-2-.8-3.8-.8-5.5.4-1.7-1.2-3.5-1.2-5.5-.4ZM8 4v8.8"/></symbol>
+<symbol id="i-flag" viewBox="0 0 16 16"><path d="M3.5 14V2.8M3.5 3h8.2l-1.6 3 1.6 3H3.5"/></symbol>
+<symbol id="i-note" viewBox="0 0 16 16"><path d="M4 2.5h8v11H4zM6.2 6h3.6M6.2 8.6h3.6M6.2 11.2h2"/></symbol>
+<symbol id="i-edit" viewBox="0 0 16 16"><path d="M10.6 2.9l2.5 2.5-7.6 7.6H2.9v-2.5Z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.8 2.8 3.8v4c0 3.2 2.1 5.4 5.2 6.4 3.1-1 5.2-3.2 5.2-6.4v-4ZM5.7 8l1.6 1.6 3-3.1"/></symbol>
+<symbol id="i-globe" viewBox="0 0 16 16"><path d="M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12ZM2.2 8h11.6M8 2.1c1.7 1.7 2.5 3.6 2.5 5.9S9.7 12.2 8 13.9C6.3 12.2 5.5 10.3 5.5 8S6.3 3.8 8 2.1Z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 16 16"><path d="M5 7V5.4a3 3 0 0 1 6 0V7M3.8 7h8.4v6.4H3.8z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 16 16"><path d="M8 2.4 2.5 5.2 8 8l5.5-2.8ZM2.5 8.2 8 11l5.5-2.8M2.5 11.2 8 14l5.5-2.8"/></symbol>
+<symbol id="i-school" viewBox="0 0 16 16"><path d="M2 6.2 8 3l6 3.2-6 3.2ZM4.6 7.6v3.2c1 .9 2.1 1.4 3.4 1.4s2.4-.5 3.4-1.4V7.6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></symbol>
+<symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3.4M4 7.2 8 3.2l4 4"/></symbol>
+<symbol id="i-redo" viewBox="0 0 16 16"><path d="M12.6 7.6A4.7 4.7 0 1 1 11 4.2M12.8 2.6v3.2H9.6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 16 16"><path d="M2.5 5.5h11M2.5 10.5h11"/></symbol>
+</svg>
+
+<header class="top" data-stuck="false">
+<div class="frame top-in">
+<a class="logo" href="#top" aria-label="Ustoz-Yordamchisi">
+<svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0a1a30"/><path d="M19 19V34C19 42 24 47 32 47S45 42 45 34V19" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="45" cy="19" r="6" fill="#ffaa24"/></svg>
+Ustoz-Yordamchisi</a>
+<nav class="nav" aria-label="Primary"><a href="#how">Product</a><a href="#schools">For schools</a><a href="#pricing">Pricing</a><a href="#about">About</a></nav>
+<div class="top-end">
+<div class="lang" role="group" aria-label="Language"><button type="button" aria-pressed="false">UZ</button><button type="button" aria-pressed="false">RU</button><button type="button" aria-pressed="true">EN</button></div>
+<a class="signin" href="#login">Sign in</a>
+<a class="btn btn-ink" href="#start">Start free</a>
+<button class="menu" type="button" aria-label="Menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+</div>
+</div>
+</header>
+
+<main id="top">
+<section class="hero" aria-labelledby="hero-t">
+<div class="sun" aria-hidden="true">
+<svg class="sun-light" viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMin slice" focusable="false">
+<g transform="matrix(1 0 -.42 1 0 0)"><use href="#panes" fill="#FFE8C2" opacity=".9" filter="url(#f-glow)"/><use href="#panes" fill="#FFFAF1" filter="url(#f-edge)"/></g>
+</svg>
+<svg class="sun-leaves" viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMin slice" focusable="false">
+<g filter="url(#f-leaf)" opacity=".92">
+<path class="leaf-stem" d="M1650-30C1500 90 1320 240 1040 480M1500 170C1470 228 1440 280 1376 346"/>
+<g class="leaf"><use href="#lf" transform="translate(1590 30) rotate(150) scale(1.25)"/><use href="#lf" transform="translate(1552 70) rotate(104) scale(1)"/><use href="#lf" transform="translate(1514 92) rotate(172) scale(1.15)"/><use href="#lf" transform="translate(1474 128) rotate(118) scale(1.05)"/><use href="#lf" transform="translate(1440 150) rotate(186) scale(1.2)"/><use href="#lf" transform="translate(1400 184) rotate(130) scale(.95)"/><use href="#lf" transform="translate(1364 206) rotate(166) scale(1.1)"/><use href="#lf" transform="translate(1328 242) rotate(114) scale(1)"/><use href="#lf" transform="translate(1290 262) rotate(178) scale(1.15)"/><use href="#lf" transform="translate(1254 298) rotate(126) scale(.9)"/><use href="#lf" transform="translate(1214 318) rotate(160) scale(1.05)"/><use href="#lf" transform="translate(1178 354) rotate(118) scale(.95)"/><use href="#lf" transform="translate(1140 374) rotate(172) scale(1)"/><use href="#lf" transform="translate(1104 410) rotate(134) scale(.85)"/><use href="#lf" transform="translate(1068 436) rotate(166) scale(.9)"/><use href="#lf" transform="translate(1482 226) rotate(200) scale(.9)"/><use href="#lf" transform="translate(1452 262) rotate(140) scale(.85)"/><use href="#lf" transform="translate(1420 298) rotate(196) scale(.8)"/><use href="#lf" transform="translate(1390 330) rotate(150) scale(.75)"/></g>
+</g>
+</svg>
+</div>
+<div class="frame hero-in">
+<div class="hero-copy">
+<h1 class="h1" id="hero-t"><span class="w" style="--i:0">An</span> <span class="w" style="--i:1">assistant</span> <span class="w" style="--i:2">that</span> <span class="w" style="--i:3">knows</span> <span class="w" style="--i:4">your</span> <span class="w" style="--i:5">class</span><span class="dot" style="--n:6" aria-hidden="true"></span><span class="sr">.</span></h1>
+<p class="lede">Prepare lesson plans, slides and quizzes using your class notes and results. Keep marks and attendance in the same place.</p>
+<div class="actions"><a class="btn btn-ink" href="#start">Start free</a><a class="btn btn-soft" href="#how">See how it works <svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+<p class="fine">Free during early access. No card needed.</p>
+<ul class="facts">
+<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Follows the national curriculum</li>
+<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Uzbek, Russian and English</li>
+<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Editable drafts</li>
+<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>School-owned data</li>
+</ul>
+</div>
+
+<div class="stage" aria-hidden="true">
+<div class="card today">
+<div class="hello"><span class="av a1">MR</span><div><p class="hello-t">Good morning, Madina.</p><p class="hello-d">Monday, 13 October</p></div></div>
+<div class="next">
+<div class="next-top"><span>Next lesson</span><span class="chip c-white">in 35 min</span></div>
+<div class="time tab">09:00 – 09:45</div>
+<div class="cls">9-A · Algebra</div>
+<div class="meta">Room 204 · 28 students</div>
+</div>
+<ul class="day">
+<li data-past><span class="t tab">07:30</span><span>7-B · Mathematics</span><span class="chip c-green">Done</span></li>
+<li data-now><span class="t tab">09:00</span><span>9-A · Algebra</span><span class="chip c-sky">Next</span></li>
+<li><span class="t tab">11:00</span><span>8-C · Geometry</span><span></span></li>
+</ul>
+<span class="btn btn-ink prep"><span class="spark"></span>Prepare lesson</span>
+</div>
+
+<div class="card check">
+<div class="faces"><span class="av a2">SA</span><span class="av a1">JK</span><span class="av a3">DN</span><span class="av a4">BT</span><span class="av a5">MY</span><span class="av a2">OX</span></div>
+<b>6 need another example</b>
+<span class="meta">Saturday’s check · 9-A</span>
+</div>
+
+<div class="card plan">
+<div class="plan-top"><span class="plan-k"><span class="spark"></span>Lesson plan</span><span class="status"><span class="chip c-amber s-draft">Drafting…</span><span class="chip c-green s-ready">Ready for review</span></span></div>
+<p class="plan-t">Quadratic equations</p>
+<p class="meta">9-A · 45 minutes · Monday, 09:00</p>
+<ol class="steps">
+<li><span class="m tab">8 min</span><span class="n">Visual model</span><span class="why"><span class="spark"></span>With the six: from a linear equation to a quadratic.</span></li>
+<li><span class="m tab">15 min</span><span class="n">New material</span></li>
+<li><span class="m tab">12 min</span><span class="n">Pair work</span></li>
+<li><span class="m tab">10 min</span><span class="n">Short check</span></li>
+</ol>
+<div class="plan-foot"><span class="btn btn-soft btn-sm">Edit</span><span class="btn btn-ink btn-sm">Accept</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="how" aria-labelledby="vs-t">
+<div class="frame">
+<div class="head">
+<h2 class="h2" id="vs-t"><span class="soft">A chatbot knows the topic.</span> Ustoz-Yordamchisi knows your class.</h2>
+<p class="lede">It uses the roster, previous lessons, marks and your notes. You don’t type them again for every draft.</p>
+</div>
+<div class="vs" data-reveal>
+<div class="ask"><span>Same request</span><b>A lesson plan on quadratic equations</b><span class="send"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span></div>
+<div class="gen">
+<div class="who"><span class="gen-dot"></span>General chatbot</div>
+<p class="q">Which class is it for? How many students? What have you covered so far?</p>
+<ol><li>Explain the topic</li><li>Work through examples</li><li>Set homework</li></ol>
+</div>
+<div class="ours">
+<div class="who"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0a1a30"/><path d="M19 19V34C19 42 24 47 32 47S45 42 45 34V19" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="45" cy="19" r="6" fill="#ffaa24"/></svg>Ustoz-Yordamchisi</div>
+<div class="ctx" aria-label="Class details">
+<button type="button" style="--k:0" data-uses="s3"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>9-A · 28 students</button>
+<button type="button" style="--k:1" data-uses="s1 s2"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Last lesson: linear equations</button>
+<button type="button" style="--k:2" data-uses="s1 s4"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>6 need another example</button>
+<button type="button" style="--k:3" data-uses="s1"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>Note: a graph worked well</button>
+</div>
+<p class="plan-t">Quadratic equations · 45 minutes</p>
+<ol class="steps">
+<li id="s1"><span class="m tab">8 min</span><span class="n">Visual model</span><span class="why"><span class="spark"></span>With the six: from a linear equation to a quadratic.</span></li>
+<li id="s2"><span class="m tab">15 min</span><span class="n">New material</span></li>
+<li id="s3"><span class="m tab">12 min</span><span class="n">Pair work, 14 pairs</span></li>
+<li id="s4"><span class="m tab">10 min</span><span class="n">Short check</span></li>
+</ol>
+<p class="hint">Point at a detail to see where it is used.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec mist" aria-labelledby="kit-t">
+<div class="frame">
+<div class="head-split">
+<h2 class="h2" id="kit-t"><span class="soft">One topic.</span> Everything for the lesson.</h2>
+<p class="lede">The plan, slides, a short check and a worksheet come from the same class context. Edit any of them before the bell.</p>
+</div>
+<div class="fan" data-reveal>
+<article class="doc" style="--c:var(--amber)">
+<span class="doc-tag"><i></i>Lesson plan</span>
+<p class="doc-t">Quadratic equations</p><p class="meta">9-A · 45 minutes</p>
+<div class="rows"><div>Visual model<span class="m tab">8 min</span></div><div>New material<span class="m tab">15 min</span></div><div>Pair work<span class="m tab">12 min</span></div><div>Short check<span class="m tab">10 min</span></div></div>
+<p class="doc-foot"><span class="spark"></span>Starts with the six</p>
+</article>
+<article class="doc" style="--c:var(--sky)">
+<span class="doc-tag"><i></i>Slides</span>
+<div class="slide"><b>x² + 5x + 6 = 0</b>
+<svg viewBox="0 0 200 100" aria-hidden="true"><path d="M8 70H192" stroke="#B9D7F3" stroke-width="2"/><path d="M22 8Q100 190 178 8" fill="none" stroke="#2F9BF0" stroke-width="3" stroke-linecap="round"/><circle cx="62" cy="70" r="5" fill="#0A64B8"/><circle cx="138" cy="70" r="5" fill="#0A64B8"/></svg>
+<small>(x + 2)(x + 3) = 0</small></div>
+<div class="thumbs"><i></i><i></i><i class="on"></i><i></i></div>
+<p class="doc-foot tab">Slide 3 of 12</p>
+</article>
+<article class="doc" style="--c:var(--green)">
+<span class="doc-tag"><i></i>Quiz</span>
+<p class="doc-t">Solve x² − 9 = 0</p><p class="meta">Short check · 5 questions</p>
+<div class="rows"><div class="ok">x = 3 and x = −3<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></div><div>x = 9</div><div>x = 3 only</div><div>No real roots</div></div>
+<p class="doc-foot tab">Question 2 of 5</p>
+</article>
+<article class="doc" style="--c:var(--red)">
+<span class="doc-tag"><i></i>Worksheet</span>
+<p class="doc-t">Practice · 8 problems</p><p class="meta">Core level</p>
+<div class="rows"><div class="tab">1.  x² − 4x + 3 = 0</div><div class="tab">2.  x² + 2x − 8 = 0</div><div class="tab">3.  2x² − 18 = 0</div><div class="tab">4.  x² − 6x + 9 = 0</div></div>
+<p class="doc-foot">Two levels: core and extra</p>
+</article>
+</div>
+<p class="fan-cap"><span class="spark"></span>Drafted from 9-A’s last lesson, Saturday’s check and your note.</p>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="loop-t">
+<div class="frame">
+<div class="head-split">
+<h2 class="h2" id="loop-t">From one lesson <span class="soft">to the next.</span></h2>
+<p class="lede">Each lesson leaves a trace: what was taught, how the check went, what you noted. The next plan starts from there.</p>
+</div>
+<div class="track" data-reveal>
+<div class="stop"><span class="meta tab">Friday · 11:20</span><span class="stop-t">Linear equations</span>
+<div class="att" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="x"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<span class="proof">27 of 28 present</span>
+<span class="link" aria-hidden="true"><svg viewBox="0 0 72 56"><path d="M0 56C36 56 36 0 72 0"/></svg><i class="run" style="--d:.3s"></i></span></div>
+<div class="stop"><span class="meta">Saturday · check</span><span class="stop-t">6 need another example</span>
+<div class="faces" style="margin-top:12px"><span class="av a2">SA</span><span class="av a1">JK</span><span class="av a3">DN</span><span class="av a4">BT</span><span class="av a5">MY</span><span class="av a2">OX</span></div>
+<p class="quote">“Explaining with a graph worked well.”</p>
+<span class="link" aria-hidden="true"><svg viewBox="0 0 72 56"><path d="M0 56C36 56 36 0 72 0"/></svg><i class="run" style="--d:1.15s"></i></span></div>
+<div class="stop"><span class="meta tab">Monday · 09:00</span><span class="stop-t">Quadratic equations</span>
+<span><span class="chip c-green ready-chip">Draft ready</span></span>
+<p class="line"><span class="spark"></span>Visual model · 8 min, for the six</p></div>
+</div>
+</div>
+</section>
+
+<section class="sec mist" aria-labelledby="res-t">
+<div class="frame split">
+<div>
+<h2 class="h2" id="res-t">See who needs <span class="soft">another explanation.</span></h2>
+<p class="lede">Marks, attendance and notes help you decide what to practise next.</p>
+</div>
+<div class="reg" data-reveal>
+<div class="reg-top"><div><b>9-A · Algebra</b><span class="meta">Class register</span></div><span class="chip c-sky">Check · Saturday</span></div>
+<div class="tbl" role="table" aria-label="Class register">
+<div class="tr th" role="row"><span role="columnheader">Student</span><span role="columnheader">Friday</span><span role="columnheader">Check</span></div>
+<div class="tr" role="row"><span class="nm" role="cell"><span>Abrorov Sardor</span></span><span class="pres" role="cell">Present</span><span role="cell"><span class="mk m5">5</span></span></div>
+<div class="tr flag" role="row"><span class="nm" role="cell"><span>Azimova Sevara</span></span><span class="pres" role="cell">Present</span><span role="cell"><span class="mk m3">3</span></span></div>
+<div class="tr" role="row"><span class="nm" role="cell"><span>Ergashev Otabek</span></span><span class="pres abs" role="cell">Absent</span><span role="cell"><span class="mk m4">4</span></span></div>
+<div class="tr flag" role="row"><span class="nm" role="cell"><span>Karimov Jasur</span></span><span class="pres" role="cell">Present</span><span role="cell"><span class="mk m2">2</span></span></div>
+<div class="tr" role="row"><span class="nm" role="cell"><span>Nurmatova Dilnoza</span></span><span class="pres" role="cell">Present</span><span role="cell"><span class="mk m5">5</span></span></div>
+<div class="tr flag" role="row"><span class="nm" role="cell"><span>Rahimova Shahzoda</span></span><span class="pres" role="cell">Present</span><span role="cell"><span class="mk m3">3</span></span></div>
+<div class="tr" role="row"><span class="nm" role="cell"><span>Saidova Nigora</span></span><span class="pres" role="cell">Present</span><span role="cell"><span class="mk m4">4</span></span></div>
+<div class="tr flag" role="row"><span class="nm" role="cell"><span>Tursunov Bekzod</span></span><span class="pres" role="cell">Present</span><span role="cell"><span class="mk m3">3</span></span></div>
+</div>
+<p class="more">… 20 more students · <b>6 need another example</b></p>
+<div class="decide">
+<p class="decide-q">What will you do next?</p>
+<div class="choices" role="radiogroup" aria-label="What will you do next?">
+<label><input type="radio" name="next" checked data-out="One more worked example at the start · 8 min">Another example</label>
+<label><input type="radio" name="next" data-out="Six students work in a group with a worksheet · 12 min">Small-group practice</label>
+<label><input type="radio" name="next" data-out="Teach it again with a graph · 15 min">Teach it again</label>
+</div>
+<p class="outcome"><span class="spark"></span><span>Monday starts with: <b id="outcome">One more worked example at the start · 8 min</b></span></p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="ctl-t">
+<div class="frame split split-rev">
+<div class="draft">
+<div class="draft-top"><span class="draft-k" id="d-kind">Draft · 9-A</span>
+<div class="seg" role="group" aria-label="Draft language"><button type="button" data-l="uz" aria-pressed="false">UZ</button><button type="button" data-l="ru" aria-pressed="false">RU</button><button type="button" data-l="en" aria-pressed="true">EN</button></div></div>
+<p class="plan-t" id="d-title">Quadratic equations</p>
+<ol class="dl" id="d-steps">
+<li>Visual model — 8 minutes</li>
+<li>New material — 15 minutes</li>
+<li class="edit">Independent work — <del>12</del> <ins>8</ins><span class="caret"></span> problems
+<div class="tools"><span><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Edit</span><span><svg class="ic" aria-hidden="true"><use href="#i-redo"/></svg>Regenerate</span><span>Remove</span></div></li>
+<li>Homework — textbook, p. 47</li>
+</ol>
+<div class="draft-foot"><span class="meta">Edited by you · 20:05</span><span class="btn btn-ink btn-sm">Save</span></div>
+</div>
+<div>
+<h2 class="h2" id="ctl-t"><span class="soft">The assistant drafts.</span> You decide.</h2>
+<p class="lede">Review each draft and adapt it before the lesson.</p>
+<ul class="vows">
+<li><span class="vi"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></span><div><p class="vow-t">Edit any part</p><p class="vow-d">Change, regenerate or remove a section.</p></div></li>
+<li><span class="vi"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span><div><p class="vow-t">School data stays private</p><p class="vow-d">Each school’s records are kept separate and never sold.</p></div></li>
+<li><span class="vi"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span><div><p class="vow-t">Three languages</p><p class="vow-d">Use the platform and prepare materials in Uzbek, Russian or English.</p></div></li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="night" id="schools" aria-labelledby="sch-t">
+<div class="frame split">
+<div>
+<span class="eyebrow">For schools</span>
+<h2 class="h2" id="sch-t">Your school’s records, in one place.</h2>
+<p class="lede">Teachers enter plans, attendance and marks once. School leaders can view those same records.</p>
+<div class="actions"><a class="btn btn-white" href="#schools">For schools <svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn btn-dim" href="#contact">Talk to us</a></div>
+</div>
+<div class="roles-wrap" data-reveal>
+<p class="roles-t">Each role has its own access.</p>
+<ul class="roles">
+<li class="role"><span class="ri"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><div><p class="role-t">Teacher</p><p class="role-d">Their classes and materials</p></div></li>
+<li class="role"><span class="ri"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span><div><p class="role-t">Head of department</p><p class="role-d">Shared subject materials</p></div></li>
+<li class="role"><span class="ri"><svg class="ic" aria-hidden="true"><use href="#i-school"/></svg></span><div><p class="role-t">Administration</p><p class="role-d">School settings and records</p></div></li>
+</ul>
+<p class="sep"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Each school’s records are kept separate and never sold.</p>
+</div>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="faq-t">
+<div class="frame split" style="align-items:start">
+<div>
+<h2 class="h2" id="faq-t">Straight answers <span class="soft">to fair questions.</span></h2>
+<p class="lede">Have another question? <a class="link-t" href="#contact">Contact us.</a></p>
+</div>
+<div class="faq">
+<details open><summary>Does it follow the national curriculum?<span class="pm"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>Lessons are drafted against the national curriculum for the subject and grade you choose. It is a starting draft, not an approval — the teacher reviews it, which is exactly the point.</p></details>
+<details><summary>Does it really work in Uzbek?<span class="pm"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>Yes. Uzbek, Russian and English are all first-class: the interface, the lesson plans, the quizzes and the notes. Uzbek was not added later.</p></details>
+<details><summary>Is my students’ information safe?<span class="pm"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>Class and student data is stored for your school only, is not used to advertise to anyone, and is not sold. You can export or delete what you have entered.</p></details>
+<details><summary>Will it work on our devices and connection?<span class="pm"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>It runs in any current browser on a phone, tablet or laptop, and is built to stay usable on a normal school connection rather than office fibre.</p></details>
+<details><summary>What does it cost to start?<span class="pm"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span></summary><p>Nothing. Teachers can create an account and prepare lessons for free, and no payment is taken during early access.</p></details>
+</div>
+</div>
+</section>
+
+<section class="close" id="start" aria-labelledby="end-t">
+<div class="eve" aria-hidden="true">
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+<g transform="matrix(1 0 -.78 1 0 0)"><g transform="translate(560 0)"><rect x="900" y="60" width="230" height="760" rx="6" fill="#FFE2B0" opacity=".55" filter="url(#f-glow)"/><rect x="1160" y="60" width="230" height="760" rx="6" fill="#FFE2B0" opacity=".55" filter="url(#f-glow)"/><rect x="900" y="60" width="230" height="760" rx="6" fill="#FFF6E7" filter="url(#f-edge)"/><rect x="1160" y="60" width="230" height="760" rx="6" fill="#FFF6E7" filter="url(#f-edge)"/></g></g>
+</svg>
+</div>
+<div class="frame split">
+<div>
+<h2 class="h2" id="end-t">Prepare your first lesson<span class="dot" aria-hidden="true"></span><span class="sr">.</span></h2>
+<p class="lede">Create an account, add a class and choose a topic.</p>
+<div class="actions"><a class="btn btn-ink" href="#start">Start free</a><a class="btn btn-soft" href="#pricing">See pricing <svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+<p class="fine" style="margin-top:18px">Free during early access</p>
+</div>
+<div class="newl" aria-hidden="true">
+<p class="newl-t">New lesson</p>
+<div class="field"><span>Class</span><div>9-A · Algebra<svg class="ic" style="color:var(--ink-3)"><use href="#i-chev"/></svg></div></div>
+<div class="field"><span>Topic</span><div><span>Quadratic equations<span class="caret"></span></span></div></div>
+<div class="field"><span>Length</span><div class="tab">45 min</div></div>
+<span class="btn btn-ink"><span class="spark"></span>Draft the lesson</span>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="foot">
+<div class="frame">
+<div class="foot-grid">
+<div><a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0a1a30"/><path d="M19 19V34C19 42 24 47 32 47S45 42 45 34V19" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="45" cy="19" r="6" fill="#ffaa24"/></svg>Ustoz-Yordamchisi</a>
+<p class="foot-tag">Lesson plans, teaching materials and class records in one place.</p></div>
+<div><h2>Product</h2><ul><li><a href="#how">Product</a></li><li><a href="#schools">For schools</a></li><li><a href="#pricing">Pricing</a></li></ul></div>
+<div><h2>Company</h2><ul><li><a href="#about">About</a></li><li><a href="#contact">Contact</a></li></ul></div>
+<div><h2>Legal</h2><ul><li><a href="#privacy">Privacy</a></li><li><a href="#terms">Terms</a></li></ul></div>
+</div>
+<div class="foot-bottom"><span>© 2026 Ustoz-Yordamchisi. All rights reserved.</span><div class="lang" role="group" aria-label="Language"><button type="button" aria-pressed="false">UZ</button><button type="button" aria-pressed="false">RU</button><button type="button" aria-pressed="true">EN</button></div></div>
+</div>
+</footer>
+
+<script>
+(() => {
+  const q = new URLSearchParams(location.search)
+  const top = document.querySelector('.top')
+  const onScroll = () => { top.dataset.stuck = String(scrollY > 8) }
+  onScroll()
+  addEventListener('scroll', onScroll, { passive: true })
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!q.has('still')) document.querySelector('.hero').classList.add('go')
+  const items = [...document.querySelectorAll('[data-reveal]')]
+  if (!reduce && !q.has('still') && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.dataset.play = 'on'; io.unobserve(e.target) }
+    }, { threshold: 0.3, rootMargin: '0px 0px -8% 0px' })
+    for (const el of items) {
+      if (el.getBoundingClientRect().top > innerHeight) { el.dataset.play = 'ready'; io.observe(el) }
+      else el.dataset.play = 'on'
+    }
+  }
+  for (const b of document.querySelectorAll('.ctx button')) {
+    const ids = b.dataset.uses.split(' ')
+    const set = (on) => ids.forEach((id) => document.getElementById(id)?.classList.toggle('hit', on))
+    b.addEventListener('mouseenter', () => set(true))
+    b.addEventListener('mouseleave', () => set(false))
+    b.addEventListener('focus', () => set(true))
+    b.addEventListener('blur', () => set(false))
+  }
+  const out = document.getElementById('outcome')
+  for (const r of document.querySelectorAll('input[name=next]')) r.addEventListener('change', () => { out.textContent = r.dataset.out })
+  const D = {
+    en: ['Draft · 9-A', 'Quadratic equations', ['Visual model — 8 minutes', 'New material — 15 minutes', 'Independent work — <del>12</del> <ins>8</ins><span class="caret"></span> problems', 'Homework — textbook, p. 47']],
+    uz: ['Qoralama · 9-A', 'Kvadrat tenglamalar', ['Ko‘rgazmali model — 8 daqiqa', 'Yangi mavzu — 15 daqiqa', 'Mustaqil ish — <del>12</del> <ins>8</ins><span class="caret"></span> ta misol', 'Uy vazifasi — darslik, 47-bet']],
+    ru: ['Черновик · 9-А', 'Квадратные уравнения', ['Наглядная модель — 8 минут', 'Новая тема — 15 минут', 'Самостоятельная работа — <del>12</del> <ins>8</ins><span class="caret"></span> примеров', 'Домашнее задание — учебник, стр. 47']],
+  }
+  const tools = document.querySelector('.tools')
+  const steps = document.querySelectorAll('#d-steps li')
+  for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => {
+    const [kind, title, list] = D[b.dataset.l]
+    document.getElementById('d-kind').textContent = kind
+    document.getElementById('d-title').textContent = title
+    steps.forEach((li, i) => { li.innerHTML = list[i]; if (i === 2) li.append(tools) })
+    document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+  })
+  for (const g of document.querySelectorAll('.lang')) for (const b of g.querySelectorAll('button')) b.addEventListener('click', () => g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))))
+})()
+</script>

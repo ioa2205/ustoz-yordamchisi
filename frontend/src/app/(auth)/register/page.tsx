@@ -8,11 +8,12 @@ import { signIn } from 'next-auth/react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { ArrowRight, Timer } from 'lucide-react'
+import { Icon } from '@/components/landing/kit'
 import { passwordRule } from '@app/zod-schemas/common/password'
 import { register as backendRegister } from '@/features/auth/api'
 import { ApiError } from '@/lib/api/error'
-import { AccountShell, type AccountAsideCopy } from '@/components/account/AccountShell'
+import { AccountShell, type AccountWall } from '@/components/account/AccountShell'
+import { RegisterScene, VerifyScene } from '@/components/account/scenes'
 import { GoogleButton } from '@/components/account/GoogleButton'
 import { MethodTabs, type AuthMethod } from '@/components/account/MethodTabs'
 import { PhoneAuthForm, maskPhone, type PhoneStage } from '@/components/account/PhoneAuthForm'
@@ -66,34 +67,33 @@ export default function RegisterPage() {
     }
   }
 
-  const registerAside: AccountAsideCopy = {
-    eyebrow: t('asides.register.eyebrow'),
+  const registerWall: AccountWall = {
     lead: t('asides.register.lead'),
     tail: t('asides.register.tail'),
-    body: t('asides.register.body'),
     points: ASIDE_POINTS.map((key) => t(`asides.register.points.${key}`)),
     note: t('asides.register.note'),
+    noteIcon: 'spark',
+    scene: <RegisterScene />,
   }
-  const verifyAside: AccountAsideCopy = {
-    eyebrow: t('asides.verify.eyebrow'),
+  const verifyWall: AccountWall = {
     lead: t('asides.verify.lead'),
     tail: t('asides.verify.tail'),
     body: t('asides.verify.body'),
     note: t('asides.verify.note'),
-    noteIcon: Timer,
+    noteIcon: 'clock',
+    scene: <VerifyScene />,
+    light: 'noon',
   }
 
   return (
     <AccountShell
       wide
-      variant={verifying ? 'verification' : 'sky-right'}
-      aside={verifying ? verifyAside : registerAside}
-      eyebrow={verifying ? t('verifyEyebrow') : t('registerEyebrow')}
+      wall={verifying ? verifyWall : registerWall}
+      kicker={verifying ? t('verifyEyebrow') : t('registerEyebrow')}
       title={verifying ? t('verifyTitle') : t('registerTitle')}
       subtitle={
         verifying ? t('codeSentTo', { phone: maskPhone(stage.phone) }) : t('registerSubtitle')
       }
-      back={{ href: '/', label: t('backToHome') }}
     >
       {verifying ? null : (
         <MethodTabs
@@ -106,7 +106,7 @@ export default function RegisterPage() {
       )}
 
       {method === 'email' ? (
-        <form className="uy-ac-form" onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <form className="ac-form" onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <Field
             label={t('fullName')}
             autoComplete="name"
@@ -117,6 +117,7 @@ export default function RegisterPage() {
           <Field
             label={t('email')}
             type="email"
+            inputMode="email"
             autoComplete="email"
             placeholder={t('emailPlaceholder')}
             error={form.formState.errors.email ? t('emailInvalid') : undefined}
@@ -131,17 +132,17 @@ export default function RegisterPage() {
             <PasswordMeter value={password} />
           </PasswordField>
           {form.formState.errors.root?.message ? (
-            <p role="alert" className="uy-ac-error">
+            <p role="alert" className="lp-notice">
               {form.formState.errors.root.message}
             </p>
           ) : null}
           <button
             type="submit"
-            className="uy-btn uy-btn-block uy-ac-submit"
+            className="lp-btn lp-btn-ink lp-submit"
             disabled={form.formState.isSubmitting}
           >
             {form.formState.isSubmitting ? t('creating') : t('createAccount')}
-            <ArrowRight size={17} aria-hidden="true" />
+            <Icon name="arrow" className="lp-arr" />
           </button>
         </form>
       ) : (
@@ -150,12 +151,12 @@ export default function RegisterPage() {
 
       {verifying ? null : (
         <>
-          <p className="uy-ac-or">{t('or')}</p>
+          <p className="ac-or">{t('or')}</p>
           <GoogleButton />
-          <p className="uy-ac-foot">
+          <p className="ac-alt">
             {t('hasAccount')} <Link href="/login">{t('login')}</Link>
           </p>
-          <p className="uy-ac-terms">
+          <p className="ac-terms">
             {t.rich('termsNote', {
               terms: (chunks) => <Link href="/terms">{chunks}</Link>,
               privacy: (chunks) => <Link href="/privacy">{chunks}</Link>,

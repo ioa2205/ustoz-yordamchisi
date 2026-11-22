@@ -7,11 +7,12 @@ import { useSearchParams } from 'next/navigation'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { AlertCircle, ArrowRight, KeyRound, ShieldCheck } from 'lucide-react'
 import { passwordRule } from '@app/zod-schemas/common/password'
 import { resetPassword } from '@/features/auth/api'
 import { ApiError } from '@/lib/api/error'
-import { AccountShell, type AccountAsideCopy } from '@/components/account/AccountShell'
+import { Icon } from '@/components/landing/kit'
+import { AccountShell, type AccountWall } from '@/components/account/AccountShell'
+import { ResetScene } from '@/components/account/scenes'
 import { PasswordField } from '@/components/account/fields'
 import { PasswordMeter } from '@/components/account/PasswordMeter'
 
@@ -59,40 +60,34 @@ function ResetScreen({ email, token }: { email: string; token: string }) {
     }
   }
 
-  const aside: AccountAsideCopy = {
-    eyebrow: t('asides.reset.eyebrow'),
+  const wall: AccountWall = {
     lead: t('asides.reset.lead'),
     tail: t('asides.reset.tail'),
     body: t('asides.reset.body'),
     note: t('asides.reset.note'),
-    noteIcon: ShieldCheck,
+    noteIcon: 'shield',
+    scene: <ResetScene />,
+    light: 'evening',
   }
+  const back = { href: '/login', label: t('backToLogin') }
 
   // A reset link that arrived without its two halves cannot be recovered from
   // this screen, so say so and point at the one action that helps.
   if (!email || !token) {
     return (
       <AccountShell
-        variant="recovery"
-        aside={aside}
-        eyebrow={t('resetEyebrow')}
+        wall={wall}
+        kicker={t('resetEyebrow')}
         title={t('resetInvalidTitle')}
-        back={{ href: '/login', label: t('backToLogin') }}
+        subtitle={t('resetInvalidBody')}
+        back={back}
+        mark={{ icon: 'alert', tone: 'bad' }}
       >
-        <div className="uy-ac-result">
-          <span className="uy-ac-result-mark" data-tone="bad" aria-hidden="true">
-            <AlertCircle size={26} />
-          </span>
-          <p className="uy-ac-sub">{t('resetInvalidBody')}</p>
-          <div className="uy-ac-result-actions">
-            <Link href="/forgot-password" className="uy-btn uy-btn-block">
-              {t('sendReset')}
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-            <Link href="/login" className="uy-ac-restart">
-              {t('backToLogin')}
-            </Link>
-          </div>
+        <div className="ac-result">
+          <Link href="/forgot-password" className="lp-btn lp-btn-ink lp-submit">
+            {t('sendReset')}
+            <Icon name="arrow" className="lp-arr" />
+          </Link>
         </div>
       </AccountShell>
     )
@@ -101,25 +96,18 @@ function ResetScreen({ email, token }: { email: string; token: string }) {
   if (done) {
     return (
       <AccountShell
-        variant="recovery"
-        aside={aside}
-        eyebrow={t('resetEyebrow')}
+        wall={wall}
+        kicker={t('resetEyebrow')}
         title={t('resetDoneTitle')}
-        back={{ href: '/login', label: t('backToLogin') }}
+        subtitle={<span role="status">{t('resetDoneBody')}</span>}
+        back={back}
+        mark={{ icon: 'key', tone: 'ok' }}
       >
-        <div className="uy-ac-result">
-          <span className="uy-ac-result-mark" data-tone="ok" aria-hidden="true">
-            <KeyRound size={26} />
-          </span>
-          <p className="uy-ac-sub" role="status">
-            {t('resetDoneBody')}
-          </p>
-          <div className="uy-ac-result-actions">
-            <Link href="/login" className="uy-btn uy-btn-block">
-              {t('login')}
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-          </div>
+        <div className="ac-result">
+          <Link href="/login" className="lp-btn lp-btn-ink lp-submit">
+            {t('login')}
+            <Icon name="arrow" className="lp-arr" />
+          </Link>
         </div>
       </AccountShell>
     )
@@ -127,14 +115,13 @@ function ResetScreen({ email, token }: { email: string; token: string }) {
 
   return (
     <AccountShell
-      variant="recovery"
-      aside={aside}
-      eyebrow={t('resetEyebrow')}
+      wall={wall}
+      kicker={t('resetEyebrow')}
       title={t('resetTitle')}
       subtitle={t('resetSubtitle')}
-      back={{ href: '/login', label: t('backToLogin') }}
+      back={back}
     >
-      <form className="uy-ac-form" onSubmit={form.handleSubmit(onSubmit)} noValidate>
+      <form className="ac-form" onSubmit={form.handleSubmit(onSubmit)} noValidate>
         <PasswordField
           label={t('newPassword')}
           autoComplete="new-password"
@@ -150,21 +137,21 @@ function ResetScreen({ email, token }: { email: string; token: string }) {
           {...form.register('confirm')}
         />
         {form.formState.errors.root?.message ? (
-          <p role="alert" className="uy-ac-error">
+          <p role="alert" className="lp-notice">
             {form.formState.errors.root.message}
           </p>
         ) : null}
         <button
           type="submit"
-          className="uy-btn uy-btn-block uy-ac-submit"
+          className="lp-btn lp-btn-ink lp-submit"
           disabled={form.formState.isSubmitting}
         >
           {form.formState.isSubmitting ? t('saving') : t('resetPassword')}
-          <ArrowRight size={17} aria-hidden="true" />
+          <Icon name="arrow" className="lp-arr" />
         </button>
       </form>
-      <p className="uy-ac-note">
-        <ShieldCheck size={15} aria-hidden="true" />
+      <p className="ac-note">
+        <Icon name="info" />
         {t('resetSignOutNote')}
       </p>
     </AccountShell>

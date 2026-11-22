@@ -121,8 +121,14 @@ const THEME_BOOT = `(function(){try{var m=document.cookie.match(/(?:^|; )app-the
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl()),
   title: 'Ustoz-Yordamchisi',
-  description: 'A teaching assistant that remembers the class, the lesson, and what comes next.',
-  icons: { icon: '/icon.svg' },
+  description: 'Lesson plans, teaching materials and class records in one place.',
+  icons: {
+    icon: [
+      { url: '/favicon.ico?v=2', sizes: '16x16 32x32 48x48' },
+      { url: '/icon.svg?v=2', type: 'image/svg+xml', sizes: 'any' },
+    ],
+    apple: { url: '/apple-touch-icon.png?v=2', sizes: '180x180' },
+  },
   manifest: '/manifest.webmanifest',
 }
 

@@ -12,6 +12,7 @@
     "done": "Ready"
   },
   "skip": "Skip for now",
+  "skipShort": "Skip",
   "back": "Back",
   "continue": "Continue",
   "saving": "Saving…",
@@ -85,5 +86,15 @@
   "nextLesson": "Plan a lesson",
   "nextLibrary": "Browse the library",
   "saveError": "We couldn't save your details. You can set them in settings anytime.",
-  "savedToast": "Welcome aboard!"
+  "savedToast": "Welcome aboard!",
+  "preview": {
+    "label": "Your workspace",
+    "hello": "Good morning, {name}.",
+    "helloAnon": "Good morning.",
+    "next": "Next lesson",
+    "subject": "Your subject",
+    "school": "Your school",
+    "ready": "Ready",
+    "step": "Step {current} of {total}"
+  }
 }

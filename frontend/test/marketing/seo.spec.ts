@@ -65,7 +65,6 @@ describe('sitemap', () => {
       '/product',
       '/for-schools',
       '/pricing',
-      '/about',
       '/contact',
       '/privacy',
       '/terms',
@@ -73,6 +72,7 @@ describe('sitemap', () => {
       expect(urls).toContain(`${BASE}${path}`)
     }
     expect(sitemap().every((e) => typeof e.priority === 'number')).toBe(true)
+    expect(urls).not.toContain(`${BASE}/about`)
   })
 })
 

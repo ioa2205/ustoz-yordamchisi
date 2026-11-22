@@ -6,9 +6,10 @@ import { useTranslations } from 'next-intl'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { ArrowRight, MailCheck, ShieldCheck } from 'lucide-react'
 import { forgotPassword } from '@/features/auth/api'
-import { AccountShell, type AccountAsideCopy } from '@/components/account/AccountShell'
+import { Icon } from '@/components/landing/kit'
+import { AccountShell, type AccountWall } from '@/components/account/AccountShell'
+import { ForgotScene } from '@/components/account/scenes'
 import { Field } from '@/components/account/fields'
 
 const schema = z.object({ email: z.string().email() })
@@ -30,47 +31,41 @@ export default function ForgotPasswordPage() {
     setSentTo(values.email)
   }
 
-  const aside: AccountAsideCopy = {
-    eyebrow: t('asides.forgot.eyebrow'),
+  // The email on the wall is addressed to whoever asked, once they have.
+  const wall: AccountWall = {
     lead: t('asides.forgot.lead'),
     tail: t('asides.forgot.tail'),
     body: t('asides.forgot.body'),
-    note: t('asides.forgot.note'),
-    noteIcon: ShieldCheck,
+    scene: <ForgotScene email={sentTo ?? undefined} />,
+    light: 'evening',
   }
+  const back = { href: '/login', label: t('backToLogin') }
 
   if (sentTo) {
     return (
       <AccountShell
-        variant="recovery"
-        aside={aside}
-        eyebrow={t('forgotEyebrow')}
+        wall={wall}
+        kicker={t('forgotEyebrow')}
         title={t('forgotSentTitle')}
-        back={{ href: '/login', label: t('backToLogin') }}
+        subtitle={<span role="status">{t('forgotSentBody', { email: sentTo })}</span>}
+        back={back}
+        mark={{ icon: 'mail', tone: 'ok' }}
       >
-        <div className="uy-ac-result">
-          <span className="uy-ac-result-mark" data-tone="ok" aria-hidden="true">
-            <MailCheck size={26} />
-          </span>
-          <p className="uy-ac-sub" role="status">
-            {t('forgotSentBody', { email: sentTo })}
-          </p>
-          <div className="uy-ac-result-actions">
-            <Link href="/login" className="uy-btn uy-btn-block">
-              {t('backToLogin')}
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-            <button
-              type="button"
-              className="uy-ac-restart"
-              onClick={() => {
-                setSentTo(null)
-                form.reset()
-              }}
-            >
-              {t('forgotRetry')}
-            </button>
-          </div>
+        <div className="ac-result">
+          <Link href="/login" className="lp-btn lp-btn-ink lp-submit">
+            {t('backToLogin')}
+            <Icon name="arrow" className="lp-arr" />
+          </Link>
+          <button
+            type="button"
+            className="ac-restart"
+            onClick={() => {
+              setSentTo(null)
+              form.reset()
+            }}
+          >
+            {t('forgotRetry')}
+          </button>
         </div>
       </AccountShell>
     )
@@ -78,17 +73,17 @@ export default function ForgotPasswordPage() {
 
   return (
     <AccountShell
-      variant="recovery"
-      aside={aside}
-      eyebrow={t('forgotEyebrow')}
+      wall={wall}
+      kicker={t('forgotEyebrow')}
       title={t('forgotTitle')}
       subtitle={t('forgotSubtitle')}
-      back={{ href: '/login', label: t('backToLogin') }}
+      back={back}
     >
-      <form className="uy-ac-form" onSubmit={form.handleSubmit(onSubmit)} noValidate>
+      <form className="ac-form" onSubmit={form.handleSubmit(onSubmit)} noValidate>
         <Field
           label={t('email')}
           type="email"
+          inputMode="email"
           autoComplete="email"
           placeholder={t('emailPlaceholder')}
           error={form.formState.errors.email ? t('emailInvalid') : undefined}
@@ -96,18 +91,18 @@ export default function ForgotPasswordPage() {
         />
         <button
           type="submit"
-          className="uy-btn uy-btn-block uy-ac-submit"
+          className="lp-btn lp-btn-ink lp-submit"
           disabled={form.formState.isSubmitting}
         >
           {form.formState.isSubmitting ? t('sending') : t('sendReset')}
-          <ArrowRight size={17} aria-hidden="true" />
+          <Icon name="arrow" className="lp-arr" />
         </button>
       </form>
-      <p className="uy-ac-note">
-        <ShieldCheck size={15} aria-hidden="true" />
+      <p className="ac-note">
+        <Icon name="shield" />
         {t('resetQueued')}
       </p>
-      <p className="uy-ac-foot">
+      <p className="ac-alt">
         {t('noEmailAccess')} <Link href="/contact">{t('contactUs')}</Link>
       </p>
     </AccountShell>
