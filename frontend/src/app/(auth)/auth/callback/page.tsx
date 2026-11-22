@@ -1,20 +1,27 @@
 'use client'
 
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { AlertCircle, ArrowRight, Loader2 } from 'lucide-react'
-import { LanguageMenu } from '@/components/site/controls'
+import { Icon, Logo } from '@/components/landing/kit'
+import { LangSwitch } from '@/components/landing/LandingHeader'
+import { MorningLight } from '@/components/landing/SunLight'
 
 /**
  * Where Google drops the visitor on the way in. It is a hand-off, not a
- * destination — no side panel, no marketing — so it stays a single centred
- * line that either resolves itself or explains why it couldn't.
+ * destination — no form, no marketing — so it is one card on the lit wall that
+ * either resolves itself or explains why it couldn't.
  */
 export default function AuthCallbackPage() {
   return (
-    <Suspense fallback={<CallbackFrame><Working /></CallbackFrame>}>
+    <Suspense
+      fallback={
+        <CallbackFrame>
+          <Working />
+        </CallbackFrame>
+      }
+    >
       <CallbackFrame>
         <CallbackContent />
       </CallbackFrame>
@@ -22,22 +29,17 @@ export default function AuthCallbackPage() {
   )
 }
 
-function CallbackFrame({ children }: { children: React.ReactNode }) {
+function CallbackFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="uy-ac uy-ac-solo" data-variant="utility">
-      <header className="uy-ac-masthead">
-        <Link href="/" className="uy-ac-wordmark" aria-label="Ustoz-Yordamchisi">
-          Ustoz-Yordamchisi
-        </Link>
-        <div className="uy-ac-tools">
-          <LanguageMenu />
-        </div>
+    <div className="ac-solo">
+      <MorningLight id="cb" />
+      <header className="ac-top">
+        <Logo />
+        <LangSwitch />
       </header>
-      <div className="uy-ac-panel">
-        <main className="uy-ac-body">
-          <div className="uy-ac-col uy-ac-result">{children}</div>
-        </main>
-      </div>
+      <main id="main" className="ac-solo-main">
+        <div className="ac-solo-card">{children}</div>
+      </main>
     </div>
   )
 }
@@ -60,17 +62,15 @@ function CallbackContent() {
   const code = params.get('code')
   return (
     <>
-      <span className="uy-ac-result-mark" data-tone="bad" aria-hidden="true">
-        <AlertCircle size={26} />
+      <span className="ac-mark" data-tone="bad" aria-hidden="true">
+        <Icon name="alert" />
       </span>
-      <h1 className="uy-ac-title">{t('callbackError')}</h1>
-      {code ? <p className="uy-ac-sub">{code}</p> : null}
-      <div className="uy-ac-result-actions">
-        <Link href="/login" className="uy-btn uy-btn-block">
-          {t('login')}
-          <ArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </div>
+      <h1 className="ac-solo-t">{t('callbackError')}</h1>
+      {code ? <p className="ac-sub">{code}</p> : null}
+      <Link href="/login" className="lp-btn lp-btn-ink lp-submit">
+        {t('login')}
+        <Icon name="arrow" className="lp-arr" />
+      </Link>
     </>
   )
 }
@@ -79,10 +79,10 @@ function Working() {
   const t = useTranslations('auth')
   return (
     <>
-      <span className="uy-ac-result-mark" aria-hidden="true">
-        <Loader2 size={26} className="uy-spin" />
+      <span className="ac-mark ac-mark-wait" aria-hidden="true">
+        <span className="lp-spin" />
       </span>
-      <h1 className="uy-ac-title" role="status">
+      <h1 className="ac-solo-t" role="status">
         {t('callbackLoading')}
       </h1>
     </>

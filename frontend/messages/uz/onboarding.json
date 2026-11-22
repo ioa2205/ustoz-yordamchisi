@@ -12,6 +12,7 @@
     "done": "Tayyor"
   },
   "skip": "Hozircha o‘tkazib yuborish",
+  "skipShort": "O‘tkazish",
   "back": "Orqaga",
   "continue": "Davom etish",
   "saving": "Saqlanmoqda…",
@@ -85,5 +86,15 @@
   "nextLesson": "Dars rejasini tayyorlang",
   "nextLibrary": "Kutubxonani ko‘ring",
   "saveError": "Ma’lumotlaringizni saqlab bo‘lmadi. Ularni istalgan payt sozlamalarda kiritishingiz mumkin.",
-  "savedToast": "Xush kelibsiz!"
+  "savedToast": "Xush kelibsiz!",
+  "preview": {
+    "label": "Ish maydoningiz",
+    "hello": "Xayrli tong, {name}.",
+    "helloAnon": "Xayrli tong.",
+    "next": "Keyingi dars",
+    "subject": "Faningiz",
+    "school": "Maktabingiz",
+    "ready": "Tayyor",
+    "step": "{total} qadamdan {current}-qadam"
+  }
 }

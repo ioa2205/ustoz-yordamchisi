@@ -8,8 +8,9 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { AlertCircle, ArrowRight, ShieldCheck, Timer } from 'lucide-react'
-import { AccountShell, type AccountAsideCopy } from '@/components/account/AccountShell'
+import { Icon } from '@/components/landing/kit'
+import { AccountShell, type AccountWall } from '@/components/account/AccountShell'
+import { LoginScene, VerifyScene } from '@/components/account/scenes'
 import { GoogleButton } from '@/components/account/GoogleButton'
 import { MethodTabs, type AuthMethod } from '@/components/account/MethodTabs'
 import { PhoneAuthForm, maskPhone, type PhoneStage } from '@/components/account/PhoneAuthForm'
@@ -78,37 +79,35 @@ function LoginScreen({ next, oauthError }: { next: string; oauthError: boolean }
     router.refresh()
   }
 
-  const loginAside: AccountAsideCopy = {
-    eyebrow: t('asides.login.eyebrow'),
+  const loginWall: AccountWall = {
     lead: t('asides.login.lead'),
     tail: t('asides.login.tail'),
-    body: t('asides.login.body'),
     note: t('asides.login.note'),
-    noteIcon: ShieldCheck,
+    noteIcon: 'lock',
+    scene: <LoginScene />,
   }
-  const verifyAside: AccountAsideCopy = {
-    eyebrow: t('asides.verify.eyebrow'),
+  const verifyWall: AccountWall = {
     lead: t('asides.verify.lead'),
     tail: t('asides.verify.tail'),
     body: t('asides.verify.body'),
     note: t('asides.verify.note'),
-    noteIcon: Timer,
+    noteIcon: 'clock',
+    scene: <VerifyScene />,
+    light: 'noon',
   }
 
   return (
     <AccountShell
-      variant={verifying ? 'verification' : 'sky-left'}
-      aside={verifying ? verifyAside : loginAside}
-      eyebrow={verifying ? t('verifyEyebrow') : t('loginEyebrow')}
+      wall={verifying ? verifyWall : loginWall}
+      kicker={verifying ? t('verifyEyebrow') : t('loginEyebrow')}
       title={verifying ? t('verifyTitle') : t('loginTitle')}
       subtitle={
         verifying ? t('codeSentTo', { phone: maskPhone(stage.phone) }) : t('loginSubtitle')
       }
-      back={{ href: '/', label: t('backToHome') }}
     >
       {oauthError ? (
-        <p role="alert" className="uy-notice uy-notice-error" style={{ marginBottom: 22 }}>
-          <AlertCircle size={18} aria-hidden="true" />
+        <p role="alert" className="lp-notice ac-notice">
+          <Icon name="alert" />
           <span>{t('oauthSignInProblem')}</span>
         </p>
       ) : null}
@@ -124,10 +123,11 @@ function LoginScreen({ next, oauthError }: { next: string; oauthError: boolean }
       )}
 
       {method === 'email' ? (
-        <form className="uy-ac-form" onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <form className="ac-form" onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <Field
             label={t('email')}
             type="email"
+            inputMode="email"
             autoComplete="email"
             placeholder={t('emailPlaceholder')}
             error={form.formState.errors.email ? t('emailInvalid') : undefined}
@@ -137,24 +137,24 @@ function LoginScreen({ next, oauthError }: { next: string; oauthError: boolean }
             label={t('password')}
             autoComplete="current-password"
             action={
-              <Link href="/forgot-password" className="uy-ac-mini-link">
+              <Link href="/forgot-password" className="ac-mini">
                 {t('forgotPassword')}
               </Link>
             }
             {...form.register('password')}
           />
           {error ? (
-            <p role="alert" className="uy-ac-error">
+            <p role="alert" className="lp-notice">
               {error}
             </p>
           ) : null}
           <button
             type="submit"
-            className="uy-btn uy-btn-block uy-ac-submit"
+            className="lp-btn lp-btn-ink lp-submit"
             disabled={form.formState.isSubmitting}
           >
             {form.formState.isSubmitting ? t('loggingIn') : t('login')}
-            <ArrowRight size={17} aria-hidden="true" />
+            <Icon name="arrow" className="lp-arr" />
           </button>
         </form>
       ) : (
@@ -163,9 +163,9 @@ function LoginScreen({ next, oauthError }: { next: string; oauthError: boolean }
 
       {verifying ? null : (
         <>
-          <p className="uy-ac-or">{t('or')}</p>
+          <p className="ac-or">{t('or')}</p>
           <GoogleButton />
-          <p className="uy-ac-foot">
+          <p className="ac-alt">
             {t('noAccount')} <Link href="/register">{t('createAccount')}</Link>
           </p>
         </>

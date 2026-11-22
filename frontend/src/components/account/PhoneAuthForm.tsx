@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { ArrowRight, Check } from 'lucide-react'
+import { Icon } from '@/components/landing/kit'
 import { phoneStart } from '@/features/auth/api'
 import { ApiError } from '@/lib/api/error'
 import { Field, CodeInput } from './fields'
@@ -128,7 +128,7 @@ export function PhoneAuthForm({ mode, redirectTo, onStageChange }: PhoneAuthForm
   if (step === 'phone') {
     return (
       <form
-        className="uy-ac-form"
+        className="ac-form"
         onSubmit={(event) => {
           event.preventDefault()
           void sendCode()
@@ -156,13 +156,13 @@ export function PhoneAuthForm({ mode, redirectTo, onStageChange }: PhoneAuthForm
           onChange={(event) => setPhone(event.target.value)}
         />
         {error ? (
-          <p role="alert" className="uy-ac-error">
+          <p role="alert" className="lp-notice">
             {error}
           </p>
         ) : null}
-        <button type="submit" className="uy-btn uy-btn-block uy-ac-submit" disabled={pending}>
+        <button type="submit" className="lp-btn lp-btn-ink lp-submit" disabled={pending}>
           {pending ? t('sendingCode') : t('sendCode')}
-          <ArrowRight size={17} aria-hidden="true" />
+          <Icon name="arrow" className="lp-arr" />
         </button>
       </form>
     )
@@ -172,7 +172,7 @@ export function PhoneAuthForm({ mode, redirectTo, onStageChange }: PhoneAuthForm
     <>
       <VerifySteps />
       <form
-        className="uy-ac-form"
+        className="ac-form"
         onSubmit={(event) => {
           event.preventDefault()
           void verify()
@@ -186,16 +186,16 @@ export function PhoneAuthForm({ mode, redirectTo, onStageChange }: PhoneAuthForm
           invalid={!!error}
         />
         {error ? (
-          <p role="alert" className="uy-ac-error">
+          <p role="alert" className="lp-notice">
             {error}
           </p>
         ) : null}
-        <button type="submit" className="uy-btn uy-btn-block uy-ac-submit" disabled={pending}>
+        <button type="submit" className="lp-btn lp-btn-ink lp-submit" disabled={pending}>
           {pending ? t('verifying') : t('verifyContinue')}
-          <ArrowRight size={17} aria-hidden="true" />
+          <Icon name="arrow" className="lp-arr" />
         </button>
       </form>
-      <p className="uy-ac-resend">
+      <p className="ac-resend">
         {t('resendPrompt')}{' '}
         <button type="button" disabled={cooldown > 0 || pending} onClick={() => void sendCode()}>
           {cooldown > 0 ? t('resendIn', { seconds: cooldown }) : t('resendCode')}
@@ -203,7 +203,7 @@ export function PhoneAuthForm({ mode, redirectTo, onStageChange }: PhoneAuthForm
       </p>
       <button
         type="button"
-        className="uy-ac-restart"
+        className="ac-restart"
         onClick={() => {
           setCode('')
           setError(null)
@@ -218,7 +218,7 @@ export function PhoneAuthForm({ mode, redirectTo, onStageChange }: PhoneAuthForm
 
 /** Number → code → in. Shown only once the code has been sent, when there is
  *  actually a middle step to be in the middle of. */
-function VerifySteps() {
+export function VerifySteps() {
   const t = useTranslations('auth')
   const steps = [
     { key: 'phone', state: 'done' },
@@ -227,7 +227,7 @@ function VerifySteps() {
   ] as const
 
   return (
-    <ol className="uy-ac-steps">
+    <ol className="ac-steps">
       {steps.map((item, index) => (
         <li
           key={item.key}
@@ -235,7 +235,7 @@ function VerifySteps() {
           aria-current={item.state === 'current' ? 'step' : undefined}
         >
           <b aria-hidden="true">
-            {item.state === 'done' ? <Check size={14} strokeWidth={3} /> : index + 1}
+            {item.state === 'done' ? <Icon name="check" /> : index + 1}
           </b>
           {t(`steps.${item.key}`)}
         </li>

@@ -1,7 +1,7 @@
 'use client'
 
-import { Check } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Icon } from '@/components/landing/kit'
 
 /**
  * The five rules `passwordRule` (shared zod schema) actually enforces. Showing
@@ -25,29 +25,30 @@ export function passwordScore(value: string): number {
 
 const STRENGTH_KEYS = ['weak', 'weak', 'fair', 'good', 'strong'] as const
 
+/** Four segments that fill as the rules are met, then the rules as chips. */
 export function PasswordMeter({ value }: { value: string }) {
   const t = useTranslations('auth')
   const score = passwordScore(value)
 
   return (
-    <div className="uy-ac-meter">
-      <div className="uy-ac-meter-bars" aria-hidden="true">
-        {[0, 1, 2, 3].map((index) => (
-          <span key={index} data-on={index < score ? 'true' : undefined} />
-        ))}
+    <div className="ac-meter" data-score={score}>
+      <div className="ac-meter-row">
+        <span className="ac-meter-bars" aria-hidden="true">
+          {[0, 1, 2, 3].map((index) => (
+            <i key={index} data-on={index < score ? '' : undefined} />
+          ))}
+        </span>
+        <span className="ac-meter-t">
+          {t('passwordStrength')}
+          {value ? <b>{t(`strength.${STRENGTH_KEYS[score]}`)}</b> : null}
+        </span>
       </div>
-      <p className="uy-ac-meter-row">
-        <span>{t('passwordStrength')}</span>
-        {value ? <b>{t(`strength.${STRENGTH_KEYS[score]}`)}</b> : null}
-      </p>
-      <ul className="uy-ac-checks">
+      <ul className="ac-rules">
         {PASSWORD_RULES.map((rule) => {
           const ok = rule.test(value)
           return (
-            <li key={rule.key} className="uy-ac-check" data-ok={ok ? 'true' : undefined}>
-              <i aria-hidden="true">
-                <Check size={11} strokeWidth={3} />
-              </i>
+            <li key={rule.key} data-ok={ok ? '' : undefined}>
+              <Icon name="check" />
               {t(`passwordChecks.${rule.key}`)}
             </li>
           )

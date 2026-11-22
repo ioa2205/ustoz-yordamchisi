@@ -47,7 +47,7 @@ export function GoogleButton() {
   }
 
   return (
-    <button type="button" className="uy-ac-google" onClick={onGoogle} disabled={pending}>
+    <button type="button" className="lp-btn lp-btn-soft ac-google" onClick={onGoogle} disabled={pending}>
       <GoogleIcon />
       {t('continueGoogle')}
     </button>
