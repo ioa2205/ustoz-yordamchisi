@@ -39,6 +39,7 @@ const namespaces = [
   'lapis',
   'atelier',
   'site',
+  'landing',
 ] as const
 
 export default getRequestConfig(async () => {

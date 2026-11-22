@@ -1,0 +1,204 @@
+{
+  "tagline": "Dars rejalari, o‘quv materiallari va sinf jurnali — bir joyda.",
+  "need": "6 o‘quvchiga yana bir misol kerak",
+  "faces": "SA JK SR BT MY OX",
+  "hero": {
+    "title": "Sinfingizni biladigan yordamchi",
+    "body": "Dars rejasi, taqdimot va testlarni sinfingiz natijalariga moslab tayyorlang. Baholar va davomatni ham shu yerda yuriting.",
+    "primary": "Bepul boshlash",
+    "secondary": "Qanday ishlaydi",
+    "note": "Sinov davrida bepul. Karta kerak emas."
+  },
+  "plan": {
+    "kicker": "Dars rejasi",
+    "title": "Kvadrat tenglamalar",
+    "why": "Olti o‘quvchi bilan: chiziqli tenglamadan kvadrat tenglamaga.",
+    "steps": {
+      "s1": {
+        "m": "8 daq",
+        "n": "Ko‘rgazmali model"
+      },
+      "s2": {
+        "m": "15 daq",
+        "n": "Yangi mavzu"
+      },
+      "s3": {
+        "m": "12 daq",
+        "n": "Juftlikda ishlash"
+      },
+      "s4": {
+        "m": "10 daq",
+        "n": "Qisqa nazorat"
+      }
+    }
+  },
+  "stage": {
+    "avatar": "MR",
+    "hello": "Xayrli tong, Madina.",
+    "day": "Dushanba · 3 ta dars",
+    "nextLabel": "Keyingi dars",
+    "nextIn": "35 daqiqadan so‘ng",
+    "nextMeta": "204-xona · 28 o‘quvchi",
+    "lessonA": "7-B · Matematika",
+    "lessonC": "8-V · Geometriya",
+    "done": "O‘tildi",
+    "next": "Keyingi",
+    "prepare": "Darsni tayyorlash",
+    "checkMeta": "Shanbalik nazorat · 9-A",
+    "planMeta": "9-A · 45 daqiqa · dushanba, 09:00",
+    "drafting": "Tayyorlanmoqda…",
+    "ready": "Ko‘rib chiqishga tayyor",
+    "edit": "Tahrirlash",
+    "accept": "Qabul qilish"
+  },
+  "vs": {
+    "title": "<soft>Chatbot mavzuni biladi.</soft> Ustoz-Yordamchisi esa sinfingizni biladi.",
+    "body": "Yordamchi sinf ro‘yxati, o‘tilgan darslar, baholar va qaydlaringizdan foydalanadi. Har safar ularni qayta kiritmaysiz.",
+    "askLabel": "Bir xil so‘rov",
+    "ask": "Kvadrat tenglamalar bo‘yicha dars rejasi",
+    "genWho": "Oddiy chatbot",
+    "genQ": "Qaysi sinf uchun? Nechta o‘quvchi? Hozirgacha nimalar o‘tilgan?",
+    "genSteps": {
+      "a": "Mavzuni tushuntirish",
+      "b": "Misollar yechish",
+      "c": "Uy vazifasi berish"
+    },
+    "ctxLabel": "Sinf haqida",
+    "chips": {
+      "roster": "9-A · 28 o‘quvchi",
+      "lesson": "Oxirgi dars: chiziqli tenglamalar",
+      "note": "Qayd: grafik yaxshi ishladi"
+    },
+    "planTitle": "Kvadrat tenglamalar · 45 daqiqa",
+    "pairs": "Juftlikda ishlash, 14 juftlik",
+    "hint": "Ma’lumot qayerda ishlatilganini ko‘rish uchun uni tanlang."
+  },
+  "fan": {
+    "title": "<soft>Bitta mavzu.</soft> Dars uchun hammasi.",
+    "body": "Reja, taqdimot, qisqa nazorat va tarqatma bitta sinf ma’lumotidan tayyorlanadi. Qo‘ng‘iroqdan oldin istalganini o‘zgartiring.",
+    "planMeta": "9-A · 45 daqiqa",
+    "planFoot": "Avval — olti o‘quvchi uchun",
+    "slides": "Taqdimot",
+    "slidesFoot": "12 tadan 3-slayd",
+    "quiz": "Test",
+    "quizTitle": "x² − 9 = 0 tenglamani yeching",
+    "quizMeta": "Qisqa nazorat · 5 ta savol",
+    "answers": {
+      "a": "x = 3 va x = −3",
+      "b": "x = 9",
+      "c": "faqat x = 3",
+      "d": "Haqiqiy ildiz yo‘q"
+    },
+    "quizFoot": "5 tadan 2-savol",
+    "sheet": "Tarqatma",
+    "sheetTitle": "Mashq · 8 ta misol",
+    "sheetMeta": "Asosiy daraja",
+    "sheetFoot": "Ikki daraja: asosiy va qo‘shimcha",
+    "caption": "9-A sinfining oxirgi darsi, shanbalik nazorat va qaydingiz asosida tayyorlandi."
+  },
+  "loop": {
+    "title": "Darsdan <soft>darsga.</soft>",
+    "body": "Har bir darsdan iz qoladi: nima o‘tildi, nazorat qanday o‘tdi, nimani qayd etdingiz. Keyingi reja shu yerdan boshlanadi.",
+    "s1": {
+      "when": "Juma · 11:20",
+      "title": "Chiziqli tenglamalar",
+      "proof": "28 tadan 27 tasi qatnashdi"
+    },
+    "s2": {
+      "when": "Shanba · nazorat",
+      "quote": "“Grafik bilan tushuntirish yaxshi ishladi.”"
+    },
+    "s3": {
+      "when": "Dushanba · 09:00",
+      "ready": "Qoralama tayyor",
+      "line": "Ko‘rgazmali model · 8 daq, olti o‘quvchi uchun"
+    }
+  },
+  "results": {
+    "title": "Kimga yordam kerakligini <soft>bilib boring.</soft>",
+    "body": "Baholar, davomat va qaydlar qaysi mavzuni takrorlash kerakligini ko‘rsatadi.",
+    "chip": "Nazorat · shanba",
+    "student": "O‘quvchi",
+    "friday": "Juma",
+    "present": "Keldi",
+    "absent": "Kelmadi",
+    "outcomeLead": "Dushanbagi reja:",
+    "outcomes": {
+      "a": "Dars boshida yana bir yechilgan misol · 8 daq",
+      "b": "Olti o‘quvchi tarqatma bilan guruhda ishlaydi · 12 daq",
+      "c": "Grafik orqali qayta tushuntirish · 15 daq"
+    }
+  },
+  "control": {
+    "title": "<soft>Yordamchi tayyorlaydi.</soft> Siz tanlaysiz.",
+    "body": "Darsdan oldin materialni tekshiring va kerakli joyini o‘zgartiring.",
+    "languageLabel": "Qoralama tili",
+    "edit": "Tahrirlash",
+    "regenerate": "Qayta tayyorlash",
+    "remove": "O‘chirish",
+    "edited": "Siz tahrirladingiz · 20:05",
+    "save": "Saqlash"
+  },
+  "schools": {
+    "title": "Maktabdagi o‘quv ishlari bir joyda.",
+    "body": "O‘qituvchi reja, davomat va baholarni bir marta kiritadi. Rahbariyat shu ma’lumotlarni ko‘ra oladi.",
+    "primary": "Maktablar uchun",
+    "secondary": "Bog‘lanish",
+    "rolesTitle": "Har kimga o‘z vazifasiga mos ruxsat.",
+    "separate": "Har bir maktabning ma’lumotlari alohida saqlanadi va sotilmaydi."
+  },
+  "closing": {
+    "title": "Birinchi darsingizni tayyorlang",
+    "body": "Ro‘yxatdan o‘ting, sinf qo‘shing va mavzuni tanlang.",
+    "card": "Yangi dars",
+    "classLabel": "Sinf",
+    "topicLabel": "Mavzu",
+    "lengthLabel": "Davomiyligi",
+    "length": "45 daq",
+    "draft": "Darsni tayyorlash"
+  },
+  "footer": {
+    "rights": "Barcha huquqlar himoyalangan."
+  },
+  "pages": {
+    "product": {
+      "stripLabel": "Maktabdagi bir kun",
+      "honest": "<soft>Tekshirasiz.</soft> Qarorni o‘zingiz qilasiz.",
+      "download": "Yuklab olish",
+      "average": "Sinf o‘rtachasi",
+      "suggestion": "Dushanba: ko‘rgazmali modeldan boshlang"
+    },
+    "schools": {
+      "weekLabel": "Tayyorlangan darslar",
+      "days": "Du Se Ch Pa Ju Sh",
+      "libraryNew": "Bu hafta 3 ta yangi",
+      "libraryTitle": "<soft>Butun maktab uchun</soft> umumiy kutubxona.",
+      "rolesTitle": "Har kimga <soft>o‘z vazifasiga mos ruxsat.</soft>",
+      "rolesBody": "O‘qituvchi o‘z sinflarini ko‘radi. Metodbirlashma rahbari fan bo‘yicha umumiy materiallarni yuritadi. Ma’muriyat maktab sozlamalari va ma’lumotlarini boshqaradi.",
+      "trial": {
+        "card": "Maktabda sinov",
+        "schoolLabel": "Maktab",
+        "schoolValue": "21-maktab",
+        "teachersLabel": "O‘qituvchilar",
+        "teachersValue": "8 nafar o‘qituvchi",
+        "startLabel": "Boshlanishi",
+        "startValue": "Keyingi chorak",
+        "send": "Sinovga ariza berish"
+      }
+    },
+    "pricing": {
+      "pickLabel": "Nechta sinfda dars berasiz?",
+      "picks": {
+        "free": "Bitta sinf",
+        "teacher": "Bir nechta sinf",
+        "school": "Butun maktab"
+      },
+      "fits": "Sizga mos",
+      "plansLabel": "Tariflar"
+    },
+    "legal": {
+      "toc": "Shu sahifada",
+      "also": "Shuningdek o‘qing"
+    }
+  }
+}

@@ -67,7 +67,7 @@ async function ready(page, url, wantDark) {
   await page.waitForTimeout(450)
   await page.evaluate(() => document.fonts.ready)
   await page.waitForFunction(
-    () => ['on', 'off'].includes(document.querySelector('.uyd')?.dataset.sky),
+    () => document.querySelector('.lp') !== null,
     null,
     { timeout: 20000 },
   )

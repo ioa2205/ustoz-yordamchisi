@@ -1,0 +1,204 @@
+{
+  "tagline": "Lesson plans, teaching materials and class records in one place.",
+  "need": "6 need another example",
+  "faces": "SA JK SR BT MY OX",
+  "hero": {
+    "title": "An assistant that knows your class",
+    "body": "Prepare lesson plans, slides and quizzes using your class notes and results. Keep marks and attendance in the same place.",
+    "primary": "Start free",
+    "secondary": "See how it works",
+    "note": "Free during early access. No card needed."
+  },
+  "plan": {
+    "kicker": "Lesson plan",
+    "title": "Quadratic equations",
+    "why": "With the six: from a linear equation to a quadratic.",
+    "steps": {
+      "s1": {
+        "m": "8 min",
+        "n": "Visual model"
+      },
+      "s2": {
+        "m": "15 min",
+        "n": "New material"
+      },
+      "s3": {
+        "m": "12 min",
+        "n": "Pair work"
+      },
+      "s4": {
+        "m": "10 min",
+        "n": "Short check"
+      }
+    }
+  },
+  "stage": {
+    "avatar": "MR",
+    "hello": "Good morning, Madina.",
+    "day": "Monday · 3 lessons",
+    "nextLabel": "Next lesson",
+    "nextIn": "in 35 min",
+    "nextMeta": "Room 204 · 28 students",
+    "lessonA": "7-B · Mathematics",
+    "lessonC": "8-C · Geometry",
+    "done": "Done",
+    "next": "Next",
+    "prepare": "Prepare lesson",
+    "checkMeta": "Saturday’s check · 9-A",
+    "planMeta": "9-A · 45 minutes · Monday, 09:00",
+    "drafting": "Drafting…",
+    "ready": "Ready for review",
+    "edit": "Edit",
+    "accept": "Accept"
+  },
+  "vs": {
+    "title": "<soft>A chatbot knows the topic.</soft> Ustoz-Yordamchisi knows your class.",
+    "body": "It uses the roster, previous lessons, marks and your notes. You don’t type them again for every draft.",
+    "askLabel": "Same request",
+    "ask": "A lesson plan on quadratic equations",
+    "genWho": "General chatbot",
+    "genQ": "Which class is it for? How many students? What have you covered so far?",
+    "genSteps": {
+      "a": "Explain the topic",
+      "b": "Work through examples",
+      "c": "Set homework"
+    },
+    "ctxLabel": "Class details",
+    "chips": {
+      "roster": "9-A · 28 students",
+      "lesson": "Last lesson: linear equations",
+      "note": "Note: a graph worked well"
+    },
+    "planTitle": "Quadratic equations · 45 minutes",
+    "pairs": "Pair work, 14 pairs",
+    "hint": "Choose a detail to see where it is used."
+  },
+  "fan": {
+    "title": "<soft>One topic.</soft> Everything for the lesson.",
+    "body": "The plan, slides, a short check and a worksheet come from the same class context. Edit any of them before the bell.",
+    "planMeta": "9-A · 45 minutes",
+    "planFoot": "Starts with the six",
+    "slides": "Slides",
+    "slidesFoot": "Slide 3 of 12",
+    "quiz": "Quiz",
+    "quizTitle": "Solve x² − 9 = 0",
+    "quizMeta": "Short check · 5 questions",
+    "answers": {
+      "a": "x = 3 and x = −3",
+      "b": "x = 9",
+      "c": "x = 3 only",
+      "d": "No real roots"
+    },
+    "quizFoot": "Question 2 of 5",
+    "sheet": "Worksheet",
+    "sheetTitle": "Practice · 8 problems",
+    "sheetMeta": "Core level",
+    "sheetFoot": "Two levels: core and extra",
+    "caption": "Drafted from 9-A’s last lesson, Saturday’s check and your note."
+  },
+  "loop": {
+    "title": "From one lesson <soft>to the next.</soft>",
+    "body": "Each lesson leaves a trace: what was taught, how the check went, what you noted. The next plan starts from there.",
+    "s1": {
+      "when": "Friday · 11:20",
+      "title": "Linear equations",
+      "proof": "27 of 28 present"
+    },
+    "s2": {
+      "when": "Saturday · check",
+      "quote": "“Explaining with a graph worked well.”"
+    },
+    "s3": {
+      "when": "Monday · 09:00",
+      "ready": "Draft ready",
+      "line": "Visual model · 8 min, for the six"
+    }
+  },
+  "results": {
+    "title": "See who needs <soft>another explanation.</soft>",
+    "body": "Marks, attendance and notes help you decide what to practise next.",
+    "chip": "Check · Saturday",
+    "student": "Student",
+    "friday": "Friday",
+    "present": "Present",
+    "absent": "Absent",
+    "outcomeLead": "Monday’s plan:",
+    "outcomes": {
+      "a": "One more worked example at the start · 8 min",
+      "b": "Six students work in a group with a worksheet · 12 min",
+      "c": "Teach it again with a graph · 15 min"
+    }
+  },
+  "control": {
+    "title": "<soft>The assistant drafts.</soft> You decide.",
+    "body": "Review each draft and adapt it before the lesson.",
+    "languageLabel": "Draft language",
+    "edit": "Edit",
+    "regenerate": "Regenerate",
+    "remove": "Remove",
+    "edited": "Edited by you · 20:05",
+    "save": "Save"
+  },
+  "schools": {
+    "title": "Your school’s records, in one place.",
+    "body": "Teachers enter plans, attendance and marks once. School leaders can view those same records.",
+    "primary": "For schools",
+    "secondary": "Talk to us",
+    "rolesTitle": "Each role has its own access.",
+    "separate": "Each school’s records are kept separate and never sold."
+  },
+  "closing": {
+    "title": "Prepare your first lesson",
+    "body": "Create an account, add a class and choose a topic.",
+    "card": "New lesson",
+    "classLabel": "Class",
+    "topicLabel": "Topic",
+    "lengthLabel": "Length",
+    "length": "45 min",
+    "draft": "Draft the lesson"
+  },
+  "footer": {
+    "rights": "All rights reserved."
+  },
+  "pages": {
+    "product": {
+      "stripLabel": "A school day",
+      "honest": "<soft>You review.</soft> You decide.",
+      "download": "Download",
+      "average": "Class average",
+      "suggestion": "Monday: start with a visual model"
+    },
+    "schools": {
+      "weekLabel": "Lessons prepared",
+      "days": "Mo Tu We Th Fr Sa",
+      "libraryNew": "3 new this week",
+      "libraryTitle": "A library <soft>for the whole school.</soft>",
+      "rolesTitle": "Each role has <soft>its own access.</soft>",
+      "rolesBody": "Teachers see their own classes. Heads of department look after shared subject materials. Administration manages school settings and records.",
+      "trial": {
+        "card": "School trial",
+        "schoolLabel": "School",
+        "schoolValue": "School No. 21",
+        "teachersLabel": "Teachers",
+        "teachersValue": "8 teachers",
+        "startLabel": "Start",
+        "startValue": "Next term",
+        "send": "Request a trial"
+      }
+    },
+    "pricing": {
+      "pickLabel": "How many classes do you teach?",
+      "picks": {
+        "free": "One class",
+        "teacher": "Several classes",
+        "school": "A whole school"
+      },
+      "fits": "Fits you",
+      "plansLabel": "Plans"
+    },
+    "legal": {
+      "toc": "On this page",
+      "also": "Also read"
+    }
+  }
+}
