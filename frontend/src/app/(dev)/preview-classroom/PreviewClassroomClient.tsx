@@ -19,7 +19,6 @@ import type {
 } from '@app/types'
 import { TooltipProvider, cn } from '@app/ui'
 import { qk } from '@/lib/query/keys'
-import { ClassroomWorkspace } from '@/features/classrooms/ClassroomWorkspace'
 import { ClassroomOverview } from '@/features/classrooms/ClassroomOverview'
 import { GradebookGrid } from '@/features/grades/GradebookGrid'
 import { AttendanceBoard } from '@/features/attendance/AttendanceBoard'
@@ -350,7 +349,7 @@ export function PreviewClassroomClient({ tab }: { tab: string }) {
             </button>
           ))}
         </div>
-        <ClassroomWorkspace classroomId={ID}>
+        <div className="ua-page">
           {active === 'overview' ? (
             <ClassroomOverview classroomId={ID} />
           ) : active === 'roster' ? (
@@ -366,7 +365,7 @@ export function PreviewClassroomClient({ tab }: { tab: string }) {
           ) : (
             <GradebookGrid classroomId={ID} />
           )}
-        </ClassroomWorkspace>
+        </div>
       </TooltipProvider>
     </QueryClientProvider>
   )
