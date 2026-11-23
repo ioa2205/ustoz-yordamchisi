@@ -20,11 +20,11 @@ import { createLesson } from '../fixtures/academic'
  * non-destructive "update is visible" check).
  */
 test('refine an existing lesson: panel, proposed changes, accept', async ({ page, request }) => {
-  const acc = await freshLogin(page, request, '/dashboard', 'Refine Teacher')
+  const acc = await freshLogin(page, request, '/app', 'Refine Teacher')
   const token = await getAccessToken(request, acc)
   const lesson = await createLesson(request, token, { title: 'Photosynthesis Basics' })
 
-  await page.goto(`/lessons/${lesson.id}`)
+  await page.goto(`/app/library/lessons/${lesson.id}`)
   await expect(page.getByRole('heading', { name: /Photosynthesis Basics/i })).toBeVisible({
     timeout: 20_000,
   })

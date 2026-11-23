@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { UstozMark } from '@/components/brand/UstozMark'
+import { routes } from '@/lib/routes'
 
 /**
  * The lockup the app chrome carries — the arch mark and the two-line wordmark,
@@ -17,7 +18,7 @@ export function Brand({
 }) {
   return (
     <Link
-      href="/dashboard"
+      href={routes.today()}
       className={className ? `uy-brand ${className}` : 'uy-brand'}
       aria-label="Ustoz Yordamchisi"
       {...(onNavigate ? { onClick: onNavigate } : {})}

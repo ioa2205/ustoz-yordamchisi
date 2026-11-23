@@ -15,6 +15,7 @@ import {
 } from '@/features/_shared/editor'
 import { useEntityDraft } from '@/features/_shared/useEntityDraft'
 import { useDeleteResource, useExportResource, useResource, useUpdateResource } from './hooks'
+import { routes } from '@/lib/routes'
 
 interface ResourceContent {
   kind: string
@@ -51,8 +52,8 @@ export function ResourceEditor({ resourceId }: { resourceId: string }) {
 
   const commit = (patch: Partial<ResourceShape>) => update.mutate({ id: resourceId, body: patch as Record<string, unknown> })
 
-  if (isLoading) return <EditorState status="loading" base="/resources" onRetry={() => void refetch()} />
-  if (isError) return <EditorState status="error" base="/resources" onRetry={() => void refetch()} />
+  if (isLoading) return <EditorState status="loading" base={routes.library({ type: 'handout' })} onRetry={() => void refetch()} />
+  if (isError) return <EditorState status="error" base={routes.library({ type: 'handout' })} onRetry={() => void refetch()} />
 
   const content: ResourceContent = draft.content ?? { kind: 'WORKSHEET', body: '' }
   const kindLabel = content.kind ? t(`kind${content.kind}` as 'kindWORKSHEET') : null
@@ -63,7 +64,7 @@ export function ResourceEditor({ resourceId }: { resourceId: string }) {
   return (
     <div className="ua-page">
       <EditorHead
-        base="/resources"
+        base={routes.library({ type: 'handout' })}
         listLabel={t('title')}
         title={draft.title ?? ''}
         onTitleChange={(value) => setDraft((current) => ({ ...current, title: value }))}
@@ -81,7 +82,7 @@ export function ResourceEditor({ resourceId }: { resourceId: string }) {
         actions={
           <div className="ua-desk-tools">
             <ExportMenu formats={['pdf', 'docx']} onExport={exportAs} running={exportRunning} />
-            <EditorMoreMenu title={draft.title ?? ''} after="/resources" onDelete={(done) => del.mutate(resourceId, { onSuccess: done })} />
+            <EditorMoreMenu title={draft.title ?? ''} after={routes.library({ type: 'handout' })} onDelete={(done) => del.mutate(resourceId, { onSuccess: done })} />
           </div>
         }
       />
@@ -164,7 +165,7 @@ export function ResourceEditor({ resourceId }: { resourceId: string }) {
 
       <ActionDock label={e('dockLabel')}>
         <ExportMenu formats={['pdf', 'docx']} onExport={exportAs} running={exportRunning} />
-        <EditorMoreMenu side="top" title={draft.title ?? ''} after="/resources" onDelete={(done) => del.mutate(resourceId, { onSuccess: done })} />
+        <EditorMoreMenu side="top" title={draft.title ?? ''} after={routes.library({ type: 'handout' })} onDelete={(done) => del.mutate(resourceId, { onSuccess: done })} />
       </ActionDock>
     </div>
   )

@@ -21,12 +21,12 @@ test('impersonation banner spans the public app and gates destructive actions', 
   await page.getByRole('button', { name: /start impersonation/i }).click()
 
   // Lands in the public app with the persistent red banner.
-  await page.waitForURL('**/dashboard')
+  await page.waitForURL('**/app')
   const banner = page.getByRole('alert').filter({ hasText: /impersonating/i })
   await expect(banner).toBeVisible()
 
   // A destructive self-service action (delete account) is hidden while impersonating.
-  await page.goto('/settings/security')
+  await page.goto('/app/settings/security')
   await expect(page.getByRole('button', { name: /delete account/i })).toHaveCount(0)
 
   // End impersonation from the banner → banner disappears.

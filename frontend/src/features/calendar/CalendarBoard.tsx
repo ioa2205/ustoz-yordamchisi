@@ -29,6 +29,7 @@ import {
   stepAnchor,
   type CalendarView,
 } from './date-utils'
+import { routes } from '@/lib/routes'
 
 const VIEWS: CalendarView[] = ['day', 'week', 'month', 'agenda']
 
@@ -251,7 +252,7 @@ function GoogleSyncStatus() {
   const statusQuery = useGoogleCalendarStatus()
   const sync = useSyncGoogleCalendar()
   const status = statusQuery.data
-  const goToSettings = () => router.push('/settings/integrations/google-calendar')
+  const goToSettings = () => router.push(routes.googleCalendar())
 
   if (!status || !status.configured || !status.connected) {
     return (

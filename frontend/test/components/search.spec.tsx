@@ -16,7 +16,7 @@ const { push, apiGet } = vi.hoisted(() => ({
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push, replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
-  usePathname: () => '/dashboard',
+  usePathname: () => '/app',
 }))
 
 vi.mock('@/lib/api/client', () => ({
@@ -113,7 +113,7 @@ describe('SearchField', () => {
     expect(input).toHaveAttribute('aria-activedescendant', option.id)
 
     fireEvent.keyDown(input, { key: 'Enter' })
-    expect(push).toHaveBeenCalledWith('/library')
+    expect(push).toHaveBeenCalledWith('/app/library')
     expect(input).toHaveValue('')
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
   })
@@ -165,7 +165,7 @@ describe('SearchField', () => {
     expect(serverCalls('/students').at(-1)?.[1]).toEqual({ params: { query: { q: 'sar', limit: 5 } } })
 
     fireEvent.click(student)
-    expect(push).toHaveBeenCalledWith('/students/s1')
+    expect(push).toHaveBeenCalledWith('/app/students/s1')
   })
 
   it('opens a material on its own page', async () => {
@@ -178,7 +178,7 @@ describe('SearchField', () => {
     const material = await screen.findByRole('option', { name: /kvadrat tenglamalar/ })
     expect(material).toHaveTextContent('Lesson plan · Algebra')
     fireEvent.click(material)
-    expect(push).toHaveBeenCalledWith('/lessons/L1')
+    expect(push).toHaveBeenCalledWith('/app/library/lessons/L1')
   })
 
   it('takes the cursor, with text, when asked from the keyboard shortcut', async () => {

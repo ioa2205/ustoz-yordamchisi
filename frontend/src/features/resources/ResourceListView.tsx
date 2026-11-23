@@ -8,6 +8,7 @@ import { ContentIndexView } from '@/features/_shared/content-list/ContentIndexVi
 import type { ContentRowItem } from '@/features/_shared/content-list/ContentRows'
 import { statusOf, useContentFilters, useContentRowActions } from '@/features/_shared/content-list/useContentList'
 import { useDeleteResource, useResources, type UseResourcesParams } from './hooks'
+import { routes } from '@/lib/routes'
 
 interface ResourceRow {
   id: string
@@ -36,7 +37,7 @@ export function ResourceListView() {
       getFromCacheList<ResourceRow>(query.data?.pages).map((row) => ({
         id: row.id,
         type: 'RESOURCE',
-        href: `/resources/${row.id}`,
+        href: routes.doc('handout', row.id),
         title: row.title || tc('untitled'),
         subject: row.subject,
         grade: row.gradeLevel ? tc('gradeOption', { grade: row.gradeLevel }) : null,

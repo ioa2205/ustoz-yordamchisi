@@ -19,6 +19,7 @@ import {
 import { formatLongDate } from '@/lib/dates'
 import { useAttendanceRoster, useMonthlyAttendance, useUpsertAttendance } from './hooks'
 import { MiniMonth, isoDay } from './MiniMonth'
+import { routes } from '@/lib/routes'
 
 const STATUSES: Array<{ value: AttendanceStatus; key: 'present' | 'late' | 'absent' | 'excused'; hotkey: string }> = [
   { value: 'PRESENT', key: 'present', hotkey: '1' },
@@ -195,7 +196,7 @@ export function AttendanceBoard({ classroomId }: { classroomId: string }) {
             icon={<Users size={22} />}
             title={t('emptyTitle')}
             body={t('emptyBody')}
-            action={<LinkButton href={`/classrooms/${classroomId}/roster`}>{common('open')}</LinkButton>}
+            action={<LinkButton href={routes.classStudents(classroomId)}>{common('open')}</LinkButton>}
           />
         ) : (
           <>

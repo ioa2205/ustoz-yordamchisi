@@ -10,7 +10,8 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         allow: '/',
         // Keep the authenticated app and API out of the index.
-        disallow: ['/admin', '/dashboard', '/settings', '/api/', '/auth/'],
+        // /app/, never /app: rules match by prefix and /app would also block /apple-touch-icon.png.
+        disallow: ['/admin', '/app/', '/onboarding', '/reset-password', '/verify-email', '/api/', '/auth/'],
       },
     ],
     sitemap: `${site}/sitemap.xml`,

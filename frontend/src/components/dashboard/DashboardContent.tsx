@@ -46,6 +46,7 @@ import {
   type DashboardEvent,
   type WidgetStatus,
 } from './model'
+import { routes } from '@/lib/routes'
 
 export interface DashboardContentProps {
   firstName: string | null
@@ -74,10 +75,10 @@ const AGENDA_ROWS = 7
 const ATTENTION_ROWS = 3
 
 const QUICK = [
-  { key: 'lesson', href: '/lessons/new', icon: FilePlus2 },
-  { key: 'material', href: '/resources/new', icon: FolderPlus },
-  { key: 'grades', href: '/gradebook', icon: ChartNoAxesColumnIncreasing },
-  { key: 'record', href: '/live-class', icon: AudioLines },
+  { key: 'lesson', href: routes.create({ kind: 'lesson' }), icon: FilePlus2 },
+  { key: 'material', href: routes.create({ kind: 'handout' }), icon: FolderPlus },
+  { key: 'grades', href: routes.classes(), icon: ChartNoAxesColumnIncreasing },
+  { key: 'record', href: routes.live(), icon: AudioLines },
 ] as const
 
 const stagger = (i: number) => ({ '--i': i }) as CSSProperties
@@ -206,7 +207,7 @@ export function DashboardContent({
               <h2 id="ua-agenda-title" className="ua-card-title">
                 {t('agenda.title')}
               </h2>
-              <Link href="/calendar" className="ua-card-link">
+              <Link href={routes.week()} className="ua-card-link">
                 {t('agenda.all')}
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
@@ -222,7 +223,7 @@ export function DashboardContent({
                 title={t('agenda.emptyTitle')}
                 body={t('agenda.emptyBody')}
                 action={
-                  <Link href="/calendar" className="ua-card-link">
+                  <Link href={routes.week()} className="ua-card-link">
                     {t('agenda.emptyCta')}
                     <ArrowRight size={16} aria-hidden="true" />
                   </Link>
@@ -234,7 +235,7 @@ export function DashboardContent({
                   {agenda.slice(0, AGENDA_ROWS).map((item) => (
                     <li key={item.id}>
                       <Link
-                        href={item.classroomId ? `/classrooms/${item.classroomId}` : '/calendar'}
+                        href={item.classroomId ? routes.class(item.classroomId) : routes.week()}
                         className="ua-agenda-row"
                         data-state={item.state}
                       >
@@ -251,7 +252,7 @@ export function DashboardContent({
                 </ol>
                 {agenda.length > AGENDA_ROWS ? (
                   <p className="ua-agenda-more">
-                    <Link href="/calendar" className="ua-card-link">
+                    <Link href={routes.week()} className="ua-card-link">
                       {t('agenda.more', { count: agenda.length - AGENDA_ROWS })}
                       <ArrowRight size={16} aria-hidden="true" />
                     </Link>
@@ -293,7 +294,7 @@ export function DashboardContent({
               <h2 id="ua-attention-title" className="ua-card-title">
                 {t('attention.title')}
               </h2>
-              <Link href="/interventions" className="ua-card-link">
+              <Link href={routes.classes()} className="ua-card-link">
                 {t('attention.all')}
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
@@ -390,11 +391,11 @@ function NextBlock({
           </span>
         </div>
         <div className="ua-next-actions">
-          <Link href="/lessons/new" className="ua-next-btn">
+          <Link href={routes.create({ kind: 'lesson' })} className="ua-next-btn">
             <FilePlus2 size={19} aria-hidden="true" />
             {t('next.planLesson')}
           </Link>
-          <Link href="/calendar" className="ua-next-btn" data-tone="quiet">
+          <Link href={routes.week()} className="ua-next-btn" data-tone="quiet">
             <CalendarDays size={19} aria-hidden="true" />
             {t('next.openCalendar')}
           </Link>
@@ -404,12 +405,12 @@ function NextBlock({
   }
 
   const lesson = focus.type === 'LESSON'
-  const prepare = new URLSearchParams()
-  const subject = subjectOf(focus.classroomId)
-  if (focus.topic) prepare.set('topic', focus.topic)
-  if (subject) prepare.set('subject', subject)
-  if (focus.classroomId) prepare.set('classroomId', focus.classroomId)
-  const prepareHref = prepare.size > 0 ? `/lessons/new?${prepare}` : '/lessons/new'
+  const prepareHref = routes.create({
+    kind: 'lesson',
+    topic: focus.topic || undefined,
+    subject: subjectOf(focus.classroomId) || undefined,
+    classroomId: focus.classroomId || undefined,
+  })
   const whenText = when(focus)
 
   return (
@@ -450,7 +451,7 @@ function NextBlock({
       <div className="ua-next-actions">
         {lesson && focus.classroomId ? (
           <>
-            <Link href={`/classrooms/${focus.classroomId}`} className="ua-next-btn">
+            <Link href={routes.class(focus.classroomId)} className="ua-next-btn">
               <Users size={19} aria-hidden="true" />
               {t('next.open')}
             </Link>
@@ -467,13 +468,13 @@ function NextBlock({
               <FileText size={19} aria-hidden="true" />
               {t('next.prepare')}
             </Link>
-            <Link href="/calendar" className="ua-next-btn" data-tone="quiet">
+            <Link href={routes.week()} className="ua-next-btn" data-tone="quiet">
               <CalendarDays size={19} aria-hidden="true" />
               {t('next.calendar')}
             </Link>
           </>
         ) : (
-          <Link href="/calendar" className="ua-next-btn">
+          <Link href={routes.week()} className="ua-next-btn">
             <CalendarDays size={19} aria-hidden="true" />
             {t('next.calendar')}
           </Link>
@@ -565,7 +566,7 @@ function AttentionBody({
         title={t('attention.noClassesTitle')}
         body={t('attention.noClassesBody')}
         action={
-          <Link href="/classrooms" className="ua-card-link">
+          <Link href={routes.classes()} className="ua-card-link">
             {t('attention.createClass')}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
@@ -592,7 +593,7 @@ function AttentionBody({
         </span>
         <b>{t('attention.alertTitle', { count: attention.students.length })}</b>
         <p>{t('attention.alertBody')}</p>
-        <Link href="/interventions" className="ua-alert-btn">
+        <Link href={routes.classes()} className="ua-alert-btn">
           {t('attention.review')}
         </Link>
       </div>
@@ -603,7 +604,7 @@ function AttentionBody({
             <li key={student.studentId}>
               {/* With the class, the profile opens with its notes, grades and
                   support plan for that class. */}
-              <Link href={`/students/${student.studentId}?classroomId=${student.classroomId}`}>
+              <Link href={routes.student(student.studentId, { classroomId: student.classroomId })}>
                 <span className="ua-initials" aria-hidden="true">
                   {initialsOf(student.name)}
                 </span>

@@ -55,6 +55,10 @@
     "gradebook": "Baholar",
     "attendance": "Davomat",
     "interventions": "Yordam rejalari",
+    "journal": "Jurnal",
+    "plan": "Reja",
+    "support": "Yordam",
+    "marks": "Baholar",
     "label": "Sinf bo‘limlari"
   },
   "overview": {

@@ -7,6 +7,7 @@ import { Badge, Button, cn } from '@app/ui'
 import { useAdminCommandStore } from '../command-palette/store'
 import { useAdminPermissions } from '../auth/use-admin-permissions'
 import { useAdminSocket } from '../realtime/use-admin-socket'
+import { routes } from '@/lib/routes'
 
 /**
  * Sticky glass top bar for the operator console (§2.4). An indigo "Admin" pill
@@ -60,7 +61,7 @@ export function AdminHeader() {
       </span>
 
       <Button asChild variant="ghost" size="sm" className="shrink-0">
-        <Link href="/dashboard">
+        <Link href={routes.today()}>
           <ArrowLeft className="mr-1 size-4" aria-hidden />
           <span className="hidden sm:inline">{t('shell.backToApp')}</span>
         </Link>

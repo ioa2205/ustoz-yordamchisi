@@ -4,13 +4,14 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Bell, Palette, Plug, ShieldCheck, User, type LucideIcon } from 'lucide-react'
+import { routes } from '@/lib/routes'
 
 const SECTIONS: { href: string; key: string; Icon: LucideIcon }[] = [
-  { href: '/settings/profile', key: 'profileTitle', Icon: User },
-  { href: '/settings/appearance', key: 'appearanceTitle', Icon: Palette },
-  { href: '/settings/notifications', key: 'notificationsTitle', Icon: Bell },
-  { href: '/settings/security', key: 'securityTitle', Icon: ShieldCheck },
-  { href: '/settings/integrations', key: 'integrationsTitle', Icon: Plug },
+  { href: routes.settings('profile'), key: 'profileTitle', Icon: User },
+  { href: routes.settings('preferences'), key: 'appearanceTitle', Icon: Palette },
+  { href: routes.settings('notifications'), key: 'notificationsTitle', Icon: Bell },
+  { href: routes.settings('security'), key: 'securityTitle', Icon: ShieldCheck },
+  { href: routes.settings('integrations'), key: 'integrationsTitle', Icon: Plug },
 ]
 
 /**

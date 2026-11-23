@@ -22,7 +22,7 @@ export function ResourceWizard({ initial }: { initial?: ContentWizardInitial | u
   return (
     <ContentWizard
       ns="resources"
-      base="/resources"
+      kind="handout"
       initial={initial}
       generate={generate}
       toBody={(v) => ({

@@ -10,6 +10,7 @@ import { AccountFrame, AccountTitle, WallPanel } from '@/components/account/Acco
 import { Field } from '@/components/account/fields'
 import { useUpdateProfile, useCompleteOnboarding } from '@/features/users/hooks/useProfile'
 import { useUiStore, type ThemeMode } from '@/stores/ui-store'
+import { routes } from '@/lib/routes'
 
 const SUBJECTS = [
   'math',
@@ -149,7 +150,7 @@ export function OnboardingWizard({ firstName }: { firstName: string }) {
       <button
         type="button"
         className="ob-skip"
-        onClick={() => void complete('/dashboard')}
+        onClick={() => void complete(routes.today())}
         disabled={submitting}
       >
         <span className="ob-skip-long">{t('skip')}</span>
@@ -343,7 +344,7 @@ export function OnboardingWizard({ firstName }: { firstName: string }) {
               <button
                 type="button"
                 className="lp-btn lp-btn-ink lp-submit"
-                onClick={() => void complete('/lessons/new')}
+                onClick={() => void complete(routes.create({ kind: 'lesson' }))}
                 disabled={submitting}
               >
                 <Spark />
@@ -352,7 +353,7 @@ export function OnboardingWizard({ firstName }: { firstName: string }) {
               <button
                 type="button"
                 className="lp-btn lp-btn-soft lp-submit"
-                onClick={() => void complete('/dashboard')}
+                onClick={() => void complete(routes.today())}
                 disabled={submitting}
               >
                 {t('enterStudio')}

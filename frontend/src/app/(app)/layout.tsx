@@ -1,9 +1,10 @@
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { auth } from '@/lib/auth'
 import { fetchProfileServer } from '@/lib/server-profile'
 import { AppShell } from '@/components/app-shell/AppShell'
+import { routes } from '@/lib/routes'
 
 export default async function AppLayout({
   children,
@@ -12,7 +13,8 @@ export default async function AppLayout({
 }) {
   const session = await auth()
   if (!session || session.error === 'RefreshFailed') {
-    redirect('/login')
+    const target = (await headers()).get('x-pathname') ?? routes.today()
+    redirect('/login?next=' + encodeURIComponent(target))
   }
   // First-run gate: a teacher who hasn't finished onboarding is sent there
   // before they reach the app. Skipping onboarding marks it complete, so this

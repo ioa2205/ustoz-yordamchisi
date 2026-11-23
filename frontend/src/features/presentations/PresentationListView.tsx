@@ -7,6 +7,7 @@ import { ContentIndexView } from '@/features/_shared/content-list/ContentIndexVi
 import type { ContentRowItem } from '@/features/_shared/content-list/ContentRows'
 import { statusOf, useContentFilters, useContentRowActions } from '@/features/_shared/content-list/useContentList'
 import { useDeletePresentation, usePresentations } from './hooks'
+import { routes } from '@/lib/routes'
 
 interface PresentationRow {
   id: string
@@ -34,7 +35,7 @@ export function PresentationListView() {
         return {
           id: row.id,
           type: 'PRESENTATION',
-          href: `/presentations/${row.id}`,
+          href: routes.doc('slides', row.id),
           title: row.title || tc('untitled'),
           subject: row.subject,
           grade: row.gradeLevel ? tc('gradeOption', { grade: row.gradeLevel }) : null,

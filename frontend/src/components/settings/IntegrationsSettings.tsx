@@ -5,6 +5,7 @@ import { CalendarDays, CheckCircle2, School } from 'lucide-react'
 import { LinkButton, Pill, Plate } from '@/components/ua'
 import { SettingsCard } from '@/components/settings/SettingsCard'
 import { useGoogleCalendarStatus } from '@/features/integrations/google-calendar-hooks'
+import { routes } from '@/lib/routes'
 
 /** The services the app can talk to, each with its state at a glance. */
 export function IntegrationsSettings() {
@@ -35,7 +36,7 @@ export function IntegrationsSettings() {
             </b>
             <p>{g('description')}</p>
           </div>
-          <LinkButton href="/settings/integrations/google-calendar" size="sm">
+          <LinkButton href={routes.googleCalendar()} size="sm">
             {t('manage')}
           </LinkButton>
         </li>

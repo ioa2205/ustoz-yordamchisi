@@ -8,6 +8,7 @@ import type { Assignment, GradeCategory, Grade, RiskLevel, Student } from '@app/
 import { Initials } from '@/components/ua'
 import { parseScore } from './gradebook-paste'
 import { gradeKey, heatTone, weightedAverage, type HeatmapThresholds } from './gradebook-compute'
+import { routes } from '@/lib/routes'
 
 /**
  * The gradebook on a phone: a card per pupil that opens into their
@@ -95,7 +96,7 @@ export function GradebookCards({
                     )
                   })
                 )}
-                <Link href={`/students/${s.id}?classroomId=${classroomId}`} className="ua-card-link ua-gap-top-sm">
+                <Link href={routes.student(s.id, { classroomId })} className="ua-card-link ua-gap-top-sm">
                   {t('openStudent')}
                 </Link>
               </div>

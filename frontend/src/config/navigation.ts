@@ -2,18 +2,17 @@ import {
   AudioLines,
   BookOpen,
   CalendarDays,
-  ChartNoAxesColumnIncreasing,
   CircleHelp,
   ClipboardCheck,
   FileText,
   Folder,
-  HandHeart,
   House,
   MessageSquareText,
   Presentation,
   Settings,
   Users,
 } from 'lucide-react'
+import { routes } from '@/lib/routes'
 import type { FeatureFlag } from './feature-flags'
 
 export type NavKey =
@@ -27,8 +26,6 @@ export type NavKey =
   | 'classScribe'
   | 'community'
   | 'classrooms'
-  | 'gradebook'
-  | 'interventions'
   | 'settings'
   | 'help'
 
@@ -56,19 +53,19 @@ export const navigationSections: NavigationSection[] = [
   {
     key: 'daily',
     items: [
-      { key: 'dashboard', href: '/dashboard', icon: House },
-      { key: 'calendar', href: '/calendar', icon: CalendarDays },
+      { key: 'dashboard', href: routes.today(), icon: House },
+      { key: 'calendar', href: routes.week(), icon: CalendarDays },
     ],
   },
   {
     key: 'prepare',
     items: [
-      { key: 'lessonCopilot', href: '/lessons', icon: FileText },
-      { key: 'resources', href: '/resources', icon: Folder },
-      { key: 'presentations', href: '/presentations', icon: Presentation },
-      { key: 'assessments', href: '/quizzes', icon: ClipboardCheck },
-      { key: 'library', href: '/library', icon: BookOpen },
-      { key: 'classScribe', href: '/live-class', icon: AudioLines },
+      { key: 'lessonCopilot', href: routes.library({ type: 'lesson' }), icon: FileText },
+      { key: 'resources', href: routes.library({ type: 'handout' }), icon: Folder },
+      { key: 'presentations', href: routes.library({ type: 'slides' }), icon: Presentation },
+      { key: 'assessments', href: routes.library({ type: 'quiz' }), icon: ClipboardCheck },
+      { key: 'library', href: routes.library(), icon: BookOpen },
+      { key: 'classScribe', href: routes.live(), icon: AudioLines },
       // The /community page does not exist yet (only data hooks). Gated off via
       // the `community` feature flag so the link is hidden until the page ships;
       // flip the flag in config/feature-flags.ts to re-list it.
@@ -78,16 +75,14 @@ export const navigationSections: NavigationSection[] = [
   {
     key: 'students',
     items: [
-      { key: 'classrooms', href: '/classrooms', icon: Users },
-      { key: 'gradebook', href: '/gradebook', icon: ChartNoAxesColumnIncreasing },
-      { key: 'interventions', href: '/interventions', icon: HandHeart },
+      { key: 'classrooms', href: routes.classes(), icon: Users },
     ],
   },
 ]
 
 export const settingsNavItem: NavigationItem = {
   key: 'settings',
-  href: '/settings/profile',
+  href: routes.settings(),
   icon: Settings,
 }
 
@@ -116,8 +111,14 @@ export const mobileTabItems: NavigationItem[] = mobilePrimaryNavKeys
   .map((key) => allNavItems.find((item) => item.key === key))
   .filter((item): item is NavigationItem => Boolean(item))
 
-/** `/classrooms/abc` is inside `/classrooms`; `/classroomsx` is not. */
+/**
+ * `/app/classes/abc` is inside `/app/classes`; `/app/classesx` is not. A `?query` on the href
+ * is ignored, and `/app` (Today) matches only exactly, since every app page is under it.
+ * Several library items look active at once on `/app/library?type=...`; P5 replaces this nav.
+ */
 export function isNavActive(pathname: string, href: string): boolean {
-  if (href.startsWith('/settings')) return pathname.startsWith('/settings')
-  return pathname === href || pathname.startsWith(`${href}/`)
+  const base = href.split('?')[0] ?? href
+  if (base.startsWith('/app/settings')) return pathname.startsWith('/app/settings')
+  if (base === '/app') return pathname === base
+  return pathname === base || pathname.startsWith(`${base}/`)
 }

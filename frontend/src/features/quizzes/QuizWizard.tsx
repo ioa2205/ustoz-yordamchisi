@@ -13,7 +13,7 @@ export function QuizWizard({ initial }: { initial?: ContentWizardInitial | undef
   return (
     <ContentWizard
       ns="quizzes"
-      base="/quizzes"
+      kind="quiz"
       initial={initial}
       generate={generate}
       count={{ label: t('questionCount'), options: QUESTION_COUNTS, value: 10 }}

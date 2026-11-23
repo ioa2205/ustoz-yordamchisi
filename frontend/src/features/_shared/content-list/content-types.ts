@@ -1,5 +1,6 @@
 import { ClipboardCheck, FileText, Folder, Presentation, type LucideIcon } from 'lucide-react'
 import type { PlateKind } from '@/components/ua/bits'
+import { routes } from '@/lib/routes'
 
 export type ContentType = 'LESSON_PLAN' | 'RESOURCE' | 'PRESENTATION' | 'QUIZ'
 
@@ -11,10 +12,10 @@ export const CONTENT_TYPES: Record<
   ContentType,
   { kind: PlateKind; icon: LucideIcon; base: string; newHref: string }
 > = {
-  LESSON_PLAN: { kind: 'lesson', icon: FileText, base: '/lessons', newHref: '/lessons/new' },
-  RESOURCE: { kind: 'resource', icon: Folder, base: '/resources', newHref: '/resources/new' },
-  PRESENTATION: { kind: 'presentation', icon: Presentation, base: '/presentations', newHref: '/presentations/new' },
-  QUIZ: { kind: 'quiz', icon: ClipboardCheck, base: '/quizzes', newHref: '/quizzes/new' },
+  LESSON_PLAN: { kind: 'lesson', icon: FileText, base: routes.library({ type: 'lesson' }), newHref: routes.create({ kind: 'lesson' }) },
+  RESOURCE: { kind: 'resource', icon: Folder, base: routes.library({ type: 'handout' }), newHref: routes.create({ kind: 'handout' }) },
+  PRESENTATION: { kind: 'presentation', icon: Presentation, base: routes.library({ type: 'slides' }), newHref: routes.create({ kind: 'slides' }) },
+  QUIZ: { kind: 'quiz', icon: ClipboardCheck, base: routes.library({ type: 'quiz' }), newHref: routes.create({ kind: 'quiz' }) },
 }
 
 export const CONTENT_TYPE_ORDER: ContentType[] = ['LESSON_PLAN', 'RESOURCE', 'PRESENTATION', 'QUIZ']

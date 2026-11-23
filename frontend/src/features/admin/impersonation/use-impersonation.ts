@@ -12,6 +12,7 @@ import {
   type ImpersonationContext,
 } from '@/lib/api/impersonation-token'
 import { adminApi } from '../api/client'
+import { routes } from '@/lib/routes'
 
 /** Reactive view of the in-memory impersonation context (null when not active). */
 export function useImpersonationContext(): ImpersonationContext | null {
@@ -45,7 +46,7 @@ export function useImpersonation() {
       })
       void qc.invalidateQueries({ queryKey: qk.admin.whoami() })
       void qc.invalidateQueries({ queryKey: qk.admin.impersonation.active() })
-      router.push('/dashboard')
+      router.push(routes.today())
     },
   })
 

@@ -8,6 +8,7 @@ import type { Classroom } from '@app/types'
 import { Empty, LinkButton, LoadingRows, PageHead, Problem } from '@/components/ua'
 import { useClassrooms } from '@/features/classrooms/hooks'
 import { getFromCacheList } from '@/features/_shared/format'
+import { routes } from '@/lib/routes'
 
 /**
  * The frame for the top-level pages that are really one class at a time
@@ -104,7 +105,7 @@ export function ClassroomScopePicker({
             title={ts('noClassrooms')}
             body={ts('noClassroomsDescription')}
             action={
-              <LinkButton tone="primary" href="/classrooms" icon={<Plus size={18} aria-hidden="true" />}>
+              <LinkButton tone="primary" href={routes.classes()} icon={<Plus size={18} aria-hidden="true" />}>
                 {ts('createClassroom')}
               </LinkButton>
             }

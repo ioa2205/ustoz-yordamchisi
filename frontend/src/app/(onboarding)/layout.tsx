@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { auth } from '@/lib/auth'
 import { fetchProfileServer } from '@/lib/server-profile'
+import { routes } from '@/lib/routes'
 
 /**
  * Onboarding runs outside the app shell (no sidebar) for a focused, full-screen
@@ -27,7 +28,7 @@ export default async function OnboardingLayout({
     ? await fetchProfileServer(session.accessToken)
     : null
   if (profile?.onboardingCompletedAt) {
-    redirect('/dashboard')
+    redirect(routes.today())
   }
   return <div className="lp">{children}</div>
 }

@@ -28,6 +28,7 @@ import {
 import { useEntityDraft } from '@/features/_shared/useEntityDraft'
 import { useDeleteLesson, useExportLesson, useLesson, useUpdateLesson } from './hooks'
 import { LessonRefinePanel } from './LessonRefinePanel'
+import { routes } from '@/lib/routes'
 
 interface Activity {
   title?: string
@@ -76,8 +77,8 @@ export function LessonEditor({ lessonId }: { lessonId: string }) {
 
   const commit = (patch: Partial<LessonShape>) => update.mutate({ id: lessonId, body: patch as Record<string, unknown> })
 
-  if (isLoading) return <EditorState status="loading" base="/lessons" onRetry={() => void refetch()} />
-  if (isError) return <EditorState status="error" base="/lessons" onRetry={() => void refetch()} />
+  if (isLoading) return <EditorState status="loading" base={routes.library({ type: 'lesson' })} onRetry={() => void refetch()} />
+  if (isError) return <EditorState status="error" base={routes.library({ type: 'lesson' })} onRetry={() => void refetch()} />
 
   const activities = draft.activities ?? []
   const total = activities.reduce((sum, a) => sum + (typeof a.durationMinutes === 'number' ? a.durationMinutes : 0), 0)
@@ -90,23 +91,23 @@ export function LessonEditor({ lessonId }: { lessonId: string }) {
     setActivities(activities.map((a, i) => (i === index ? { ...a, ...patch } : a)))
 
   const topic = draft.topic ?? draft.title ?? ''
-  const related = new URLSearchParams()
-  if (topic) related.set('topic', topic)
-  if (draft.subject) related.set('subject', draft.subject)
-  if (draft.gradeLevel) related.set('grade', draft.gradeLevel)
-  const query = related.size ? `?${related}` : ''
+  const related = {
+    topic: topic || undefined,
+    subject: draft.subject || undefined,
+    grade: draft.gradeLevel || undefined,
+  }
 
   const tools = (
     <div className="ua-desk-tools">
       <ExportMenu formats={['pdf', 'docx']} onExport={(format) => exportJob.exportAs({ format })} running={exportRunning} />
-      <EditorMoreMenu title={draft.title ?? ''} after="/lessons" onDelete={(done) => del.mutate(lessonId, { onSuccess: done })} />
+      <EditorMoreMenu title={draft.title ?? ''} after={routes.library({ type: 'lesson' })} onDelete={(done) => del.mutate(lessonId, { onSuccess: done })} />
     </div>
   )
 
   return (
     <div className="ua-page">
       <EditorHead
-        base="/lessons"
+        base={routes.library({ type: 'lesson' })}
         listLabel={t('title')}
         title={draft.title ?? ''}
         onTitleChange={(value) => setDraft((current) => ({ ...current, title: value }))}
@@ -335,9 +336,9 @@ export function LessonEditor({ lessonId }: { lessonId: string }) {
             </div>
             <ul className="ua-related">
               {[
-                { href: `/presentations/new${query}`, label: t('relatedPresentation'), kind: 'presentation' as const, Icon: Presentation },
-                { href: `/resources/new${query}`, label: t('relatedWorksheet'), kind: 'resource' as const, Icon: FileText },
-                { href: `/quizzes/new${query}`, label: t('relatedQuiz'), kind: 'quiz' as const, Icon: ClipboardCheck },
+                { href: routes.create({ kind: 'slides', ...related }), label: t('relatedPresentation'), kind: 'presentation' as const, Icon: Presentation },
+                { href: routes.create({ kind: 'handout', ...related }), label: t('relatedWorksheet'), kind: 'resource' as const, Icon: FileText },
+                { href: routes.create({ kind: 'quiz', ...related }), label: t('relatedQuiz'), kind: 'quiz' as const, Icon: ClipboardCheck },
               ].map(({ href, label, kind, Icon }) => (
                 <li key={kind}>
                   <Link href={href}>
@@ -359,7 +360,7 @@ export function LessonEditor({ lessonId }: { lessonId: string }) {
           {t('refineButton')}
         </Button>
         <ExportMenu compact formats={['pdf', 'docx']} onExport={(format) => exportJob.exportAs({ format })} running={exportRunning} />
-        <EditorMoreMenu side="top" title={draft.title ?? ''} after="/lessons" onDelete={(done) => del.mutate(lessonId, { onSuccess: done })} />
+        <EditorMoreMenu side="top" title={draft.title ?? ''} after={routes.library({ type: 'lesson' })} onDelete={(done) => del.mutate(lessonId, { onSuccess: done })} />
       </ActionDock>
 
       <LessonRefinePanel

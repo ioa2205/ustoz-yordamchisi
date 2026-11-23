@@ -17,6 +17,7 @@ import {
   useConfirm,
 } from '@/components/ua'
 import { isApiError } from '@/lib/api/error'
+import { routes } from '@/lib/routes'
 import {
   useArchiveClassroom,
   useClassroom,
@@ -27,13 +28,11 @@ import {
 import { CreateClassroomDialog } from './CreateClassroomDialog'
 
 const TABS = [
-  { seg: '', key: 'overview' },
-  { seg: 'roster', key: 'roster' },
-  { seg: 'syllabus', key: 'syllabus' },
-  { seg: 'assignments', key: 'assignments' },
-  { seg: 'gradebook', key: 'gradebook' },
-  { seg: 'attendance', key: 'attendance' },
-  { seg: 'interventions', key: 'interventions' },
+  { key: 'overview', href: (id: string) => routes.class(id), exact: true },
+  { key: 'roster', href: (id: string) => routes.classStudents(id), exact: false },
+  { key: 'journal', href: (id: string) => routes.classJournal(id), exact: false },
+  { key: 'plan', href: (id: string) => routes.classPlan(id), exact: false },
+  { key: 'support', href: (id: string) => routes.classSupport(id), exact: false },
 ] as const
 
 /**
@@ -54,7 +53,6 @@ export function ClassroomWorkspace({ classroomId, children }: { classroomId: str
   const unarchive = useUnarchiveClassroom()
   const remove = useDeleteClassroom()
   const [editOpen, setEditOpen] = useState(false)
-  const base = `/classrooms/${classroomId}`
 
   if (query.isError) {
     const missing = isApiError(query.error) && (query.error.status === 404 || query.error.status === 403)
@@ -62,7 +60,7 @@ export function ClassroomWorkspace({ classroomId, children }: { classroomId: str
       <div className="ua-page">
         <PageHead
           size="compact"
-          crumbs={[{ label: list('title'), href: '/classrooms' }, { label: '…' }]}
+          crumbs={[{ label: list('title'), href: routes.classes() }, { label: '…' }]}
           crumbsLabel={common('breadcrumbs')}
           title={missing ? t('notFoundTitle') : list('errorTitle')}
         />
@@ -73,7 +71,7 @@ export function ClassroomWorkspace({ classroomId, children }: { classroomId: str
             <Problem title={list('errorTitle')} retryLabel={common('retry')} onRetry={() => void query.refetch()} />
           )}
           <div className="ua-form-actions" data-start="">
-            <LinkButton href="/classrooms">{t('back')}</LinkButton>
+            <LinkButton href={routes.classes()}>{t('back')}</LinkButton>
           </div>
         </section>
       </div>
@@ -87,9 +85,6 @@ export function ClassroomWorkspace({ classroomId, children }: { classroomId: str
       : classroom.name
     : null
 
-  const lesson = new URLSearchParams({ classroomId })
-  if (classroom?.subject) lesson.set('subject', classroom.subject)
-  if (classroom?.gradeLevel) lesson.set('grade', classroom.gradeLevel)
 
   async function onArchive() {
     if (!classroom) return
@@ -118,7 +113,7 @@ export function ClassroomWorkspace({ classroomId, children }: { classroomId: str
       closeLabel: common('close'),
     })
     if (!ok) return
-    remove.mutate(classroom.id, { onSuccess: () => router.push('/classrooms') })
+    remove.mutate(classroom.id, { onSuccess: () => router.push(routes.classes()) })
   }
 
   const sub = classroom ? (
@@ -133,7 +128,7 @@ export function ClassroomWorkspace({ classroomId, children }: { classroomId: str
   return (
     <div className="ua-page">
       <PageHead
-        crumbs={[{ label: list('title'), href: '/classrooms' }, { label: classroom?.name ?? '…' }]}
+        crumbs={[{ label: list('title'), href: routes.classes() }, { label: classroom?.name ?? '…' }]}
         crumbsLabel={common('breadcrumbs')}
         title={heading ?? <span className="ua-skel" style={{ width: 260, height: 40 }} />}
         sub={sub}
@@ -141,7 +136,12 @@ export function ClassroomWorkspace({ classroomId, children }: { classroomId: str
           <>
             <LinkButton
               tone="primary"
-              href={`/lessons/new?${lesson}`}
+              href={routes.create({
+                kind: 'lesson',
+                classroomId,
+                subject: classroom?.subject ?? undefined,
+                grade: classroom?.gradeLevel ?? undefined,
+              })}
               icon={<FilePlus2 size={18} aria-hidden="true" />}
             >
               {t('createLesson')}
@@ -180,9 +180,9 @@ export function ClassroomWorkspace({ classroomId, children }: { classroomId: str
       <RouteTabs
         label={tabs('label')}
         items={TABS.map((tab) => ({
-          href: tab.seg ? `${base}/${tab.seg}` : base,
+          href: tab.href(classroomId),
           label: tabs(tab.key),
-          exact: !tab.seg,
+          exact: tab.exact,
         }))}
       />
 

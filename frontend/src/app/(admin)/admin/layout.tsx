@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { auth } from '@/lib/auth'
 import { isAdminRole } from '@/features/admin/api/types'
 import { AdminShell } from '@/features/admin/shell/AdminShell'
+import { routes } from '@/lib/routes'
 
 /**
  * Admin route-group layout. Server-side gate: must be authenticated AND hold an
@@ -16,7 +17,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     redirect('/login?next=/admin/overview')
   }
   if (!isAdminRole(session.user.role)) {
-    redirect('/dashboard')
+    redirect(routes.today())
   }
   return <AdminShell>{children}</AdminShell>
 }

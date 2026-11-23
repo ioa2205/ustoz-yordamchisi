@@ -8,6 +8,7 @@ import { EditorHead, EditorMoreMenu, EditorState, saveStatusOf } from '@/feature
 import { useEntityDraft } from '@/features/_shared/useEntityDraft'
 import { useDeleteQuiz, useQuiz, useUpdateQuiz } from './hooks'
 import { QuizScanModal } from './QuizScanModal'
+import { routes } from '@/lib/routes'
 
 const QUESTION_TYPES = ['MULTIPLE_CHOICE', 'SHORT_ANSWER', 'TRUE_FALSE', 'OPEN_ENDED'] as const
 type QuestionType = (typeof QUESTION_TYPES)[number]
@@ -69,8 +70,8 @@ export function QuizEditor({ quizId }: { quizId: string }) {
 
   const commit = (patch: Partial<QuizShape>) => update.mutate({ id: quizId, body: patch as Record<string, unknown> })
 
-  if (isLoading) return <EditorState status="loading" base="/quizzes" onRetry={() => void refetch()} />
-  if (isError) return <EditorState status="error" base="/quizzes" onRetry={() => void refetch()} />
+  if (isLoading) return <EditorState status="loading" base={routes.library({ type: 'quiz' })} onRetry={() => void refetch()} />
+  if (isError) return <EditorState status="error" base={routes.library({ type: 'quiz' })} onRetry={() => void refetch()} />
 
   const questions = draft.questions ?? []
   const index = Math.min(selected, Math.max(0, questions.length - 1))
@@ -106,7 +107,7 @@ export function QuizEditor({ quizId }: { quizId: string }) {
   return (
     <div className="ua-page">
       <EditorHead
-        base="/quizzes"
+        base={routes.library({ type: 'quiz' })}
         listLabel={t('title')}
         title={draft.title ?? ''}
         onTitleChange={(value) => setDraft((now) => ({ ...now, title: value }))}
@@ -126,7 +127,7 @@ export function QuizEditor({ quizId }: { quizId: string }) {
             <Button icon={<ScanLine size={17} aria-hidden="true" />} onClick={() => setScanOpen(true)}>
               {t('scanPaperTitle')}
             </Button>
-            <EditorMoreMenu title={draft.title ?? ''} after="/quizzes" onDelete={(done) => del.mutate(quizId, { onSuccess: done })} />
+            <EditorMoreMenu title={draft.title ?? ''} after={routes.library({ type: 'quiz' })} onDelete={(done) => del.mutate(quizId, { onSuccess: done })} />
           </div>
         }
       />
@@ -380,7 +381,7 @@ export function QuizEditor({ quizId }: { quizId: string }) {
         <Button iconOnly aria-label={t('scanPaperTitle')} onClick={() => setScanOpen(true)}>
           <ScanLine size={18} aria-hidden="true" />
         </Button>
-        <EditorMoreMenu side="top" title={draft.title ?? ''} after="/quizzes" onDelete={(done) => del.mutate(quizId, { onSuccess: done })} />
+        <EditorMoreMenu side="top" title={draft.title ?? ''} after={routes.library({ type: 'quiz' })} onDelete={(done) => del.mutate(quizId, { onSuccess: done })} />
       </ActionDock>
 
       <QuizScanModal quizId={quizId} open={scanOpen} onOpenChange={setScanOpen} />

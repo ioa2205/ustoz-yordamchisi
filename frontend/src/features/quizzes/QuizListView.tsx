@@ -7,6 +7,7 @@ import { ContentIndexView } from '@/features/_shared/content-list/ContentIndexVi
 import type { ContentRowItem } from '@/features/_shared/content-list/ContentRows'
 import { statusOf, useContentFilters, useContentRowActions } from '@/features/_shared/content-list/useContentList'
 import { useDeleteQuiz, useQuizzes } from './hooks'
+import { routes } from '@/lib/routes'
 
 interface QuizRow {
   id: string
@@ -31,7 +32,7 @@ export function QuizListView() {
       getFromCacheList<QuizRow>(query.data?.pages).map((row) => ({
         id: row.id,
         type: 'QUIZ',
-        href: `/quizzes/${row.id}`,
+        href: routes.doc('quiz', row.id),
         title: row.title || tc('untitled'),
         subject: row.subject,
         grade: row.gradeLevel ? tc('gradeOption', { grade: row.gradeLevel }) : null,

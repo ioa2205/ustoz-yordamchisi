@@ -26,13 +26,13 @@ test.use({
 
 test('start a ClassScribe session, record, and end it', async ({ page, request }) => {
   test.setTimeout(120_000)
-  await freshLogin(page, request, '/dashboard', 'Scribe Teacher')
+  await freshLogin(page, request, '/app', 'Scribe Teacher')
 
   // The dashboard links ClassScribe to /class-scribe but the real route is
-  // /live-class (no redirect ships), so navigate there directly.
-  await page.goto('/live-class')
+  // /app/live, so navigate there directly.
+  await page.goto('/app/live')
 
-  // --- Idle state: the inline Start CTA on /live-class is "Start ClassScribe" ---
+  // --- Idle state: the inline Start CTA on /app/live is "Start ClassScribe" ---
   const startCta = page.getByRole('button', { name: /start classscribe/i })
   await expect(startCta).toBeVisible({ timeout: 15_000 })
   await startCta.click()

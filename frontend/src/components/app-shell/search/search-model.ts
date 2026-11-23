@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { helpNavItem, navigationSections } from '@/config/navigation'
 import { isFeatureEnabled } from '@/config/feature-flags'
+import { routes } from '@/lib/routes'
 
 /**
  * The top-bar search's rules, kept free of React so they can be tested on
@@ -116,12 +117,12 @@ export const PAGES: readonly CatalogEntry[] = [
     .flatMap((section) => section.items)
     .filter((item) => isFeatureEnabled(item.featureFlag))
     .map(({ key, href, icon }) => ({ key, href, icon })),
-  { key: 'settings', href: '/settings/profile', icon: Settings },
-  { key: 'profile', href: '/settings/profile', icon: UserRound, inSettings: true },
-  { key: 'appearance', href: '/settings/appearance', icon: Palette, inSettings: true },
-  { key: 'notifications', href: '/settings/notifications', icon: Bell, inSettings: true },
-  { key: 'security', href: '/settings/security', icon: ShieldCheck, inSettings: true },
-  { key: 'integrations', href: '/settings/integrations', icon: Plug, inSettings: true },
+  { key: 'settings', href: routes.settings('profile'), icon: Settings },
+  { key: 'profile', href: routes.settings('profile'), icon: UserRound, inSettings: true },
+  { key: 'appearance', href: routes.settings('preferences'), icon: Palette, inSettings: true },
+  { key: 'notifications', href: routes.settings('notifications'), icon: Bell, inSettings: true },
+  { key: 'security', href: routes.settings('security'), icon: ShieldCheck, inSettings: true },
+  { key: 'integrations', href: routes.settings('integrations'), icon: Plug, inSettings: true },
   { key: helpNavItem.key, href: helpNavItem.href, icon: helpNavItem.icon },
 ]
 
@@ -130,12 +131,12 @@ export const PAGES: readonly CatalogEntry[] = [
  * order, and are what an empty search suggests; the rest turn up when typed.
  */
 export const ACTIONS: readonly CatalogEntry[] = [
-  { key: 'lesson', href: '/lessons/new', icon: FilePlus2 },
-  { key: 'material', href: '/resources/new', icon: FolderPlus },
-  { key: 'grades', href: '/gradebook', icon: ChartNoAxesColumnIncreasing },
-  { key: 'record', href: '/live-class', icon: AudioLines },
-  { key: 'quiz', href: '/quizzes/new', icon: ClipboardPlus },
-  { key: 'presentation', href: '/presentations/new', icon: Presentation },
+  { key: 'lesson', href: routes.create({ kind: 'lesson' }), icon: FilePlus2 },
+  { key: 'material', href: routes.create({ kind: 'handout' }), icon: FolderPlus },
+  { key: 'grades', href: routes.classes(), icon: ChartNoAxesColumnIncreasing },
+  { key: 'record', href: routes.live(), icon: AudioLines },
+  { key: 'quiz', href: routes.create({ kind: 'quiz' }), icon: ClipboardPlus },
+  { key: 'presentation', href: routes.create({ kind: 'slides' }), icon: Presentation },
 ]
 export const SUGGESTED_ACTIONS = 4
 

@@ -23,7 +23,7 @@ test('register a new teacher, then reach the dashboard empty state', async ({ pa
   await page.getByLabel(/email/i).fill(email)
   await page.getByLabel(/^password/i).fill(PASSWORD)
 
-  // The register form fires POST /auth/register then router.push('/dashboard').
+  // The register form fires POST /auth/register then router.push('/app').
   // Wait for the API response so the account is committed before we log in
   // (otherwise the push can abort the in-flight request → login 401).
   const registerResp = page.waitForResponse(
@@ -34,8 +34,8 @@ test('register a new teacher, then reach the dashboard empty state', async ({ pa
   expect(resp.status(), 'registration should succeed').toBe(201)
 
   // --- Log in (establishes the NextAuth session) ---
-  await login(page, { email, password: PASSWORD }, '/dashboard')
-  await page.waitForURL(/\/dashboard/, { timeout: 20_000 })
+  await login(page, { email, password: PASSWORD }, '/app')
+  await page.waitForURL(/\/app(\/|\?|$)/, { timeout: 20_000 })
 
   // --- Dashboard renders + greets the new user ---
   // Target the heading specifically (the Next.js route announcer also mirrors
