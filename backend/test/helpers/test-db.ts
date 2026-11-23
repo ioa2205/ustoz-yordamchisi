@@ -1,5 +1,6 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { PrismaService } from '../../src/prisma/prisma.service.js'
+import { resetDefaultSchoolCache } from '../../src/modules/auth/repositories/default-school.js'
 
 /**
  * Per-test database reset.
@@ -69,6 +70,9 @@ export async function resetDb(
   // Phase 2: ensure the connection has ministry-level RLS visibility before
   // any TRUNCATE (which may cascade into RLS-protected tables).
   await prisma.$executeRawUnsafe(`SET app.scope = 'ministry'`)
+
+  // TRUNCATE removes the default school; the next sign-up must recreate it.
+  resetDefaultSchoolCache()
 
   const preserved = new Set([...DEFAULT_PRESERVED_TABLES, ...(options.preserve ?? [])])
   const tables = (await discoverTables(prisma)).filter((t) => !preserved.has(t))
