@@ -1,25 +1,14 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import Link from 'next/link'
+import { LogoMark as BrandLogoMark } from '@/components/brand/LogoMark'
 import { cx } from '@/lib/cx'
 
 /** Inline CSS custom properties (`style={vars({ '--i': 2 })}`). */
 export const vars = (v: Record<string, string | number>) => v as CSSProperties
 
 /** The brand mark, drawn inline so it stays crisp at any size. */
-export function LogoMark({ size = 30 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="lp-logo-mark">
-      <rect width="64" height="64" rx="16" fill="#0a1a30" />
-      <path
-        d="M19 19V34C19 42 24 47 32 47S45 42 45 34V19"
-        stroke="#fff"
-        strokeWidth="6"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <circle cx="45" cy="19" r="6" fill="#ffaa24" />
-    </svg>
-  )
+export function LogoMark(props: { size?: number | undefined }) {
+  return <BrandLogoMark className="lp-logo-mark" {...props} />
 }
 
 export function Logo() {

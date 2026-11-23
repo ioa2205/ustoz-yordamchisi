@@ -40,6 +40,7 @@ const namespaces = [
   'atelier',
   'site',
   'landing',
+  'app',
 ] as const
 
 export default getRequestConfig(async () => {
