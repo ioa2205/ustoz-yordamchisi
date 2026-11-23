@@ -1,4 +1,7 @@
 import { env } from './env'
+import { wakeBackend } from './wake-backend'
+
+export class RefreshRejectedError extends Error {}
 
 /**
  * Access-token refresh for the NextAuth `jwt` callback.
@@ -12,9 +15,8 @@ import { env } from './env'
  * map below guarantees exactly one rotation per presented token; all concurrent
  * callers share its result.
  *
- * Failure is non-fatal by contract: callers fall back to setting
- * `error: 'RefreshFailed'`, which is the pre-existing "force re-login" path — so
- * a refresh problem can never be worse than the previous behaviour.
+ * Invalid tokens require login; temporary dependency failures preserve the
+ * encrypted session and surface as an availability error instead.
  */
 export interface RefreshResult {
   accessToken: string
@@ -43,13 +45,16 @@ export async function refreshAccessToken(refreshToken: string): Promise<RefreshR
   if (existing) return existing
 
   const p = (async (): Promise<RefreshResult> => {
+    await wakeBackend()
     const res = await fetch(`${env.serverApiBaseUrl()}/auth/mobile/refresh`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-client': 'mobile' },
       body: JSON.stringify({ refreshToken }),
       cache: 'no-store',
     })
-    if (!res.ok) throw new Error(`refresh_failed_${res.status}`)
+    if (res.status === 401 || res.status === 403)
+      throw new RefreshRejectedError(`refresh_failed_${res.status}`)
+    if (!res.ok) throw new Error(`refresh_unavailable_${res.status}`)
     const data = (await res.json()) as RefreshResult
     if (!data.accessToken || !data.refreshToken) {
       throw new Error('refresh_failed_malformed')

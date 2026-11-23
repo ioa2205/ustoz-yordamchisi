@@ -1,5 +1,8 @@
 # Deploying Ustoz Yordamchisi to Railway
 
+For reversible idle mode, real traffic findings, sleep/wake verification, and
+rollback, see [Railway idle mode](railway-idle-investigation.md).
+
 A from-scratch guide. It assumes you have **nothing set up yet** — no Supabase, no
 Upstash, no servers. Railway gives you the database and cache, so you do **not** need
 Supabase or any other Postgres/Redis provider.

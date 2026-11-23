@@ -77,8 +77,9 @@ export class SessionService {
       this.ttlSeconds,
       'XX',
     )
-    // Async DB touch is fire-and-forget for hot-path latency; we ignore errors.
-    void this.repo.touch(sessionId).catch(() => undefined)
+    // Finish before the request releases its idle lease. A late DB touch must
+    // not reopen the pool after suspension has completed.
+    await this.repo.touch(sessionId).catch(() => undefined)
   }
 
   async revoke(sessionId: string): Promise<void> {

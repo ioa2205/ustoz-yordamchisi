@@ -1,5 +1,8 @@
 # Legacy Cutover Rollback
 
+For the independent Railway idle-mode switch, see
+[idle-mode rollback and verification](railway-idle-investigation.md#tests-and-rollback).
+
 Use this card when a cutover go/no-go gate fails or the incident commander calls a rollback. Target:
 restore legacy traffic and legacy writes within 15 minutes. Do not delete or mutate the new system
 after the rollback.

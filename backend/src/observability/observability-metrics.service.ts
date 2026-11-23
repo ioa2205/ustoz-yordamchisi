@@ -10,8 +10,9 @@ const POLL_INTERVAL_MS = 30_000
 @Injectable()
 export class ObservabilityMetricsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(ObservabilityMetricsService.name)
-  private interval?: NodeJS.Timeout
+  private interval: NodeJS.Timeout | undefined
   private previousRedisCommands?: { value: number; at: number }
+  private collecting: Promise<void> | undefined
 
   constructor(
     private readonly prisma: PrismaService,
@@ -20,13 +21,28 @@ export class ObservabilityMetricsService implements OnModuleInit, OnModuleDestro
   ) {}
 
   onModuleInit(): void {
-    void this.collect()
-    this.interval = setInterval(() => void this.collect(), POLL_INTERVAL_MS)
+    this.resumeAfterIdle()
+  }
+
+  resumeAfterIdle(): void {
+    if (this.interval) return
+    const collect = () => {
+      if (this.collecting) return
+      this.collecting = this.collect().finally(() => { this.collecting = undefined })
+    }
+    collect()
+    this.interval = setInterval(collect, POLL_INTERVAL_MS)
     this.interval.unref()
   }
 
   onModuleDestroy(): void {
     if (this.interval) clearInterval(this.interval)
+    this.interval = undefined
+  }
+
+  async pauseForIdle(): Promise<void> {
+    this.onModuleDestroy()
+    await this.collecting
   }
 
   private async collect(): Promise<void> {

@@ -10,8 +10,8 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets'
-import { Queue, QueueEvents, type Job } from 'bullmq'
-import type { Redis } from 'ioredis'
+import { Queue, type Job } from 'bullmq'
+import { CursorQueueEvents } from '../../runtime/cursor-queue-events.js'
 import type { Namespace, Socket } from 'socket.io'
 import { WsAuthGuard } from '../../common/guards/ws-auth.guard.js'
 import { RedisService } from '../../redis/redis.service.js'
@@ -53,9 +53,11 @@ export class JobsGateway
     OnApplicationShutdown
 {
   private readonly logger = new Logger(JobsGateway.name)
-  private readonly events: QueueEvents[] = []
+  private readonly events: CursorQueueEvents[] = []
   private readonly queues = new Map<QueueName, Queue>()
-  private readonly queueConnections: Redis[] = []
+  private readonly cursors = new Map<QueueName, string>()
+  private readonly pending = new Set<Promise<void>>()
+  private starting?: Promise<void>
 
   @WebSocketServer()
   private namespace!: Namespace
@@ -76,7 +78,8 @@ export class JobsGateway
         .then(() => next())
         .catch(() => next(new Error('UNAUTHORIZED')))
     })
-    this.attachQueueEvents()
+    this.starting = this.attachQueueEvents()
+    void this.starting.catch((error: Error) => this.logger.error({ error: error.message }, 'jobs_events_start_failed'))
     onUserRealtimeEvent(({ userId, event, payload }) => {
       this.namespace.to(userRoom(userId)).emit(event, payload)
     })
@@ -98,39 +101,59 @@ export class JobsGateway
   }
 
   async onApplicationShutdown(): Promise<void> {
-    await Promise.allSettled([
-      ...this.events.map((events) => events.close()),
-      ...Array.from(this.queues.values()).map((queue) => queue.close()),
-      ...this.queueConnections.map((connection) => connection.quit()),
-    ])
+    await this.pauseForIdle()
   }
 
-  private attachQueueEvents(): void {
+  async pauseForIdle(): Promise<void> {
+    await this.starting
+    await Promise.all(this.events.map(async (events) => {
+      await events.stop()
+      this.cursors.set(events.name as QueueName, events.lastStreamId)
+    }))
+    this.events.length = 0
+    // Completion notifications must be persisted before releasing Postgres.
+    await Promise.all(this.pending)
+    await Promise.all(Array.from(this.queues.values()).map((queue) => queue.close()))
+    this.queues.clear()
+  }
+
+  async resumeAfterIdle(): Promise<void> {
+    if (this.events.length > 0) return
+    this.starting = this.attachQueueEvents()
+    await this.starting
+  }
+
+  private track(work: Promise<void>): void {
+    const handled = work.catch((error: Error) => {
+      this.logger.warn({ error: error.message }, 'jobs_event_delivery_failed')
+    })
+    this.pending.add(handled)
+    void handled.finally(() => this.pending.delete(handled))
+  }
+
+  private async attachQueueEvents(): Promise<void> {
     if (this.events.length > 0) return
 
     for (const name of ALL_QUEUE_NAMES) {
-      const queueConnection = this.redis.client.duplicate()
-      this.queueConnections.push(queueConnection)
-      const queue = new Queue(name, { connection: queueConnection })
+      const queue = new Queue(name, { connection: { ...this.redis.client.options } })
       this.queues.set(name, queue)
 
-      const events = new QueueEvents(name, {
-        connection: this.redis.client.duplicate({ maxRetriesPerRequest: null }),
-      })
+      const events = await CursorQueueEvents.create(name, this.redis.client, this.cursors.get(name))
 
       events.on('progress', ({ jobId, data }) => {
-        void this.emitToOwner(name, jobId, 'progress', { progress: data })
+        this.track(this.emitToOwner(name, jobId, 'progress', { progress: data }))
       })
       events.on('completed', ({ jobId, returnvalue }) => {
-        void this.emitToOwner(name, jobId, 'completed', { result: returnvalue })
+        this.track(this.emitToOwner(name, jobId, 'completed', { result: returnvalue }))
       })
       events.on('failed', ({ jobId, failedReason }) => {
-        void this.emitToOwner(name, jobId, 'failed', { error: failedReason })
+        this.track(this.emitToOwner(name, jobId, 'failed', { error: failedReason }))
       })
       events.on('error', (err) => {
         this.logger.error({ queue: name, err: err.message }, 'jobs_queue_events_error')
       })
       this.events.push(events)
+      events.start()
     }
   }
 

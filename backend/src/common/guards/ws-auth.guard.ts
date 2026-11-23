@@ -6,6 +6,7 @@ import type { Role } from '@prisma/client'
 import { EnvService } from '../../config/env.service.js'
 import { SessionService } from '../../modules/auth/services/session.service.js'
 import type { AuthUser } from '../types/auth.types.js'
+import { RuntimeService } from '../../runtime/runtime.service.js'
 
 interface WsTokenClaims {
   userId: string
@@ -20,6 +21,7 @@ export class WsAuthGuard implements CanActivate {
     private readonly jwt: JwtService,
     private readonly env: EnvService,
     private readonly sessions: SessionService,
+    private readonly runtime: RuntimeService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -34,6 +36,10 @@ export class WsAuthGuard implements CanActivate {
   }
 
   async authenticate(socket: Socket): Promise<AuthUser> {
+    return this.runtime.run(() => this.authenticateReady(socket))
+  }
+
+  private async authenticateReady(socket: Socket): Promise<AuthUser> {
     const token = this.extractToken(socket)
     if (!token) throw new Error('UNAUTHORIZED')
 

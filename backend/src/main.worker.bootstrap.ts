@@ -7,6 +7,9 @@ import { EnvService } from './config/env.service.js'
 import { PinoLoggerService } from './common/logger/pino-logger.service.js'
 
 export async function bootstrap(): Promise<void> {
+  if (process.env.IDLE_MODE_ENABLED === 'true' || process.env.IDLE_MODE_ENABLED === '1') {
+    throw new Error('IDLE_MODE_ENABLED requires one combined HTTP/worker service with WORKER_MODE=both')
+  }
   process.env.WORKER_MODE ??= 'on'
   if (process.env.WORKER_MODE === 'off') {
     throw new Error('main.worker.ts requires WORKER_MODE=on or both')

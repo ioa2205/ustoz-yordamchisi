@@ -119,6 +119,10 @@ export const envSchema = z.object({
   // (HTTP + producers + processors). Default `off` for the API Fly app.
   WORKER_MODE: z.enum(['off', 'on', 'both']).default('off'),
 
+  // Opt-in, reversible idle mode for a single combined Railway API/worker.
+  IDLE_MODE_ENABLED: booleanString.default('false'),
+  IDLE_TIMEOUT_MS: z.coerce.number().int().min(10_000).default(120_000),
+
   // Admin / GDPR (Phase 11b)
   // Grace window before a scheduled account deletion is hard-executed.
   GDPR_DELETE_GRACE_DAYS: z.coerce.number().int().positive().default(30),

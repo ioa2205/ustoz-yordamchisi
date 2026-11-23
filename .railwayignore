@@ -2,6 +2,7 @@
 design-concepts/
 
 # Local build and visual QA output.
+.dev-logs/
 **/.next/
 **/node_modules/
 frontend/screenshots/

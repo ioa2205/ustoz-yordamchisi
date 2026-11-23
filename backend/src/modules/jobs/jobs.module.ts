@@ -32,6 +32,12 @@ import { SmsProcessor } from '../notifications/sms/sms.processor.js'
 import { NotificationPreferencesService } from '../notifications/preferences.service.js'
 import { VirusScanProcessor } from '../files/virus-scan.processor.js'
 import { CleanupProcessor } from '../files/cleanup.processor.js'
+import { IdleWorker } from '../../runtime/idle-worker.js'
+
+// BullModule exposes this constructor hook as public API. The worker behaves
+// normally when idle mode is disabled; its extra connection handles allow a
+// reversible suspension without closing or replacing a WorkerHost.
+BullModule.workerClass = IdleWorker
 
 const PRODUCERS = [
   AiGenerationProducer,

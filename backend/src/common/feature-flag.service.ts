@@ -1,4 +1,6 @@
-import { Injectable, Logger, type OnModuleInit } from '@nestjs/common'
+import { Injectable, Logger, type OnModuleInit, type OnModuleDestroy } from '@nestjs/common'
+import type { Redis } from 'ioredis'
+import { disconnectRedis, reconnectRedis } from '../runtime/reconnect.js'
 import { createHash } from 'node:crypto'
 import { type FeatureFlag, Role } from '@prisma/client'
 import { z } from 'zod'
@@ -39,9 +41,10 @@ interface CacheEntry {
  * percentage ramps).
  */
 @Injectable()
-export class FeatureFlagService implements OnModuleInit {
+export class FeatureFlagService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(FeatureFlagService.name)
   private readonly cache = new Map<string, CacheEntry>()
+  private subscriber: Redis | undefined
 
   constructor(
     private readonly prisma: PrismaService,
@@ -51,6 +54,7 @@ export class FeatureFlagService implements OnModuleInit {
   async onModuleInit(): Promise<void> {
     try {
       const sub = this.redis.client.duplicate()
+      this.subscriber = sub
       await sub.subscribe(FEATURE_FLAG_INVALIDATION_CHANNEL)
       sub.on('message', (_channel, message) => {
         if (message === 'all') this.cache.clear()
@@ -64,7 +68,24 @@ export class FeatureFlagService implements OnModuleInit {
     }
   }
 
-  async isEnabled(key: string, user: Pick<AuthUser, 'userId' | 'role' | 'email'>): Promise<boolean> {
+  async pauseForIdle(): Promise<void> {
+    if (this.subscriber) await disconnectRedis(this.subscriber)
+  }
+
+  async resumeAfterIdle(): Promise<void> {
+    // Invalidation messages can arrive while the subscriber is disconnected.
+    this.cache.clear()
+    if (this.subscriber) await reconnectRedis(this.subscriber)
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    await this.pauseForIdle()
+  }
+
+  async isEnabled(
+    key: string,
+    user: Pick<AuthUser, 'userId' | 'role' | 'email'>,
+  ): Promise<boolean> {
     const flag = await this.loadFlag(key)
     if (!flag) return false
     if (flag.killSwitch) return false

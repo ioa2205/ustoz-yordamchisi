@@ -28,6 +28,7 @@ export function JobsSocketProvider({ children }: { children: ReactNode }) {
 
   const { socket, connected } = useNamespaceSocket({
     namespace: 'jobs',
+    onConnect: () => { void queryClient.invalidateQueries({ queryKey: ['jobs'] }) },
     registerHandlers: (s) => {
       s.on('job:update', (job: JobStatus) => {
         queryClient.setQueryData(qk.jobs.detail(job.id), job)

@@ -10,18 +10,18 @@ const config: NextConfig = {
   // ship node_modules. We gate this on an env var because the trace-copy step
   // requires symlink permissions Windows doesn't grant by default; CI/Docker
   // (Linux) sets `NEXT_OUTPUT_STANDALONE=1`.
-  ...(process.env.NEXT_OUTPUT_STANDALONE === '1'
-    ? ({ output: 'standalone' } as const)
-    : {}),
+  ...(process.env.NEXT_OUTPUT_STANDALONE === '1' ? ({ output: 'standalone' } as const) : {}),
   reactStrictMode: true,
+  // Keep Railway's constrained build container from retaining all compiler
+  // graphs in the main process. These settings affect builds, not app behavior.
+  experimental: {
+    webpackBuildWorker: true,
+    webpackMemoryOptimizations: true,
+    cpus: 2,
+  },
   // Workspace packages live outside `frontend/node_modules` and ship raw TS.
   // Without transpilePackages, the Next compiler refuses to parse them.
-  transpilePackages: [
-    '@app/ui',
-    '@app/types',
-    '@app/zod-schemas',
-    '@app/observability',
-  ],
+  transpilePackages: ['@app/ui', '@app/types', '@app/zod-schemas', '@app/observability'],
   async redirects() {
     return [
       {
@@ -51,9 +51,7 @@ export default withSentryConfig(withNextIntl(config), {
   ...(process.env.SENTRY_PROJECT ? { project: process.env.SENTRY_PROJECT } : {}),
   ...(process.env.SENTRY_AUTH_TOKEN ? { authToken: process.env.SENTRY_AUTH_TOKEN } : {}),
   silent: !process.env.CI,
-  ...(process.env.SENTRY_RELEASE
-    ? { release: { name: process.env.SENTRY_RELEASE } }
-    : {}),
+  ...(process.env.SENTRY_RELEASE ? { release: { name: process.env.SENTRY_RELEASE } } : {}),
   sourcemaps: {
     deleteSourcemapsAfterUpload: true,
   },

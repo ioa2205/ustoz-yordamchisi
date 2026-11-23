@@ -2,7 +2,7 @@ import createClient, { type Middleware } from 'openapi-fetch'
 import { getSession, signIn, signOut } from 'next-auth/react'
 import type { ApiPaths } from '@app/types'
 import { env } from '../env'
-import { toApiError } from './error'
+import { ApiError, toApiError } from './error'
 import { getImpersonationToken } from './impersonation-token'
 import * as Sentry from '@sentry/nextjs'
 
@@ -50,14 +50,26 @@ function sessionToken(): Promise<string | null> {
     token: getSession().then(
       (session) => {
         const expiresAt = session?.accessTokenExpiresAt
-        if (typeof expiresAt === 'number') entry.until = Math.min(entry.until, expiresAt - ROTATE_EARLY_MS)
+        if (typeof expiresAt === 'number')
+          entry.until = Math.min(entry.until, expiresAt - ROTATE_EARLY_MS)
         // Nothing to share when signed out or mid-failure: ask again next time.
         if (!session?.accessToken || session.error) entry.until = 0
+        if (session?.error === 'RefreshUnavailable') {
+          throw new ApiError({
+            status: 503,
+            code: 'SERVICE_UNAVAILABLE',
+            message: 'Service is waking up. Please retry shortly.',
+          })
+        }
         return session?.accessToken ?? null
       },
       () => {
         entry.until = 0
-        return null
+        throw new ApiError({
+          status: 503,
+          code: 'SERVICE_UNAVAILABLE',
+          message: 'Session service is temporarily unavailable.',
+        })
       },
     ),
   }
@@ -87,10 +99,11 @@ const authMiddleware: Middleware = {
   },
 }
 
-let refreshInFlight: Promise<boolean> | null = null
+type RefreshOutcome = 'refreshed' | 'rejected' | 'unavailable'
+let refreshInFlight: Promise<RefreshOutcome> | null = null
 
-async function refreshSessionOnce(): Promise<boolean> {
-  if (typeof window === 'undefined') return false
+async function refreshSessionOnce(): Promise<RefreshOutcome> {
+  if (typeof window === 'undefined') return 'unavailable'
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
       try {
@@ -98,9 +111,10 @@ async function refreshSessionOnce(): Promise<boolean> {
         // The credentials provider's `jwt` callback also handles backend refresh;
         // calling getSession() with `refetch` is how next-auth/react does it.
         const session = await getSession()
-        return Boolean(session?.accessToken && !session.error)
+        if (session?.error === 'RefreshUnavailable') return 'unavailable'
+        return session?.accessToken && !session.error ? 'refreshed' : 'rejected'
       } catch {
-        return false
+        return 'unavailable'
       } finally {
         // Reset so a second 401 can attempt again later — the *current*
         // request will not retry twice (see logic below).
@@ -121,7 +135,21 @@ const refreshMiddleware: Middleware = {
     if (request.headers.get('x-skip-refresh') === '1') return response
 
     const ok = await refreshSessionOnce()
-    if (!ok) {
+    if (ok === 'unavailable') {
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 'SERVICE_UNAVAILABLE',
+            message: 'Service is waking up. Please retry shortly.',
+          },
+        }),
+        {
+          status: 503,
+          headers: { 'content-type': 'application/json', 'retry-after': '3' },
+        },
+      )
+    }
+    if (ok === 'rejected') {
       if (typeof window !== 'undefined') {
         await signOut({ redirect: false })
         signIn(undefined, { callbackUrl: window.location.pathname })
@@ -174,11 +202,7 @@ const errorNormalizingMiddleware: Middleware = {
       body = null
     }
     const requestId = response.headers.get(REQUEST_ID_HEADER)
-    const apiErr = toApiError(
-      response.status,
-      body,
-      requestId ? { requestId } : undefined,
-    )
+    const apiErr = toApiError(response.status, body, requestId ? { requestId } : undefined)
     // Attach the parsed error to the response so callers can grab it from
     // openapi-fetch's `{ error }` channel. We don't throw here because some
     // call sites prefer to inspect `error` directly.
@@ -187,9 +211,7 @@ const errorNormalizingMiddleware: Middleware = {
   },
 }
 
-const baseUrl = (typeof window === 'undefined'
-  ? env.serverApiBaseUrl()
-  : env.apiBaseUrl())
+const baseUrl = typeof window === 'undefined' ? env.serverApiBaseUrl() : env.apiBaseUrl()
 
 const rawClient = createClient<ApiPaths>({
   baseUrl,
@@ -208,7 +230,9 @@ export const api = rawClient
  * available for server components / streaming routes that want to inspect
  * the `{ data, error }` channel directly.
  */
-export async function call<T>(promise: Promise<{ data?: T; error?: unknown; response: Response }>): Promise<T> {
+export async function call<T>(
+  promise: Promise<{ data?: T; error?: unknown; response: Response }>,
+): Promise<T> {
   const { data, error, response } = await promise
   if (error || !response.ok) {
     const attached = (response as unknown as { __apiError?: unknown }).__apiError

@@ -1,4 +1,6 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common'
+import { Injectable, Logger, OnModuleInit, type OnModuleDestroy } from '@nestjs/common'
+import type { Redis } from 'ioredis'
+import { disconnectRedis, reconnectRedis } from '../../runtime/reconnect.js'
 import { Role } from '@prisma/client'
 import { PrismaService } from '../../prisma/prisma.service.js'
 import { RedisService } from '../../redis/redis.service.js'
@@ -29,9 +31,10 @@ interface RoleCacheEntry {
  * across instances.
  */
 @Injectable()
-export class PermissionService implements OnModuleInit {
+export class PermissionService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PermissionService.name)
   private readonly roleCache = new Map<Role, RoleCacheEntry>()
+  private subscriber: Redis | undefined
 
   constructor(
     private readonly prisma: PrismaService,
@@ -43,6 +46,7 @@ export class PermissionService implements OnModuleInit {
     // (we'd still expire by TTL); log and move on.
     try {
       const sub = this.redis.client.duplicate()
+      this.subscriber = sub
       await sub.subscribe(INVALIDATION_CHANNEL)
       sub.on('message', (_channel, message) => {
         if (message === 'all') {
@@ -59,11 +63,20 @@ export class PermissionService implements OnModuleInit {
     }
   }
 
-  async hasPermission(
-    userId: string,
-    role: Role,
-    permissionKey: string,
-  ): Promise<boolean> {
+  async pauseForIdle(): Promise<void> {
+    if (this.subscriber) await disconnectRedis(this.subscriber)
+  }
+
+  async resumeAfterIdle(): Promise<void> {
+    this.roleCache.clear()
+    if (this.subscriber) await reconnectRedis(this.subscriber)
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    await this.pauseForIdle()
+  }
+
+  async hasPermission(userId: string, role: Role, permissionKey: string): Promise<boolean> {
     if (role === 'SUPERADMIN') return true
 
     const rolePerms = await this.getRolePermissions(role)

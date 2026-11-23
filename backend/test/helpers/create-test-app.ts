@@ -15,6 +15,8 @@ import {
   REQUEST_ID_HEADER,
 } from '../../src/common/middleware/request-id.middleware.js'
 import { registerHttpSecurity } from '../../src/common/security/http-security.js'
+import { registerHttpActivity } from '../../src/runtime/http-activity.js'
+import { RuntimeService } from '../../src/runtime/runtime.service.js'
 
 export interface TestAppOptions {
   configure?: (builder: TestingModuleBuilder) => TestingModuleBuilder
@@ -58,6 +60,7 @@ export const createTestApp = async (
   })
 
   const env = app.get(EnvService)
+  registerHttpActivity(adapter.getInstance(), app.get(RuntimeService))
   app.useWebSocketAdapter(new IoAdapter(app))
   app.useGlobalFilters(new HttpExceptionFilter())
 

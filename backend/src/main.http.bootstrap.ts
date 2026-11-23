@@ -19,6 +19,9 @@ import {
   REQUEST_ID_HEADER,
 } from './common/middleware/request-id.middleware.js'
 import { registerHttpSecurity } from './common/security/http-security.js'
+import { RuntimeService } from './runtime/runtime.service.js'
+import { RuntimeResources } from './runtime/runtime-resources.js'
+import { registerHttpActivity } from './runtime/http-activity.js'
 
 const GLOBAL_PREFIX = 'api/v1'
 const LIVENESS_PATH = '/health/live'
@@ -63,6 +66,11 @@ export async function bootstrap(): Promise<void> {
   })
 
   const env = app.get(EnvService)
+  const runtime = app.get(RuntimeService)
+  if (runtime.enabled && env.get('WORKER_MODE') !== 'both') {
+    throw new Error('IDLE_MODE_ENABLED requires WORKER_MODE=both on a single combined API/worker replica')
+  }
+  registerHttpActivity(adapter.getInstance(), runtime)
   app.useWebSocketAdapter(new IoAdapter(app))
 
   await registerHttpSecurity(app, env)
@@ -93,6 +101,7 @@ export async function bootstrap(): Promise<void> {
   // accepts IPv4 connections, so local dev and other hosts are unaffected.
   await app.listen(port, '::')
   await app.get(RedisAdapterService).initialize()
+  runtime.initialize(await RuntimeResources.create(app))
 
   pinoLogger.info(
     { port, env: env.get('NODE_ENV'), swagger: env.swaggerEnabled },

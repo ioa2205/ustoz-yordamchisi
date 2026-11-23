@@ -13,6 +13,7 @@ import { ErrorCopyBridge } from '@/lib/query/ErrorCopyBridge'
 import { JobsSocketProvider } from '@/lib/jobs/JobsSocketProvider'
 import { NotificationsSocketProvider } from '@/lib/notifications/NotificationsSocketProvider'
 import { useUiStore } from '@/stores/ui-store'
+import { BrowserActivityProvider } from '@/lib/runtime/BrowserActivityProvider'
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() => createAppQueryClient())
@@ -20,23 +21,25 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <SessionProvider>
-      <QueryClientProvider client={queryClient}>
-        <ErrorCopyBridge />
-        <ThemeProvider>
-          <JobsSocketProvider>
-            <NotificationsSocketProvider>{children}</NotificationsSocketProvider>
-          </JobsSocketProvider>
-        </ThemeProvider>
-        <Toaster
-          position="top-right"
-          theme={theme}
-          closeButton
-          toastOptions={{ duration: 6000 }}
-        />
-        {process.env.NODE_ENV === 'development' ? (
-          <ReactQueryDevtools initialIsOpen={false} />
-        ) : null}
-      </QueryClientProvider>
+      <BrowserActivityProvider>
+        <QueryClientProvider client={queryClient}>
+          <ErrorCopyBridge />
+          <ThemeProvider>
+            <JobsSocketProvider>
+              <NotificationsSocketProvider>{children}</NotificationsSocketProvider>
+            </JobsSocketProvider>
+          </ThemeProvider>
+          <Toaster
+            position="top-right"
+            theme={theme}
+            closeButton
+            toastOptions={{ duration: 6000 }}
+          />
+          {process.env.NODE_ENV === 'development' ? (
+            <ReactQueryDevtools initialIsOpen={false} />
+          ) : null}
+        </QueryClientProvider>
+      </BrowserActivityProvider>
     </SessionProvider>
   )
 }

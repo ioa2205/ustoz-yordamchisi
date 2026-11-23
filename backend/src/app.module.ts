@@ -41,6 +41,8 @@ import { DenyDuringImpersonationGuard } from './common/guards/deny-during-impers
 import { RolesGuard } from './common/guards/roles.guard.js'
 import { SocketTracingInterceptor } from './observability/socket-tracing.interceptor.js'
 import { ObservabilityModule } from './observability/observability.module.js'
+import { RuntimeModule } from './runtime/runtime.module.js'
+import { RuntimeWorkInterceptor } from './runtime/runtime-work.interceptor.js'
 
 // `WORKER_MODE` is read here pre-validation; the EnvService validates it
 // once ConfigModule loads. `on` and `both` both enable processors; `off`
@@ -51,6 +53,7 @@ const enableProcessors = workerMode === 'on' || workerMode === 'both'
 @Module({
   imports: [
     ConfigModule,
+    RuntimeModule,
     PrismaModule,
     RedisModule,
     AppThrottlerModule,
@@ -85,6 +88,7 @@ const enableProcessors = workerMode === 'on' || workerMode === 'both'
   providers: [
     { provide: APP_FILTER, useClass: HttpExceptionFilter },
     { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: RuntimeWorkInterceptor },
     { provide: APP_INTERCEPTOR, useClass: SocketTracingInterceptor },
     // Phase 3: must run before any handler touches a tenant table. Guards have
     // already populated `req.user`, so the scope is resolvable here.

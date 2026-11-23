@@ -61,6 +61,7 @@ COPY --from=build /runtime-packages /runtime-packages
 COPY --from=build /app/backend/dist ./dist
 COPY --from=build /app/backend/package.json ./package.json
 COPY --from=build /app/backend/prisma ./prisma
+COPY --from=build /app/backend/scripts/idle-diagnostics.mjs ./scripts/idle-diagnostics.mjs
 
 RUN for package in observability i18n zod-schemas; do \
       target="$(readlink -f "node_modules/@app/$package")"; \
