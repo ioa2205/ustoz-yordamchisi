@@ -55,6 +55,8 @@ describe("PasswordHasher legacy migration", () => {
       {} as never,
       env as never,
       {} as never,
+      {} as never,
+      {} as never,
     );
 
     await expect(
@@ -85,6 +87,8 @@ describe("PasswordHasher legacy migration", () => {
       {} as never,
       {} as never,
       env as never,
+      {} as never,
+      {} as never,
       {} as never,
     );
 

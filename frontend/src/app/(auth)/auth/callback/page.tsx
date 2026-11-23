@@ -8,6 +8,7 @@ import { Icon, Logo } from '@/components/landing/kit'
 import { LangSwitch } from '@/components/landing/LandingHeader'
 import { MorningLight } from '@/components/landing/SunLight'
 import { routes } from '@/lib/routes'
+import { safeNext } from '@/lib/safe-next'
 
 /**
  * Where Google drops the visitor on the way in. It is a hand-off, not a
@@ -50,13 +51,14 @@ function CallbackContent() {
   const params = useSearchParams()
   const router = useRouter()
   const failed = params.get('status') === 'error'
+  const next = safeNext(params.get('next'), routes.today())
 
   useEffect(() => {
     if (!failed) {
-      router.replace(routes.today())
+      router.replace(next)
       router.refresh()
     }
-  }, [failed, router])
+  }, [failed, next, router])
 
   if (!failed) return <Working />
 

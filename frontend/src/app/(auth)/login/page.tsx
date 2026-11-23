@@ -165,7 +165,7 @@ function LoginScreen({ next, oauthError }: { next: string; oauthError: boolean }
       {verifying ? null : (
         <>
           <p className="ac-or">{t('or')}</p>
-          <GoogleButton />
+          <GoogleButton next={next} />
           <p className="ac-alt">
             {t('noAccount')} <Link href="/register">{t('createAccount')}</Link>
           </p>

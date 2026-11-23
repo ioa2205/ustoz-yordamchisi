@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { signIn } from 'next-auth/react'
 import { routes } from '@/lib/routes'
+import { safeNext } from '@/lib/safe-next'
 
 /** Official Google "G" mark — brand colors are intentionally hardcoded; this is
  *  a third-party logo, not part of our themeable palette. */
@@ -35,7 +36,7 @@ function GoogleIcon() {
  * new user or signs in an existing one (the callback distinguishes them), so
  * one button serves both the login and register pages.
  */
-export function GoogleButton() {
+export function GoogleButton({ next }: { next?: string | undefined }) {
   const t = useTranslations('auth')
   const [pending, setPending] = useState(false)
 
@@ -43,8 +44,8 @@ export function GoogleButton() {
     setPending(true)
     // Auth.js runs the Google OAuth flow and, via the `google` provider's
     // jwt callback, exchanges the ID token for a backend session. On success
-    // it redirects to the dashboard; the same flow signs up new users.
-    await signIn('google', { callbackUrl: routes.today() })
+    // it redirects to `callbackUrl`; the same flow signs up new users.
+    await signIn('google', { callbackUrl: safeNext(next, routes.today()) })
   }
 
   return (

@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { createHash, randomBytes } from 'node:crypto'
 import { DSRKind, DSRStatus, Prisma, UserStatus } from '@prisma/client'
+import { appUrl } from '../../../common/app-url.js'
 import { BusinessException } from '../../../common/exceptions/business.exception.js'
 import { ErrorCodes } from '../../../common/errors/error-codes.js'
 import { PermissionService } from '../../../common/rbac/permission.service.js'
@@ -362,13 +363,14 @@ export class AdminUsersService {
     const token = randomBytes(32).toString('base64url')
     const tokenHash = createHash('sha256').update(token).digest('hex')
     await this.redis.setJson(`pwreset:${tokenHash}`, { userId: targetId }, 60 * 60)
-    const resetUrl = `${this.env.get('FRONTEND_PUBLIC_URL')}/reset-password?token=${token}`
+    const resetUrl = appUrl(this.env.get('FRONTEND_PUBLIC_URL'), `/reset-password?token=${token}`)
     await this.email.enqueue({
       userId: targetId,
       to: user.email,
+      locale: user.profile?.uiLocale.toLowerCase(),
       template: 'password-reset',
       topic: 'security',
-      props: { fullName: user.profile?.fullName ?? '', resetUrl },
+      props: { fullName: user.profile?.fullName ?? '', url: resetUrl, resetUrl },
     })
     return { email: user.email }
   }
@@ -382,13 +384,14 @@ export class AdminUsersService {
     const token = randomBytes(32).toString('base64url')
     const tokenHash = createHash('sha256').update(token).digest('hex')
     await this.redis.setJson(`emailverify:${tokenHash}`, { userId: targetId }, 24 * 60 * 60)
-    const verifyUrl = `${this.env.get('FRONTEND_PUBLIC_URL')}/verify-email?token=${token}`
+    const verifyUrl = appUrl(this.env.get('FRONTEND_PUBLIC_URL'), `/verify-email?token=${token}`)
     await this.email.enqueue({
       userId: targetId,
       to: user.email,
+      locale: user.profile?.uiLocale.toLowerCase(),
       template: 'verify-email',
       topic: 'security',
-      props: { fullName: user.profile?.fullName ?? '', verifyUrl },
+      props: { fullName: user.profile?.fullName ?? '', url: verifyUrl, verifyUrl },
     })
     return { email: user.email, sent: 'email' }
   }

@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common'
 import { ApiTags } from '@nestjs/swagger'
 import type { FastifyReply } from 'fastify'
+import { appUrl } from '../../common/app-url.js'
 import { Public } from '../../common/decorators/public.decorator.js'
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js'
 import { BusinessException } from '../../common/exceptions/business.exception.js'
@@ -61,7 +62,10 @@ export class GoogleCalendarController {
     @Query('error') error: string | undefined,
     @Res() reply: FastifyReply,
   ): Promise<void> {
-    const target = `${this.env.get('FRONTEND_PUBLIC_URL').replace(/\/$/, '')}/settings/integrations/google-calendar`
+    const target = appUrl(
+      this.env.get('FRONTEND_PUBLIC_URL'),
+      '/app/settings/integrations/google-calendar',
+    )
     if (error) {
       void reply.redirect(`${target}?status=error&code=${encodeURIComponent(error)}`, 302)
       return

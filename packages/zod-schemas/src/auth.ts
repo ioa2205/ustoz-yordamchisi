@@ -33,6 +33,11 @@ export const passwordResetSchema = z.object({
 })
 export type PasswordResetInput = z.infer<typeof passwordResetSchema>
 
+export const emailVerifySchema = z.object({
+  token: z.string().min(1).max(200),
+})
+export type EmailVerifyInput = z.infer<typeof emailVerifySchema>
+
 export const passwordChangeSchema = z.object({
   currentPassword: z.string().min(1).max(128),
   newPassword: passwordRule,
