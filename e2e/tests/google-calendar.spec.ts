@@ -19,18 +19,30 @@ test('google calendar integration: not-connected and (mocked) connected states',
   request,
 }) => {
   await freshLogin(page, request, '/app', 'Calendar Teacher')
+  await page.goto('/app')
+  if (page.url().includes('/onboarding')) {
+    await page.getByRole('button', { name: /skip/i }).click()
+    await page.waitForURL(/\/app(\/|\?|$)/, { timeout: 20_000 })
+  }
 
-  // --- (1) Real state: not connected, not configured on this deployment ---
+  // --- (1) Real state: not connected (asserts configured or not-configured per deployment env) ---
+  const statusRespPromise = page.waitForResponse(
+    (r) => r.url().includes('/integrations/google-calendar/status') && r.request().method() === 'GET',
+  )
   await page.goto('/app/settings/integrations/google-calendar')
   await expect(page.getByRole('heading', { name: /google calendar/i }).first()).toBeVisible({
     timeout: 15_000,
   })
+  const statusJson = (await (await statusRespPromise).json()) as { configured?: boolean }
   await expect(page.getByText(/not connected/i)).toBeVisible()
-  await expect(page.getByText(/not configured/i)).toBeVisible()
-  // Connect CTA is present but disabled when OAuth isn't configured.
   const connectBtn = page.getByRole('button', { name: /connect google calendar/i })
   await expect(connectBtn).toBeVisible()
-  await expect(connectBtn).toBeDisabled()
+  if (statusJson.configured) {
+    await expect(connectBtn).toBeEnabled()
+  } else {
+    await expect(page.getByText(/not configured/i)).toBeVisible()
+    await expect(connectBtn).toBeDisabled()
+  }
 
   // --- (2) Mock the OAuth result: stub the status endpoint as connected ---
   await page.route('**/integrations/google-calendar/status', async (route) => {
@@ -56,12 +68,13 @@ test('google calendar integration: not-connected and (mocked) connected states',
   await expect(page.getByRole('button', { name: /sync now/i })).toBeVisible()
   await expect(page.getByRole('button', { name: /disconnect/i })).toBeVisible()
 
-  // --- (3) The calendar board (where synced events appear) renders ---
+  // --- (3) The Week planner (where synced events appear) renders ---
   await page.unroute('**/integrations/google-calendar/status')
   await page.goto('/app/week')
-  await expect(page.getByRole('heading', { name: /^calendar$/i }).first()).toBeVisible({
+  await expect(page.getByRole('heading', { name: /^week/i }).first()).toBeVisible({
     timeout: 15_000,
   })
-  // The board renders its view controls (Today / Month etc.).
-  await expect(page.getByRole('button', { name: /today/i }).first()).toBeVisible()
+  // The planner renders its navigation and view controls (Today / Week / Day / Month / List).
+  await expect(page.getByRole('button', { name: /^today$/i }).first()).toBeVisible()
+  await expect(page.getByRole('radiogroup', { name: /calendar view/i })).toBeVisible()
 })

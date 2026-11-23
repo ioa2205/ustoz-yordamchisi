@@ -22,9 +22,13 @@ export interface UseLessonsParams {
   classroomId?: string | undefined
 }
 
-export function useLessons(params: UseLessonsParams = {}) {
+export function useLessons(
+  params: UseLessonsParams = {},
+  options?: { enabled?: boolean | undefined },
+) {
   return useInfiniteQuery({
     queryKey: qk.lessons.list(params),
+    enabled: options?.enabled ?? true,
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam }): Promise<Paginated<Record<string, unknown>>> => {
       const query: Record<string, string> = {}

@@ -68,7 +68,13 @@ export function useUpdateCalendarEvent() {
         queryClient.setQueryData<CalendarEventsResponse>(key, {
           ...data,
           items: data.items.map((item) =>
-            item.id === id ? { ...item, ...patch } : item,
+            item.id === id
+              ? {
+                  ...item,
+                  ...patch,
+                  ...(patch.lessonPlanId === null ? { lessonPlan: null } : {}),
+                }
+              : item,
           ),
         })
       }

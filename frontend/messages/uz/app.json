@@ -188,7 +188,172 @@
       "lessonAction": "Dars tayyorlash"
     }
   },
-  "week": {},
+  "week": {
+    "title": "Hafta",
+    "views": {
+      "label": "Taqvim ko‘rinishi",
+      "week": "Hafta",
+      "day": "Kun",
+      "month": "Oy",
+      "list": "Ro‘yxat"
+    },
+    "nav": {
+      "prev": "Oldingi",
+      "next": "Keyingi",
+      "today": "Bugun"
+    },
+    "options": {
+      "label": "Ko‘rinish sozlamalari",
+      "showSunday": "Yakshanbani ko‘rsatish"
+    },
+    "actions": {
+      "setupTimetable": "Dars jadvalini tuzish",
+      "addEvent": "Tadbir qo‘shish",
+      "addForDay": "Tadbir qo‘shish"
+    },
+    "google": {
+      "connect": "Google’ni ulash",
+      "configure": "Google Taqvim",
+      "synced": "Sinxronlangan",
+      "syncedAt": "Sinxronlangan · {time}",
+      "syncing": "Sinxronlanmoqda…",
+      "syncNow": "Google Taqvimni hozir sinxronlash",
+      "readOnly": "Google Taqvimdan sinxronlangan. Uni Google’da tahrirlang yoki o‘chiring."
+    },
+    "prep": {
+      "ready": "Reja tayyor",
+      "draft": "Qoralama tayyor",
+      "none": "Tayyorlanmagan"
+    },
+    "types": {
+      "LESSON": "Dars",
+      "MEETING": "Uchrashuv",
+      "PERSONAL": "Shaxsiy",
+      "OTHER": "Boshqa",
+      "GOOGLE": "Google"
+    },
+    "grid": {
+      "allDay": "Kun bo‘yi",
+      "now": "Hozir",
+      "hourSlot": "{day}, {hour} ga tadbir qo‘shish",
+      "legend": "Tadbir turlari"
+    },
+    "day": {
+      "emptyTitle": "Bu kunga hech narsa rejalashtirilmagan",
+      "emptyBody": "Bitta dars yoki tadbir qo‘shing, yoki haftalik dars jadvalini tuzing.",
+      "prevDay": "Oldingi kun",
+      "nextDay": "Keyingi kun"
+    },
+    "list": {
+      "emptyTitle": "Keyingi to‘rt haftada hech narsa yo‘q",
+      "emptyBody": "Kelgusi darslarni shu yerda ko‘rish uchun dars jadvalini tuzing yoki tadbir qo‘shing."
+    },
+    "empty": {
+      "title": "Dars jadvalini bir marta tuzing, shundan so‘ng har bir dars shu yerda ko‘rinadi",
+      "body": "Har bir sinf uchun haftalik darslarni qo‘shing — Bugun va Hafta bo‘limlari keyingi darsni doim ko‘rsatib turadi.",
+      "action": "Dars jadvalini tuzish",
+      "secondary": "Tadbir qo‘shish"
+    },
+    "error": {
+      "title": "Hafta jadvalini yuklab bo‘lmadi"
+    },
+    "panel": {
+      "openPlan": "Rejani ochish",
+      "review": "Ko‘rib chiqish",
+      "prepare": "Tayyorlash",
+      "linkExisting": "Mavjudini ulash",
+      "linkPlaceholder": "Dars rejalarini qidirish…",
+      "linkEmpty": "Mos dars rejalari hali yo‘q.",
+      "linkAllHint": "Dars rejalaringiz ko‘rsatilmoqda",
+      "unlink": "Ajratish",
+      "linkedLabel": "Dars rejasi",
+      "unpreparedHint": "Bu darsga hali dars rejasi biriktirilmagan.",
+      "takeAttendance": "Davomatni olish",
+      "startLive": "Dars rejimini boshlash",
+      "edit": "Tahrirlash",
+      "moveTo": "Ko‘chirish…",
+      "delete": "O‘chirish",
+      "seriesNote": "Haftalik dars jadvali turkumiga kiradi",
+      "deleteSeriesPrompt": "Faqat shu darsni o‘chirasizmi yoki turkumdagi shu va keyingi barcha darslarnimi?",
+      "deleteOne": "Faqat shu dars",
+      "deleteFollowing": "Shu va keyingilari",
+      "allDay": "Kun bo‘yi"
+    },
+    "eventDialog": {
+      "newTitle": "Tadbir qo‘shish",
+      "editTitle": "Tadbirni tahrirlash",
+      "fieldTitle": "Nomi",
+      "titlePlaceholder": "Masalan: Chiziqli tengsizliklar yoki Yig‘ilish",
+      "fieldType": "Turi",
+      "fieldClass": "Sinf",
+      "noClass": "Sinfsiz",
+      "allDay": "Kun bo‘yi",
+      "fieldDate": "Sana",
+      "fieldStart": "Boshlanishi",
+      "fieldEnd": "Tugashi",
+      "fieldLocation": "Xona yoki joy",
+      "locationPlaceholder": "204-xona",
+      "fieldNotes": "Izohlar",
+      "errorTitle": "Tadbir nomini kiriting.",
+      "errorTimes": "To‘g‘ri sana va vaqtni kiriting.",
+      "errorEndBeforeStart": "Tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak."
+    },
+    "moveDialog": {
+      "title": "Tadbirni ko‘chirish",
+      "sub": "Yangi sana va boshlanish vaqtini tanlang. Davomiyligi {minutes} daqiqa qoladi.",
+      "fieldDate": "Sana",
+      "fieldStart": "Boshlanish vaqti",
+      "endsAtLabel": "{time} da tugaydi",
+      "confirm": "Ko‘chirish",
+      "errorInvalid": "To‘g‘ri sana va vaqtni kiriting."
+    },
+    "setup": {
+      "title": "Dars jadvalini tuzish",
+      "sub": "Sinf uchun chorak yoki o‘quv yili oxirigacha haftalik takrorlanuvchi darslarni qo‘shing.",
+      "fieldClass": "Sinf",
+      "selectClass": "Sinfni tanlang",
+      "noClassesHint": "Hali sinflar yo‘q. Darslarni qo‘shib, sinfni keyinroq ham biriktirishingiz mumkin.",
+      "fieldTitle": "Dars nomi",
+      "titlePlaceholder": "9-A · Algebra",
+      "fieldWeekdays": "Hafta kunlari",
+      "fieldStart": "Boshlanishi",
+      "fieldEnd": "Tugashi",
+      "fieldFrom": "Boshlanish sanasi",
+      "fieldUntil": "Tugash sanasi",
+      "fieldLocation": "Xona",
+      "locationPlaceholder": "204-xona",
+      "previewCount": "{count, plural, =0 {Bu sanalarga mos dars topilmadi} other {# ta dars qo‘shiladi}}",
+      "previewRange": "{first} – {last}",
+      "errorOverLimit": "Darslar soni juda ko‘p (chegara — 400 ta). Sana oralig‘ini qisqartiring yoki kamroq kun tanlang.",
+      "errorNoWeekdays": "Kamida bitta hafta kunini tanlang.",
+      "errorTimes": "Tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak.",
+      "errorDates": "Tugash sanasi boshlanish sanasidan oldin bo‘lmasligi kerak.",
+      "errorTitle": "Dars jadvali uchun nom kiriting.",
+      "submit": "Dars jadvaliga qo‘shish",
+      "weekdaysShort": {
+        "d1": "Du",
+        "d2": "Se",
+        "d3": "Ch",
+        "d4": "Pa",
+        "d5": "Ju",
+        "d6": "Sh",
+        "d7": "Ya"
+      }
+    },
+    "toasts": {
+      "moved": "Ko‘chirildi · {when}",
+      "undo": "Bekor qilish",
+      "undone": "Avvalgi vaqtga qaytarildi",
+      "seriesCreated": "Dars jadvaliga {count} ta dars qo‘shildi",
+      "deleted": "Tadbir o‘chirildi",
+      "deletedFollowing": "Shu va keyingi darslar o‘chirildi",
+      "linked": "Dars rejasi biriktirildi",
+      "unlinked": "Dars rejasi ajratildi",
+      "saved": "Tadbir saqlandi",
+      "synced": "Google Taqvim sinxronizatsiyasi boshlandi",
+      "error": "O‘zgarishlarni saqlab bo‘lmadi. Qayta urinib ko‘ring."
+    }
+  },
   "classes": {},
   "students": {},
   "journal": {},

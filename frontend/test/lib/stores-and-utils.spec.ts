@@ -17,6 +17,7 @@ import { useUiStore, type ThemeMode } from '@/stores/ui-store'
 const DEFAULTS = {
   theme: 'system' as ThemeMode,
   sidebarCollapsed: false,
+  showSunday: false,
   commandPaletteOpen: false,
   commandPaletteSeed: '',
   notificationsDrawerOpen: false,
@@ -55,6 +56,7 @@ describe('useUiStore — initial state', () => {
     const s = useUiStore.getState()
     expect(s.theme).toBe('system')
     expect(s.sidebarCollapsed).toBe(false)
+    expect(s.showSunday).toBe(false)
     expect(s.commandPaletteOpen).toBe(false)
     expect(s.commandPaletteSeed).toBe('')
     expect(s.notificationsDrawerOpen).toBe(false)
@@ -171,17 +173,23 @@ describe('useUiStore — setTheme', () => {
 })
 
 describe('useUiStore — persisted state', () => {
-  it('stores only the theme and the rail state', () => {
+  it('stores theme, rail state, and showSunday', () => {
     useUiStore.getState().setSidebarCollapsed(true)
+    useUiStore.getState().setShowSunday(true)
     const stored = JSON.parse(localStorage.getItem('ustoz-ui') ?? '{}') as {
       state?: Record<string, unknown>
       version?: number
     }
     expect(stored.version).toBe(1)
-    expect(Object.keys(stored.state ?? {}).sort()).toEqual(['sidebarCollapsed', 'theme'])
+    expect(Object.keys(stored.state ?? {}).sort()).toEqual([
+      'showSunday',
+      'sidebarCollapsed',
+      'theme',
+    ])
+    expect(stored.state?.showSunday).toBe(true)
   })
 
-  it('drops the retired accent colour from an older saved state', async () => {
+  it('drops the retired accent colour from an older saved state and defaults showSunday', async () => {
     localStorage.setItem(
       'ustoz-ui',
       JSON.stringify({ state: { theme: 'dark', accent: 'rose', sidebarCollapsed: true }, version: 0 }),
@@ -190,6 +198,7 @@ describe('useUiStore — persisted state', () => {
     const state = useUiStore.getState() as unknown as Record<string, unknown>
     expect(state.theme).toBe('dark')
     expect(state.sidebarCollapsed).toBe(true)
+    expect(state.showSunday).toBe(false)
     expect(state.accent).toBeUndefined()
   })
 })
