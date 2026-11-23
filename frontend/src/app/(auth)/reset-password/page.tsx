@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
@@ -26,10 +26,10 @@ const schema = z
 type ResetInput = z.infer<typeof schema>
 
 export default function ResetPasswordPage() {
-  // Nothing on this page renders differently while the params are unknown —
-  // the link is either valid or it isn't, and that check happens on the client.
+  // Keep the form state mounted while search params resolve so `useSearchParams`
+  // streaming does not flash the invalid-token view before hydration.
   return (
-    <Suspense fallback={<ResetScreen email="" token="" />}>
+    <Suspense fallback={<ResetScreen token="" loading />}>
       <ResetWithParams />
     </Suspense>
   )
@@ -37,12 +37,21 @@ export default function ResetPasswordPage() {
 
 function ResetWithParams() {
   const params = useSearchParams()
-  return <ResetScreen email={params.get('email') ?? ''} token={params.get('token') ?? ''} />
+  const urlToken = params.get('token') ?? ''
+  const [token, setToken] = useState(urlToken)
+
+  useEffect(() => {
+    if (!urlToken) return
+    setToken((prev) => prev || urlToken)
+    window.history.replaceState(null, '', '/reset-password')
+  }, [urlToken])
+
+  return <ResetScreen token={token} />
 }
 
-function ResetScreen({ email, token }: { email: string; token: string }) {
+function ResetScreen({ token, loading = false }: { token: string; loading?: boolean }) {
   const t = useTranslations('auth')
-  const [done, setDone] = useState(false)
+  const [status, setStatus] = useState<'form' | 'done' | 'invalid'>('form')
   const form = useForm<ResetInput>({
     resolver: zodResolver(schema),
     defaultValues: { newPassword: '', confirm: '' },
@@ -51,9 +60,13 @@ function ResetScreen({ email, token }: { email: string; token: string }) {
 
   async function onSubmit(values: ResetInput) {
     try {
-      await resetPassword({ email, token, newPassword: values.newPassword })
-      setDone(true)
+      await resetPassword({ token, password: values.newPassword })
+      setStatus('done')
     } catch (err) {
+      if (err instanceof ApiError && err.status === 400 && err.code !== 'VALIDATION_ERROR') {
+        setStatus('invalid')
+        return
+      }
       form.setError('root', {
         message: err instanceof ApiError ? err.message : t('resetFailed'),
       })
@@ -71,29 +84,7 @@ function ResetScreen({ email, token }: { email: string; token: string }) {
   }
   const back = { href: '/login', label: t('backToLogin') }
 
-  // A reset link that arrived without its two halves cannot be recovered from
-  // this screen, so say so and point at the one action that helps.
-  if (!email || !token) {
-    return (
-      <AccountShell
-        wall={wall}
-        kicker={t('resetEyebrow')}
-        title={t('resetInvalidTitle')}
-        subtitle={t('resetInvalidBody')}
-        back={back}
-        mark={{ icon: 'alert', tone: 'bad' }}
-      >
-        <div className="ac-result">
-          <Link href="/forgot-password" className="lp-btn lp-btn-ink lp-submit">
-            {t('sendReset')}
-            <Icon name="arrow" className="lp-arr" />
-          </Link>
-        </div>
-      </AccountShell>
-    )
-  }
-
-  if (done) {
+  if (status === 'done') {
     return (
       <AccountShell
         wall={wall}
@@ -106,6 +97,28 @@ function ResetScreen({ email, token }: { email: string; token: string }) {
         <div className="ac-result">
           <Link href="/login" className="lp-btn lp-btn-ink lp-submit">
             {t('login')}
+            <Icon name="arrow" className="lp-arr" />
+          </Link>
+        </div>
+      </AccountShell>
+    )
+  }
+
+  // Missing, expired, or already-used tokens cannot be recovered here, so
+  // point straight to requesting a new link.
+  if ((!loading && !token) || status === 'invalid') {
+    return (
+      <AccountShell
+        wall={wall}
+        kicker={t('resetEyebrow')}
+        title={t('resetInvalidTitle')}
+        subtitle={t('resetInvalidBody')}
+        back={back}
+        mark={{ icon: 'alert', tone: 'bad' }}
+      >
+        <div className="ac-result">
+          <Link href="/forgot-password" className="lp-btn lp-btn-ink lp-submit">
+            {t('sendReset')}
             <Icon name="arrow" className="lp-arr" />
           </Link>
         </div>
@@ -144,7 +157,7 @@ function ResetScreen({ email, token }: { email: string; token: string }) {
         <button
           type="submit"
           className="lp-btn lp-btn-ink lp-submit"
-          disabled={form.formState.isSubmitting}
+          disabled={loading || form.formState.isSubmitting}
         >
           {form.formState.isSubmitting ? t('saving') : t('resetPassword')}
           <Icon name="arrow" className="lp-arr" />

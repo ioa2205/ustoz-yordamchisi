@@ -19,7 +19,6 @@ import { MethodTabs, type AuthMethod } from '@/components/account/MethodTabs'
 import { PhoneAuthForm, maskPhone, type PhoneStage } from '@/components/account/PhoneAuthForm'
 import { Field, PasswordField } from '@/components/account/fields'
 import { PasswordMeter } from '@/components/account/PasswordMeter'
-import { routes } from '@/lib/routes'
 
 const schema = z.object({
   fullName: z.string().min(2),
@@ -59,7 +58,7 @@ export default function RegisterPage() {
         router.push('/login')
         return
       }
-      router.push(routes.today())
+      router.push('/onboarding')
       router.refresh()
     } catch (err) {
       form.setError('root', {
@@ -147,13 +146,13 @@ export default function RegisterPage() {
           </button>
         </form>
       ) : (
-        <PhoneAuthForm mode="register" redirectTo={routes.today()} onStageChange={setStage} />
+        <PhoneAuthForm mode="register" redirectTo="/onboarding" onStageChange={setStage} />
       )}
 
       {verifying ? null : (
         <>
           <p className="ac-or">{t('or')}</p>
-          <GoogleButton />
+          <GoogleButton next="/onboarding" />
           <p className="ac-alt">
             {t('hasAccount')} <Link href="/login">{t('login')}</Link>
           </p>

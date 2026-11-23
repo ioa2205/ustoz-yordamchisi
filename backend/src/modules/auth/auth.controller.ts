@@ -14,6 +14,7 @@ import { ApiTags } from '@nestjs/swagger'
 import { Throttle } from '@nestjs/throttler'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import {
+  emailVerifySchema,
   loginSchema,
   passwordChangeSchema,
   passwordResetRequestSchema,
@@ -24,6 +25,7 @@ import {
   phoneStartSchema,
   phoneVerifySchema,
   registerSchema,
+  type EmailVerifyInput,
   type GoogleTokenInput,
   type LoginInput,
   type PasswordChangeInput,
@@ -35,6 +37,7 @@ import {
   type PhoneVerifyInput,
   type RegisterInput,
 } from '@app/zod-schemas/auth'
+import { appUrl } from '../../common/app-url.js'
 import { Public } from '../../common/decorators/public.decorator.js'
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js'
 import { DenyDuringImpersonation } from '../../common/decorators/deny-during-impersonation.decorator.js'
@@ -43,8 +46,6 @@ import { BusinessException } from '../../common/exceptions/business.exception.js
 import { ErrorCodes } from '../../common/errors/error-codes.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import { EnvService } from '../../config/env.service.js'
-import { PrismaService } from '../../prisma/prisma.service.js'
-import { EmailService } from '../notifications/email/email.service.js'
 import type { AuthUser } from '../../common/types/auth.types.js'
 import { AuthService } from './auth.service.js'
 import { GoogleAuthService } from './services/google.service.js'
@@ -72,8 +73,6 @@ export class AuthController {
     private readonly google: GoogleAuthService,
     private readonly phone: PhoneVerificationService,
     private readonly env: EnvService,
-    private readonly prisma: PrismaService,
-    private readonly email: EmailService,
   ) {}
 
   // ─── Registration / Login ────────────────────────────────────────────
@@ -192,7 +191,7 @@ export class AuthController {
     return { user: this.auth.serializeUser(loaded) }
   }
 
-  // ─── Password reset (stubs; Phase 11 finishes email send) ────────────
+  // ─── Password reset & email verification ────────────────────────────
 
   @Public()
   @Throttle({ auth: { limit: 10, ttl: 60_000 } })
@@ -201,23 +200,7 @@ export class AuthController {
   async passwordForgot(
     @Body(new ZodValidationPipe(passwordResetRequestSchema)) body: PasswordResetRequestInput,
   ): Promise<{ status: 'queued' }> {
-    const user = await this.prisma.user.findFirst({
-      where: { email: body.email.toLowerCase(), deletedAt: null },
-      include: { profile: true },
-    })
-    if (user) {
-      const resetUrl = `${this.env.get('FRONTEND_PUBLIC_URL')}/password/reset?email=${encodeURIComponent(
-        user.email,
-      )}`
-      await this.email.send('password-reset', {
-        userId: user.id,
-        to: user.email,
-        locale: user.profile?.uiLocale.toLowerCase(),
-        topic: 'password-reset',
-        props: { url: resetUrl },
-      })
-    }
-    return { status: 'queued' }
+    return this.auth.requestPasswordReset(body.email)
   }
 
   @Public()
@@ -225,14 +208,19 @@ export class AuthController {
   @Post('password/reset')
   @HttpCode(HttpStatus.OK)
   async passwordReset(
-    @Body(new ZodValidationPipe(passwordResetSchema)) _body: PasswordResetInput,
+    @Body(new ZodValidationPipe(passwordResetSchema)) body: PasswordResetInput,
   ): Promise<{ status: 'ok' }> {
-    // Phase 11 implements the token verification path.
-    throw new BusinessException({
-      status: 503,
-      code: ErrorCodes.SERVICE_UNAVAILABLE,
-      message: 'Password reset is not yet enabled',
-    })
+    return this.auth.resetPassword(body.token, body.password)
+  }
+
+  @Public()
+  @Throttle({ auth: { limit: 10, ttl: 60_000 } })
+  @Post('email/verify')
+  @HttpCode(HttpStatus.OK)
+  async emailVerify(
+    @Body(new ZodValidationPipe(emailVerifySchema)) body: EmailVerifyInput,
+  ): Promise<{ status: 'ok' }> {
+    return this.auth.verifyEmail(body.token)
   }
 
   @DenyDuringImpersonation()
@@ -350,7 +338,7 @@ export class AuthController {
     @Req() req: FastifyRequest,
     @Res() reply: FastifyReply,
   ): Promise<void> {
-    const target = `${this.env.get('FRONTEND_PUBLIC_URL')}/auth/callback`
+    const target = appUrl(this.env.get('FRONTEND_PUBLIC_URL'), '/auth/callback')
     if (error) {
       void reply.redirect(`${target}?status=error&code=${encodeURIComponent(error)}`, 302)
       return

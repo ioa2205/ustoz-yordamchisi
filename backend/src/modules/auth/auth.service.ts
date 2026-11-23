@@ -1,9 +1,13 @@
+import { createHash, randomBytes } from 'node:crypto'
 import { Injectable, Logger } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import { AuthProvider, Prisma, Role, UserStatus } from '@prisma/client'
+import { appUrl } from '../../common/app-url.js'
 import { BusinessException } from '../../common/exceptions/business.exception.js'
 import { ErrorCodes } from '../../common/errors/error-codes.js'
 import { EnvService } from '../../config/env.service.js'
+import { RedisService } from '../../redis/redis.service.js'
+import { EmailService } from '../notifications/email/email.service.js'
 import { UserRepository, type UserWithProfile } from './repositories/user.repository.js'
 import { PasswordHasher } from './utils/password.js'
 import { SessionService } from './services/session.service.js'
@@ -41,6 +45,8 @@ export class AuthService {
     private readonly jwt: JwtService,
     private readonly env: EnvService,
     private readonly phone: PhoneVerificationService,
+    private readonly redis: RedisService,
+    private readonly email: EmailService,
   ) {}
 
   /** Public: minted-token TTL in seconds (the `expiresIn` returned to clients). */
@@ -322,6 +328,99 @@ export class AuthService {
     await this.users.setPasswordHash(userId, newHash)
     // Revoke all other sessions on a password change — caller may re-issue.
     await this.logoutAll(userId)
+  }
+
+  /**
+   * Queue a single-use password-reset email for a known email address. Always
+   * returns `{ status: 'queued' }` so callers cannot enumerate accounts.
+   */
+  async requestPasswordReset(email: string): Promise<{ status: 'queued' }> {
+    const user = await this.users.findByEmail(email)
+    if (user) {
+      const token = randomBytes(32).toString('base64url')
+      const tokenHash = this.hashOneTimeToken(token)
+      await this.redis.setJson(`pwreset:${tokenHash}`, { userId: user.id }, 60 * 60)
+      const resetUrl = appUrl(
+        this.env.get('FRONTEND_PUBLIC_URL'),
+        `/reset-password?token=${encodeURIComponent(token)}`,
+      )
+      await this.email.send('password-reset', {
+        userId: user.id,
+        to: user.email,
+        locale: user.profile?.uiLocale.toLowerCase(),
+        topic: 'password-reset',
+        props: { url: resetUrl },
+      })
+    }
+    return { status: 'queued' }
+  }
+
+  /** Consume a one-time password-reset token, update credentials, and revoke all sessions. */
+  async resetPassword(token: string, password: string): Promise<{ status: 'ok' }> {
+    const key = `pwreset:${this.hashOneTimeToken(token)}`
+    const payload = await this.redis.getJson<{ userId: string }>(key)
+    if (!payload?.userId) {
+      throw new BusinessException({
+        status: 400,
+        code: ErrorCodes.TOKEN_INVALID_OR_EXPIRED,
+        message: 'Password reset link is invalid or has expired',
+      })
+    }
+    const deleted = await this.redis.del(key)
+    if (deleted === 0) {
+      throw new BusinessException({
+        status: 400,
+        code: ErrorCodes.TOKEN_INVALID_OR_EXPIRED,
+        message: 'Password reset link is invalid or has expired',
+      })
+    }
+    const user = await this.users.findById(payload.userId)
+    if (!user) {
+      throw new BusinessException({
+        status: 400,
+        code: ErrorCodes.TOKEN_INVALID_OR_EXPIRED,
+        message: 'Password reset link is invalid or has expired',
+      })
+    }
+    const passwordHash = await this.hasher.hash(password)
+    await this.users.setPasswordHashAndVerifyEmail(user.id, passwordHash, !user.emailVerifiedAt)
+    await this.logoutAll(user.id)
+    return { status: 'ok' }
+  }
+
+  /** Consume a one-time email-verification token and mark the user verified. */
+  async verifyEmail(token: string): Promise<{ status: 'ok' }> {
+    const key = `emailverify:${this.hashOneTimeToken(token)}`
+    const payload = await this.redis.getJson<{ userId: string }>(key)
+    if (!payload?.userId) {
+      throw new BusinessException({
+        status: 400,
+        code: ErrorCodes.TOKEN_INVALID_OR_EXPIRED,
+        message: 'Verification link is invalid or has expired',
+      })
+    }
+    const deleted = await this.redis.del(key)
+    if (deleted === 0) {
+      throw new BusinessException({
+        status: 400,
+        code: ErrorCodes.TOKEN_INVALID_OR_EXPIRED,
+        message: 'Verification link is invalid or has expired',
+      })
+    }
+    const user = await this.users.findById(payload.userId)
+    if (!user) {
+      throw new BusinessException({
+        status: 400,
+        code: ErrorCodes.TOKEN_INVALID_OR_EXPIRED,
+        message: 'Verification link is invalid or has expired',
+      })
+    }
+    await this.users.markEmailVerified(user.id)
+    return { status: 'ok' }
+  }
+
+  private hashOneTimeToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex')
   }
 
   /** Phase 11b uses this to mint an admin-impersonating access token. */

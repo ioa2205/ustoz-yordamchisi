@@ -27,11 +27,14 @@ export async function forgotPassword(email: string): Promise<{ status: 'queued' 
 }
 
 export async function resetPassword(input: {
-  email: string
   token: string
-  newPassword: string
+  password: string
 }): Promise<{ status: 'ok' }> {
   return call(api.POST('/auth/password/reset', { body: input }))
+}
+
+export async function verifyEmail(token: string): Promise<{ status: 'ok' }> {
+  return call(api.POST('/auth/email/verify', { body: { token } }))
 }
 
 /** Send a one-time SMS code to begin passwordless phone sign-in / sign-up. */

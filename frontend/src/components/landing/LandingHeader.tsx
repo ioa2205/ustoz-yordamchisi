@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { usePathname, useRouter } from 'next/navigation'
 import { localeCookieName, type AppLocale } from '@/i18n-config'
 import { setBrowserCookie } from '@/lib/browser-cookie'
+import { routes } from '@/lib/routes'
 import { LOCALE_LABELS, SITE_NAV } from '@/components/site/nav'
 import { Logo } from './kit'
 
@@ -37,12 +38,18 @@ export function LangSwitch({ className }: { className?: string }) {
 
 export function LandingHeader() {
   const t = useTranslations('site.nav')
+  const tLanding = useTranslations('landing')
   const [stuck, setStuck] = useState(false)
   const [open, setOpen] = useState(false)
+  const [signedIn, setSignedIn] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const sheetId = useId()
   const pathname = usePathname()
   const here = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? 'page' : undefined)
+
+  useEffect(() => {
+    setSignedIn(/(?:^|;\s*)uy-in=1(?:;|$)/.test(document.cookie))
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setStuck(window.scrollY > 8)
@@ -84,12 +91,20 @@ export function LandingHeader() {
         </nav>
         <div className="lp-top-end">
           <LangSwitch className="lp-top-lang" />
-          <Link href="/login" className="lp-login">
-            {t('login')}
-          </Link>
-          <Link href="/register" className="lp-btn lp-btn-ink lp-top-cta">
-            {t('start')}
-          </Link>
+          {signedIn ? (
+            <Link href={routes.today()} className="lp-btn lp-btn-ink lp-top-cta">
+              {tLanding('openApp')}
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className="lp-login">
+                {t('login')}
+              </Link>
+              <Link href="/register" className="lp-btn lp-btn-ink lp-top-cta">
+                {t('start')}
+              </Link>
+            </>
+          )}
           <button
             ref={button}
             type="button"
@@ -116,13 +131,21 @@ export function LandingHeader() {
               {t(item.key)}
             </Link>
           ))}
-          <Link href="/login" onClick={() => setOpen(false)}>
-            {t('login')}
-          </Link>
+          {signedIn ? null : (
+            <Link href="/login" onClick={() => setOpen(false)}>
+              {t('login')}
+            </Link>
+          )}
         </nav>
-        <Link href="/register" className="lp-btn lp-btn-ink lp-sheet-cta" onClick={() => setOpen(false)}>
-          {t('start')}
-        </Link>
+        {signedIn ? (
+          <Link href={routes.today()} className="lp-btn lp-btn-ink lp-sheet-cta" onClick={() => setOpen(false)}>
+            {tLanding('openApp')}
+          </Link>
+        ) : (
+          <Link href="/register" className="lp-btn lp-btn-ink lp-sheet-cta" onClick={() => setOpen(false)}>
+            {t('start')}
+          </Link>
+        )}
         <LangSwitch />
       </div>
     </header>

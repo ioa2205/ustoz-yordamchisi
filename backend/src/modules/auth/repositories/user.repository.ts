@@ -110,6 +110,24 @@ export class UserRepository {
     })
   }
 
+  async setPasswordHashAndVerifyEmail(
+    userId: string,
+    passwordHash: string,
+    markVerified: boolean,
+  ): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: markVerified ? { passwordHash, emailVerifiedAt: new Date() } : { passwordHash },
+    })
+  }
+
+  async markEmailVerified(userId: string): Promise<void> {
+    await this.prisma.user.updateMany({
+      where: { id: userId, deletedAt: null, emailVerifiedAt: null },
+      data: { emailVerifiedAt: new Date() },
+    })
+  }
+
   async linkPhone(userId: string, phoneE164: string): Promise<User> {
     return this.prisma.user.update({
       where: { id: userId },

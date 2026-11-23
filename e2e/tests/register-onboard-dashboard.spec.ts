@@ -1,31 +1,22 @@
 import { expect, test } from '@playwright/test'
-import { login, uniqueEmail, PASSWORD } from '../fixtures/auth'
+import { uniqueEmail, PASSWORD } from '../fixtures/auth'
 
 /**
- * Golden path 1: register → (onboarding if any) → dashboard empty state.
- *
- * Deviation note: the app has NO dedicated onboarding route/flow (verified:
- * no /onboarding under frontend/src/app, and register's onSubmit pushes
- * straight to /dashboard). A freshly registered teacher lands on the dashboard
- * directly. The register page creates the account but does NOT establish a
- * session (it only calls /auth/register), so the post-register push to
- * /dashboard bounces back to /login via middleware; we then log in. We assert
- * the empty-state copy ("Your library is empty", "No classrooms") that the
- * dashboard renders for an account with no content.
+ * Golden path 1: register → onboarding → /app empty state + signed-in redirects.
  */
-test('register a new teacher, then reach the dashboard empty state', async ({ page }) => {
+test('register a new teacher, complete onboarding, and reach the dashboard empty state', async ({
+  page,
+}) => {
   const email = uniqueEmail('onboard')
   const fullName = 'Onboard Teacher'
 
   // --- Register through the real form ---
   await page.goto('/register')
+  await page.waitForLoadState('networkidle')
   await page.getByLabel(/full name/i).fill(fullName)
   await page.getByLabel(/email/i).fill(email)
   await page.getByLabel(/^password/i).fill(PASSWORD)
 
-  // The register form fires POST /auth/register then router.push('/app').
-  // Wait for the API response so the account is committed before we log in
-  // (otherwise the push can abort the in-flight request → login 401).
   const registerResp = page.waitForResponse(
     (r) => r.url().includes('/auth/register') && r.request().method() === 'POST',
   )
@@ -33,18 +24,25 @@ test('register a new teacher, then reach the dashboard empty state', async ({ pa
   const resp = await registerResp
   expect(resp.status(), 'registration should succeed').toBe(201)
 
-  // --- Log in (establishes the NextAuth session) ---
-  await login(page, { email, password: PASSWORD }, '/app')
+  // --- Auto-signed-in and directed to /onboarding ---
+  await page.waitForURL(/\/onboarding/, { timeout: 20_000 })
+  await page.getByRole('button', { name: /skip/i }).click()
+
+  // --- Lands on /app with empty states ---
   await page.waitForURL(/\/app(\/|\?|$)/, { timeout: 20_000 })
+  await expect(
+    page.getByRole('heading', { name: /good (morning|afternoon|evening), Onboard/i }),
+  ).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('heading', { name: /quick actions/i })).toBeVisible()
+  await expect(page.getByText(/nothing on the calendar today/i)).toBeVisible()
+  await expect(page.getByText(/no classes yet/i)).toBeVisible()
 
-  // --- Dashboard renders + greets the new user ---
-  // Target the heading specifically (the Next.js route announcer also mirrors
-  // this text in an aria-live region, which would trip strict mode).
-  await expect(page.getByRole('heading', { name: `Hello, ${fullName}` })).toBeVisible()
-  await expect(page.getByText(/quick actions/i)).toBeVisible()
+  // --- Signed-in visitors skip /login and see "Open app" on the landing ---
+  await page.goto('/login')
+  await expect(page).toHaveURL(/\/app(\/|\?|$)/)
 
-  // --- Empty state for a brand-new account ---
-  // Recent library empty-state copy from messages/en/dashboard.json.
-  await expect(page.getByText(/your library is empty/i)).toBeVisible()
-  await expect(page.getByText(/don't have any classrooms yet/i)).toBeVisible()
+  await page.goto('/')
+  const openApp = page.getByRole('link', { name: /open app/i })
+  await expect(openApp).toBeVisible()
+  await expect(openApp).toHaveAttribute('href', '/app')
 })

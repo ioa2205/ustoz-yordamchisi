@@ -97,16 +97,16 @@ describe('auth flows (e2e)', () => {
     })
   })
 
-  // ─── password/reset (stubbed pending Phase 11) ─────────────────────────
+  // ─── password/reset ───────────────────────────────────────────────────
 
   describe('POST /auth/password/reset', () => {
-    it('returns 503 SERVICE_UNAVAILABLE for a well-formed request (not yet enabled)', async () => {
+    it('returns 400 TOKEN_INVALID_OR_EXPIRED for an unknown token', async () => {
       const res = await supertest(server())
         .post('/api/v1/auth/password/reset')
-        .send({ token: 'some-reset-token', password: strongPassword() })
+        .send({ token: 'unknown-reset-token', password: strongPassword() })
 
-      expect(res.status).toBe(503)
-      expect(res.body.error.code).toBe('SERVICE_UNAVAILABLE')
+      expect(res.status).toBe(400)
+      expect(res.body.error.code).toBe('TOKEN_INVALID_OR_EXPIRED')
     })
 
     it('rejects a missing token with 400', async () => {

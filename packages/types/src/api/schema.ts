@@ -39,7 +39,13 @@ export interface paths {
   }
   '/auth/password/reset': {
     post: Operation<
-      { email: string; token: string; newPassword: string },
+      { token: string; password: string },
+      { status: 'ok' }
+    >
+  }
+  '/auth/email/verify': {
+    post: Operation<
+      { token: string },
       { status: 'ok' }
     >
   }

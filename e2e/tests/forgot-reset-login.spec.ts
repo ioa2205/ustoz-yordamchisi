@@ -1,32 +1,39 @@
 import { expect, test } from '@playwright/test'
-import { freshLogin, login } from '../fixtures/auth'
+import { API_URL, getAccessToken, login, registerViaApi } from '../fixtures/auth'
 
 /**
  * Golden path 9: logout → forgot-password → reset-password page → log back in.
  *
- * Per the brief, the backend password reset cannot complete without a real
- * emailed token (forgot returns 202 {status:queued}; reset requires a valid
- * token). So we assert: the forgot-password request succeeds and shows the
- * "instructions are on the way" state, the reset-password page renders its form,
- * and the user can log back in with their original credentials.
+ * E2E has no inbox for the reset token, so this asserts:
+ *   - forgot-password succeeds (202) and reaches the "Check your inbox" state;
+ *   - /reset-password?token=e2e-fake-token strips the token from the URL,
+ *     submits `{ token, password }`, receives 400 and shows the expired-link state;
+ *   - the original credentials still log in cleanly.
  */
 test('logout, request password reset, render reset page, then log back in', async ({
   page,
   request,
 }) => {
-  // Many sequential navigations + cold page compiles — give it headroom.
   test.setTimeout(120_000)
-  const acc = await freshLogin(page, request, '/app', 'Reset Flow User')
+  const acc = await registerViaApi(request, { fullName: 'Reset Flow User' })
+  const token = await getAccessToken(request, acc)
+  const onboardRes = await request.patch(`${API_URL}/users/me/profile/complete-onboarding`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  expect(onboardRes.ok(), 'complete onboarding for test user').toBeTruthy()
+
+  await login(page, acc, '/app')
   await expect(page).toHaveURL(/\/app(\/|\?|$)/)
 
-  // --- Logout via the user menu (avatar dropdown -> Log out) ---
-  await page.getByRole('button', { name: /profile/i }).click()
-  await page.getByRole('menuitem', { name: /log out/i }).click()
+  // --- Logout via the account menu ---
+  await page.getByRole('button', { name: /account menu/i }).click()
+  await page.getByRole('button', { name: /sign out/i }).click()
   await page.waitForURL(/\/login/, { timeout: 20_000, waitUntil: 'commit' })
 
   // --- Forgot password ---
   await page.goto('/forgot-password')
-  await expect(page.getByRole('heading', { name: /reset your password/i })).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('heading', { name: /let's get you back in/i })).toBeVisible()
   const forgotReq = page.waitForResponse(
     (r) => r.url().includes('/auth/password/forgot') && r.request().method() === 'POST',
   )
@@ -34,27 +41,35 @@ test('logout, request password reset, render reset page, then log back in', asyn
   await page.getByRole('button', { name: /send reset link/i }).click()
   const fr = await forgotReq
   expect(fr.status(), 'forgot-password accepted').toBe(202)
-  // The UI confirms the request regardless of whether the account exists.
-  await expect(page.getByText(/instructions are on the way/i)).toBeVisible()
+  await expect(page.getByRole('heading', { name: /check your inbox/i })).toBeVisible()
 
-  // --- Reset-password page renders (no real token available in E2E) ---
-  await page.goto(
-    '/reset-password?email=' + encodeURIComponent(acc.email) + '&token=e2e-fake-token',
-    { waitUntil: 'domcontentloaded' },
-  )
+  // --- Reset-password page with an invalid token ---
+  await page.goto('/reset-password?token=e2e-fake-token', { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('heading', { name: /choose a new password/i })).toBeVisible({
     timeout: 15_000,
   })
-  await expect(page.getByLabel(/new password/i)).toBeVisible()
-  await expect(page.getByRole('button', { name: /reset password/i })).toBeVisible()
-  // Submitting with a non-real token does not log us in or crash the page.
+  // Token must be stripped from the address bar once read.
+  await expect(page).toHaveURL(/\/reset-password$/)
+  expect(new URL(page.url()).search).toBe('')
+
   await page.getByLabel(/new password/i).fill('AnotherPass123!Xyz')
-  await page.getByRole('button', { name: /reset password/i }).click()
-  await page.waitForTimeout(1500)
-  await expect(page).toHaveURL(/\/reset-password/)
+  await page.getByLabel(/repeat password/i).fill('AnotherPass123!Xyz')
+  const resetReq = page.waitForResponse(
+    (r) => r.url().includes('/auth/password/reset') && r.request().method() === 'POST',
+  )
+  await page.getByRole('button', { name: /update password/i }).click()
+  const rr = await resetReq
+  expect(rr.status(), 'fake reset token rejected').toBe(400)
+  await expect(page.getByRole('heading', { name: /this link no longer works/i })).toBeVisible()
+  await expect(page.getByRole('link', { name: /send reset link/i })).toHaveAttribute(
+    'href',
+    '/forgot-password',
+  )
 
   // --- Log back in with the original credentials ---
   await login(page, acc, '/app')
   await expect(page).toHaveURL(/\/app(\/|\?|$)/)
-  await expect(page.getByText(/Hello, Reset Flow User/)).toBeVisible({ timeout: 15_000 })
+  await expect(
+    page.getByRole('heading', { name: /good (morning|afternoon|evening), Reset/i }),
+  ).toBeVisible({ timeout: 15_000 })
 })

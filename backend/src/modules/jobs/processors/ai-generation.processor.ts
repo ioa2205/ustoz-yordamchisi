@@ -3,6 +3,8 @@ import { Processor, WorkerHost } from '@nestjs/bullmq'
 import type { Job } from 'bullmq'
 import { Locale, Prisma, SummaryAudience } from '@prisma/client'
 import type { CreateLessonPlanRequest, LessonPlanResponse } from '@app/zod-schemas/ai'
+import { appUrl } from '../../../common/app-url.js'
+import { EnvService } from '../../../config/env.service.js'
 import { PrismaService } from '../../../prisma/prisma.service.js'
 import { TenantContextService } from '../../../prisma/tenant-context.service.js'
 import { AiGatewayService } from '../../ai-gateway/ai-gateway.service.js'
@@ -36,6 +38,7 @@ export class AiGenerationProcessor extends WorkerHost {
     private readonly prisma: PrismaService,
     private readonly email: EmailService,
     private readonly tenant: TenantContextService,
+    private readonly env: EnvService,
   ) {
     super()
   }
@@ -182,7 +185,7 @@ export class AiGenerationProcessor extends WorkerHost {
           description: `Review recent grades, attendance, and missing work in ${enrollment.classroom.subject}.`,
           aiRationale: 'Generated from current classroom risk signals.',
         },
-        select: { id: true },
+        select: { id: true, classroomId: true },
       })
       const teacher = await this.prisma.user.findUnique({
         where: { id: userId },
@@ -197,7 +200,10 @@ export class AiGenerationProcessor extends WorkerHost {
           props: {
             studentName: enrollment.student.fullName,
             subject: enrollment.classroom.subject,
-            url: `/interventions/${row.id}`,
+            url: appUrl(
+              this.env.get('FRONTEND_PUBLIC_URL'),
+              `/app/classes/${row.classroomId}/support?plan=${row.id}`,
+            ),
           },
         })
       }
@@ -321,7 +327,7 @@ export class AiGenerationProcessor extends WorkerHost {
           topic: 'class-scribe',
           props: {
             sessionTitle: session.title ?? 'Class session',
-            url: `/class-scribe/${sessionId}`,
+            url: appUrl(this.env.get('FRONTEND_PUBLIC_URL'), `/app/live/${sessionId}`),
           },
         })
       }

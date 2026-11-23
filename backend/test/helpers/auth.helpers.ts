@@ -36,6 +36,8 @@ export async function purgeAuthState(app: NestFastifyApplication): Promise<void>
     'sess:*',
     'refresh:*',
     'oauth:google:state:*',
+    'pwreset:*',
+    'emailverify:*',
     'phone:throttle:*',
     'throttle:*',
     'user:*:devices',
