@@ -29,7 +29,17 @@ export class LessonsService {
     return serialize(row)
   }
 
+  async verifyGenerateLinks(
+    ownerId: string,
+    classroomId?: string,
+    calendarEventId?: string,
+  ): Promise<void> {
+    if (classroomId) await this.requireOwnedClassroom(ownerId, classroomId)
+    if (calendarEventId) await this.requireOwnedCalendarEvent(ownerId, calendarEventId)
+  }
+
   async createManual(ownerId: string, input: CreateLessonPlanManualInput): Promise<LessonPlanItem> {
+    if (input.classroomId) await this.requireOwnedClassroom(ownerId, input.classroomId)
     const row = await this.repo.create({
       ownerId,
       title: input.title,
@@ -43,6 +53,8 @@ export class LessonsService {
       homework: input.homework ?? null,
       boardPlan: input.boardPlan ?? null,
       topicId: input.topicId ?? null,
+      classroomId: input.classroomId ?? null,
+      reviewedAt: new Date(),
       tags: input.tags,
       promptVersion: 'manual',
       modelUsed: 'manual',
@@ -55,7 +67,8 @@ export class LessonsService {
     id: string,
     patch: UpdateLessonPlanInput,
   ): Promise<LessonPlanItem> {
-    await this.requireOwned(ownerId, id)
+    const existing = await this.requireOwned(ownerId, id)
+    if (patch.classroomId) await this.requireOwnedClassroom(ownerId, patch.classroomId)
     const data: Prisma.LessonPlanUpdateInput = {}
     if (patch.title !== undefined) data.title = patch.title
     if (patch.subject !== undefined) data.subject = patch.subject
@@ -69,6 +82,13 @@ export class LessonsService {
     if (patch.tags !== undefined) data.tags = patch.tags
     if (patch.topicId !== undefined) {
       data.topic = patch.topicId === null ? { disconnect: true } : { connect: { id: patch.topicId } }
+    }
+    if (patch.classroomId !== undefined) {
+      data.classroom =
+        patch.classroomId === null ? { disconnect: true } : { connect: { id: patch.classroomId } }
+    }
+    if (existing.reviewedAt === null || patch.reviewed) {
+      data.reviewedAt = existing.reviewedAt ?? new Date()
     }
     const updated = await this.repo.update(id, data)
     return serialize(updated)
@@ -95,6 +115,8 @@ export class LessonsService {
       boardPlan: src.boardPlan,
       imageUrl: src.imageUrl,
       topicId: src.topicId,
+      classroomId: src.classroomId,
+      reviewedAt: new Date(),
       tags: src.tags,
       promptVersion: src.promptVersion,
       modelUsed: src.modelUsed,
@@ -106,6 +128,28 @@ export class LessonsService {
     const row = await this.repo.findById(ownerId, id)
     if (!row) throw notFound()
     return row
+  }
+
+  private async requireOwnedClassroom(ownerId: string, classroomId: string): Promise<void> {
+    const row = await this.repo.findOwnedClassroom(ownerId, classroomId)
+    if (!row) {
+      throw new BusinessException({
+        status: 404,
+        code: ErrorCodes.NOT_FOUND,
+        message: 'Classroom not found',
+      })
+    }
+  }
+
+  private async requireOwnedCalendarEvent(ownerId: string, calendarEventId: string): Promise<void> {
+    const row = await this.repo.findOwnedCalendarEvent(ownerId, calendarEventId)
+    if (!row) {
+      throw new BusinessException({
+        status: 404,
+        code: ErrorCodes.NOT_FOUND,
+        message: 'Calendar event not found',
+      })
+    }
   }
 }
 
@@ -122,6 +166,7 @@ export function serialize(row: LessonPlan): LessonPlanItem {
     id: row.id,
     ownerId: row.ownerId,
     topicId: row.topicId,
+    classroomId: row.classroomId,
     title: row.title,
     subject: row.subject,
     gradeLevel: row.gradeLevel,
@@ -136,6 +181,7 @@ export function serialize(row: LessonPlan): LessonPlanItem {
     tags: row.tags,
     promptVersion: row.promptVersion,
     modelUsed: row.modelUsed,
+    reviewedAt: row.reviewedAt ? row.reviewedAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   }

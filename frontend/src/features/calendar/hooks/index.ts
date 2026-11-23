@@ -6,6 +6,10 @@ import type {
   CalendarEventItem,
   CalendarEventsResponse,
   CalendarEventUpdateInput,
+  CalendarSeriesCreateInput,
+  CalendarSeriesCreateResponse,
+  CalendarSeriesUpdateInput,
+  CalendarSeriesUpdateResponse,
 } from '@app/types'
 import { api, call } from '@/lib/api/client'
 import { qk } from '@/lib/query/keys'
@@ -79,6 +83,46 @@ export function useDeleteCalendarEvent() {
   return useMutation<{ status: string }, Error, { id: string }>({
     mutationFn: async ({ id }) =>
       call(api.DELETE('/calendar/events/{id}', { params: { path: { id } } })),
+    onSuccess: () => invalidateCalendar(queryClient),
+  })
+}
+
+export function useCreateCalendarSeries() {
+  const queryClient = useQueryClient()
+  return useMutation<CalendarSeriesCreateResponse, Error, CalendarSeriesCreateInput>({
+    mutationFn: async (body) => call(api.POST('/calendar/series', { body })),
+    onSuccess: () => invalidateCalendar(queryClient),
+  })
+}
+
+export function useUpdateCalendarSeries() {
+  const queryClient = useQueryClient()
+  return useMutation<
+    CalendarSeriesUpdateResponse,
+    Error,
+    { seriesId: string; patch: CalendarSeriesUpdateInput; from?: string | undefined }
+  >({
+    mutationFn: async ({ seriesId, patch, from }) =>
+      call(
+        api.PATCH('/calendar/series/{seriesId}', {
+          params: { path: { seriesId }, ...(from ? { query: { from } } : {}) },
+          body: patch,
+        }),
+      ),
+    onSuccess: () => invalidateCalendar(queryClient),
+  })
+}
+
+export function useDeleteCalendarSeries() {
+  const queryClient = useQueryClient()
+  return useMutation<void, Error, { seriesId: string; from?: string | undefined }>({
+    mutationFn: async ({ seriesId, from }) => {
+      await call(
+        api.DELETE('/calendar/series/{seriesId}', {
+          params: { path: { seriesId }, ...(from ? { query: { from } } : {}) },
+        }),
+      )
+    },
     onSuccess: () => invalidateCalendar(queryClient),
   })
 }

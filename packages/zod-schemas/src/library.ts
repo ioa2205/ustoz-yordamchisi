@@ -38,6 +38,7 @@ export const createLessonPlanManualSchema = z
     homework: z.string().trim().max(2000).nullable().optional(),
     boardPlan: z.string().trim().max(4000).nullable().optional(),
     topicId: z.string().min(1).nullable().optional(),
+    classroomId: z.string().min(1).nullable().optional(),
     tags: tagsField,
   })
   .strict()
@@ -55,6 +56,8 @@ export const updateLessonPlanSchema = z
     homework: z.string().trim().max(2000).nullable().optional(),
     boardPlan: z.string().trim().max(4000).nullable().optional(),
     topicId: z.string().min(1).nullable().optional(),
+    classroomId: z.string().min(1).nullable().optional(),
+    reviewed: z.literal(true).optional(),
     tags: z.array(trimmedTag).max(20).optional(),
   })
   .strict()
@@ -64,6 +67,7 @@ export const lessonPlanItemSchema = z.object({
   id: z.string(),
   ownerId: z.string(),
   topicId: z.string().nullable(),
+  classroomId: z.string().nullable(),
   title: z.string(),
   subject: z.string(),
   gradeLevel: z.string().nullable(),
@@ -78,6 +82,7 @@ export const lessonPlanItemSchema = z.object({
   tags: z.array(z.string()),
   promptVersion: z.string(),
   modelUsed: z.string(),
+  reviewedAt: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
 })
@@ -239,6 +244,11 @@ export const libraryQuerySchema = listQuerySchema.extend({
   favoritesOnly: queryBoolean.optional(),
 })
 export type LibraryQuery = z.infer<typeof libraryQuerySchema>
+
+export const lessonsListQuerySchema = libraryQuerySchema.extend({
+  classroomId: z.string().min(1).optional(),
+})
+export type LessonsListQuery = z.infer<typeof lessonsListQuerySchema>
 
 export const librarySummarySchema = z.object({
   id: z.string(),

@@ -17,10 +17,10 @@ import type { FastifyRequest } from 'fastify'
 import { createLessonPlanRequestSchema, type CreateLessonPlanRequest } from '@app/zod-schemas/ai'
 import {
   createLessonPlanManualSchema,
-  libraryQuerySchema,
+  lessonsListQuerySchema,
   type CreateLessonPlanManualInput,
   type LessonPlanItem,
-  type LibraryQuery,
+  type LessonsListQuery,
   updateLessonPlanSchema,
   type UpdateLessonPlanInput,
 } from '@app/zod-schemas/library'
@@ -59,7 +59,7 @@ export class LessonsController {
   @Get()
   async list(
     @CurrentUser() user: AuthUser,
-    @Query(new ZodValidationPipe(libraryQuerySchema)) q: LibraryQuery,
+    @Query(new ZodValidationPipe(lessonsListQuerySchema)) q: LessonsListQuery,
   ): Promise<{ items: LessonPlanItem[]; nextCursor: string | null }> {
     return this.lessons.list({
       ownerId: user.userId,
@@ -69,6 +69,7 @@ export class LessonsController {
       ...(q.gradeLevel !== undefined ? { gradeLevel: q.gradeLevel } : {}),
       ...(q.q !== undefined ? { q: q.q } : {}),
       ...(q.tags !== undefined ? { tags: q.tags } : {}),
+      ...(q.classroomId !== undefined ? { classroomId: q.classroomId } : {}),
     })
   }
 
@@ -88,6 +89,7 @@ export class LessonsController {
     @Body(new ZodValidationPipe(createLessonPlanRequestSchema)) body: CreateLessonPlanRequest,
     @Req() req: FastifyRequest,
   ): Promise<{ jobId: string; requestId: string; status: 'queued' }> {
+    await this.lessons.verifyGenerateLinks(user.userId, body.classroomId, body.calendarEventId)
     const { jobId, requestId } = await this.producer.enqueueLessonPlan({
       userId: user.userId,
       requestId: req.id,

@@ -462,6 +462,8 @@ model Classroom {
   learningGoals     LearningGoal[]
   communicationLogs CommunicationLog[]
   classSessions     ClassSession[]
+  calendarEvents    CalendarEvent[]
+  lessonPlans       LessonPlan[]
 
   @@index([teacherId, isActive])
   @@index([teacherId, deletedAt])
@@ -841,6 +843,10 @@ model LessonPlan {
   owner           User           @relation("LessonPlanOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   topicId         String?
   topic           SyllabusTopic? @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  classroomId     String?
+  classroom       Classroom?      @relation(fields: [classroomId], references: [id], onDelete: SetNull)
+  reviewedAt      DateTime?
+  calendarEvents  CalendarEvent[]
   title           String
   subject         String
   gradeLevel      String?
@@ -863,6 +869,7 @@ model LessonPlan {
   @@index([ownerId, createdAt])
   @@index([ownerId, deletedAt])
   @@index([topicId])
+  @@index([classroomId])
   @@index([schoolId])
 }
 
@@ -982,11 +989,19 @@ model CalendarEvent {
   endsAt        DateTime
   allDay        Boolean           @default(false)
   googleEventId String?
+  classroomId   String?
+  classroom     Classroom?        @relation(fields: [classroomId], references: [id], onDelete: SetNull)
+  lessonPlanId  String?
+  lessonPlan    LessonPlan?       @relation(fields: [lessonPlanId], references: [id], onDelete: SetNull)
+  seriesId      String?
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 
   @@index([ownerId, startsAt])
   @@index([googleEventId])
+  @@index([classroomId, startsAt])
+  @@index([lessonPlanId])
+  @@index([ownerId, seriesId])
   @@index([schoolId])
 }
 
