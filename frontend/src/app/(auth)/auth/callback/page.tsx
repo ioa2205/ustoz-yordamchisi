@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { Icon, Logo } from '@/components/landing/kit'
 import { LangSwitch } from '@/components/landing/LandingHeader'
 import { MorningLight } from '@/components/landing/SunLight'
+import { routes } from '@/lib/routes'
 
 /**
  * Where Google drops the visitor on the way in. It is a hand-off, not a
@@ -52,7 +53,7 @@ function CallbackContent() {
 
   useEffect(() => {
     if (!failed) {
-      router.replace('/dashboard')
+      router.replace(routes.today())
       router.refresh()
     }
   }, [failed, router])

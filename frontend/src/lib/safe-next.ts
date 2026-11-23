@@ -9,11 +9,11 @@
  *
  * We only allow same-origin *path* redirects: the value must begin with a single
  * `/` that is NOT followed by another `/` or a backslash (which browsers treat as
- * a scheme-relative authority). Anything else falls back to `/dashboard`.
+ * a scheme-relative authority). Anything else falls back to `/app`.
  */
 export function safeNext(
   raw: string | null | undefined,
-  fallback = '/dashboard',
+  fallback = '/app',
 ): string {
   if (!raw) return fallback
   // Must be a root-relative path: starts with "/", but not "//" or "/\".

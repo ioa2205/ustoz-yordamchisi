@@ -24,8 +24,8 @@ test('create a classroom (UI) and enroll 3 students (verified via API)', async (
   page,
   request,
 }) => {
-  const acc = await freshLogin(page, request, '/classrooms', 'Classroom Owner')
-  await expect(page).toHaveURL(/\/classrooms/)
+  const acc = await freshLogin(page, request, '/app/classes', 'Classroom Owner')
+  await expect(page).toHaveURL(/\/app\/classes/)
 
   // --- Create classroom through the real dialog ---
   await page.getByRole('button', { name: /new classroom/i }).first().click()
@@ -37,9 +37,9 @@ test('create a classroom (UI) and enroll 3 students (verified via API)', async (
   await dialog.getByLabel(/grade level/i).fill('9')
   await dialog.getByRole('button', { name: /^create$/i }).click()
 
-  // Routed to the new classroom workspace: /classrooms/<id> (client-side nav).
-  await expect(page).toHaveURL(/\/classrooms\/[a-z0-9]+/i, { timeout: 20_000 })
-  const classroomId = page.url().match(/\/classrooms\/([a-z0-9]+)/i)?.[1]
+  // Routed to the new classroom workspace: /app/classes/<id> (client-side nav).
+  await expect(page).toHaveURL(/\/app\/classes\/[a-z0-9]+/i, { timeout: 20_000 })
+  const classroomId = page.url().match(/\/app\/classes\/([a-z0-9]+)/i)?.[1]
   expect(classroomId, 'classroom id from URL').toBeTruthy()
 
   // The workspace renders its tabs (Roster, Gradebook, Attendance, …).

@@ -65,18 +65,18 @@ describe('naturalCompare', () => {
 describe('catalogue', () => {
   it('lists every rail page, the settings tabs and help, without flagged-off pages', () => {
     const keys = PAGES.map((page) => page.key)
-    expect(keys).toEqual(expect.arrayContaining(['dashboard', 'library', 'gradebook', 'settings', 'security', 'help']))
+    expect(keys).toEqual(expect.arrayContaining(['dashboard', 'library', 'classrooms', 'settings', 'security', 'help']))
     expect(keys).not.toContain('community')
     expect(new Set(keys).size).toBe(keys.length)
-    expect(PAGES.filter((page) => page.inSettings).every((page) => page.href.startsWith('/settings/'))).toBe(true)
+    expect(PAGES.filter((page) => page.inSettings).every((page) => page.href.startsWith('/app/settings/'))).toBe(true)
   })
 
   it('suggests Today’s four quick actions, in Today’s order', () => {
     expect(ACTIONS.slice(0, SUGGESTED_ACTIONS).map((action) => action.href)).toEqual([
-      '/lessons/new',
-      '/resources/new',
-      '/gradebook',
-      '/live-class',
+      '/app/create?kind=lesson',
+      '/app/create?kind=handout',
+      '/app/classes',
+      '/app/live',
     ])
   })
 })

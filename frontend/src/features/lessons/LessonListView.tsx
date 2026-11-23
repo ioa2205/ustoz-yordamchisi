@@ -8,6 +8,7 @@ import { ContentIndexView } from '@/features/_shared/content-list/ContentIndexVi
 import type { ContentRowItem } from '@/features/_shared/content-list/ContentRows'
 import { statusOf, useContentFilters, useContentRowActions } from '@/features/_shared/content-list/useContentList'
 import { useDeleteLesson, useLessons } from './hooks'
+import { routes } from '@/lib/routes'
 
 interface LessonRow {
   id: string
@@ -35,7 +36,7 @@ export function LessonListView() {
       getFromCacheList<LessonRow>(query.data?.pages).map((row) => ({
         id: row.id,
         type: 'LESSON_PLAN',
-        href: `/lessons/${row.id}`,
+        href: routes.doc('lesson', row.id),
         title: row.title || tc('untitled'),
         subject: row.subject,
         grade: row.gradeLevel ? tc('gradeOption', { grade: row.gradeLevel }) : null,

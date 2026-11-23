@@ -55,6 +55,10 @@
     "gradebook": "Grades",
     "attendance": "Attendance",
     "interventions": "Support plans",
+    "journal": "Journal",
+    "plan": "Plan",
+    "support": "Support",
+    "marks": "Marks",
     "label": "Class sections"
   },
   "overview": {

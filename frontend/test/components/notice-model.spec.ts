@@ -19,10 +19,10 @@ function item(extra: Partial<NotificationItem>): NotificationItem {
 describe('describeNotice', () => {
   it('names a finished generation job by what it made, and links to its section', () => {
     const notice = describeNotice(item({ payload: { queue: 'ai-generation', jobName: 'lesson-plan' } }))
-    expect(notice).toMatchObject({ kind: 'lesson', failed: false, unread: true, href: '/lessons', text: null })
+    expect(notice).toMatchObject({ kind: 'lesson', failed: false, unread: true, href: '/app/library?type=lesson', text: null })
     expect(describeNotice(item({ payload: { queue: 'ai-generation', jobName: 'quiz-scan' } })).kind).toBe('quiz')
     expect(describeNotice(item({ payload: { queue: 'ai-generation', jobName: 'resource-generate' } })).href).toBe(
-      '/resources',
+      '/app/library?type=handout',
     )
   })
 
@@ -36,7 +36,7 @@ describe('describeNotice', () => {
   it('knows the other queues a teacher cares about', () => {
     expect(describeNotice(item({ payload: { queue: 'sync-google-calendar' } }))).toMatchObject({
       kind: 'calendar',
-      href: '/calendar',
+      href: '/app/week',
     })
     expect(describeNotice(item({ payload: { queue: 'export', jobName: 'export:lesson' } }))).toMatchObject({
       kind: 'export',
@@ -54,7 +54,7 @@ describe('describeNotice', () => {
   it('opens the recap for a lesson summary', () => {
     expect(
       describeNotice(item({ payload: { queue: 'ai-generation', jobName: 'summary:teacher', sessionId: 's 1' } })).href,
-    ).toBe('/live-class?recap=s%201')
+    ).toBe('/app/live/s%201')
   })
 
   it('uses an in-app href from the payload, never an outside one', () => {
@@ -63,7 +63,7 @@ describe('describeNotice', () => {
     )
     expect(
       describeNotice(item({ payload: { href: 'https://example.com', queue: 'ai-generation', jobName: 'lesson-plan' } })).href,
-    ).toBe('/lessons')
+    ).toBe('/app/library?type=lesson')
     expect(describeNotice(item({ payload: { href: '//example.com' } })).href).toBeNull()
   })
 

@@ -17,6 +17,7 @@ import {
 import { useScribe } from './ScribeProvider'
 import { useScribeStore } from './scribe-store'
 import { useSessionAudioUrl, useSessionSummaries } from './hooks'
+import { routes } from '@/lib/routes'
 
 // A card floating in the bottom corner, above the phone's tab bar; raised by
 // its shadow alone, like the rest of the shell.
@@ -33,7 +34,7 @@ export function ClassScribeWidget() {
   const t = useTranslations('scribe')
   const router = useRouter()
   const pathname = usePathname()
-  const onLiveClass = Boolean(pathname?.startsWith('/live-class'))
+  const onLiveClass = Boolean(pathname?.startsWith(routes.live()))
 
   const controller = useScribe()
   const phase = useScribeStore((s) => s.phase)
@@ -166,7 +167,7 @@ export function ClassScribeWidget() {
               </a>
             ) : null}
             {sessionId && !onLiveClass ? (
-              <Button size="sm" tone="primary" onClick={() => router.push(`/live-class?recap=${sessionId}`)}>
+              <Button size="sm" tone="primary" onClick={() => router.push(routes.recap(sessionId))}>
                 {t('complete.openRecap')}
               </Button>
             ) : null}

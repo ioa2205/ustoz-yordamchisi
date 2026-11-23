@@ -13,7 +13,7 @@ export function PresentationWizard({ initial }: { initial?: ContentWizardInitial
   return (
     <ContentWizard
       ns="presentations"
-      base="/presentations"
+      kind="slides"
       initial={initial}
       generate={generate}
       count={{ label: t('slideCount'), options: SLIDE_COUNTS, value: 8 }}

@@ -12,11 +12,11 @@ import { seedClassroomWithStudents, apiGet } from '../fixtures/academic'
  * seeded through the working flat `/students` API.
  */
 test('take attendance, toggle 3 statuses, verify via reload and API', async ({ page, request }) => {
-  const acc = await freshLogin(page, request, '/dashboard', 'Attendance Teacher')
+  const acc = await freshLogin(page, request, '/app', 'Attendance Teacher')
   const token = await getAccessToken(request, acc)
   const seeded = await seedClassroomWithStudents(request, token, { name: `Att ${Date.now()}` })
 
-  await page.goto(`/classrooms/${seeded.classroomId}/attendance`)
+  await page.goto(`/app/classes/${seeded.classroomId}/journal?view=attendance`)
 
   // Roster rows for the date render (one row per student, with status buttons).
   for (const name of seeded.studentNames) {

@@ -48,6 +48,7 @@ import {
   useStudentStandards,
 } from './hooks'
 import { LogContactDialog } from './LogContactDialog'
+import { routes } from '@/lib/routes'
 
 type Tab = 'overview' | 'results' | 'attendance' | 'goals' | 'communication'
 const TABS: Tab[] = ['overview', 'results', 'attendance', 'goals', 'communication']
@@ -180,9 +181,9 @@ export function StudentProfile({ studentId, classroomId }: { studentId: string; 
   const rate = records.length ? Math.round((presentish / records.length) * 100) : null
 
   const crumbs = [
-    { label: list('title'), href: '/classrooms' },
-    ...(classId && classLabel ? [{ label: classLabel, href: `/classrooms/${classId}` }] : []),
-    ...(classId ? [{ label: roster('roster'), href: `/classrooms/${classId}/roster` }] : []),
+    { label: list('title'), href: routes.classes() },
+    ...(classId && classLabel ? [{ label: classLabel, href: routes.class(classId) }] : []),
+    ...(classId ? [{ label: roster('roster'), href: routes.classStudents(classId) }] : []),
     { label: s.fullName },
   ]
 
@@ -320,7 +321,7 @@ function ResultsCard({
             <ArrowRight size={16} aria-hidden="true" />
           </button>
         ) : classId ? (
-          <Link href={`/classrooms/${classId}/gradebook`} className="ua-card-link">
+          <Link href={routes.classJournal(classId, { view: 'marks' })} className="ua-card-link">
             {t('openGradebook')}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
@@ -489,7 +490,7 @@ function NextStep({ studentId, classroomId }: { studentId: string; classroomId: 
       )}
       {classroomId ? (
         <div className="ua-form-actions" data-start="">
-          <LinkButton size="sm" href={`/classrooms/${classroomId}/interventions`}>
+          <LinkButton size="sm" href={routes.classSupport(classroomId)}>
             {t('openPlans')}
           </LinkButton>
         </div>

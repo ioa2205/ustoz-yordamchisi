@@ -23,6 +23,7 @@ import {
   type SearchGroupKey,
   type SearchItem,
 } from './search-model'
+import { routes } from '@/lib/routes'
 
 export interface SearchGroup {
   key: SearchGroupKey
@@ -117,7 +118,7 @@ export function useSearchResults(query: string, active: boolean): SearchResults 
         ]
           .filter(Boolean)
           .join(' · ') || undefined,
-      href: `/classrooms/${classroom.id}`,
+      href: routes.class(classroom.id),
       icon: Users,
     })
     const pageItem = (entry: CatalogEntry): SearchItem => ({
@@ -168,8 +169,8 @@ export function useSearchResults(query: string, active: boolean): SearchResults 
               label: student.fullName,
               detail: student.classrooms?.map((classroom) => classroom.name).join(' · ') || undefined,
               href: home
-                ? `/students/${student.id}?classroomId=${encodeURIComponent(home.id)}`
-                : `/students/${student.id}`,
+                ? routes.student(student.id, { classroomId: home.id })
+                : routes.student(student.id),
               icon: Users,
               initials: initialsOf(student.fullName),
             }

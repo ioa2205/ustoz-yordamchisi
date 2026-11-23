@@ -25,10 +25,10 @@ import { createLesson } from '../fixtures/academic'
  *       generation is meant to reach.
  */
 test('lesson wizard starts a generation; editor opens with content', async ({ page, request }) => {
-  const acc = await freshLogin(page, request, '/dashboard', 'Lesson Author')
+  const acc = await freshLogin(page, request, '/app', 'Lesson Author')
 
   // --- (a) Drive the real lesson wizard ---
-  await page.goto('/lessons/new')
+  await page.goto('/app/create?kind=lesson')
   await expect(page.getByRole('heading', { name: /plan a new lesson/i })).toBeVisible()
 
   await page.getByLabel('Subject').fill('Algebra')
@@ -52,7 +52,7 @@ test('lesson wizard starts a generation; editor opens with content', async ({ pa
   // --- (b) The editor opens with content (destination of a completed gen) ---
   const token = await getAccessToken(request, acc)
   const lesson = await createLesson(request, token, { title: 'Solving Linear Equations' })
-  await page.goto(`/lessons/${lesson.id}`)
+  await page.goto(`/app/library/lessons/${lesson.id}`)
 
   // Editor renders the lesson title (an editable Input inside the page heading)
   // plus its objectives/materials (each an editable row carrying the value).

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { signIn } from 'next-auth/react'
+import { routes } from '@/lib/routes'
 
 /** Official Google "G" mark — brand colors are intentionally hardcoded; this is
  *  a third-party logo, not part of our themeable palette. */
@@ -43,7 +44,7 @@ export function GoogleButton() {
     // Auth.js runs the Google OAuth flow and, via the `google` provider's
     // jwt callback, exchanges the ID token for a backend session. On success
     // it redirects to the dashboard; the same flow signs up new users.
-    await signIn('google', { callbackUrl: '/dashboard' })
+    await signIn('google', { callbackUrl: routes.today() })
   }
 
   return (

@@ -1,4 +1,5 @@
 import type { NotificationItem } from '@app/types'
+import { routes } from '@/lib/routes'
 
 /**
  * What a notification means to a teacher. The server writes titles for its
@@ -57,15 +58,15 @@ const QUEUES: Record<string, NoticeKind> = {
 }
 
 const SECTIONS: Partial<Record<NoticeKind, string>> = {
-  lesson: '/lessons',
-  material: '/resources',
-  presentation: '/presentations',
-  quiz: '/quizzes',
-  summary: '/live-class',
-  students: '/classrooms',
-  support: '/interventions',
-  calendar: '/calendar',
-  emaktab: '/classrooms',
+  lesson: routes.library({ type: 'lesson' }),
+  material: routes.library({ type: 'handout' }),
+  presentation: routes.library({ type: 'slides' }),
+  quiz: routes.library({ type: 'quiz' }),
+  summary: routes.live(),
+  students: routes.classes(),
+  support: routes.classes(),
+  calendar: routes.week(),
+  emaktab: routes.classes(),
 }
 
 function text(payload: Record<string, unknown>, key: string): string | null {
@@ -96,9 +97,9 @@ export function describeNotice(item: NotificationItem): Notice {
 
   let href = safeHref(text(payload, 'href'))
   if (!href && !failed) {
-    if (kind === 'summary' && sessionId) href = `/live-class?recap=${encodeURIComponent(sessionId)}`
+    if (kind === 'summary' && sessionId) href = routes.recap(sessionId)
     else if (kind === 'support' && studentId)
-      href = `/students/${encodeURIComponent(studentId)}${classroomId ? `?classroomId=${encodeURIComponent(classroomId)}` : ''}`
+      href = routes.student(studentId, { classroomId: classroomId || undefined })
     else href = SECTIONS[kind] ?? null
   }
 

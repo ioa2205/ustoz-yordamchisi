@@ -17,6 +17,7 @@ import { useEntityDraft } from '@/features/_shared/useEntityDraft'
 import { useDeletePresentation, useExportPresentation, usePresentation, useUpdatePresentation } from './hooks'
 import { SlidePreview, type SlideShape } from './SlidePreview'
 import { SLIDE_THEME_IDS, SLIDE_THEMES, type SlideThemeId } from './themes'
+import { routes } from '@/lib/routes'
 
 interface PresentationShape {
   id?: string
@@ -61,8 +62,8 @@ export function PresentationEditor({ presentationId }: { presentationId: string 
   const commit = (patch: Partial<PresentationShape>) =>
     update.mutate({ id: presentationId, body: patch as Record<string, unknown> })
 
-  if (isLoading) return <EditorState status="loading" base="/presentations" onRetry={() => void refetch()} />
-  if (isError) return <EditorState status="error" base="/presentations" onRetry={() => void refetch()} />
+  if (isLoading) return <EditorState status="loading" base={routes.library({ type: 'slides' })} onRetry={() => void refetch()} />
+  if (isError) return <EditorState status="error" base={routes.library({ type: 'slides' })} onRetry={() => void refetch()} />
 
   const editSlide = (patch: Partial<SlideShape>) =>
     setDraft((draftNow) => ({
@@ -83,7 +84,7 @@ export function PresentationEditor({ presentationId }: { presentationId: string 
   return (
     <div className="ua-page">
       <EditorHead
-        base="/presentations"
+        base={routes.library({ type: 'slides' })}
         listLabel={t('title')}
         title={draft.title ?? ''}
         onTitleChange={(value) => setDraft((draftNow) => ({ ...draftNow, title: value }))}
@@ -103,7 +104,7 @@ export function PresentationEditor({ presentationId }: { presentationId: string 
             <ExportMenu formats={['pptx', 'pdf']} onExport={exportAs} running={exportRunning} />
             <EditorMoreMenu
               title={draft.title ?? ''}
-              after="/presentations"
+              after={routes.library({ type: 'slides' })}
               onDelete={(done) => del.mutate(presentationId, { onSuccess: done })}
             />
           </div>
@@ -297,7 +298,7 @@ export function PresentationEditor({ presentationId }: { presentationId: string 
         <EditorMoreMenu
           side="top"
           title={draft.title ?? ''}
-          after="/presentations"
+          after={routes.library({ type: 'slides' })}
           onDelete={(done) => del.mutate(presentationId, { onSuccess: done })}
         />
       </ActionDock>

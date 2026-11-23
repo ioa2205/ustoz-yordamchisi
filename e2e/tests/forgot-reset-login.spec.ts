@@ -16,8 +16,8 @@ test('logout, request password reset, render reset page, then log back in', asyn
 }) => {
   // Many sequential navigations + cold page compiles — give it headroom.
   test.setTimeout(120_000)
-  const acc = await freshLogin(page, request, '/dashboard', 'Reset Flow User')
-  await expect(page).toHaveURL(/\/dashboard/)
+  const acc = await freshLogin(page, request, '/app', 'Reset Flow User')
+  await expect(page).toHaveURL(/\/app(\/|\?|$)/)
 
   // --- Logout via the user menu (avatar dropdown -> Log out) ---
   await page.getByRole('button', { name: /profile/i }).click()
@@ -54,7 +54,7 @@ test('logout, request password reset, render reset page, then log back in', asyn
   await expect(page).toHaveURL(/\/reset-password/)
 
   // --- Log back in with the original credentials ---
-  await login(page, acc, '/dashboard')
-  await expect(page).toHaveURL(/\/dashboard/)
+  await login(page, acc, '/app')
+  await expect(page).toHaveURL(/\/app(\/|\?|$)/)
   await expect(page.getByText(/Hello, Reset Flow User/)).toBeVisible({ timeout: 15_000 })
 })

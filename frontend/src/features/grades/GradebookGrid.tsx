@@ -45,6 +45,7 @@ import {
   type HeatmapThresholds,
 } from './gradebook-compute'
 import { ReasonModal, type ReasonResult } from './ReasonModal'
+import { routes } from '@/lib/routes'
 
 const STUDENT_COL = 252
 const COL = 112
@@ -421,7 +422,7 @@ export function GradebookGrid({ classroomId }: { classroomId: string }) {
           icon={<Users size={22} />}
           title={t('noStudentsTitle')}
           body={t('noStudents')}
-          action={<LinkButton href={`/classrooms/${classroomId}/roster`}>{tabs('roster')}</LinkButton>}
+          action={<LinkButton href={routes.classStudents(classroomId)}>{tabs('roster')}</LinkButton>}
         />
       </section>
     )
@@ -698,7 +699,7 @@ function StudentCell({
   return (
     <div className="ua-gb-student" role="rowheader" style={{ width: STUDENT_COL }}>
       <Initials name={student.fullName} size="sm" tone={flagged ? 'danger' : 'accent'} />
-      <Link href={`/students/${student.id}?classroomId=${classroomId}`} tabIndex={-1}>
+      <Link href={routes.student(student.id, { classroomId })} tabIndex={-1}>
         {student.fullName}
       </Link>
       {flagged ? (

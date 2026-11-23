@@ -16,6 +16,7 @@ import { MethodTabs, type AuthMethod } from '@/components/account/MethodTabs'
 import { PhoneAuthForm, maskPhone, type PhoneStage } from '@/components/account/PhoneAuthForm'
 import { Field, PasswordField } from '@/components/account/fields'
 import { safeNext } from '@/lib/safe-next'
+import { routes } from '@/lib/routes'
 
 const schema = z.object({
   email: z.string().email(),
@@ -29,7 +30,7 @@ export default function LoginPage() {
   // page renders perfectly well without them — the fallback is the real screen
   // in its default state rather than a spinner.
   return (
-    <Suspense fallback={<LoginScreen next="/dashboard" oauthError={false} />}>
+    <Suspense fallback={<LoginScreen next={routes.today()} oauthError={false} />}>
       <LoginWithParams />
     </Suspense>
   )

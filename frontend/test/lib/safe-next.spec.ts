@@ -3,36 +3,36 @@ import { safeNext } from '@/lib/safe-next'
 
 describe('safeNext', () => {
   it('allows root-relative same-origin paths', () => {
-    expect(safeNext('/dashboard')).toBe('/dashboard')
-    expect(safeNext('/settings/security')).toBe('/settings/security')
+    expect(safeNext('/app')).toBe('/app')
+    expect(safeNext('/app/settings/security')).toBe('/app/settings/security')
     expect(safeNext('/forgot-password')).toBe('/forgot-password')
-    expect(safeNext('/classrooms/abc-123?tab=roster')).toBe('/classrooms/abc-123?tab=roster')
+    expect(safeNext('/app/classes/abc-123?tab=roster')).toBe('/app/classes/abc-123?tab=roster')
   })
 
   it('falls back when empty/missing', () => {
-    expect(safeNext(null)).toBe('/dashboard')
-    expect(safeNext(undefined)).toBe('/dashboard')
-    expect(safeNext('')).toBe('/dashboard')
+    expect(safeNext(null)).toBe('/app')
+    expect(safeNext(undefined)).toBe('/app')
+    expect(safeNext('')).toBe('/app')
   })
 
   it('blocks absolute and scheme-relative URLs (open-redirect vectors)', () => {
-    expect(safeNext('https://evil.com')).toBe('/dashboard')
-    expect(safeNext('http://evil.com')).toBe('/dashboard')
-    expect(safeNext('//evil.com')).toBe('/dashboard')
-    expect(safeNext('/\\evil.com')).toBe('/dashboard')
-    expect(safeNext('javascript:alert(1)')).toBe('/dashboard')
-    expect(safeNext('mailto:a@b.com')).toBe('/dashboard')
+    expect(safeNext('https://evil.com')).toBe('/app')
+    expect(safeNext('http://evil.com')).toBe('/app')
+    expect(safeNext('//evil.com')).toBe('/app')
+    expect(safeNext('/\\evil.com')).toBe('/app')
+    expect(safeNext('javascript:alert(1)')).toBe('/app')
+    expect(safeNext('mailto:a@b.com')).toBe('/app')
   })
 
   it('blocks values that do not start with a slash', () => {
-    expect(safeNext('dashboard')).toBe('/dashboard')
-    expect(safeNext('evil.com/path')).toBe('/dashboard')
+    expect(safeNext('dashboard')).toBe('/app')
+    expect(safeNext('evil.com/path')).toBe('/app')
   })
 
   it('blocks values containing whitespace/control chars', () => {
-    expect(safeNext('/foo bar')).toBe('/dashboard')
-    expect(safeNext('/foo\nbar')).toBe('/dashboard')
-    expect(safeNext('/\thttps://evil.com')).toBe('/dashboard')
+    expect(safeNext('/foo bar')).toBe('/app')
+    expect(safeNext('/foo\nbar')).toBe('/app')
+    expect(safeNext('/\thttps://evil.com')).toBe('/app')
   })
 
   it('honors a custom fallback', () => {

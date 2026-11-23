@@ -20,12 +20,12 @@ test('bulk-paste grades into the gradebook and edit one via the reason modal', a
   page,
   request,
 }) => {
-  const acc = await freshLogin(page, request, '/dashboard', 'Gradebook Teacher')
+  const acc = await freshLogin(page, request, '/app', 'Gradebook Teacher')
   const token = await getAccessToken(request, acc)
   const seeded = await seedClassroomWithStudents(request, token, { name: `GB ${Date.now()}` })
   await createAssignment(request, token, seeded.classroomId, { title: 'Quiz 1', maxScore: 100 })
 
-  await page.goto(`/classrooms/${seeded.classroomId}/gradebook`)
+  await page.goto(`/app/classes/${seeded.classroomId}/journal?view=marks`)
 
   // Grid mounts with the assignment column + 3 student rows.
   await expect(page.getByText('Quiz 1')).toBeVisible({ timeout: 15_000 })

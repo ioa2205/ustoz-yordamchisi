@@ -55,6 +55,10 @@
     "gradebook": "Оценки",
     "attendance": "Посещаемость",
     "interventions": "Планы поддержки",
+    "journal": "Журнал",
+    "plan": "План",
+    "support": "Поддержка",
+    "marks": "Оценки",
     "label": "Разделы класса"
   },
   "overview": {

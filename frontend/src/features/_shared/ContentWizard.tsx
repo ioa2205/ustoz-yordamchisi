@@ -16,6 +16,7 @@ import {
   useDefaultContentLanguage,
   type ContentLanguage,
 } from './WizardFrame'
+import { routes, type DocKind } from '@/lib/routes'
 
 export interface ContentWizardInitial {
   topic?: string | undefined
@@ -47,7 +48,7 @@ interface Generator {
  */
 export function ContentWizard({
   ns,
-  base,
+  kind,
   initial,
   generate,
   count,
@@ -56,7 +57,7 @@ export function ContentWizard({
 }: {
   /** `content.<ns>` holds this kind's words. */
   ns: 'resources' | 'presentations' | 'quizzes'
-  base: '/resources' | '/presentations' | '/quizzes'
+  kind: Exclude<DocKind, 'lesson'>
   initial?: ContentWizardInitial | undefined
   generate: Generator
   /** Slides or questions: the label, the choices and the default. */
@@ -86,11 +87,11 @@ export function ContentWizard({
   useEffect(() => {
     if (generate.job?.status === 'completed') {
       const id = (generate.job.result as { id?: string } | undefined)?.id
-      if (id) router.push(`${base}/${id}`)
+      if (id) router.push(routes.doc(kind, id))
     } else if (generate.job?.status === 'failed') {
       toast.error(w('failedTitle'))
     }
-  }, [generate.job, router, base, w])
+  }, [generate.job, router, kind, w])
 
   const set = <K extends keyof ContentWizardValues>(key: K) => (value: ContentWizardValues[K]) => {
     setValues((current) => ({ ...current, [key]: value }))
@@ -115,7 +116,7 @@ export function ContentWizard({
   return (
     <WizardFrame
       formId={formId}
-      listHref={base}
+      listHref={routes.library({ type: kind })}
       listLabel={t('title')}
       title={t('wizardTitle')}
       sub={t('wizardSub')}

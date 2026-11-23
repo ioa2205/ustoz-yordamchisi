@@ -20,6 +20,7 @@ import {
   type ContentLanguage,
 } from '@/features/_shared/WizardFrame'
 import { useGenerateLesson } from './hooks'
+import { routes } from '@/lib/routes'
 
 const DURATIONS = [30, 40, 45, 60, 80, 90]
 const FORM_ID = 'lesson-form'
@@ -86,7 +87,7 @@ export function LessonWizard({ initial }: { initial?: LessonWizardInitial | unde
     if (generate.job?.status === 'completed') {
       const result = generate.job.result as { id?: string; lessonId?: string } | undefined
       const id = result?.id ?? result?.lessonId
-      if (id) router.push(`/lessons/${id}`)
+      if (id) router.push(routes.doc('lesson', id))
     } else if (generate.job?.status === 'failed') {
       toast.error(tc('wizard.failedTitle'))
     }
@@ -132,7 +133,7 @@ export function LessonWizard({ initial }: { initial?: LessonWizardInitial | unde
   return (
     <WizardFrame
       formId={FORM_ID}
-      listHref="/lessons"
+      listHref={routes.library({ type: 'lesson' })}
       listLabel={t('title')}
       title={t('wizardTitle')}
       sub={t('wizardSub')}

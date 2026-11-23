@@ -51,6 +51,7 @@ import {
   useInterventions,
   useMoveIntervention,
 } from './hooks'
+import { routes } from '@/lib/routes'
 
 type View = 'active' | 'done'
 
@@ -224,7 +225,7 @@ export function InterventionBoard({ classroomId }: { classroomId: string }) {
                       <div className="ua-row-main">
                         <Initials name={name} tone="danger" />
                         <div className="ua-row-text">
-                          <Link href={`/students/${score.studentId}?classroomId=${classroomId}`} className="ua-row-link ua-row-title">
+                          <Link href={routes.student(score.studentId, { classroomId })} className="ua-row-link ua-row-title">
                             {name}
                           </Link>
                           <span className="ua-row-sub">{t('riskLevel', { level: levels(level) })}</span>

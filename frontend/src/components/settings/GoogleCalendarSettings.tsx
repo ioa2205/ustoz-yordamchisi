@@ -13,6 +13,7 @@ import {
   useSyncGoogleCalendar,
 } from '@/features/integrations/google-calendar-hooks'
 import { useWhen } from '@/lib/use-when'
+import { routes } from '@/lib/routes'
 
 /**
  * Google Calendar: whether it is connected, to which account, when it last
@@ -45,7 +46,7 @@ export function GoogleCalendarSettings() {
       const code = params.get('code')
       toast.error(t('errorToast'), code ? { description: common('errors.reference', { id: code }) } : undefined)
     }
-    router.replace('/settings/integrations/google-calendar')
+    router.replace(routes.googleCalendar())
   }, [params, router, status, t, common])
 
   const data = status.data
@@ -67,7 +68,7 @@ export function GoogleCalendarSettings() {
   return (
     <>
       <div className="ua-in">
-        <LinkButton href="/settings/integrations" tone="text" icon={<ArrowLeft size={17} aria-hidden="true" />}>
+        <LinkButton href={routes.settings('integrations')} tone="text" icon={<ArrowLeft size={17} aria-hidden="true" />}>
           {t('back')}
         </LinkButton>
       </div>

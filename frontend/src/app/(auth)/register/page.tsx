@@ -19,6 +19,7 @@ import { MethodTabs, type AuthMethod } from '@/components/account/MethodTabs'
 import { PhoneAuthForm, maskPhone, type PhoneStage } from '@/components/account/PhoneAuthForm'
 import { Field, PasswordField } from '@/components/account/fields'
 import { PasswordMeter } from '@/components/account/PasswordMeter'
+import { routes } from '@/lib/routes'
 
 const schema = z.object({
   fullName: z.string().min(2),
@@ -58,7 +59,7 @@ export default function RegisterPage() {
         router.push('/login')
         return
       }
-      router.push('/dashboard')
+      router.push(routes.today())
       router.refresh()
     } catch (err) {
       form.setError('root', {
@@ -146,7 +147,7 @@ export default function RegisterPage() {
           </button>
         </form>
       ) : (
-        <PhoneAuthForm mode="register" redirectTo="/dashboard" onStageChange={setStage} />
+        <PhoneAuthForm mode="register" redirectTo={routes.today()} onStageChange={setStage} />
       )}
 
       {verifying ? null : (

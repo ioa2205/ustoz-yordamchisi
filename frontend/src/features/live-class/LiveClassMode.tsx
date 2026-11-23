@@ -12,6 +12,7 @@ import { ConnectionBadge, LevelMeter, RecordingControls, SessionTimer, SummaryCo
 import { LessonPlanPanel } from './LessonPlanPanel'
 import { AskPanel } from './AskPanel'
 import { useLessonPlan, planToContext, planTitle } from './useLessonPlan'
+import { routes } from '@/lib/routes'
 
 type Pane = 'plan' | 'transcript' | 'ask'
 
@@ -62,7 +63,7 @@ export function LiveClassMode({ lessonParam }: { lessonParam: string | null }) {
       })
       if (!ok) return
     }
-    router.push('/dashboard')
+    router.push(routes.today())
   }
 
   const title = planTitle(planQuery.data)

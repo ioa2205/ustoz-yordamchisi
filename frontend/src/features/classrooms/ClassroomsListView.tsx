@@ -22,6 +22,7 @@ import { getFromCacheList } from '@/features/_shared/format'
 import { useClassrooms } from './hooks'
 import { CreateClassroomDialog } from './CreateClassroomDialog'
 import { classMark, eventTopic, useClassAttention, useUpcomingLessons } from './class-pulse'
+import { routes } from '@/lib/routes'
 
 type Shelf = 'active' | 'archive'
 
@@ -118,7 +119,7 @@ export function ClassroomsListView() {
               <div className="ua-row-main">
                 <Plate kind="class">{classMark(classroom.name, classroom.gradeLevel)}</Plate>
                 <div className="ua-row-text">
-                  <Link href={`/classrooms/${classroom.id}`} className="ua-row-link ua-row-title">
+                  <Link href={routes.class(classroom.id)} className="ua-row-link ua-row-title">
                     {classroom.name}
                   </Link>
                   <span className="ua-row-sub">

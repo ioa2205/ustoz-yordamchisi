@@ -3,7 +3,7 @@ import { freshLogin } from '../fixtures/auth'
 
 /**
  * Golden path 8: connect Google Calendar (mocked OAuth) and see events on
- * /calendar.
+ * /app/week.
  *
  * DEVIATION NOTE: this deployment has no Google OAuth credentials
  * (`GET /integrations/google-calendar/status` → {configured:false,
@@ -12,16 +12,16 @@ import { freshLogin } from '../fixtures/auth'
  * the genuine not-connected / not-configured UI state, (2) mock the integration
  * status at the network boundary to drive the CONNECTED UI state (Connected
  * badge + Sync now + Disconnect), exercising the connect/disconnect surface, and
- * (3) confirm /calendar — the destination where synced events render — loads.
+ * (3) confirm /app/week — the destination where synced events render — loads.
  */
 test('google calendar integration: not-connected and (mocked) connected states', async ({
   page,
   request,
 }) => {
-  await freshLogin(page, request, '/dashboard', 'Calendar Teacher')
+  await freshLogin(page, request, '/app', 'Calendar Teacher')
 
   // --- (1) Real state: not connected, not configured on this deployment ---
-  await page.goto('/settings/integrations/google-calendar')
+  await page.goto('/app/settings/integrations/google-calendar')
   await expect(page.getByRole('heading', { name: /google calendar/i }).first()).toBeVisible({
     timeout: 15_000,
   })
@@ -49,7 +49,7 @@ test('google calendar integration: not-connected and (mocked) connected states',
   })
   // Navigate via the callback-success URL the backend redirects to; the page
   // shows a "connected" toast and refetches status (now mocked as connected).
-  await page.goto('/settings/integrations/google-calendar?status=connected')
+  await page.goto('/app/settings/integrations/google-calendar?status=connected')
   await expect(page.getByText(/^connected$/i)).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText(/teacher@gmail\.com/i)).toBeVisible()
   // Connected state exposes Sync now + Disconnect controls.
@@ -58,7 +58,7 @@ test('google calendar integration: not-connected and (mocked) connected states',
 
   // --- (3) The calendar board (where synced events appear) renders ---
   await page.unroute('**/integrations/google-calendar/status')
-  await page.goto('/calendar')
+  await page.goto('/app/week')
   await expect(page.getByRole('heading', { name: /^calendar$/i }).first()).toBeVisible({
     timeout: 15_000,
   })

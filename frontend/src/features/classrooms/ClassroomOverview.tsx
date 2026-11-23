@@ -26,6 +26,7 @@ import { useDayLabel } from '@/lib/use-day-label'
 import { useRecomputeRisk } from '@/features/interventions/hooks'
 import { useClassroom, useClassroomDashboard } from './hooks'
 import { eventTopic, isFlagged, latestPerStudent, riskDigestQuery, useUpcomingLessons } from './class-pulse'
+import { routes } from '@/lib/routes'
 
 const LEVELS: Array<{ key: RiskLevel; tone: 'ok' | 'warn' | 'danger' | 'critical' }> = [
   { key: 'LOW', tone: 'ok' },
@@ -145,9 +146,14 @@ function NextLesson({ classroomId }: { classroomId: string }) {
     )
   }
 
-  const prepare = new URLSearchParams({ classroomId })
-  if (classroom?.subject) prepare.set('subject', classroom.subject)
-  if (classroom?.gradeLevel) prepare.set('grade', classroom.gradeLevel)
+  const prepareHref = (topic?: string) =>
+    routes.create({
+      kind: 'lesson',
+      classroomId,
+      subject: classroom?.subject ?? undefined,
+      grade: classroom?.gradeLevel ?? undefined,
+      topic,
+    })
 
   if (!next) {
     return (
@@ -167,11 +173,11 @@ function NextLesson({ classroomId }: { classroomId: string }) {
           </span>
         </div>
         <div className="ua-next-actions">
-          <Link href={`/lessons/new?${prepare}`} className="ua-next-btn">
+          <Link href={prepareHref()} className="ua-next-btn">
             <FileText size={19} aria-hidden="true" />
             {t('prepare')}
           </Link>
-          <Link href="/calendar" className="ua-next-btn" data-tone="quiet">
+          <Link href={routes.week()} className="ua-next-btn" data-tone="quiet">
             <CalendarDays size={19} aria-hidden="true" />
             {t('openCalendar')}
           </Link>
@@ -181,7 +187,6 @@ function NextLesson({ classroomId }: { classroomId: string }) {
   }
 
   const topic = eventTopic(next.title, classroom?.name ?? '')
-  if (topic) prepare.set('topic', topic)
   const start = new Date(next.startsAt)
   const end = new Date(next.endsAt)
   const now = Date.now() >= start.getTime()
@@ -211,11 +216,11 @@ function NextLesson({ classroomId }: { classroomId: string }) {
         </span>
       </div>
       <div className="ua-next-actions">
-        <Link href={`/lessons/new?${prepare}`} className="ua-next-btn">
+        <Link href={prepareHref(topic || undefined)} className="ua-next-btn">
           <FileText size={19} aria-hidden="true" />
           {t('prepare')}
         </Link>
-        <Link href="/live-class" className="ua-next-btn" data-tone="quiet">
+        <Link href={routes.live()} className="ua-next-btn" data-tone="quiet">
           <AudioLines size={19} aria-hidden="true" />
           {t('scribe')}
         </Link>
@@ -295,7 +300,7 @@ function Attention({
                 ?.recentPerformance?.average
               return (
                 <li key={score.studentId}>
-                  <Link href={`/students/${score.studentId}?classroomId=${classroomId}`}>
+                  <Link href={routes.student(score.studentId, { classroomId })}>
                     <span className="ua-initials" aria-hidden="true">
                       {initialsOf(name)}
                     </span>
@@ -315,7 +320,7 @@ function Attention({
               )
             })}
           </ul>
-          <Link href={`/classrooms/${classroomId}/interventions`} className="ua-card-link ua-gap-top">
+          <Link href={routes.classSupport(classroomId)} className="ua-card-link ua-gap-top">
             {t('attentionPlans')}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
@@ -339,7 +344,7 @@ function RecentAssignments({ classroomId }: { classroomId: string }) {
           {t('assignmentsTitle')}
         </h2>
         {items.length > 0 ? (
-          <Link href={`/classrooms/${classroomId}/assignments`} className="ua-card-link">
+          <Link href={routes.classPlan(classroomId)} className="ua-card-link">
             {t('assignmentsAll')}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>

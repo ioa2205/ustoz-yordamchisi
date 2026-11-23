@@ -29,6 +29,7 @@ import { getFromCacheList } from '@/features/_shared/format'
 import { latestPerStudent, riskDigestQuery } from '@/features/classrooms/class-pulse'
 import { useCreateStudent, useDeleteStudent, useStudents } from './hooks'
 import { BulkAddStudentsDialog } from './BulkAddStudentsDialog'
+import { routes } from '@/lib/routes'
 
 const RISK_TONE: Partial<Record<RiskLevel, 'warn' | 'danger'>> = {
   MEDIUM: 'warn',
@@ -112,7 +113,7 @@ export function RosterView({ classroomId }: { classroomId: string }) {
           const tone = level ? RISK_TONE[level] : undefined
           const parent = student.parentEmail ?? student.parentPhoneE164 ?? student.parentPhone ?? null
           const contact = student.email ?? (parent ? t('parentShort', { contact: parent }) : null)
-          const href = `/students/${student.id}?classroomId=${classroomId}`
+          const href = routes.student(student.id, { classroomId })
           return (
             <li key={student.id} className="ua-row ua-roster-row">
               <div className="ua-row-main">

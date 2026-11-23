@@ -11,6 +11,6 @@ test('smoke account can log in and open the dashboard', async ({ page }) => {
   await page.getByLabel(/password/i).fill(password!)
   await page.getByRole('button', { name: /log in|sign in|kirish|войти/i }).click()
 
-  await page.waitForURL(/\/dashboard/, { timeout: 20_000 })
-  await expect(page).toHaveURL(/\/dashboard/)
+  await page.waitForURL(/\/app(\/|\?|$)/, { timeout: 20_000 })
+  await expect(page).toHaveURL(/\/app(\/|\?|$)/)
 })

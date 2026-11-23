@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { Button } from '@app/ui'
+import { routes } from '@/lib/routes'
 
 /**
  * App-wide 404. Next renders this for any unmatched URL and any `notFound()`
@@ -21,7 +22,7 @@ export default async function NotFound() {
         </p>
       </div>
       <Button asChild>
-        <Link href="/dashboard">{t('cta')}</Link>
+        <Link href={routes.today()}>{t('cta')}</Link>
       </Button>
     </main>
   )

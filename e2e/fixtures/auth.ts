@@ -59,7 +59,7 @@ export async function registerViaApi(
 export async function login(
   page: Page,
   account: { email: string; password: string },
-  next = '/dashboard',
+  next = '/app',
 ): Promise<void> {
   await page.goto(`/login?next=${encodeURIComponent(next)}`)
   // The login form is a client component using next-auth's signIn(); clicking
@@ -85,7 +85,7 @@ export async function login(
 export async function freshLogin(
   page: Page,
   request: APIRequestContext,
-  next = '/dashboard',
+  next = '/app',
   fullName = 'PW Golden User',
 ): Promise<{ email: string; password: string; fullName: string }> {
   const acc = await registerViaApi(request, { fullName })

@@ -19,17 +19,15 @@ import { accounts, login } from '../admin/helpers'
 
 /** Primary teacher routes reachable from the sidebar (post-fix hrefs). */
 const PRIMARY_ROUTES = [
-  '/dashboard',
-  '/library',
-  '/calendar',
-  '/lessons',
-  '/resources',
-  '/presentations',
-  '/quizzes',
-  '/live-class',
-  '/classrooms',
-  '/gradebook',
-  '/interventions',
+  '/app',
+  '/app/week',
+  '/app/classes',
+  '/app/library',
+  '/app/library?type=lesson',
+  '/app/library?type=handout',
+  '/app/library?type=slides',
+  '/app/library?type=quiz',
+  '/app/live',
 ] as const
 
 /** Routes that drifted or were never built — must NOT be linked anywhere. */
@@ -37,11 +35,11 @@ const RETIRED_HREFS = ['/lesson-copilot', '/assessments', '/class-scribe', '/com
 
 test.describe('teacher golden paths', () => {
   test.beforeEach(async ({ page }) => {
-    await login(page, accounts.teacher, '/dashboard')
+    await login(page, accounts.teacher, '/app')
   })
 
   test('lands on the dashboard after sign-in', async ({ page }) => {
-    await expect(page).toHaveURL(/\/dashboard$/)
+    await expect(page).toHaveURL(/\/app$/)
     await expect(page.locator('main')).toBeVisible()
   })
 
@@ -59,7 +57,7 @@ test.describe('teacher golden paths', () => {
   test('sidebar links to the real routes and hides retired ones', async ({ page }) => {
     // Desktop viewport shows the persistent <aside> sidebar.
     const sidebar = page.locator('aside')
-    for (const href of ['/lessons', '/quizzes', '/live-class', '/library', '/classrooms', '/gradebook']) {
+    for (const href of ['/app/library?type=lesson', '/app/library?type=quiz', '/app/live', '/app/library', '/app/classes']) {
       await expect(sidebar.locator(`a[href="${href}"]`).first()).toBeVisible()
     }
     for (const href of RETIRED_HREFS) {
@@ -68,10 +66,16 @@ test.describe('teacher golden paths', () => {
   })
 
   test('lesson wizard route renders its form', async ({ page }) => {
-    const response = await page.goto('/lessons/new')
-    expect(response!.ok(), `/lessons/new returned ${response!.status()}`).toBeTruthy()
+    const response = await page.goto('/app/create?kind=lesson')
+    expect(response!.ok(), `/app/create?kind=lesson returned ${response!.status()}`).toBeTruthy()
     // Field ids are stable across locales (the labels are translated).
     await expect(page.locator('#subject')).toBeVisible()
     await expect(page.locator('#topic')).toBeVisible()
+  })
+
+  test('the old /dashboard URL answers 307 to /app', async ({ request }) => {
+    const res = await request.get('/dashboard', { maxRedirects: 0 })
+    expect(res.status()).toBe(307)
+    expect(new URL(res.headers()['location'] ?? '', 'http://x').pathname).toBe('/app')
   })
 })

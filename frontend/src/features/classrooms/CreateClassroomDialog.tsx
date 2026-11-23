@@ -7,6 +7,7 @@ import type { Classroom } from '@app/types'
 import { Button, Field, Input, Select, UaDialog } from '@/components/ua'
 import { useCreateClassroom, useUpdateClassroom } from './hooks'
 import { schoolYearOf } from './class-pulse'
+import { routes } from '@/lib/routes'
 
 const GRADES = Array.from({ length: 11 }, (_, index) => String(index + 1))
 
@@ -87,7 +88,7 @@ export function CreateClassroomDialog({
       } else {
         const created = await create.mutateAsync(body)
         onOpenChange(false)
-        if (created?.id) router.push(`/classrooms/${created.id}`)
+        if (created?.id) router.push(routes.class(created.id))
       }
     } catch {
       /* the global handler says what went wrong */
