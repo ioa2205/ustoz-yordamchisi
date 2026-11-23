@@ -27,7 +27,7 @@ export function useLessons(params: UseLessonsParams = {}) {
     queryKey: qk.lessons.list(params),
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam }): Promise<Paginated<Record<string, unknown>>> => {
-      const query: Record<string, unknown> = {}
+      const query: Record<string, string> = {}
       if (params.q) query.q = params.q
       if (params.subject) query.subject = params.subject
       if (params.gradeLevel) query.gradeLevel = params.gradeLevel

@@ -15,6 +15,13 @@ export const calendarEventsQuerySchema = z
   .strict()
 export type CalendarEventsQuery = z.infer<typeof calendarEventsQuerySchema>
 
+export const calendarEventLessonPlanSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  reviewedAt: z.string().nullable(),
+})
+export type CalendarEventLessonPlan = z.infer<typeof calendarEventLessonPlanSchema>
+
 export const calendarEventItemSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -26,6 +33,9 @@ export const calendarEventItemSchema = z.object({
   allDay: z.boolean(),
   categoryId: z.string().nullable(),
   classroomId: z.string().nullable(),
+  lessonPlanId: z.string().nullable(),
+  seriesId: z.string().nullable(),
+  lessonPlan: calendarEventLessonPlanSchema.nullable(),
 })
 export type CalendarEventItem = z.infer<typeof calendarEventItemSchema>
 
@@ -52,6 +62,8 @@ export const createCalendarEventSchema = z
     endsAt: isoDateTime,
     allDay: z.boolean().default(false),
     categoryId: z.string().min(1).nullish(),
+    classroomId: z.string().min(1).nullable().optional(),
+    lessonPlanId: z.string().min(1).nullable().optional(),
   })
   .strict()
 export type CreateCalendarEventInput = z.infer<typeof createCalendarEventSchema>
@@ -66,7 +78,49 @@ export const updateCalendarEventSchema = z
     endsAt: isoDateTime.optional(),
     allDay: z.boolean().optional(),
     categoryId: z.string().min(1).nullish(),
+    classroomId: z.string().min(1).nullable().optional(),
+    lessonPlanId: z.string().min(1).nullable().optional(),
   })
   .strict()
   .refine((v) => Object.keys(v).length > 0, { message: 'No fields to update' })
 export type UpdateCalendarEventInput = z.infer<typeof updateCalendarEventSchema>
+
+export const calendarSeriesOccurrenceSchema = z
+  .object({
+    startsAt: isoDateTime,
+    endsAt: isoDateTime,
+  })
+  .strict()
+export type CalendarSeriesOccurrence = z.infer<typeof calendarSeriesOccurrenceSchema>
+
+export const calendarSeriesCreateSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200),
+    type: z.enum(USER_CALENDAR_EVENT_TYPES).default('LESSON'),
+    classroomId: z.string().min(1).nullable().optional(),
+    location: z.string().trim().max(300).nullable().optional(),
+    description: z.string().trim().max(2000).nullable().optional(),
+    categoryId: z.string().min(1).nullable().optional(),
+    occurrences: z.array(calendarSeriesOccurrenceSchema).min(1).max(400),
+  })
+  .strict()
+export type CalendarSeriesCreateInput = z.infer<typeof calendarSeriesCreateSchema>
+
+export const calendarSeriesUpdateSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200).optional(),
+    classroomId: z.string().min(1).nullable().optional(),
+    location: z.string().trim().max(300).nullable().optional(),
+    description: z.string().trim().max(2000).nullable().optional(),
+    categoryId: z.string().min(1).nullable().optional(),
+  })
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, { message: 'No fields to update' })
+export type CalendarSeriesUpdateInput = z.infer<typeof calendarSeriesUpdateSchema>
+
+export const calendarSeriesScopeQuerySchema = z
+  .object({
+    from: isoDateTime.optional(),
+  })
+  .strict()
+export type CalendarSeriesScopeQuery = z.infer<typeof calendarSeriesScopeQuerySchema>

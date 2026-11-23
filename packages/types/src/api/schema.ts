@@ -117,7 +117,11 @@ export interface paths {
     post: Operation<Record<string, unknown>, Record<string, unknown>>
   }
   '/lessons': {
-    get: Operation<undefined, Paginated<Record<string, unknown>>>
+    get: OperationWithQuery<
+      undefined,
+      Paginated<Record<string, unknown>>,
+      { classroomId?: string | undefined; [key: string]: unknown }
+    >
     post: Operation<Record<string, unknown>, Record<string, unknown>>
   }
   '/lessons/generate': {
@@ -199,6 +203,21 @@ export interface paths {
   '/calendar/events/{id}': {
     patch: Operation<CalendarEventUpdateInput, CalendarEventItem>
     delete: Operation<undefined, { status: 'ok' }>
+  }
+  '/calendar/series': {
+    post: Operation<CalendarSeriesCreateInput, CalendarSeriesCreateResponse>
+  }
+  '/calendar/series/{seriesId}': {
+    patch: OperationWithQuery<
+      CalendarSeriesUpdateInput,
+      CalendarSeriesUpdateResponse,
+      { from?: string | undefined }
+    >
+    delete: OperationWithQuery<
+      undefined,
+      undefined,
+      { from?: string | undefined }
+    >
   }
   '/integrations/google-calendar/auth-url': {
     get: Operation<undefined, { authUrl: string }>
@@ -432,9 +451,11 @@ export interface paths {
 }
 
 /** Helper that adapts to openapi-fetch's expected per-method shape. */
-type Operation<Body, Response> = {
+type Operation<Body, Response> = OperationWithQuery<Body, Response, Record<string, unknown>>
+
+type OperationWithQuery<Body, Response, Query> = {
   parameters: {
-    query?: Record<string, unknown>
+    query?: Query
     path?: Record<string, unknown>
     header?: Record<string, unknown>
     cookie?: Record<string, unknown>
@@ -795,6 +816,12 @@ export interface NotificationListResponse {
   unreadCount: number
 }
 
+export interface CalendarEventLessonPlan {
+  id: string
+  title: string
+  reviewedAt: string | null
+}
+
 export interface CalendarEventItem {
   id: string
   title: string
@@ -806,6 +833,9 @@ export interface CalendarEventItem {
   allDay: boolean
   categoryId: string | null
   classroomId: string | null
+  lessonPlanId: string | null
+  seriesId: string | null
+  lessonPlan: CalendarEventLessonPlan | null
 }
 
 export interface CalendarEventsResponse {
@@ -823,6 +853,8 @@ export interface CalendarEventCreateInput {
   endsAt: string
   allDay?: boolean
   categoryId?: string | null
+  classroomId?: string | null
+  lessonPlanId?: string | null
 }
 
 export interface CalendarEventUpdateInput {
@@ -834,6 +866,40 @@ export interface CalendarEventUpdateInput {
   endsAt?: string
   allDay?: boolean
   categoryId?: string | null
+  classroomId?: string | null
+  lessonPlanId?: string | null
+}
+
+export interface CalendarSeriesOccurrence {
+  startsAt: string
+  endsAt: string
+}
+
+export interface CalendarSeriesCreateInput {
+  title: string
+  type?: UserCalendarEventType
+  classroomId?: string | null
+  location?: string | null
+  description?: string | null
+  categoryId?: string | null
+  occurrences: CalendarSeriesOccurrence[]
+}
+
+export interface CalendarSeriesCreateResponse {
+  seriesId: string
+  count: number
+}
+
+export interface CalendarSeriesUpdateInput {
+  title?: string
+  classroomId?: string | null
+  location?: string | null
+  description?: string | null
+  categoryId?: string | null
+}
+
+export interface CalendarSeriesUpdateResponse {
+  count: number
 }
 
 export interface GoogleCalendarIntegration {

@@ -111,9 +111,13 @@ export class AiGenerationProcessor extends WorkerHost {
       }
     }
 
-    const response = await this.aiGateway.lessonPlan(userId, payload as CreateLessonPlanRequest, { requestId })
+    const reqPayload = payload as CreateLessonPlanRequest
+    const response = await this.aiGateway.lessonPlan(userId, reqPayload, { requestId })
     await job.updateProgress(50)
-    const lessonPlanId = await this.persistLessonPlan(userId, response)
+    const lessonPlanId = await this.persistLessonPlan(userId, response, {
+      classroomId: reqPayload.classroomId,
+      calendarEventId: reqPayload.calendarEventId,
+    })
     await job.updateProgress(90)
     await job.updateProgress(100)
     return {
@@ -127,6 +131,7 @@ export class AiGenerationProcessor extends WorkerHost {
   private async persistLessonPlan(
     userId: string,
     response: LessonPlanResponse,
+    links?: { classroomId?: string | undefined; calendarEventId?: string | undefined },
   ): Promise<string | undefined> {
     const data = response.data
     // Defensive: an incomplete AI response shouldn't break the job result —
@@ -137,9 +142,11 @@ export class AiGenerationProcessor extends WorkerHost {
       return undefined
     }
     try {
+      // Generated lessons intentionally keep reviewedAt = null (unreviewed draft).
       const row = await this.prisma.lessonPlan.create({
         data: {
           ownerId: userId,
+          classroomId: links?.classroomId ?? null,
           title: data.title,
           subject: data.subject,
           gradeLevel: data.gradeLevel ?? null,
@@ -155,6 +162,12 @@ export class AiGenerationProcessor extends WorkerHost {
         },
         select: { id: true },
       })
+      if (links?.calendarEventId) {
+        await this.prisma.calendarEvent.updateMany({
+          where: { id: links.calendarEventId, ownerId: userId },
+          data: { lessonPlanId: row.id },
+        })
+      }
       return row.id
     } catch (err) {
       this.logger.error({ err, userId }, 'lesson_plan_persist_failed')

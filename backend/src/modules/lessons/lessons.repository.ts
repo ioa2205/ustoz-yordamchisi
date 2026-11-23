@@ -10,6 +10,7 @@ export interface ListLessonsArgs {
   gradeLevel?: string
   q?: string
   tags?: string[]
+  classroomId?: string
 }
 
 @Injectable()
@@ -22,6 +23,7 @@ export class LessonsRepository {
       deletedAt: null,
       ...(args.subject ? { subject: { equals: args.subject, mode: 'insensitive' } } : {}),
       ...(args.gradeLevel ? { gradeLevel: args.gradeLevel } : {}),
+      ...(args.classroomId ? { classroomId: args.classroomId } : {}),
       ...(args.tags && args.tags.length ? { tags: { hasSome: args.tags } } : {}),
       ...(args.q
         ? {
@@ -43,6 +45,20 @@ export class LessonsRepository {
   findById(ownerId: string, id: string): Promise<LessonPlan | null> {
     return this.prisma.lessonPlan.findFirst({
       where: { id, ownerId, deletedAt: null },
+    })
+  }
+
+  findOwnedClassroom(teacherId: string, classroomId: string): Promise<{ id: string } | null> {
+    return this.prisma.classroom.findFirst({
+      where: { id: classroomId, teacherId, deletedAt: null },
+      select: { id: true },
+    })
+  }
+
+  findOwnedCalendarEvent(ownerId: string, calendarEventId: string): Promise<{ id: string } | null> {
+    return this.prisma.calendarEvent.findFirst({
+      where: { id: calendarEventId, ownerId },
+      select: { id: true },
     })
   }
 

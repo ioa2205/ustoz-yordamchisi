@@ -13,11 +13,17 @@ import {
 import { ApiTags } from '@nestjs/swagger'
 import {
   calendarEventsQuerySchema,
+  calendarSeriesCreateSchema,
+  calendarSeriesScopeQuerySchema,
+  calendarSeriesUpdateSchema,
   createCalendarEventSchema,
   updateCalendarEventSchema,
   type CalendarEventItem,
   type CalendarEventsQuery,
   type CalendarEventsResponse,
+  type CalendarSeriesCreateInput,
+  type CalendarSeriesScopeQuery,
+  type CalendarSeriesUpdateInput,
   type CreateCalendarEventInput,
   type UpdateCalendarEventInput,
 } from '@app/zod-schemas/calendar'
@@ -60,5 +66,33 @@ export class CalendarController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@CurrentUser() user: AuthUser, @Param('id') id: string): Promise<void> {
     await this.calendar.deleteEvent(user.userId, id)
+  }
+
+  @Post('series')
+  createSeries(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(calendarSeriesCreateSchema)) body: CalendarSeriesCreateInput,
+  ): Promise<{ seriesId: string; count: number }> {
+    return this.calendar.createSeries(user.userId, body)
+  }
+
+  @Patch('series/:seriesId')
+  updateSeries(
+    @CurrentUser() user: AuthUser,
+    @Param('seriesId') seriesId: string,
+    @Query(new ZodValidationPipe(calendarSeriesScopeQuerySchema)) q: CalendarSeriesScopeQuery,
+    @Body(new ZodValidationPipe(calendarSeriesUpdateSchema)) body: CalendarSeriesUpdateInput,
+  ): Promise<{ count: number }> {
+    return this.calendar.updateSeries(user.userId, seriesId, body, q.from)
+  }
+
+  @Delete('series/:seriesId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async deleteSeries(
+    @CurrentUser() user: AuthUser,
+    @Param('seriesId') seriesId: string,
+    @Query(new ZodValidationPipe(calendarSeriesScopeQuerySchema)) q: CalendarSeriesScopeQuery,
+  ): Promise<void> {
+    await this.calendar.deleteSeries(user.userId, seriesId, q.from)
   }
 }

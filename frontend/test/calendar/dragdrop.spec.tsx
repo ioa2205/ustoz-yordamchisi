@@ -20,6 +20,9 @@ const EVENT = {
   allDay: false,
   categoryId: null,
   classroomId: null,
+  lessonPlanId: null,
+  seriesId: null,
+  lessonPlan: null,
 }
 
 const patchSpy = vi.fn(() => Promise.resolve({ data: EVENT, response: { ok: true, status: 200 } }))

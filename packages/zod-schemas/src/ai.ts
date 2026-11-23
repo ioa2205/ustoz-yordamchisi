@@ -56,6 +56,8 @@ export const createLessonPlanRequestSchema = z
     language: z.enum(AI_LANGUAGES).default('en'),
     input: lessonPlanInputCoreSchema,
     options: lessonPlanOptionsSchema.optional(),
+    classroomId: z.string().min(1).optional(),
+    calendarEventId: z.string().min(1).optional(),
   })
   .strict()
 export type CreateLessonPlanRequest = z.infer<typeof createLessonPlanRequestSchema>
