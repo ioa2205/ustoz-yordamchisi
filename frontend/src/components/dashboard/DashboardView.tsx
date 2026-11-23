@@ -27,7 +27,7 @@ import {
   type DashboardEvent,
   type WidgetStatus,
 } from './model'
-import { useAttention } from './useAttention'
+import { useAttention } from '@/surfaces/today/useAttention'
 
 interface DashboardViewProps {
   firstName: string | null

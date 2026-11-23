@@ -12,10 +12,11 @@ interface UiState {
   sidebarCollapsed: boolean
   commandPaletteOpen: boolean
   commandPaletteSeed: string
+  commandPaletteMode: 'find' | 'create'
   notificationsDrawerOpen: boolean
   setTheme: (theme: ThemeMode) => void
   setSidebarCollapsed: (collapsed: boolean) => void
-  setCommandPaletteOpen: (open: boolean, seed?: string) => void
+  setCommandPaletteOpen: (open: boolean, seed?: string, mode?: 'find' | 'create') => void
   setNotificationsDrawerOpen: (open: boolean) => void
 }
 
@@ -38,6 +39,7 @@ export const useUiStore = create<UiState>()(
       sidebarCollapsed: false,
       commandPaletteOpen: false,
       commandPaletteSeed: '',
+      commandPaletteMode: 'find',
       notificationsDrawerOpen: false,
       setTheme: (theme) => {
         set({ theme })
@@ -45,8 +47,12 @@ export const useUiStore = create<UiState>()(
         mirrorTheme(theme)
       },
       setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
-      setCommandPaletteOpen: (commandPaletteOpen, seed) =>
-        set({ commandPaletteOpen, commandPaletteSeed: seed ?? '' }),
+      setCommandPaletteOpen: (commandPaletteOpen, seed, mode) =>
+        set({
+          commandPaletteOpen,
+          commandPaletteSeed: seed ?? '',
+          commandPaletteMode: mode ?? (commandPaletteOpen && seed ? 'create' : 'find'),
+        }),
       setNotificationsDrawerOpen: (notificationsDrawerOpen) => set({ notificationsDrawerOpen }),
     }),
     {

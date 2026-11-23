@@ -30,12 +30,12 @@ import { useSearchResults } from './hub/useSearchResults'
 export function DeskShell({ user, children }: { user: ShellUser; children: ReactNode }) {
   const pathname = usePathname()
 
-  // The hub: ⌘K and the Find pill ask through the store; `+ New` and the phone
-  // centre button open it in create mode.
+  // The hub: ⌘K and the Find pill ask through the store; `+ New`, the phone
+  // centre button, and Today's ask box open it in create mode.
   const hubOpen = useUiStore((state) => state.commandPaletteOpen)
   const hubSeed = useUiStore((state) => state.commandPaletteSeed)
+  const hubMode = useUiStore((state) => state.commandPaletteMode)
   const setHubOpen = useUiStore((state) => state.setCommandPaletteOpen)
-  const [creating, setCreating] = useState(false)
   const [query, setQuery] = useState('')
   const results = useSearchResults(query, hubOpen)
 
@@ -44,8 +44,7 @@ export function DeskShell({ user, children }: { user: ShellUser; children: React
   }, [hubOpen, hubSeed])
 
   const closeHub = () => {
-    setHubOpen(false)
-    setCreating(false)
+    setHubOpen(false, '', 'find')
     setQuery('')
   }
 
@@ -53,8 +52,7 @@ export function DeskShell({ user, children }: { user: ShellUser; children: React
     'mod+k',
     (event) => {
       event.preventDefault()
-      setCreating(false)
-      setHubOpen(true)
+      setHubOpen(true, '', 'find')
     },
     { enableOnFormTags: true, enableOnContentEditable: true },
     [setHubOpen],
@@ -83,11 +81,11 @@ export function DeskShell({ user, children }: { user: ShellUser; children: React
               user={user}
               hub={{
                 open: hubOpen,
-                mode: creating ? 'create' : 'find',
+                mode: hubMode,
                 query,
                 results,
                 onQueryChange: setQuery,
-                onOpenChange: (open) => (open ? setHubOpen(true) : closeHub()),
+                onOpenChange: (open) => (open ? setHubOpen(true, query, hubMode) : closeHub()),
               }}
               notifications={{
                 open: notesOpen,
@@ -101,12 +99,10 @@ export function DeskShell({ user, children }: { user: ShellUser; children: React
                 markingAll: markAll.isPending,
               }}
               onFind={() => {
-                setCreating(false)
-                setHubOpen(true)
+                setHubOpen(true, '', 'find')
               }}
               onCreate={() => {
-                setCreating(true)
-                setHubOpen(true, '')
+                setHubOpen(true, '', 'create')
               }}
             >
               {children}

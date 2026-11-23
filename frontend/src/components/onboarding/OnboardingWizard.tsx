@@ -150,7 +150,7 @@ export function OnboardingWizard({ firstName }: { firstName: string }) {
       <button
         type="button"
         className="ob-skip"
-        onClick={() => void complete(routes.today())}
+        onClick={() => void complete(routes.today({ welcome: true }))}
         disabled={submitting}
       >
         <span className="ob-skip-long">{t('skip')}</span>
@@ -353,7 +353,7 @@ export function OnboardingWizard({ firstName }: { firstName: string }) {
               <button
                 type="button"
                 className="lp-btn lp-btn-soft lp-submit"
-                onClick={() => void complete(routes.today())}
+                onClick={() => void complete(routes.today({ welcome: true }))}
                 disabled={submitting}
               >
                 {t('enterStudio')}

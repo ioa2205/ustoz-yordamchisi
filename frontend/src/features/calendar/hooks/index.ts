@@ -14,9 +14,13 @@ import type {
 import { api, call } from '@/lib/api/client'
 import { qk } from '@/lib/query/keys'
 
-export function useCalendarEvents(params: { from: string; to: string; type?: string; limit?: number }) {
+export function useCalendarEvents(
+  params: { from: string; to: string; type?: string; limit?: number },
+  options?: { enabled?: boolean | undefined },
+) {
   return useQuery({
     queryKey: qk.calendar.events(params),
+    enabled: options?.enabled ?? true,
     queryFn: async (): Promise<CalendarEventsResponse> => {
       return call(
         api.GET('/calendar/events', { params: { query: params as Record<string, unknown> } }) as unknown as Promise<{

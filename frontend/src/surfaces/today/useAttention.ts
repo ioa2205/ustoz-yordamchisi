@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import { useQueries } from '@tanstack/react-query'
 import { riskDigestQuery } from '@/features/classrooms/class-pulse'
-import { pickAttention, type AttentionStudent, type DashboardClassroom, type WidgetStatus } from './model'
+import { pickAttention, type AttentionStudent, type DashboardClassroom, type WidgetStatus } from '@/components/dashboard/model'
 
 // Risk is scored per class, so this is one request per class. Capped: a teacher
 // with more classes than this still sees their most at-risk students here, and

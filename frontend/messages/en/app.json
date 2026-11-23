@@ -84,7 +84,110 @@
     "signOut": "Sign out"
   },
   "assistant": {},
-  "today": {},
+  "today": {
+    "greeting": {
+      "morning": "Good morning, {name}.",
+      "afternoon": "Good afternoon, {name}.",
+      "evening": "Good evening, {name}.",
+      "morningAnon": "Good morning.",
+      "afternoonAnon": "Good afternoon.",
+      "eveningAnon": "Good evening."
+    },
+    "summary": {
+      "allReady": "{count, plural, one {# lesson today, all ready.} other {# lessons today, all ready.}}",
+      "someUnprepared": "{count, plural, one {# lesson today} other {# lessons today}}, {unprepared} not prepared.",
+      "noneToday": "No lessons today.",
+      "firstRun": "Let’s set up your desk."
+    },
+    "now": {
+      "badgeNow": "Now",
+      "badgeNext": "Next",
+      "inMinutes": "In {minutes} min",
+      "allDay": "All day",
+      "progressLabel": "Lesson progress",
+      "draftReady": "Draft ready",
+      "planReady": "Plan ready",
+      "notPrepared": "Not prepared",
+      "prepare": "Prepare",
+      "review": "Review",
+      "openPlan": "Open plan",
+      "openSlot": "Open in Week",
+      "takeAttendance": "Take attendance",
+      "startLive": "Start live lesson",
+      "doneForDay": "No more lessons today.",
+      "noLessonsToday": "No lessons scheduled today.",
+      "tomorrowStarts": "Tomorrow starts {time} with {className}.",
+      "tomorrowStartsPlain": "Tomorrow starts at {time}.",
+      "openWeek": "Open week"
+    },
+    "timeline": {
+      "title": "Today’s schedule",
+      "done": "Done",
+      "google": "Google",
+      "allDay": "All day",
+      "meeting": "Meeting",
+      "personal": "Personal",
+      "other": "Event",
+      "emptyTitle": "Nothing on your schedule today",
+      "emptyBody": "Set up your timetable in Week to see every lesson here.",
+      "errorTitle": "Couldn’t load today’s schedule"
+    },
+    "attention": {
+      "title": "Needs attention",
+      "noticed": "Noticed",
+      "emptyTitle": "Everyone’s on track",
+      "emptyBody": "Students who need extra support will appear here.",
+      "errorTitle": "Couldn’t load attention list",
+      "manyStudents": "{count} in {className} need support",
+      "manyStudentsAnon": "{count} need support",
+      "oneGrades": "{name}: grades slipping",
+      "oneMissing": "{name}: {count, plural, one {# assignment missing} other {# assignments missing}}",
+      "oneAttendance": "{name}: attendance {rate}%",
+      "oneWork": "{name}: needs extra support"
+    },
+    "ask": {
+      "label": "Prepare for tomorrow",
+      "placeholder": "What do you need for tomorrow?",
+      "submit": "Start creating"
+    },
+    "drafts": {
+      "title": "Recent drafts",
+      "allLibrary": "Library",
+      "emptyTitle": "No materials yet",
+      "emptyBody": "Lesson plans, slides, quizzes and handouts you prepare appear here.",
+      "create": "Create",
+      "errorTitle": "Couldn’t load recent materials"
+    },
+    "week": {
+      "title": "This week",
+      "openWeek": "Open week",
+      "lessonsCount": "{count, plural, =0 {Free} one {# lesson} other {# lessons}}",
+      "today": "Today",
+      "days": {
+        "d1": "Mon",
+        "d2": "Tue",
+        "d3": "Wed",
+        "d4": "Thu",
+        "d5": "Fri",
+        "d6": "Sat",
+        "d7": "Sun"
+      }
+    },
+    "firstRun": {
+      "title": "Start your desk",
+      "sub": "Three quick steps so your lessons and classes appear here every morning.",
+      "stepDone": "Done",
+      "addClassTitle": "Add a class",
+      "addClassBody": "Create your first class and add your students.",
+      "addClassAction": "Add a class",
+      "timetableTitle": "Set your timetable",
+      "timetableBody": "Add your weekly periods once so Today tracks every lesson.",
+      "timetableAction": "Open week",
+      "lessonTitle": "Prepare your first lesson",
+      "lessonBody": "Draft a lesson plan or create slides, a quiz or a handout.",
+      "lessonAction": "Prepare lesson"
+    }
+  },
   "week": {},
   "classes": {},
   "students": {},
