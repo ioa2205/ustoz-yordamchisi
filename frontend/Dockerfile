@@ -6,6 +6,7 @@ WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 COPY backend/package.json backend/package.json
 COPY frontend/package.json frontend/package.json
 COPY e2e/package.json e2e/package.json

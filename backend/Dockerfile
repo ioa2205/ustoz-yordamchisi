@@ -9,6 +9,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 COPY backend/package.json backend/package.json
 COPY frontend/package.json frontend/package.json
 COPY e2e/package.json e2e/package.json
