@@ -23,8 +23,10 @@
     },
     "find": "Qidirish…",
     "new": "Yangi",
-    "notifications": "Bildirishnomalar",
-    "account": "Hisob"
+    "notifications": "{count, plural, =0 {Bildirishnomalar} other {Bildirishnomalar, # ta o‘qilmagan}}",
+    "account": "Hisob",
+    "findLabel": "Qidirish",
+    "create": "Yaratish"
   },
   "hub": {
     "placeholder": "Qidiring, yarating yoki so‘rang…",
@@ -34,10 +36,53 @@
     "students": "O‘quvchilar",
     "materials": "Materiallar",
     "ask": "Yordamchidan so‘rash: “{query}”",
-    "empty": "“{query}” bo‘yicha hech narsa topilmadi"
+    "empty": "“{query}” bo‘yicha hech narsa topilmadi",
+    "title": "Qidiring, yarating yoki so‘rang",
+    "createPlaceholder": "Nimani yaratmoqchisiz?",
+    "go": {
+      "today": "Bugun",
+      "week": "Hafta",
+      "classes": "Sinflar",
+      "library": "Kutubxona",
+      "live": "Jonli dars",
+      "settings": "Sozlamalar"
+    },
+    "searching": "Qidirilmoqda…",
+    "failed": "O‘quvchilar va materiallarni hozir qidirib bo‘lmaydi."
   },
-  "notifications": {},
-  "account": {},
+  "notifications": {
+    "title": "Bildirishnomalar",
+    "markAll": "Barchasini o‘qish",
+    "unread": "O‘qilmagan",
+    "today": "Bugun",
+    "earlier": "Avvalroq",
+    "assistant": "Yordamchidan",
+    "done": "{kind, select, lesson {Dars rejasi tayyor} material {Material tayyor} presentation {Taqdimot tayyor} quiz {Test tayyor} summary {Dars xulosasi tayyor} students {O‘quvchilar ro‘yxati yuklandi} support {Yordam rejasi takliflari tayyor} export {Fayl tayyor} calendar {Google Taqvim yangilandi} emaktab {eMaktab ma’lumotlari yangilandi} other {Vazifa bajarildi}}",
+    "failed": "{kind, select, lesson {Dars rejasini yaratib bo‘lmadi} material {Materialni yaratib bo‘lmadi} presentation {Taqdimotni yaratib bo‘lmadi} quiz {Testni yaratib bo‘lmadi} summary {Dars xulosasini tayyorlab bo‘lmadi} students {O‘quvchilar ro‘yxatini yuklab bo‘lmadi} support {Yordam rejasi takliflarini tayyorlab bo‘lmadi} export {Faylni tayyorlab bo‘lmadi} calendar {Google Taqvimni yangilab bo‘lmadi} emaktab {eMaktab ma’lumotlarini yangilab bo‘lmadi} other {Vazifani bajarib bo‘lmadi}}",
+    "failedBody": "Qayta urinib ko‘ring. Muammo takrorlansa, bizga yozing.",
+    "emptyTitle": "Yangi bildirishnoma yo‘q",
+    "emptyBody": "Dars rejasi yoki material tayyor bo‘lganda shu yerda ko‘rinadi.",
+    "error": "Bildirishnomalarni yuklab bo‘lmadi.",
+    "retry": "Qayta urinish",
+    "time": {
+      "now": "Hozirgina",
+      "minutes": "{count} daqiqa oldin",
+      "hours": "{count} soat oldin",
+      "yesterday": "Kecha",
+      "days": "{count} kun oldin"
+    }
+  },
+  "account": {
+    "profile": "Profil",
+    "settings": "Sozlamalar",
+    "language": "Til",
+    "theme": "Mavzu",
+    "theme_system": "Tizim",
+    "theme_light": "Yorug‘",
+    "theme_dark": "Tungi",
+    "help": "Yordam",
+    "signOut": "Chiqish"
+  },
   "assistant": {},
   "today": {},
   "week": {},
@@ -51,7 +96,13 @@
   "create": {},
   "live": {},
   "settings": {},
-  "states": {},
+  "states": {
+    "errorTitle": "Sahifani yuklab bo‘lmadi",
+    "errorBody": "Internet aloqasini tekshirib, qayta urinib ko‘ring. Muammo takrorlansa, bizga yozing.",
+    "retry": "Qayta urinish",
+    "reference": "Murojaat raqami: {id}",
+    "loading": "Yuklanmoqda"
+  },
   "kit": {
     "close": "Yopish",
     "clearSearch": "Qidiruvni tozalash",

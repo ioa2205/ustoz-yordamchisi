@@ -54,14 +54,15 @@ test.describe('teacher golden paths', () => {
     }
   })
 
-  test('sidebar links to the real routes and hides retired ones', async ({ page }) => {
-    // Desktop viewport shows the persistent <aside> sidebar.
-    const sidebar = page.locator('aside')
-    for (const href of ['/app/library?type=lesson', '/app/library?type=quiz', '/app/live', '/app/library', '/app/classes']) {
-      await expect(sidebar.locator(`a[href="${href}"]`).first()).toBeVisible()
+  test('top bar links to the four destinations and hides retired routes', async ({ page }) => {
+    // Desktop viewport shows the top-bar navigation (the phone bottom bar is hidden).
+    const nav = page.locator('header nav')
+    await expect(nav.locator('a')).toHaveCount(4)
+    for (const href of ['/app', '/app/week', '/app/classes', '/app/library']) {
+      await expect(nav.locator(`a[href="${href}"]`)).toBeVisible()
     }
     for (const href of RETIRED_HREFS) {
-      await expect(sidebar.locator(`a[href="${href}"]`)).toHaveCount(0)
+      await expect(nav.locator(`a[href="${href}"]`)).toHaveCount(0)
     }
   })
 
@@ -69,8 +70,8 @@ test.describe('teacher golden paths', () => {
     const response = await page.goto('/app/create?kind=lesson')
     expect(response!.ok(), `/app/create?kind=lesson returned ${response!.status()}`).toBeTruthy()
     // Field ids are stable across locales (the labels are translated).
-    await expect(page.locator('#subject')).toBeVisible()
-    await expect(page.locator('#topic')).toBeVisible()
+    await expect(page.locator('main #subject')).toBeVisible()
+    await expect(page.locator('main #topic')).toBeVisible()
   })
 
   test('the old /dashboard URL answers 307 to /app', async ({ request }) => {

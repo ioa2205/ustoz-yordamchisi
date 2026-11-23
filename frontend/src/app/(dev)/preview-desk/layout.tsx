@@ -1,5 +1,6 @@
 import '@/styles/desk-tokens.css'
 import '@/styles/desk-kit.css'
+import '@/styles/desk-shell.css'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { notFound } from 'next/navigation'

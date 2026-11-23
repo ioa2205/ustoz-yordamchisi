@@ -1,9 +1,9 @@
-import { cookies, headers } from 'next/headers'
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { auth } from '@/lib/auth'
 import { fetchProfileServer } from '@/lib/server-profile'
-import { AppShell } from '@/components/app-shell/AppShell'
+import { DeskShell } from '@/components/desk-shell/DeskShell'
 import { routes } from '@/lib/routes'
 
 export default async function AppLayout({
@@ -26,10 +26,9 @@ export default async function AppLayout({
       redirect('/onboarding')
     }
   }
-  const railMini = (await cookies()).get('app-rail')?.value === 'mini'
   return (
-    <AppShell user={session.user} railMini={railMini}>
+    <DeskShell user={session.user}>
       {children}
-    </AppShell>
+    </DeskShell>
   )
 }

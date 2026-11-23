@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
-import { AppShell } from '@/components/app-shell/AppShell'
+import { DeskShell } from '@/components/desk-shell/DeskShell'
+import { LegacyFrame } from '@/components/desk-shell/legacy/LegacyFrame'
 import {
   DashboardContent,
   type DashboardContentProps,
@@ -130,9 +131,11 @@ export default async function DashboardPreviewPage({
 
   return (
     <PreviewSeed empty={scenario === 'empty'}>
-      <AppShell user={{ fullName: 'Madina Rahimova', email: 'madina@maktab.uz', image: null }}>
-        <DashboardContent {...props} />
-      </AppShell>
+      <DeskShell user={{ fullName: 'Madina Rahimova', email: 'madina@maktab.uz', image: null }}>
+        <LegacyFrame>
+          <DashboardContent {...props} />
+        </LegacyFrame>
+      </DeskShell>
     </PreviewSeed>
   )
 }

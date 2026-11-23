@@ -14,6 +14,7 @@ export function Menu({
   className,
   open,
   onOpenChange,
+  modal = false,
 }: {
   trigger: ReactNode
   children: ReactNode
@@ -22,9 +23,11 @@ export function Menu({
   className?: string | undefined
   open?: boolean | undefined
   onOpenChange?: ((open: boolean) => void) | undefined
+  modal?: boolean | undefined
 }) {
   return (
     <DropdownMenuPrimitive.Root
+      modal={modal}
       {...(open === undefined ? {} : { open })}
       {...(onOpenChange ? { onOpenChange } : {})}
     >

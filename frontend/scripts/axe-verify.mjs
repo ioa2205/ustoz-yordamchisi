@@ -7,7 +7,7 @@ import AxeBuilder from '@axe-core/playwright'
  * (incremental) so progress is visible. Routes are already warm.
  */
 const BASE = process.env.BASE ?? 'http://localhost:3000'
-const routes = ['/preview-settings', '/preview-admin', '/shell', '/wizard-preview', '/preview-dashboard']
+const routes = ['/preview-settings', '/preview-admin', '/wizard-preview', '/preview-dashboard']
 const themes = ['light', 'dark']
 
 async function ready(page, url, wantDark) {
