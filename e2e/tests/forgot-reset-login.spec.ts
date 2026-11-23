@@ -26,8 +26,8 @@ test('logout, request password reset, render reset page, then log back in', asyn
   await expect(page).toHaveURL(/\/app(\/|\?|$)/)
 
   // --- Logout via the account menu ---
-  await page.getByRole('button', { name: /account menu/i }).click()
-  await page.getByRole('button', { name: /sign out/i }).click()
+  await page.getByRole('button', { name: /account/i }).click()
+  await page.getByRole('menuitem', { name: /sign out/i }).click()
   await page.waitForURL(/\/login/, { timeout: 20_000, waitUntil: 'commit' })
 
   // --- Forgot password ---
@@ -52,8 +52,8 @@ test('logout, request password reset, render reset page, then log back in', asyn
   await expect(page).toHaveURL(/\/reset-password$/)
   expect(new URL(page.url()).search).toBe('')
 
-  await page.getByLabel(/new password/i).fill('AnotherPass123!Xyz')
-  await page.getByLabel(/repeat password/i).fill('AnotherPass123!Xyz')
+  await page.locator('main').getByLabel(/new password/i).fill('AnotherPass123!Xyz')
+  await page.locator('main').getByLabel(/repeat password/i).fill('AnotherPass123!Xyz')
   const resetReq = page.waitForResponse(
     (r) => r.url().includes('/auth/password/reset') && r.request().method() === 'POST',
   )

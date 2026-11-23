@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
+import { LegacyFrame } from '@/components/desk-shell/legacy/LegacyFrame'
 
-/** Groups the pages that still use the old look. P5 wraps this group in the desk's LegacyFrame. */
+/** Groups the pages that still use the old look; the frame brings the old CSS along. */
 export default function LegacyLayout({ children }: { children: ReactNode }) {
-  return <>{children}</>
+  return <LegacyFrame>{children}</LegacyFrame>
 }

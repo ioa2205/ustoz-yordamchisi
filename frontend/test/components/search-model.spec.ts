@@ -7,7 +7,7 @@ import {
   naturalCompare,
   normalize,
   rank,
-} from '@/components/app-shell/search/search-model'
+} from '@/components/desk-shell/hub/search-model'
 
 describe('normalize', () => {
   it('drops case, accents, apostrophes and hyphens', () => {

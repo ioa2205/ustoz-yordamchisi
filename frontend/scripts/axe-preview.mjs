@@ -20,7 +20,6 @@ const routes = [
   '/preview-live-class',
   '/preview-settings',
   '/preview-admin',
-  '/shell',
   '/wizard-preview',
 ]
 const themes = ['light', 'dark']

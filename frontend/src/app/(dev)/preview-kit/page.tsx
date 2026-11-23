@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
-import { AppShell } from '@/components/app-shell/AppShell'
+import { DeskShell } from '@/components/desk-shell/DeskShell'
+import { LegacyFrame } from '@/components/desk-shell/legacy/LegacyFrame'
 import { PreviewSeed } from '../preview-dashboard/PreviewSeed'
 import { KitGallery } from './KitGallery'
 
@@ -13,9 +14,11 @@ export default function KitPreviewPage() {
   if (process.env.NODE_ENV === 'production') notFound()
   return (
     <PreviewSeed empty={false}>
-      <AppShell user={{ fullName: 'Madina Rahimova', email: 'madina@maktab.uz', image: null }}>
-        <KitGallery />
-      </AppShell>
+      <DeskShell user={{ fullName: 'Madina Rahimova', email: 'madina@maktab.uz', image: null }}>
+        <LegacyFrame>
+          <KitGallery />
+        </LegacyFrame>
+      </DeskShell>
     </PreviewSeed>
   )
 }

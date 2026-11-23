@@ -10,9 +10,13 @@ export interface NotificationsListParams {
   limit?: number
 }
 
-export function useNotifications(params: NotificationsListParams = {}) {
+export function useNotifications(
+  params: NotificationsListParams = {},
+  options: { enabled?: boolean } = {},
+) {
   return useQuery<NotificationListResponse>({
     queryKey: qk.notifications.list(params),
+    enabled: options.enabled ?? true,
     queryFn: async () => {
       const query: Record<string, string | boolean | number> = {}
       if (params.unreadOnly) query.unreadOnly = true

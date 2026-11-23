@@ -1,0 +1,661 @@
+/* =============================================================================
+   Yorug' Desk — the shell (P5): top bar, phone bottom bar, hub, notifications,
+   account menu. Every rule sits under a `yd-` class; colours come from tokens.
+   Mobile-first: `min-width` queries only.
+   ========================================================================== */
+
+.yd-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* Visually hidden, still read by assistive tech. */
+.yd-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Skip link ------------------------------------------------------------ */
+.yd-skip {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  z-index: var(--yd-z-skip);
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--yd-ink);
+  color: var(--yd-on-ink);
+  font: 600 14px/1 var(--yd-font);
+  text-decoration: none;
+  transition: top 180ms var(--yd-ease);
+}
+
+.yd-skip:focus {
+  top: 12px;
+}
+
+/* ---- Top bar -------------------------------------------------------------- */
+.yd-top {
+  position: sticky;
+  top: 0;
+  z-index: var(--yd-z-bar);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 12px 0 16px;
+  background: color-mix(in srgb, var(--yd-canvas) 86%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  transition: box-shadow 200ms var(--yd-ease);
+}
+
+.yd-top[data-stuck='true'] {
+  box-shadow: var(--yd-e1);
+}
+
+.yd-top-logo {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+
+.yd-top-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font: 600 16px/1.2 var(--yd-font);
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yd-top-end {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* Four destinations: phones use the bottom bar instead. */
+.yd-nav {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.yd-nav-link {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--yd-ink-2);
+  font: 500 14.5px/1 var(--yd-font);
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 200ms var(--yd-ease),
+    color 200ms var(--yd-ease),
+    box-shadow 200ms var(--yd-ease);
+}
+
+.yd-nav-link:hover {
+  background: var(--yd-fill-2);
+  color: var(--yd-ink);
+}
+
+.yd-nav-link[aria-current='page'] {
+  background: var(--yd-paper);
+  box-shadow: var(--yd-e1);
+  color: var(--yd-ink);
+  font-weight: 600;
+}
+
+/* Find: hidden on phones, icon at 760-1023px, quiet 240px pill from 1024px. */
+.yd-find {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  width: 240px;
+  height: 40px;
+  padding: 0 8px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--yd-paper);
+  box-shadow: var(--yd-e1);
+  color: var(--yd-ink-3);
+  font: 400 14.5px/1 var(--yd-font);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 200ms var(--yd-ease);
+}
+
+.yd-find > span {
+  flex: 1;
+}
+
+.yd-find:hover {
+  background: var(--yd-fill-2);
+}
+
+.yd .yd-find-icon,
+.yd .yd-new,
+.yd .yd-new-icon {
+  display: none;
+}
+
+.yd .yd-new {
+  margin-left: 6px;
+}
+
+.yd-bell {
+  position: relative;
+  display: inline-flex;
+}
+
+.yd-bell-dot {
+  position: absolute;
+  top: 0;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--yd-sky-mid);
+}
+
+.yd-avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.yd-avatar-btn .yd-av {
+  width: 32px;
+  height: 32px;
+  font-size: 11.5px;
+}
+
+@media (min-width: 760px) {
+  .yd-top {
+    height: 64px;
+    gap: 20px;
+    padding: 0 20px 0 24px;
+  }
+
+  .yd-top-title {
+    display: none;
+  }
+
+  .yd-nav {
+    display: flex;
+  }
+
+  .yd .yd-find-icon,
+  .yd .yd-new-icon {
+    display: inline-flex;
+  }
+
+  .yd-avatar-btn {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yd-find {
+    display: flex;
+  }
+
+  .yd .yd-find-icon,
+  .yd .yd-new-icon {
+    display: none;
+  }
+
+  .yd .yd-new {
+    display: inline-flex;
+  }
+}
+
+/* Previews render the shell inside the padded `.yd-preview` wrapper: pull it out to the edges. */
+.yd-preview-shell {
+  margin: -16px;
+}
+
+@media (min-width: 760px) {
+  .yd-preview-shell {
+    margin: -24px;
+  }
+}
+
+/* ---- Page area ------------------------------------------------------------ */
+.yd-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  /* Clears the phone bottom bar and the home indicator. */
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+}
+
+.yd-main:focus {
+  outline: none;
+}
+
+@media (min-width: 760px) {
+  .yd-main {
+    padding-bottom: 0;
+  }
+}
+
+/* Loading and error fallbacks sit in the page area at reading width. */
+.yd-page-state {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+
+@media (min-width: 760px) {
+  .yd-page-state {
+    padding: 32px 24px 56px;
+  }
+}
+
+/* ---- Phone bottom bar ----------------------------------------------------- */
+.yd-bottom {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--yd-z-bar);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding: 0 8px env(safe-area-inset-bottom, 0px);
+  background: var(--yd-paper);
+  box-shadow: var(--yd-e2);
+}
+
+@media (min-width: 760px) {
+  .yd-bottom {
+    display: none;
+  }
+}
+
+.yd-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 56px;
+  border-radius: 16px;
+  color: var(--yd-ink-3);
+  font: 500 11.5px/1 var(--yd-font);
+  text-decoration: none;
+}
+
+.yd-tab[aria-current='page'] {
+  color: var(--yd-ink);
+  font-weight: 600;
+}
+
+.yd-tab-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  width: 48px;
+  height: 48px;
+  margin-top: -12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--yd-ink);
+  color: var(--yd-on-ink);
+  box-shadow: var(--yd-e2);
+  cursor: pointer;
+  transition: transform 200ms var(--yd-ease);
+}
+
+.yd-tab-plus:active {
+  transform: scale(0.94);
+}
+
+/* ---- Hub ------------------------------------------------------------------ */
+.yd-hub {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: var(--yd-z-modal);
+  display: flex;
+  flex-direction: column;
+  max-height: 82dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  overflow: hidden;
+  border-radius: 0 0 24px 24px;
+  background: var(--yd-paper);
+  color: var(--yd-ink);
+  box-shadow: var(--yd-e3);
+  outline: none;
+}
+
+@media (min-width: 760px) {
+  .yd-hub {
+    top: 14vh;
+    right: auto;
+    left: 50%;
+    width: min(640px, calc(100vw - 48px));
+    max-height: min(540px, 72vh);
+    transform: translateX(-50%);
+    border-radius: 24px;
+  }
+}
+
+.yd-hub-cmd {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.yd-hub-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 8px 0;
+  padding: 8px 12px 8px 14px;
+  border-radius: 16px;
+  color: var(--yd-ink-3);
+}
+
+.yd-hub-field:has(.yd-hub-input:focus-visible) {
+  outline: 3px solid var(--yd-sky-mid);
+  outline-offset: -3px;
+}
+
+.yd-hub-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--yd-ink);
+  font: 500 17px/1.2 var(--yd-font);
+  letter-spacing: -0.01em;
+}
+
+.yd .yd-hub-input:focus-visible {
+  outline: none;
+}
+
+.yd-hub-input::placeholder {
+  color: var(--yd-ink-3);
+  font-weight: 400;
+}
+
+.yd-hub-list {
+  min-height: 0;
+  padding: 4px 8px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.yd-hub-group [cmdk-group-heading] {
+  padding: 12px 12px 6px;
+  color: var(--yd-ink-3);
+  font: 600 12px/1.2 var(--yd-font);
+  letter-spacing: 0.02em;
+}
+
+.yd-hub-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  color: var(--yd-ink);
+  font: 500 14.5px/1.3 var(--yd-font);
+  cursor: pointer;
+  user-select: none;
+}
+
+.yd-hub-item[data-selected='true'] {
+  background: var(--yd-fill);
+}
+
+.yd-hub-plate {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--yd-fill-2);
+  color: var(--yd-ink-2);
+}
+
+.yd-hub-plate b {
+  font: 600 12px/1 var(--yd-font);
+}
+
+.yd-hub-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.yd-hub-label small {
+  display: block;
+  overflow: hidden;
+  color: var(--yd-ink-3);
+  font: 400 12.5px/1.35 var(--yd-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yd-hub-note {
+  margin: 0;
+  padding: 20px 12px;
+  color: var(--yd-ink-3);
+  font: 400 14.5px/1.4 var(--yd-font);
+  text-align: center;
+}
+
+/* ---- Notifications -------------------------------------------------------- */
+.yd.yd-notices-pop {
+  width: min(380px, calc(100vw - 24px));
+  padding: 8px;
+}
+
+.yd-notices {
+  max-height: min(480px, 70dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.yd-notices-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  padding: 0 4px 0 12px;
+}
+
+.yd-notices-head h2 {
+  margin: 0;
+  font: 600 16px/1.2 var(--yd-font);
+  letter-spacing: -0.01em;
+}
+
+.yd-notice-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yd-notice-heading {
+  margin: 0;
+  padding: 10px 12px 4px;
+  color: var(--yd-ink-3);
+  font: 600 12px/1.2 var(--yd-font);
+  letter-spacing: 0.02em;
+}
+
+.yd-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+a.yd-notice,
+button.yd-notice {
+  cursor: pointer;
+}
+
+a.yd-notice:hover,
+button.yd-notice:hover {
+  background: var(--yd-fill);
+}
+
+.yd-notice-plate {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--yd-fill-2);
+  color: var(--yd-ink-2);
+}
+
+.yd-notice-plate[data-tone='red'] {
+  background: var(--yd-red-wash);
+  color: var(--yd-red);
+}
+
+.yd-notice-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.yd-notice-text b {
+  font: 600 14.5px/1.3 var(--yd-font);
+}
+
+.yd-notice-text small {
+  color: var(--yd-ink-3);
+  font: 400 13px/1.4 var(--yd-font);
+}
+
+.yd-notice-text time {
+  color: var(--yd-ink-3);
+  font: 400 12px/1.4 var(--yd-font);
+}
+
+.yd-notice-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--yd-sky-mid);
+}
+
+/* Amber means the assistant made it. */
+.yd-notice-dot[data-kind='assistant'] {
+  background: var(--yd-amber);
+}
+
+.yd-notice-skel {
+  display: grid;
+}
+
+.yd-notices-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px 16px 20px;
+  text-align: center;
+}
+
+.yd-notices-empty b {
+  font: 600 14.5px/1.3 var(--yd-font);
+}
+
+.yd-notices-empty p {
+  margin: 0;
+  color: var(--yd-ink-3);
+  font: 400 13.5px/1.45 var(--yd-font);
+}
+
+/* ---- Account menu --------------------------------------------------------- */
+.yd.yd-account {
+  min-width: 248px;
+}
+
+.yd-account-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 10px;
+}
+
+.yd-account-head span {
+  display: grid;
+  min-width: 0;
+}
+
+.yd-account-head b {
+  font: 600 14.5px/1.3 var(--yd-font);
+}
+
+.yd-account-head small {
+  overflow: hidden;
+  color: var(--yd-ink-3);
+  font: 400 12.5px/1.35 var(--yd-font);
+  text-overflow: ellipsis;
+}
+
+.yd-menu-radio {
+  justify-content: space-between;
+}
+
+.yd-menu-check {
+  display: inline-flex;
+  color: var(--yd-sky-ink);
+}
