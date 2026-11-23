@@ -3,56 +3,50 @@ import { freshLogin, getAccessToken } from '../fixtures/auth'
 import { apiGet, apiPost } from '../fixtures/academic'
 
 /**
- * Golden path 4: create a classroom, enroll 3 students, assert the roster.
- *
- * SHIPPED-BEHAVIOUR DEVIATION (documented honestly):
- *   The classroom *create* flow works fully through the UI. However the roster
- *   UI is broken against this backend by a committed route mismatch: the
- *   frontend students hooks call `GET/POST /classrooms/{id}/students[/bulk]`
- *   (frontend/src/features/students/hooks/index.ts) while the backend only
- *   exposes the flat `GET /students?classroomId=` and `POST /students[/bulk]`
- *   (backend students.controller.ts). The nested routes return 404, so the
- *   roster table + bulk-add dialog cannot read or write students. This is a
- *   generated-OpenAPI-types drift (codegen:api is known-broken) and cannot be
- *   fixed without editing frontend/backend source, which is out of scope.
- *
- * So we drive the real *create classroom* UI, then enroll 3 students through
- * the working backend API and assert the enrollment via the same API the app
- * is meant to use — proving the golden path's data flow end to end.
+ * Golden path 4: create a classroom, enroll 3 students, assert the Students tab
+ * and drawer plus backend persistence.
  */
-test('create a classroom (UI) and enroll 3 students (verified via API)', async ({
+test('create a classroom (UI) and enroll 3 students (UI + API)', async ({
   page,
   request,
 }) => {
   const acc = await freshLogin(page, request, '/app/classes', 'Classroom Owner')
+  const skipBtn = page.getByRole('button', { name: /skip/i })
+  const addBtn = page.getByRole('button', { name: /add class/i }).first()
+  await expect(skipBtn.or(addBtn)).toBeVisible({ timeout: 20_000 })
+  if (await skipBtn.isVisible()) {
+    await skipBtn.click()
+    await page.waitForURL(/\/app(\/|\?|$)/, { timeout: 20_000 })
+    await page.goto('/app/classes')
+  }
   await expect(page).toHaveURL(/\/app\/classes/)
 
   // --- Create classroom through the real dialog ---
-  await page.getByRole('button', { name: /new classroom/i }).first().click()
+  await addBtn.click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog.getByText(/create classroom/i)).toBeVisible()
+  await expect(dialog.getByRole('heading', { name: /add class/i })).toBeVisible()
   const name = `Algebra II ${Date.now()}`
   await dialog.getByLabel(/^name/i).fill(name)
   await dialog.getByLabel(/^subject/i).fill('Mathematics')
-  await dialog.getByLabel(/grade level/i).fill('9')
+  await dialog.getByLabel(/grade level/i).selectOption('9')
   await dialog.getByRole('button', { name: /^create$/i }).click()
 
-  // Routed to the new classroom workspace: /app/classes/<id> (client-side nav).
+  // Routed to the new classroom overview: /app/classes/<id> (client-side nav).
   await expect(page).toHaveURL(/\/app\/classes\/[a-z0-9]+/i, { timeout: 20_000 })
   const classroomId = page.url().match(/\/app\/classes\/([a-z0-9]+)/i)?.[1]
   expect(classroomId, 'classroom id from URL').toBeTruthy()
 
-  // The workspace renders its tabs (Roster, Gradebook, Attendance, …).
-  await expect(page.getByRole('link', { name: /^roster$/i })).toBeVisible()
+  // The class frame renders the five tabs (Overview, Students, Journal, Plan, Support).
+  const studentsTab = page.getByRole('link', { name: /^students$/i })
+  await expect(studentsTab).toBeVisible()
 
-  // --- Enroll 3 students via the working backend API ---
+  // --- Enroll 3 students via the backend API and verify both UI and API ---
   const token = await getAccessToken(request, acc)
   const students = ['Ali Valiyev', 'Madina Karimova', 'Bobur Rustamov']
   for (const fullName of students) {
     await apiPost(request, token, '/students', { fullName, classroomId })
   }
 
-  // --- Assert the roster (data) shows all three ---
   const roster = await apiGet<{ items?: Array<{ fullName: string }>; data?: Array<{ fullName: string }> }>(
     request,
     token,
@@ -62,4 +56,19 @@ test('create a classroom (UI) and enroll 3 students (verified via API)', async (
   const names = rows.map((r) => r.fullName)
   for (const s of students) expect(names).toContain(s)
   expect(rows.length).toBeGreaterThanOrEqual(3)
+
+  await studentsTab.click()
+  await expect(page).toHaveURL(new RegExp(`/app/classes/${classroomId}/students`))
+  for (const fullName of students) {
+    await expect(
+      page.getByRole('button', { name: new RegExp(`view details for ${fullName}`, 'i') }),
+    ).toBeVisible({
+      timeout: 15_000,
+    })
+  }
+
+  await page.getByRole('button', { name: /view details for ali valiyev/i }).click()
+  const drawer = page.getByRole('dialog')
+  await expect(drawer.getByRole('heading', { name: /ali valiyev/i })).toBeVisible()
+  await expect(drawer.getByRole('link', { name: /open profile/i })).toBeVisible()
 })
