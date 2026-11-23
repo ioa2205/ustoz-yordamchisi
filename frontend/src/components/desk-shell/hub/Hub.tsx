@@ -89,9 +89,12 @@ export function Hub({ open, mode, query, results, onQueryChange, onOpenChange }:
     router.push(href)
   }
 
-  const kinds = useMemo(() => {
+  const { kinds, createTopic } = useMemo(() => {
     const items = KINDS.map((entry) => ({ ...entry, label: t(`kit.kinds.${entry.kind}`) }))
-    return creating && term ? rank(items, term, (item) => [item.label]) : items
+    if (!creating || !term) return { kinds: items, createTopic: undefined as string | undefined }
+    const ranked = rank(items, term, (item) => [item.label])
+    if (ranked.length > 0) return { kinds: ranked, createTopic: undefined as string | undefined }
+    return { kinds: items, createTopic: term }
   }, [creating, term, t])
 
   const typed = !creating && term.length > 0
@@ -141,7 +144,8 @@ export function Hub({ open, mode, query, results, onQueryChange, onOpenChange }:
                 id={`create-${kind}`}
                 icon={icon}
                 label={label}
-                onSelect={() => go(routes.create({ kind, classroomId }))}
+                detail={createTopic}
+                onSelect={() => go(routes.create({ kind, classroomId, topic: createTopic }))}
               />
             ))}
           </CommandPrimitive.Group>
@@ -216,11 +220,13 @@ function HubRow({
   id,
   icon: Icon,
   label,
+  detail,
   onSelect,
 }: {
   id: string
   icon: LucideIcon
   label: string
+  detail?: string | undefined
   onSelect: () => void
 }) {
   return (
@@ -228,7 +234,10 @@ function HubRow({
       <span className="yd-hub-plate" aria-hidden="true">
         <Icon size={17} strokeWidth={1.75} />
       </span>
-      <span className="yd-hub-label">{label}</span>
+      <span className="yd-hub-label">
+        {label}
+        {detail ? <small>{detail}</small> : null}
+      </span>
     </CommandPrimitive.Item>
   )
 }

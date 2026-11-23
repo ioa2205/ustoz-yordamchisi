@@ -84,7 +84,110 @@
     "signOut": "Chiqish"
   },
   "assistant": {},
-  "today": {},
+  "today": {
+    "greeting": {
+      "morning": "Xayrli tong, {name}.",
+      "afternoon": "Xayrli kun, {name}.",
+      "evening": "Xayrli kech, {name}.",
+      "morningAnon": "Xayrli tong.",
+      "afternoonAnon": "Xayrli kun.",
+      "eveningAnon": "Xayrli kech."
+    },
+    "summary": {
+      "allReady": "Bugun {count} ta dars bor, hammasi tayyor.",
+      "someUnprepared": "Bugun {count} ta dars, {unprepared} tasi tayyorlanmagan.",
+      "noneToday": "Bugun dars yo‘q.",
+      "firstRun": "Ish joyingizni sozlab olaylik."
+    },
+    "now": {
+      "badgeNow": "Hozir",
+      "badgeNext": "Keyingi",
+      "inMinutes": "{minutes} daqiqadan so‘ng",
+      "allDay": "Kun bo‘yi",
+      "progressLabel": "Dars borishi",
+      "draftReady": "Qoralama tayyor",
+      "planReady": "Reja tayyor",
+      "notPrepared": "Tayyorlanmagan",
+      "prepare": "Tayyorlash",
+      "review": "Ko‘rib chiqish",
+      "openPlan": "Rejani ochish",
+      "openSlot": "Haftada ochish",
+      "takeAttendance": "Davomatni olish",
+      "startLive": "Dars rejimini boshlash",
+      "doneForDay": "Bugunga boshqa dars yo‘q.",
+      "noLessonsToday": "Bugun darslar rejalashtirilmagan.",
+      "tomorrowStarts": "Ertaga {time} da {className} bilan boshlanadi.",
+      "tomorrowStartsPlain": "Ertaga {time} da boshlanadi.",
+      "openWeek": "Haftani ochish"
+    },
+    "timeline": {
+      "title": "Bugungi jadval",
+      "done": "O‘tdi",
+      "google": "Google",
+      "allDay": "Kun bo‘yi",
+      "meeting": "Uchrashuv",
+      "personal": "Shaxsiy",
+      "other": "Tadbir",
+      "emptyTitle": "Bugungi jadvalda hech narsa yo‘q",
+      "emptyBody": "Har bir dars shu yerda ko‘rinishi uchun Hafta bo‘limida dars jadvalini tuzing.",
+      "errorTitle": "Bugungi jadvalni yuklab bo‘lmadi"
+    },
+    "attention": {
+      "title": "E’tibor kerak",
+      "noticed": "Tavsiya",
+      "emptyTitle": "Hammasi joyida",
+      "emptyBody": "Qo‘shimcha ko‘mak kerak bo‘lgan o‘quvchilar shu yerda ko‘rinadi.",
+      "errorTitle": "E’tibor ro‘yxatini yuklab bo‘lmadi",
+      "manyStudents": "{className}: {count} o‘quvchiga ko‘mak kerak",
+      "manyStudentsAnon": "{count} o‘quvchiga ko‘mak kerak",
+      "oneGrades": "{name}: baholari pasaymoqda",
+      "oneMissing": "{name}: {count} ta topshiriq bajarilmagan",
+      "oneAttendance": "{name}: davomat {rate}%",
+      "oneWork": "{name}: qo‘shimcha ko‘mak kerak"
+    },
+    "ask": {
+      "label": "Ertaga nima kerak?",
+      "placeholder": "Ertaga nima tayyorlaymiz?",
+      "submit": "Yaratishni boshlash"
+    },
+    "drafts": {
+      "title": "So‘nggi qoralamalar",
+      "allLibrary": "Kutubxona",
+      "emptyTitle": "Materiallar hali yo‘q",
+      "emptyBody": "Tayyorlagan dars rejasi, taqdimot, test va tarqatmalaringiz shu yerda ko‘rinadi.",
+      "create": "Yaratish",
+      "errorTitle": "So‘nggi materiallarni yuklab bo‘lmadi"
+    },
+    "week": {
+      "title": "Shu hafta",
+      "openWeek": "Haftani ochish",
+      "lessonsCount": "{count, plural, =0 {Bo‘sh} other {# ta dars}}",
+      "today": "Bugun",
+      "days": {
+        "d1": "Du",
+        "d2": "Se",
+        "d3": "Ch",
+        "d4": "Pa",
+        "d5": "Ju",
+        "d6": "Sh",
+        "d7": "Ya"
+      }
+    },
+    "firstRun": {
+      "title": "Ish stolini tayyorlang",
+      "sub": "Har tong darslaringiz va sinflaringiz shu yerda ko‘rinishi uchun uchta qisqa qadam.",
+      "stepDone": "Bajarildi",
+      "addClassTitle": "Sinf qo‘shish",
+      "addClassBody": "Birinchi sinfingizni yarating va o‘quvchilarni kiriting.",
+      "addClassAction": "Sinf qo‘shish",
+      "timetableTitle": "Dars jadvalini tuzish",
+      "timetableBody": "Bugun bo‘limi har bir darsni kuzatishi uchun haftalik dars jadvalini kiriting.",
+      "timetableAction": "Haftani ochish",
+      "lessonTitle": "Birinchi darsni tayyorlash",
+      "lessonBody": "Dars rejasini yarating yoki taqdimot, test va tarqatma tayyorlang.",
+      "lessonAction": "Dars tayyorlash"
+    }
+  },
   "week": {},
   "classes": {},
   "students": {},
