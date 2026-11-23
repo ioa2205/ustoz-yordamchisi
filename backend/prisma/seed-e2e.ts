@@ -12,6 +12,10 @@
  */
 import { PrismaClient, Role } from '@prisma/client'
 import argon2 from 'argon2'
+import {
+  DEFAULT_SCHOOL_ID,
+  ensureDefaultSchool,
+} from '../src/modules/auth/repositories/default-school.js'
 
 const prisma = new PrismaClient()
 
@@ -37,15 +41,22 @@ async function main() {
     parallelism: 4,
   })
 
+  // School-scoped accounts need a school, or every create they make fails
+  // (B12). Platform roles (SUPERADMIN, SUPPORT) stay school-less.
+  await ensureDefaultSchool(prisma)
+  const schoolFor = (role: Role) =>
+    role === Role.TEACHER || role === Role.STUDENT ? DEFAULT_SCHOOL_ID : null
+
   // ── Named accounts the specs log in as ───────────────────────────────────
   for (const acc of NAMED) {
     const user = await prisma.user.upsert({
       where: { email: acc.email },
-      update: { role: acc.role, status: 'ACTIVE', passwordHash },
+      update: { role: acc.role, status: 'ACTIVE', passwordHash, schoolId: schoolFor(acc.role) },
       create: {
         email: acc.email,
         passwordHash,
         role: acc.role,
+        schoolId: schoolFor(acc.role),
         status: 'ACTIVE',
         authProvider: 'EMAIL',
         emailVerifiedAt: new Date(),
@@ -60,6 +71,11 @@ async function main() {
 
   // ── Bulk teacher fixture for virtualization / search / bulk-suspend ───────
   const existing = await prisma.user.count({ where: { email: { startsWith: BULK_PREFIX } } })
+  // Fixtures seeded before B12 have no school; give them the default one.
+  await prisma.user.updateMany({
+    where: { email: { startsWith: BULK_PREFIX }, schoolId: null },
+    data: { schoolId: DEFAULT_SCHOOL_ID },
+  })
   if (existing >= BULK_COUNT) {
     console.log(`Bulk fixture already present (${existing} users) — skipping create.`)
   } else {
@@ -69,6 +85,7 @@ async function main() {
         email: `${BULK_PREFIX}${n}@ustoz.test`,
         passwordHash,
         role: i % 7 === 0 ? Role.STUDENT : Role.TEACHER,
+        schoolId: DEFAULT_SCHOOL_ID,
         status: 'ACTIVE' as const,
         authProvider: 'EMAIL' as const,
         emailVerifiedAt: new Date(),
