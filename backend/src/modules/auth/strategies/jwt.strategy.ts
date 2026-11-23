@@ -68,7 +68,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     }
 
     // Sliding TTL: every authenticated request refreshes the session window.
-    void this.sessions.touch(payload.sid).catch(() => undefined)
+    await this.sessions.touch(payload.sid).catch(() => undefined)
 
     const user: AuthUser = {
       userId: payload.sub,

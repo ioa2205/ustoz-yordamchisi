@@ -107,4 +107,16 @@ describe('api client', () => {
       expect(e.requestId).toBe('req-42')
     }
   })
+
+  it('preserves saved sessions when refresh is temporarily unavailable', async () => {
+    getSessionMock
+      .mockResolvedValueOnce({ accessToken: 'old-token' })
+      .mockResolvedValueOnce({ accessToken: 'old-token', error: 'RefreshUnavailable' })
+    globalThis.fetch = vi.fn(async () => new Response('{}', { status: 401 })) as never
+    const { api } = await import('@/lib/api/client')
+    const response = await api.GET('/users/me', {})
+    expect(response.response.status).toBe(503)
+    expect(signOutMock).not.toHaveBeenCalled()
+    expect(signInMock).not.toHaveBeenCalled()
+  })
 })

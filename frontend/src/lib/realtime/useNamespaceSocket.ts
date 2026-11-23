@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react'
 import { io, type Socket } from 'socket.io-client'
 import { env } from '../env'
 import { api, call } from '../api/client'
+import { useBrowserActivity } from '../runtime/BrowserActivityProvider'
 import {
   getImpersonationToken,
   subscribeImpersonation,
@@ -35,6 +36,8 @@ export interface UseNamespaceSocketOptions {
   namespace: string
   /** Extra gate beyond authentication; defaults to `true`. */
   enabled?: boolean
+  /** Live recording must continue when the teacher switches tabs. */
+  keepAliveWhenHidden?: boolean
   /** Attach domain event listeners. Runs once, right after the socket is created. */
   registerHandlers?: (socket: Socket) => void
   /** Runs on every `connect` (after the internal `connected` flag is set). */
@@ -51,7 +54,9 @@ export interface NamespaceSocket {
 }
 
 export function useNamespaceSocket(options: UseNamespaceSocketOptions): NamespaceSocket {
-  const { namespace, enabled = true } = options
+  const { namespace, enabled = true, keepAliveWhenHidden = false } = options
+  const browserActive = useBrowserActivity()
+  const shouldConnect = enabled && (browserActive || keepAliveWhenHidden)
   const { data: session, status } = useSession()
   const accessToken = session?.accessToken
   // While an admin impersonates a user, the socket must connect as the *target*
@@ -79,9 +84,10 @@ export function useNamespaceSocket(options: UseNamespaceSocketOptions): Namespac
   onErrorRef.current = options.onError
 
   useEffect(() => {
-    if (status !== 'authenticated' || !accessToken || !enabled) return
+    if (status !== 'authenticated' || !accessToken || !shouldConnect) return
     let cancelled = false
     let activeSocket: Socket | null = null
+    let mintFailures = 0
 
     async function connect(): Promise<void> {
       try {
@@ -90,6 +96,7 @@ export function useNamespaceSocket(options: UseNamespaceSocketOptions): Namespac
         // bearer — so the minted socket token always matches the REST identity.
         const data = await call(api.POST('/auth/socket-token', {}))
         if (cancelled) return
+        mintFailures = 0
 
         const s = io(`${env.apiBaseUrl().replace(/\/api\/v1$/, '')}/${namespace}`, {
           auth: { token: data.token },
@@ -120,6 +127,10 @@ export function useNamespaceSocket(options: UseNamespaceSocketOptions): Namespac
         // Mint failure — consumers fall back to polling (jobs/notifications) or
         // their own reconnecting state (scribe).
         onErrorRef.current?.(err as Error & { data?: { code?: string } })
+        if (!cancelled) {
+          mintFailures += 1
+          reconnectTimer.current = setTimeout(() => void connect(), Math.min(1_000 * 2 ** mintFailures, 15_000))
+        }
       }
     }
 
@@ -131,7 +142,7 @@ export function useNamespaceSocket(options: UseNamespaceSocketOptions): Namespac
       setSocket(null)
       setConnected(false)
     }
-  }, [status, accessToken, enabled, namespace, impersonationToken])
+  }, [status, accessToken, shouldConnect, namespace, impersonationToken])
 
   return { socket, connected }
 }

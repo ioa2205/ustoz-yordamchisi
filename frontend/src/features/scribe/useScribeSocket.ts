@@ -108,6 +108,7 @@ export function useScribeSocket(args: {
   const { socket } = useNamespaceSocket({
     namespace: 'scribe',
     enabled,
+    keepAliveWhenHidden: true,
     registerHandlers: (s) => {
       s.on('transcriptDelta', (delta: TranscriptDelta) => {
         if (delta.sessionId !== sessionId) return

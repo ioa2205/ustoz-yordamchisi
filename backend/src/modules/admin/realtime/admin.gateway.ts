@@ -16,6 +16,7 @@ import { RedisService } from '../../../redis/redis.service.js'
 import { SOCKET_CORS } from '../../realtime/realtime.types.js'
 import { RedisAdapterService } from '../../realtime/redis-adapter.service.js'
 import { ADMIN_EVENTS_CHANNEL, type AdminEvent } from '../common/admin-events.js'
+import { disconnectRedis, reconnectRedis } from '../../../runtime/reconnect.js'
 
 /**
  * `/admin` Socket.io namespace. Handshake requires `audit:read` at minimum.
@@ -73,6 +74,14 @@ export class AdminGateway implements OnGatewayInit, OnGatewayConnection, OnModul
     } catch {
       sub.disconnect()
     }
+  }
+
+  async pauseForIdle(): Promise<void> {
+    if (this.adminEventsSub) await disconnectRedis(this.adminEventsSub)
+  }
+
+  async resumeAfterIdle(): Promise<void> {
+    if (this.adminEventsSub) await reconnectRedis(this.adminEventsSub)
   }
 
   @SubscribeMessage('subscribe')

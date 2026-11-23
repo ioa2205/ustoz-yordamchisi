@@ -1,6 +1,7 @@
 .git
 .github
 .turbo
+.dev-logs
 **/.next
 **/.turbo
 **/__pycache__

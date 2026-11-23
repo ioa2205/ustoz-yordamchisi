@@ -21,6 +21,7 @@ import { PrismaClient } from '@prisma/client'
 export class PrismaConnection extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaConnection.name)
   private connected = false
+  private connecting: Promise<void> | undefined
 
   constructor() {
     // Phase 3 runs *every* read inside an interactive transaction so the RLS
@@ -43,10 +44,7 @@ export class PrismaConnection extends PrismaClient implements OnModuleInit, OnMo
    * `PrismaService` proxy, which forwards to the same instance.
    */
   async onModuleInit(): Promise<void> {
-    if (this.connected) return
-    this.connected = true
-    await this.$connect()
-    this.logger.log('Prisma connected.')
+    await this.resumeAfterIdle()
   }
 
   async onModuleDestroy(): Promise<void> {
@@ -54,5 +52,29 @@ export class PrismaConnection extends PrismaClient implements OnModuleInit, OnMo
     this.connected = false
     await this.$disconnect()
     this.logger.log('Prisma disconnected.')
+  }
+
+  async resumeAfterIdle(): Promise<void> {
+    if (this.connected) return
+    this.connecting ??= this.connectWithRetry().finally(() => { this.connecting = undefined })
+    await this.connecting
+  }
+
+  private async connectWithRetry(): Promise<void> {
+    // A sleeping DB may refuse its first connection. Reconnect only; callers'
+    // writes and transactions are never retried by this loop.
+    const deadline = Date.now() + 30_000
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        await this.$connect()
+        this.connected = true
+        this.logger.log('Prisma connected.')
+        return
+      } catch (error) {
+        const code = (error as { errorCode?: string; code?: string }).errorCode ?? (error as { code?: string }).code
+        if (!['P1001', 'P1002', 'P1017'].includes(code ?? '') || Date.now() >= deadline) throw error
+        await new Promise((resolve) => setTimeout(resolve, Math.min(250 * 2 ** attempt, 2_000)))
+      }
+    }
   }
 }

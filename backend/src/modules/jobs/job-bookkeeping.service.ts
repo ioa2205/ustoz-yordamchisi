@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleInit, OnApplicationShutdown } from '@nestjs/common'
-import { QueueEvents } from 'bullmq'
+import { CursorQueueEvents } from '../../runtime/cursor-queue-events.js'
 import type { Redis } from 'ioredis'
 import { Inject } from '@nestjs/common'
 import { REDIS_CLIENT } from '../../redis/redis.constants.js'
@@ -24,7 +24,8 @@ export interface JobCounters {
 @Injectable()
 export class JobBookkeepingService implements OnModuleInit, OnApplicationShutdown {
   private readonly logger = new Logger('JobBookkeeping')
-  private readonly listeners: QueueEvents[] = []
+  private readonly listeners: CursorQueueEvents[] = []
+  private readonly cursors = new Map<QueueName, string>()
   private readonly startedAt = new Map<string, number>()
 
   // Lightweight in-memory counters. Phase 11 (observability) wires these to
@@ -39,23 +40,32 @@ export class JobBookkeepingService implements OnModuleInit, OnApplicationShutdow
 
   constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) {}
 
-  onModuleInit(): void {
+  async onModuleInit(): Promise<void> {
+    await this.resumeAfterIdle()
+  }
+
+  async resumeAfterIdle(): Promise<void> {
+    if (this.listeners.length > 0) return
     for (const name of ALL_QUEUE_NAMES) {
-      this.attach(name)
+      await this.attach(name)
     }
   }
 
   async onApplicationShutdown(): Promise<void> {
-    await Promise.allSettled(this.listeners.map((q) => q.close()))
+    await this.pauseForIdle()
   }
 
-  private attach(queue: QueueName): void {
-    // BullMQ QueueEvents needs its own connection to BRPOPLPUSH the events stream.
-    // BullMQ requires `maxRetriesPerRequest: null` on blocking connections; the
-    // shared client uses retries=3 for normal ops, so override on the duplicate.
-    const events = new QueueEvents(queue, {
-      connection: this.redis.duplicate({ maxRetriesPerRequest: null }),
-    })
+  async pauseForIdle(): Promise<void> {
+    await Promise.all(this.listeners.map(async (events) => {
+      await events.stop()
+      this.cursors.set(events.name as QueueName, events.lastStreamId)
+    }))
+    this.listeners.length = 0
+  }
+
+  private async attach(queue: QueueName): Promise<void> {
+    const events = await CursorQueueEvents.create(queue, this.redis, this.cursors.get(queue))
+    events.on('error', (error) => this.logger.warn({ queue, error: error.message }, 'queue_events_error'))
 
     events.on('active', ({ jobId, prev }) => {
       this.startedAt.set(`${queue}:${jobId}`, Date.now())
@@ -101,6 +111,7 @@ export class JobBookkeepingService implements OnModuleInit, OnApplicationShutdow
     })
 
     this.listeners.push(events)
+    events.start()
   }
 
   private recordDuration(queue: QueueName, jobId: string, status: 'success' | 'error'): void {

@@ -5,7 +5,6 @@ import type { Socket } from 'socket.io-client'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from '@app/ui'
 import type { NotificationItem } from '@app/types'
-import { qk } from '../query/keys'
 import { useNamespaceSocket } from '../realtime/useNamespaceSocket'
 
 interface NotificationsSocketContextValue {
@@ -22,12 +21,13 @@ export function NotificationsSocketProvider({ children }: { children: ReactNode 
   const queryClient = useQueryClient()
 
   const invalidateNotifications = () => {
-    queryClient.invalidateQueries({ queryKey: qk.notifications.list() })
+    queryClient.invalidateQueries({ queryKey: ['notifications'] })
     queryClient.invalidateQueries({ queryKey: ['notifications', 'unread-count'] })
   }
 
   const { socket, connected } = useNamespaceSocket({
     namespace: 'notifications',
+    onConnect: invalidateNotifications,
     registerHandlers: (s) => {
       s.on('notification:new', (_payload: { notification: NotificationItem }) => {
         invalidateNotifications()

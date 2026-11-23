@@ -4,6 +4,12 @@ BullMQ-backed queue layer. Producers run inside the API process; processors
 run inside the worker process. One Docker image, two entrypoints, selected by
 `WORKER_MODE`.
 
+For a single combined Railway API/worker, `IDLE_MODE_ENABLED=true` pauses local
+workers and releases connections after users leave. Active jobs drain; queued and
+delayed jobs remain in Redis. Disable with `IDLE_MODE_ENABLED=false` and redeploy.
+See [idle mode and verification](../../../../docs/railway-idle-investigation.md)
+for background scheduling limits, sleep tests, and rollback.
+
 ## Modes
 
 | `WORKER_MODE` | HTTP listener | Producers | Processors | Used by             |

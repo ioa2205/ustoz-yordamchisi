@@ -4,7 +4,7 @@ import Google from 'next-auth/providers/google'
 import { ApiError } from './api/error'
 import { env } from './env'
 import { login as backendLogin, phoneComplete } from '@/features/auth/api'
-import { needsRefresh, refreshAccessToken } from './auth-refresh'
+import { needsRefresh, refreshAccessToken, RefreshRejectedError } from './auth-refresh'
 
 /**
  * Exchange a Google ID token (obtained by Auth.js's Google provider) for a
@@ -42,7 +42,7 @@ declare module 'next-auth' {
   interface Session {
     accessToken?: string
     accessTokenExpiresAt?: number
-    error?: 'RefreshFailed'
+    error?: 'RefreshFailed' | 'RefreshUnavailable'
     user: {
       id: string
       role: string
@@ -58,7 +58,7 @@ interface AppJWT {
   userId?: string
   role?: string
   fullName?: string
-  error?: 'RefreshFailed'
+  error?: 'RefreshFailed' | 'RefreshUnavailable'
   [key: string]: unknown
 }
 
@@ -215,8 +215,10 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           t.refreshToken = refreshed.refreshToken
           t.accessTokenExpiresAt = Date.now() + refreshed.expiresIn * 1000
           delete t.error
-        } catch {
-          t.error = 'RefreshFailed'
+        } catch (error) {
+          // A cold database/edge is not an invalid session. Keep the encrypted
+          // cookie and refresh token so a later return can recover.
+          t.error = error instanceof RefreshRejectedError ? 'RefreshFailed' : 'RefreshUnavailable'
         }
       } else if (
         !t.refreshToken &&

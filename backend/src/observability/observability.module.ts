@@ -6,5 +6,6 @@ import { ObservabilityMetricsService } from './observability-metrics.service.js'
 @Module({
   imports: [PrismaModule, RedisModule],
   providers: [ObservabilityMetricsService],
+  exports: [ObservabilityMetricsService],
 })
 export class ObservabilityModule {}
