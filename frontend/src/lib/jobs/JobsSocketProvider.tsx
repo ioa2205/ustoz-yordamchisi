@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, useRef, type ReactNode } from 'react'
 import type { Socket } from 'socket.io-client'
 import { useQueryClient } from '@tanstack/react-query'
 import type { JobStatus } from '@app/types'
@@ -25,10 +25,18 @@ const JobsSocketContext = createContext<JobsSocketContextValue>({
  */
 export function JobsSocketProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
+  // Updates are only missed while the socket is down (offline, idle backend,
+  // hidden tab). Refetch on every connect after the first; on the first one the
+  // queries are already fresh, and a refetch there can land after a newer
+  // `job:update` and overwrite it with stale data.
+  const connectedBefore = useRef(false)
 
   const { socket, connected } = useNamespaceSocket({
     namespace: 'jobs',
-    onConnect: () => { void queryClient.invalidateQueries({ queryKey: ['jobs'] }) },
+    onConnect: () => {
+      if (connectedBefore.current) void queryClient.invalidateQueries({ queryKey: ['jobs'] })
+      connectedBefore.current = true
+    },
     registerHandlers: (s) => {
       s.on('job:update', (job: JobStatus) => {
         queryClient.setQueryData(qk.jobs.detail(job.id), job)
