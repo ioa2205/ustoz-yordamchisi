@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { AuthProvider, Prisma, Role, User, UserStatus } from '@prisma/client'
 import { PrismaService } from '../../../prisma/prisma.service.js'
+import { DEFAULT_SCHOOL_ID, ensureDefaultSchool } from './default-school.js'
 
 export type UserWithProfile = Prisma.UserGetPayload<{
   include: { profile: true }
@@ -45,8 +46,10 @@ export class UserRepository {
    */
   async createPhoneUser(input: { phoneE164: string; fullName: string }): Promise<UserWithProfile> {
     const digits = input.phoneE164.replace(/\D/g, '')
+    await ensureDefaultSchool(this.prisma)
     return this.prisma.user.create({
       data: {
+        schoolId: DEFAULT_SCHOOL_ID,
         email: `${digits}@phone.ustozyordamchisi.uz`,
         passwordHash: null,
         authProvider: AuthProvider.PHONE,
@@ -68,8 +71,10 @@ export class UserRepository {
     fullName: string
     emailVerifiedAt?: Date | null
   }): Promise<UserWithProfile> {
+    await ensureDefaultSchool(this.prisma)
     return this.prisma.user.create({
       data: {
+        schoolId: DEFAULT_SCHOOL_ID,
         email: input.email.toLowerCase(),
         passwordHash: input.passwordHash,
         googleId: input.googleId ?? null,
