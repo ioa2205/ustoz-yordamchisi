@@ -1,0 +1,74 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "retry": "Try again",
+    "back": "Back",
+    "more": "More",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "loading": "Loading…"
+  },
+  "shell": {
+    "skip": "Skip to content",
+    "nav": {
+      "label": "Main",
+      "today": "Today",
+      "week": "Week",
+      "classes": "Classes",
+      "library": "Library"
+    },
+    "find": "Find…",
+    "new": "New",
+    "notifications": "Notifications",
+    "account": "Account"
+  },
+  "hub": {
+    "placeholder": "Find, create or ask…",
+    "create": "Create",
+    "goTo": "Go to",
+    "classes": "Classes",
+    "students": "Students",
+    "materials": "Materials",
+    "ask": "Ask the assistant: “{query}”",
+    "empty": "Nothing found for “{query}”"
+  },
+  "notifications": {},
+  "account": {},
+  "assistant": {},
+  "today": {},
+  "week": {},
+  "classes": {},
+  "students": {},
+  "journal": {},
+  "plan": {},
+  "support": {},
+  "library": {},
+  "docs": {},
+  "create": {},
+  "live": {},
+  "settings": {},
+  "states": {},
+  "kit": {
+    "close": "Close",
+    "clearSearch": "Clear search",
+    "breadcrumbs": "Breadcrumbs",
+    "tableRegion": "Data table",
+    "saveState": {
+      "saving": "Saving…",
+      "saved": "Saved",
+      "failed": "Not saved"
+    },
+    "kinds": {
+      "lesson": "Lesson plan",
+      "slides": "Slides",
+      "quiz": "Quiz",
+      "handout": "Handout"
+    },
+    "favoriteAdd": "Add to favourites",
+    "favoriteRemove": "Remove from favourites"
+  }
+}

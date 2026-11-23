@@ -1,0 +1,74 @@
+{
+  "common": {
+    "save": "Saqlash",
+    "cancel": "Bekor qilish",
+    "delete": "O‘chirish",
+    "edit": "Tahrirlash",
+    "close": "Yopish",
+    "retry": "Qayta urinish",
+    "back": "Orqaga",
+    "more": "Yana",
+    "saved": "Saqlandi",
+    "saving": "Saqlanmoqda…",
+    "loading": "Yuklanmoqda…"
+  },
+  "shell": {
+    "skip": "Asosiy mazmunga o‘tish",
+    "nav": {
+      "label": "Asosiy",
+      "today": "Bugun",
+      "week": "Hafta",
+      "classes": "Sinflar",
+      "library": "Kutubxona"
+    },
+    "find": "Qidirish…",
+    "new": "Yangi",
+    "notifications": "Bildirishnomalar",
+    "account": "Hisob"
+  },
+  "hub": {
+    "placeholder": "Qidiring, yarating yoki so‘rang…",
+    "create": "Yaratish",
+    "goTo": "O‘tish",
+    "classes": "Sinflar",
+    "students": "O‘quvchilar",
+    "materials": "Materiallar",
+    "ask": "Yordamchidan so‘rash: “{query}”",
+    "empty": "“{query}” bo‘yicha hech narsa topilmadi"
+  },
+  "notifications": {},
+  "account": {},
+  "assistant": {},
+  "today": {},
+  "week": {},
+  "classes": {},
+  "students": {},
+  "journal": {},
+  "plan": {},
+  "support": {},
+  "library": {},
+  "docs": {},
+  "create": {},
+  "live": {},
+  "settings": {},
+  "states": {},
+  "kit": {
+    "close": "Yopish",
+    "clearSearch": "Qidiruvni tozalash",
+    "breadcrumbs": "Sahifa yo‘li",
+    "tableRegion": "Jadval",
+    "saveState": {
+      "saving": "Saqlanmoqda…",
+      "saved": "Saqlandi",
+      "failed": "Saqlanmadi"
+    },
+    "kinds": {
+      "lesson": "Dars rejasi",
+      "slides": "Taqdimot",
+      "quiz": "Test",
+      "handout": "Tarqatma"
+    },
+    "favoriteAdd": "Sevimlilarga qo‘shish",
+    "favoriteRemove": "Sevimlilardan olib tashlash"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "common": {
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "delete": "Удалить",
+    "edit": "Изменить",
+    "close": "Закрыть",
+    "retry": "Повторить",
+    "back": "Назад",
+    "more": "Ещё",
+    "saved": "Сохранено",
+    "saving": "Сохранение…",
+    "loading": "Загрузка…"
+  },
+  "shell": {
+    "skip": "Перейти к содержимому",
+    "nav": {
+      "label": "Навигация",
+      "today": "Сегодня",
+      "week": "Неделя",
+      "classes": "Классы",
+      "library": "Библиотека"
+    },
+    "find": "Найти…",
+    "new": "Создать",
+    "notifications": "Уведомления",
+    "account": "Аккаунт"
+  },
+  "hub": {
+    "placeholder": "Найти, создать или спросить…",
+    "create": "Создать",
+    "goTo": "Перейти",
+    "classes": "Классы",
+    "students": "Ученики",
+    "materials": "Материалы",
+    "ask": "Спросить помощника: «{query}»",
+    "empty": "Ничего не найдено по запросу «{query}»"
+  },
+  "notifications": {},
+  "account": {},
+  "assistant": {},
+  "today": {},
+  "week": {},
+  "classes": {},
+  "students": {},
+  "journal": {},
+  "plan": {},
+  "support": {},
+  "library": {},
+  "docs": {},
+  "create": {},
+  "live": {},
+  "settings": {},
+  "states": {},
+  "kit": {
+    "close": "Закрыть",
+    "clearSearch": "Очистить поиск",
+    "breadcrumbs": "Путь к странице",
+    "tableRegion": "Таблица",
+    "saveState": {
+      "saving": "Сохранение…",
+      "saved": "Сохранено",
+      "failed": "Не сохранено"
+    },
+    "kinds": {
+      "lesson": "План урока",
+      "slides": "Слайды",
+      "quiz": "Тест",
+      "handout": "Раздаточный материал"
+    },
+    "favoriteAdd": "Добавить в избранное",
+    "favoriteRemove": "Убрать из избранного"
+  }
+}

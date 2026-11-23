@@ -1,0 +1,273 @@
+/* =============================================================================
+   Yorug‘ Desk — design tokens & root bridge
+   All raw hex/rgba colors for the desk live in this file alone.
+   ========================================================================== */
+
+.yd {
+  /* Surfaces */
+  --yd-canvas: #F3F6F9;
+  --yd-canvas-2: #EAEEF3;
+  --yd-paper: #FFFFFF;
+  --yd-paper-2: #F7F9FB;
+  --yd-fill: #F3F6F9;
+  --yd-fill-2: #E8EDF3;
+
+  /* Ink */
+  --yd-ink: #0B1A2C;
+  --yd-ink-2: #3A4757;
+  --yd-ink-3: #5D6978;
+  --yd-soft: #7F8A99;
+  --yd-on-ink: #FFFFFF;
+
+  /* Semantic accents */
+  --yd-sky: #2F9BF0;
+  --yd-sky-mid: #1C7ED6;
+  --yd-sky-ink: #0A64B8;
+  --yd-sky-wash: #E6F1FC;
+
+  --yd-amber: #FFAA24;
+  --yd-amber-ink: #8F5100;
+  --yd-amber-wash: #FFF0D6;
+
+  --yd-green: #0E7A50;
+  --yd-green-wash: #E0F3E9;
+
+  --yd-red: #B23A31;
+  --yd-red-wash: #FBE8E5;
+
+  /* Night (live recorder panel) */
+  --yd-night: #0B1A2C;
+  --yd-night-2: #15293F;
+  --yd-night-ink: #A9B7C7;
+  --yd-night-sky: #8CC6FF;
+
+  /* Window light (Today) */
+  --yd-light-1: #FFE8C2;
+  --yd-light-2: #FFFAF1;
+
+  /* Scrim & elevation */
+  --yd-scrim: rgba(11, 26, 44, 0.28);
+  --yd-e1: 0 1px 2px rgba(11, 26, 44, 0.07), 0 2px 6px rgba(11, 26, 44, 0.04);
+  --yd-e2: 0 1px 2px rgba(11, 26, 44, 0.05), 0 12px 32px -12px rgba(11, 26, 44, 0.18);
+  --yd-e3: 0 1px 1px rgba(11, 26, 44, 0.04), 0 16px 32px -12px rgba(11, 26, 44, 0.14),
+    0 48px 96px -32px rgba(11, 26, 44, 0.28);
+
+  /* Typography & motion */
+  --yd-font: var(--font-onest), system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --yd-ease: cubic-bezier(0.2, 0.75, 0.15, 1);
+
+  /* Layers */
+  --yd-z-sticky: 10;
+  --yd-z-bar: 40;
+  --yd-z-pop: 60;
+  --yd-z-scrim: 69;
+  --yd-z-modal: 70;
+  --yd-z-toast: 80;
+  --yd-z-skip: 90;
+
+  /* Surface-relative defaults (on canvas) */
+  --yd-field: var(--yd-paper);
+  --yd-raise: var(--yd-fill);
+
+  font-family: var(--yd-font);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--yd-ink);
+  background: var(--yd-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (min-width: 760px) {
+  .yd {
+    font-size: 15px;
+  }
+}
+
+/* Surface-relative overrides inside raised surfaces & portalled overlays */
+.yd :is(.yd-card, .yd-sheet, .yd-dialog, .yd-popover, .yd-menu),
+.yd:is(.yd-sheet, .yd-dialog, .yd-popover, .yd-menu) {
+  --yd-field: var(--yd-fill);
+  --yd-raise: var(--yd-fill-2);
+}
+
+/* Dark theme ("evening") */
+.dark .yd {
+  --yd-canvas: #0B1A2C;
+  --yd-canvas-2: #0F2236;
+  --yd-paper: #15293F;
+  --yd-paper-2: #1A3048;
+  --yd-fill: #1C334C;
+  --yd-fill-2: #233D58;
+
+  --yd-ink: #EEF3F8;
+  --yd-ink-2: #C5D0DC;
+  --yd-ink-3: #A9B7C7;
+  --yd-soft: #7C8DA1;
+  --yd-on-ink: #0B1A2C;
+
+  --yd-sky: #8CC6FF;
+  --yd-sky-mid: #8CC6FF;
+  --yd-sky-ink: #8CC6FF;
+  --yd-sky-wash: rgba(140, 198, 255, 0.14);
+
+  --yd-amber: #FFB547;
+  --yd-amber-ink: #FFC872;
+  --yd-amber-wash: rgba(255, 181, 71, 0.14);
+
+  --yd-green: #5FD3A0;
+  --yd-green-wash: rgba(95, 211, 160, 0.14);
+
+  --yd-red: #FF8A7F;
+  --yd-red-wash: rgba(255, 138, 127, 0.14);
+
+  --yd-night: #071321;
+  --yd-night-2: #0F2236;
+
+  --yd-light-1: rgba(255, 200, 114, 0.12);
+  --yd-light-2: rgba(255, 232, 194, 0.06);
+
+  --yd-scrim: rgba(0, 0, 0, 0.5);
+  --yd-e1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --yd-e2: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  --yd-e3: 0 24px 64px -24px rgba(0, 0, 0, 0.7);
+}
+
+/* Global desk helpers */
+.yd :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--yd-font);
+}
+
+.yd :focus-visible {
+  outline: 3px solid var(--yd-sky-mid);
+  outline-offset: 2px;
+}
+
+.yd ::selection {
+  background: var(--yd-sky-wash);
+  color: var(--yd-ink);
+}
+
+.yd .yd-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.yd-preview {
+  min-height: 100dvh;
+  padding: 16px;
+}
+
+@media (min-width: 760px) {
+  .yd-preview {
+    padding: 24px;
+  }
+}
+
+/* LogoMark inversion in dark mode (path is stroked) */
+.dark .yd .logo-bg {
+  fill: #EEF3F8;
+}
+
+.dark .yd .logo-fg {
+  stroke: #0B1A2C;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .yd *,
+  .yd *::before,
+  .yd *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =============================================================================
+   Root bridge — overrides `:root:has(.ua)` when any `.yd` surface is mounted
+   (keep in sync with the token table above)
+   ========================================================================== */
+
+html:root:has(.yd) {
+  color-scheme: light;
+  background: #F3F6F9;
+
+  --background: 210 33% 96%;
+  --foreground: 213 60% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 213 60% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 213 60% 11%;
+  --primary: 213 60% 11%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 33% 96%;
+  --secondary-foreground: 213 60% 11%;
+  --muted: 210 33% 96%;
+  --muted-foreground: 213 13% 42%;
+  --accent: 210 79% 95%;
+  --accent-foreground: 209 90% 38%;
+  --border: 0 0% 0% / 0;
+  --border-strong: 0 0% 0% / 0;
+  --input: 210 33% 96%;
+  --ring: 208 77% 47%;
+  --radius: 0.75rem;
+  --font-sans: var(--font-onest), system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display: var(--font-onest), system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+html.dark:root:has(.yd) {
+  color-scheme: dark;
+  background: #0B1A2C;
+
+  --background: 213 60% 11%;
+  --foreground: 210 38% 95%;
+  --card: 211 50% 16%;
+  --card-foreground: 210 38% 95%;
+  --popover: 211 50% 16%;
+  --popover-foreground: 210 38% 95%;
+  --primary: 210 38% 95%;
+  --primary-foreground: 213 60% 11%;
+  --secondary: 211 46% 20%;
+  --secondary-foreground: 210 38% 95%;
+  --muted: 211 46% 20%;
+  --muted-foreground: 212 22% 72%;
+  --accent: 210 100% 77% / 0.14;
+  --accent-foreground: 210 100% 77%;
+  --border: 0 0% 0% / 0;
+  --border-strong: 0 0% 0% / 0;
+  --input: 211 46% 20%;
+  --ring: 210 100% 77%;
+}
+
+html:root:has(.yd) [data-sonner-toaster] {
+  --normal-bg: #FFFFFF;
+  --normal-text: #0B1A2C;
+  --normal-border: transparent;
+  --border-radius: 16px;
+  font-family: var(--font-onest), system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+html.dark:root:has(.yd) [data-sonner-toaster] {
+  --normal-bg: #15293F;
+  --normal-text: #EEF3F8;
+  --normal-border: transparent;
+}
+
+html:root:has(.yd) [data-sonner-toast] {
+  border: 0;
+  box-shadow: 0 1px 2px rgba(11, 26, 44, 0.05), 0 12px 32px -12px rgba(11, 26, 44, 0.18);
+  font-size: 14.5px;
+}
+
+html.dark:root:has(.yd) [data-sonner-toast] {
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+}
+
+html:root:has(.yd) [data-sonner-toast] [data-description] {
+  color: #5D6978;
+}
+
+html.dark:root:has(.yd) [data-sonner-toast] [data-description] {
+  color: #A9B7C7;
+}
