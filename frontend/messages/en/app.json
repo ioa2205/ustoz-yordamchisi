@@ -188,7 +188,172 @@
       "lessonAction": "Prepare lesson"
     }
   },
-  "week": {},
+  "week": {
+    "title": "Week",
+    "views": {
+      "label": "Calendar view",
+      "week": "Week",
+      "day": "Day",
+      "month": "Month",
+      "list": "List"
+    },
+    "nav": {
+      "prev": "Previous",
+      "next": "Next",
+      "today": "Today"
+    },
+    "options": {
+      "label": "View options",
+      "showSunday": "Show Sunday"
+    },
+    "actions": {
+      "setupTimetable": "Set up timetable",
+      "addEvent": "Add event",
+      "addForDay": "Add event"
+    },
+    "google": {
+      "connect": "Connect Google",
+      "configure": "Google Calendar",
+      "synced": "Synced",
+      "syncedAt": "Synced · {time}",
+      "syncing": "Syncing…",
+      "syncNow": "Sync Google Calendar now",
+      "readOnly": "Synced from Google Calendar. Edit or remove it in Google."
+    },
+    "prep": {
+      "ready": "Plan ready",
+      "draft": "Draft ready",
+      "none": "Not prepared"
+    },
+    "types": {
+      "LESSON": "Lesson",
+      "MEETING": "Meeting",
+      "PERSONAL": "Personal",
+      "OTHER": "Other",
+      "GOOGLE": "Google"
+    },
+    "grid": {
+      "allDay": "All day",
+      "now": "Now",
+      "hourSlot": "Add event at {hour} on {day}",
+      "legend": "Slot types"
+    },
+    "day": {
+      "emptyTitle": "Nothing scheduled for this day",
+      "emptyBody": "Add a single lesson or event, or set up your weekly timetable.",
+      "prevDay": "Previous day",
+      "nextDay": "Next day"
+    },
+    "list": {
+      "emptyTitle": "Nothing in the next four weeks",
+      "emptyBody": "Set up your timetable or add an event to see your upcoming lessons here."
+    },
+    "empty": {
+      "title": "Set up your timetable once, then every lesson shows up here",
+      "body": "Add recurring weekly periods for each class so Today and Week always know what comes next.",
+      "action": "Set up timetable",
+      "secondary": "Add event"
+    },
+    "error": {
+      "title": "Couldn’t load your week"
+    },
+    "panel": {
+      "openPlan": "Open plan",
+      "review": "Review",
+      "prepare": "Prepare",
+      "linkExisting": "Link existing",
+      "linkPlaceholder": "Search lesson plans…",
+      "linkEmpty": "No matching lesson plans yet.",
+      "linkAllHint": "Showing your lesson plans",
+      "unlink": "Unlink",
+      "linkedLabel": "Lesson plan",
+      "unpreparedHint": "No lesson plan linked to this slot yet.",
+      "takeAttendance": "Take attendance",
+      "startLive": "Start live lesson",
+      "edit": "Edit",
+      "moveTo": "Move to…",
+      "delete": "Delete",
+      "seriesNote": "Part of a weekly timetable series",
+      "deleteSeriesPrompt": "Delete only this lesson, or this and all following lessons in the series?",
+      "deleteOne": "This lesson",
+      "deleteFollowing": "This and following",
+      "allDay": "All day"
+    },
+    "eventDialog": {
+      "newTitle": "Add event",
+      "editTitle": "Edit event",
+      "fieldTitle": "Title",
+      "titlePlaceholder": "e.g. Linear inequalities or Staff meeting",
+      "fieldType": "Type",
+      "fieldClass": "Class",
+      "noClass": "No class",
+      "allDay": "All day",
+      "fieldDate": "Date",
+      "fieldStart": "Starts",
+      "fieldEnd": "Ends",
+      "fieldLocation": "Room or location",
+      "locationPlaceholder": "Room 204",
+      "fieldNotes": "Notes",
+      "errorTitle": "Please enter a title.",
+      "errorTimes": "Please enter valid dates and times.",
+      "errorEndBeforeStart": "End time must be after start time."
+    },
+    "moveDialog": {
+      "title": "Move event",
+      "sub": "Choose a new day and start time. Duration stays {minutes} min.",
+      "fieldDate": "Date",
+      "fieldStart": "Start time",
+      "endsAtLabel": "Ends at {time}",
+      "confirm": "Move",
+      "errorInvalid": "Please enter a valid date and time."
+    },
+    "setup": {
+      "title": "Set up your timetable",
+      "sub": "Add recurring weekly periods for a class until the end of term.",
+      "fieldClass": "Class",
+      "selectClass": "Choose a class",
+      "noClassesHint": "No classes yet. You can still create slots and link a class later.",
+      "fieldTitle": "Slot title",
+      "titlePlaceholder": "9-A · Algebra",
+      "fieldWeekdays": "Weekdays",
+      "fieldStart": "Starts",
+      "fieldEnd": "Ends",
+      "fieldFrom": "From",
+      "fieldUntil": "Until",
+      "fieldLocation": "Room",
+      "locationPlaceholder": "Room 204",
+      "previewCount": "{count, plural, =0 {No lessons match these dates} one {# lesson will be added} other {# lessons will be added}}",
+      "previewRange": "{first} – {last}",
+      "errorOverLimit": "Too many lessons (limit is 400). Shorten the date range or pick fewer days.",
+      "errorNoWeekdays": "Choose at least one weekday.",
+      "errorTimes": "End time must be after start time.",
+      "errorDates": "End date must be on or after the start date.",
+      "errorTitle": "Please enter a title for the timetable slot.",
+      "submit": "Add to timetable",
+      "weekdaysShort": {
+        "d1": "Mon",
+        "d2": "Tue",
+        "d3": "Wed",
+        "d4": "Thu",
+        "d5": "Fri",
+        "d6": "Sat",
+        "d7": "Sun"
+      }
+    },
+    "toasts": {
+      "moved": "Moved · {when}",
+      "undo": "Undo",
+      "undone": "Restored original time",
+      "seriesCreated": "{count, plural, one {Added # lesson to your timetable} other {Added # lessons to your timetable}}",
+      "deleted": "Event deleted",
+      "deletedFollowing": "Removed this and following lessons",
+      "linked": "Lesson plan linked",
+      "unlinked": "Lesson plan unlinked",
+      "saved": "Event saved",
+      "synced": "Google Calendar sync started",
+      "error": "Couldn’t save changes. Please try again."
+    }
+  },
   "classes": {},
   "students": {},
   "journal": {},

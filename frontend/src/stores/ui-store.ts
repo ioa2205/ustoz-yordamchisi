@@ -10,12 +10,14 @@ export type ThemeMode = 'light' | 'dark' | 'system'
 interface UiState {
   theme: ThemeMode
   sidebarCollapsed: boolean
+  showSunday: boolean
   commandPaletteOpen: boolean
   commandPaletteSeed: string
   commandPaletteMode: 'find' | 'create'
   notificationsDrawerOpen: boolean
   setTheme: (theme: ThemeMode) => void
   setSidebarCollapsed: (collapsed: boolean) => void
+  setShowSunday: (showSunday: boolean) => void
   setCommandPaletteOpen: (open: boolean, seed?: string, mode?: 'find' | 'create') => void
   setNotificationsDrawerOpen: (open: boolean) => void
 }
@@ -37,6 +39,7 @@ export const useUiStore = create<UiState>()(
     (set) => ({
       theme: 'system',
       sidebarCollapsed: false,
+      showSunday: false,
       commandPaletteOpen: false,
       commandPaletteSeed: '',
       commandPaletteMode: 'find',
@@ -47,6 +50,7 @@ export const useUiStore = create<UiState>()(
         mirrorTheme(theme)
       },
       setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
+      setShowSunday: (showSunday) => set({ showSunday }),
       setCommandPaletteOpen: (commandPaletteOpen, seed, mode) =>
         set({
           commandPaletteOpen,
@@ -61,15 +65,19 @@ export const useUiStore = create<UiState>()(
       // states still carry `accent`; migrate keeps only what is still read.
       version: 1,
       migrate: (persisted) => {
-        const state = (persisted ?? {}) as Partial<Pick<UiState, 'theme' | 'sidebarCollapsed'>>
+        const state = (persisted ?? {}) as Partial<
+          Pick<UiState, 'theme' | 'sidebarCollapsed' | 'showSunday'>
+        >
         return {
           theme: state.theme ?? 'system',
           sidebarCollapsed: state.sidebarCollapsed ?? false,
+          showSunday: state.showSunday ?? false,
         } as UiState
       },
       partialize: (state) => ({
         theme: state.theme,
         sidebarCollapsed: state.sidebarCollapsed,
+        showSunday: state.showSunday,
       }),
     },
   ),
