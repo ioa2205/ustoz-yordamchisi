@@ -36,15 +36,19 @@ export class AttendanceService {
   async upsert(user: AuthUser, classroomId: string, input: UpsertAttendanceInput) {
     await this.classrooms.requireClassroom(user, classroomId)
     const date = dateOnly(input.date)
-    const rows = await this.classrooms.prisma.$transaction(
-      input.entries.map((entry) =>
-        this.classrooms.prisma.attendanceRecord.upsert({
-          where: { classroomId_studentId_date: { classroomId, studentId: entry.studentId, date } },
-          create: { classroomId, studentId: entry.studentId, date, status: entry.status, note: entry.note ?? null },
-          update: { status: entry.status, note: entry.note ?? null },
-        }),
-      ),
-    )
+    const rows = await this.classrooms.prisma.$transaction(async (tx) => {
+      const out = []
+      for (const entry of input.entries) {
+        out.push(
+          await tx.attendanceRecord.upsert({
+            where: { classroomId_studentId_date: { classroomId, studentId: entry.studentId, date } },
+            create: { classroomId, studentId: entry.studentId, date, status: entry.status, note: entry.note ?? null },
+            update: { status: entry.status, note: entry.note ?? null },
+          }),
+        )
+      }
+      return out
+    })
     return { date: input.date, entries: rows.map(serializeAttendance) }
   }
 
