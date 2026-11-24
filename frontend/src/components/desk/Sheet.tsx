@@ -17,6 +17,7 @@ export function Sheet({
   children,
   className,
   onOpenAutoFocus,
+  onCloseAutoFocus,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -28,6 +29,7 @@ export function Sheet({
   children?: ReactNode
   className?: string | undefined
   onOpenAutoFocus?: ((event: Event) => void) | undefined
+  onCloseAutoFocus?: ((event: Event) => void) | undefined
 }) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -38,6 +40,7 @@ export function Sheet({
           data-side={side}
           {...(description ? {} : { 'aria-describedby': undefined })}
           {...(onOpenAutoFocus ? { onOpenAutoFocus } : {})}
+          {...(onCloseAutoFocus ? { onCloseAutoFocus } : {})}
         >
           <div className="yd-dialog-head">
             <div>

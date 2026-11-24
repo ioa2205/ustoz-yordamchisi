@@ -24,6 +24,10 @@ async function ready(page, url, wantDark) {
   }
   if (lastErr) throw lastErr
 
+  await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {})
+  if ((await page.locator('[aria-expanded="true"][aria-haspopup="dialog"]').count()) > 0) {
+    await page.waitForSelector('[role="dialog"]', { timeout: 10000 }).catch(() => {})
+  }
   await page.waitForFunction(() => document.body && document.body.innerText.length > 40, null, {
     timeout: 15000,
   })

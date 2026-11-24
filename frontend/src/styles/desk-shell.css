@@ -125,12 +125,12 @@
   font-weight: 600;
 }
 
-/* Find: hidden on phones, icon at 760-1023px, quiet 240px pill from 1024px. */
+/* Find: hidden on phones, icon at 760-1023px, quiet pill from 1024px. */
 .yd-find {
   display: none;
   align-items: center;
   gap: 10px;
-  width: 240px;
+  width: 184px;
   height: 40px;
   padding: 0 8px 0 14px;
   border: 0;
@@ -150,6 +150,44 @@
 
 .yd-find:hover {
   background: var(--yd-fill-2);
+}
+
+/* Assistant trigger: spark icon <1024px, quiet pill >=1024px. */
+.yd-asst-btn {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin-left: 6px;
+  padding: 0 8px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--yd-paper);
+  box-shadow: var(--yd-e1);
+  color: var(--yd-ink);
+  font: 500 14.5px/1 var(--yd-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 200ms var(--yd-ease),
+    color 200ms var(--yd-ease);
+}
+
+.yd-asst-btn:hover {
+  background: var(--yd-fill-2);
+}
+
+.yd-asst-btn[aria-expanded='true'] {
+  background: var(--yd-amber-wash);
+  color: var(--yd-amber-ink);
+}
+
+.yd .yd-asst-btn-icon {
+  display: inline-flex;
+}
+
+.yd .yd-asst-btn-icon[aria-expanded='true'] {
+  background: var(--yd-amber-wash);
 }
 
 .yd .yd-find-icon,
@@ -199,7 +237,7 @@
 @media (min-width: 760px) {
   .yd-top {
     height: 64px;
-    gap: 20px;
+    gap: 12px;
     padding: 0 20px 0 24px;
   }
 
@@ -227,6 +265,11 @@
     display: flex;
   }
 
+  .yd-asst-btn {
+    display: inline-flex;
+  }
+
+  .yd .yd-asst-btn-icon,
   .yd .yd-find-icon,
   .yd .yd-new-icon {
     display: none;
@@ -234,6 +277,16 @@
 
   .yd .yd-new {
     display: inline-flex;
+  }
+}
+
+@media (min-width: 1280px) {
+  .yd-top {
+    gap: 20px;
+  }
+
+  .yd-find {
+    width: 240px;
   }
 }
 
@@ -457,6 +510,10 @@
   border-radius: 12px;
   background: var(--yd-fill-2);
   color: var(--yd-ink-2);
+}
+
+.yd-hub-plate-assist {
+  background: var(--yd-amber-wash);
 }
 
 .yd-hub-plate b {

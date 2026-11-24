@@ -83,7 +83,63 @@
     "help": "Yordam",
     "signOut": "Chiqish"
   },
-  "assistant": {},
+  "assistant": {
+    "title": "Yordamchi",
+    "openLabel": "Yordamchini ochish",
+    "close": "Yopish",
+    "thinking": "O‘ylanmoqda…",
+    "refining": "O‘zgarishlar tayyorlanmoqda…",
+    "failed": "Yordamchi hozir javob bera olmaydi. Hech narsa yo‘qolmadi.",
+    "retry": "Qayta urinish",
+    "send": "Yuborish",
+    "composerLabel": "Yordamchidan so‘rang",
+    "composerPlaceholder": "Dars yoki mashg‘ulot haqida so‘rang…",
+    "composerContextPlaceholder": "Shu haqida so‘rang…",
+    "chip": {
+      "lesson": "Bu dars: {title}",
+      "lessonUntitled": "Bu dars",
+      "recap": "Bu darsning matni",
+      "remove": "Kontekstni olib tashlash"
+    },
+    "empty": {
+      "title": "Istalgan narsani so‘rang",
+      "body": "Tushuntirishlar, mashg‘ulotlar, vaqt taqsimoti va moslashtirish g‘oyalari shu yerda."
+    },
+    "starters": {
+      "one": "Bu mavzu uchun 5 daqiqalik kirish mashqini bering.",
+      "two": "Buni qiynalayotgan o‘quvchilarga qanday sodda tushuntirish mumkin?",
+      "three": "Mavzuni tushunganlikni tekshiradigan uchta qisqa savol taklif qiling."
+    },
+    "quick": {
+      "heading": "Bu darsni o‘zgartirish",
+      "makeSlides": "Bundan taqdimot tuzish",
+      "warmup": "Kirish mashqini qo‘shish",
+      "fortyMinutes": "40 daqiqaga moslash",
+      "simpler": "Bo‘shroq o‘quvchilar uchun soddaroq",
+      "homework": "Uy vazifasini qo‘shish"
+    },
+    "proposal": {
+      "title": "Taklif etilgan o‘zgarishlar",
+      "apply": "O‘zgarishlarni qo‘llash",
+      "discard": "Bekor qilish",
+      "applied": "O‘zgarishlar darsga qo‘llandi.",
+      "appliedToast": "O‘zgartirildi",
+      "undo": "Orqaga qaytarish",
+      "undoneToast": "O‘zgarishlar qaytarildi",
+      "undoFailedToast": "O‘zgarishni qaytarib bo‘lmadi",
+      "minutes": "{count} daq",
+      "cleared": "Tozalandi",
+      "fields": {
+        "title": "Sarlavha",
+        "objectives": "Maqsadlar",
+        "materials": "Materiallar",
+        "activities": "Bosqichlar",
+        "homework": "Uy vazifasi",
+        "boardPlan": "Doska rejasi",
+        "durationMinutes": "Davomiyligi"
+      }
+    }
+  },
   "today": {
     "greeting": {
       "morning": "Xayrli tong, {name}.",

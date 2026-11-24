@@ -26,6 +26,8 @@ import {
   useExportDownload,
 } from '@/features/_shared/editor'
 import { useEntityDraft } from '@/features/_shared/useEntityDraft'
+import { lessonToText, pickLessonSnapshot } from '@/components/desk-shell/assistant/assistant-context'
+import { useAssistantTarget } from '@/components/desk-shell/assistant/useAssistantTarget'
 import { useDeleteLesson, useExportLesson, useLesson, useUpdateLesson } from './hooks'
 import { LessonRefinePanel } from './LessonRefinePanel'
 import { routes } from '@/lib/routes'
@@ -76,6 +78,21 @@ export function LessonEditor({ lessonId }: { lessonId: string }) {
   const { draft, setDraft, mergeDraft } = useEntityDraft<LessonShape>(data as LessonShape | undefined, lessonId)
 
   const commit = (patch: Partial<LessonShape>) => update.mutate({ id: lessonId, body: patch as Record<string, unknown> })
+
+  useAssistantTarget(
+    data
+      ? {
+          kind: 'lesson',
+          id: lessonId,
+          title: draft.title ?? '',
+          text: lessonToText(draft),
+        }
+      : null,
+    {
+      onApplied: (proposed) => mergeDraft(proposed as Partial<LessonShape>),
+      snapshot: () => pickLessonSnapshot(draft as Record<string, unknown>),
+    },
+  )
 
   if (isLoading) return <EditorState status="loading" base={routes.library({ type: 'lesson' })} onRetry={() => void refetch()} />
   if (isError) return <EditorState status="error" base={routes.library({ type: 'lesson' })} onRetry={() => void refetch()} />

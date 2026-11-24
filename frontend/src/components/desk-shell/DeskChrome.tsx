@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { AssistantDrawer } from './assistant/AssistantDrawer'
 import { BottomBar } from './BottomBar'
 import { type ShellUser } from './AccountMenu'
 import { Hub, type HubProps } from './hub/Hub'
@@ -22,12 +23,16 @@ export interface DeskChromeProps {
   /** Holds the account menu open (previews). */
   accountOpen?: boolean | undefined
   onAccountOpenChange?: ((open: boolean) => void) | undefined
+  /** Overrides the assistant trigger & drawer in previews (`null` hides default drawer). */
+  assistant?: ReactNode | undefined
+  assistantOpen?: boolean | undefined
+  onAssistantToggle?: (() => void) | undefined
 }
 
 /**
  * Everything around a page, from props only: the skip link, the top bar, the
- * page, the phone bottom bar, the hub and the recorder. `DeskShell` feeds it
- * from the hooks; previews feed it fixtures.
+ * page, the phone bottom bar, the hub, the assistant drawer and the recorder.
+ * `DeskShell` feeds it from the hooks; previews feed it fixtures.
  */
 export function DeskChrome({
   user,
@@ -39,6 +44,9 @@ export function DeskChrome({
   activePath,
   accountOpen,
   onAccountOpenChange,
+  assistant,
+  assistantOpen,
+  onAssistantToggle,
 }: DeskChromeProps) {
   const t = useTranslations('app.shell')
   const livePath = usePathname()
@@ -55,6 +63,8 @@ export function DeskChrome({
         notifications={notifications}
         accountOpen={accountOpen}
         onAccountOpenChange={onAccountOpenChange}
+        assistantOpen={assistantOpen}
+        onAssistantToggle={onAssistantToggle}
         onFind={onFind}
         onCreate={onCreate}
       />
@@ -63,6 +73,7 @@ export function DeskChrome({
       </main>
       <BottomBar pathname={pathname} onCreate={onCreate} />
       <Hub {...hub} />
+      {assistant === undefined ? <AssistantDrawer /> : assistant}
       <ScribeDock />
     </>
   )

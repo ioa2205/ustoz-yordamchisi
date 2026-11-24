@@ -3,6 +3,7 @@
 import '@/styles/desk-tokens.css'
 import '@/styles/desk-kit.css'
 import '@/styles/desk-shell.css'
+import '@/styles/desk-assistant.css'
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
@@ -17,6 +18,7 @@ import {
   useUnreadNotificationsCount,
 } from '@/lib/notifications/use-notifications'
 import { useUiStore } from '@/stores/ui-store'
+import { useAssistantStore } from './assistant/assistant-store'
 import type { ShellUser } from './AccountMenu'
 import { DeskChrome } from './DeskChrome'
 import { useSearchResults } from './hub/useSearchResults'
@@ -54,7 +56,22 @@ export function DeskShell({ user, children }: { user: ShellUser; children: React
       event.preventDefault()
       setHubOpen(true, '', 'find')
     },
-    { enableOnFormTags: true, enableOnContentEditable: true },
+    { preventDefault: true, enableOnFormTags: true, enableOnContentEditable: true },
+    [setHubOpen],
+  )
+
+  useHotkeys(
+    'mod+j',
+    (event) => {
+      event.preventDefault()
+      if (useUiStore.getState().commandPaletteOpen) {
+        setHubOpen(false, '', 'find')
+        setQuery('')
+      }
+      const assistant = useAssistantStore.getState()
+      assistant.setOpen(!assistant.open)
+    },
+    { preventDefault: true, enableOnFormTags: true, enableOnContentEditable: true },
     [setHubOpen],
   )
 
@@ -86,6 +103,7 @@ export function DeskShell({ user, children }: { user: ShellUser; children: React
                 results,
                 onQueryChange: setQuery,
                 onOpenChange: (open) => (open ? setHubOpen(true, query, hubMode) : closeHub()),
+                onAskAssistant: (text) => useAssistantStore.getState().setOpen(true, text),
               }}
               notifications={{
                 open: notesOpen,

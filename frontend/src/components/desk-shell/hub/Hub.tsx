@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { CommandPrimitive, DialogPrimitive } from '@app/ui'
-import { Kbd } from '@/components/desk'
+import { Kbd, Spark } from '@/components/desk'
 import { routes, type DocKind } from '@/lib/routes'
 import { rank, type SearchGroupKey, type SearchItem } from './search-model'
 import type { SearchResults } from './useSearchResults'
@@ -33,6 +33,7 @@ export interface HubProps {
   results: SearchResults
   onQueryChange: (query: string) => void
   onOpenChange: (open: boolean) => void
+  onAskAssistant?: ((query: string) => void) | undefined
 }
 
 const KINDS: readonly { kind: DocKind; icon: LucideIcon }[] = [
@@ -73,7 +74,15 @@ function classIdFrom(pathname: string | null): string | undefined {
  * One input for find, create and go: a cmdk list in a dialog. The search
  * itself (and its query) lives in `DeskShell`; this only draws it.
  */
-export function Hub({ open, mode, query, results, onQueryChange, onOpenChange }: HubProps) {
+export function Hub({
+  open,
+  mode,
+  query,
+  results,
+  onQueryChange,
+  onOpenChange,
+  onAskAssistant,
+}: HubProps) {
   const t = useTranslations('app')
   const router = useRouter()
   const pathname = usePathname()
@@ -208,7 +217,27 @@ export function Hub({ open, mode, query, results, onQueryChange, onOpenChange }:
               />
               <Kbd>Esc</Kbd>
             </div>
-            <CommandPrimitive.List className="yd-hub-list">{body}</CommandPrimitive.List>
+            <CommandPrimitive.List className="yd-hub-list">
+              {body}
+              {term.length > 0 && onAskAssistant ? (
+                <CommandPrimitive.Group className="yd-hub-group">
+                  <CommandPrimitive.Item
+                    value="ask-assistant"
+                    onSelect={() => {
+                      navigating.current = true
+                      onOpenChange(false)
+                      onAskAssistant(term)
+                    }}
+                    className="yd-hub-item"
+                  >
+                    <span className="yd-hub-plate yd-hub-plate-assist" aria-hidden="true">
+                      <Spark size="md" />
+                    </span>
+                    <span className="yd-hub-label">{t('hub.ask', { query: term })}</span>
+                  </CommandPrimitive.Item>
+                </CommandPrimitive.Group>
+              ) : null}
+            </CommandPrimitive.List>
           </CommandPrimitive>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

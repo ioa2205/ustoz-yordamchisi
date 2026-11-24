@@ -10,6 +10,10 @@ const page = await ctx.newPage()
 for (const w of widths) {
   await page.setViewportSize({ width: w, height: 900 })
   await page.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded', timeout: 90000 })
+  await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {})
+  if ((await page.locator('[aria-expanded="true"][aria-haspopup="dialog"]').count()) > 0) {
+    await page.waitForSelector('[role="dialog"]', { timeout: 10000 }).catch(() => {})
+  }
   await page.waitForTimeout(700)
   const r = await page.evaluate((vw) => {
     const de = document.documentElement

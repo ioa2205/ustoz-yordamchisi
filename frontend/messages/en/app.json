@@ -83,7 +83,63 @@
     "help": "Help",
     "signOut": "Sign out"
   },
-  "assistant": {},
+  "assistant": {
+    "title": "Assistant",
+    "openLabel": "Open assistant",
+    "close": "Close",
+    "thinking": "Thinking…",
+    "refining": "Preparing changes…",
+    "failed": "The assistant can’t answer right now. Nothing was lost.",
+    "retry": "Retry",
+    "send": "Send",
+    "composerLabel": "Ask the assistant",
+    "composerPlaceholder": "Ask anything about your teaching…",
+    "composerContextPlaceholder": "Ask about this…",
+    "chip": {
+      "lesson": "This lesson: {title}",
+      "lessonUntitled": "This lesson",
+      "recap": "This lesson’s transcript",
+      "remove": "Remove context"
+    },
+    "empty": {
+      "title": "Ask anything",
+      "body": "Ideas for explanations, activities, pacing or differentiation — right here."
+    },
+    "starters": {
+      "one": "Give me a 5-minute warm-up for this topic.",
+      "two": "How can I explain this simply to struggling students?",
+      "three": "Suggest three quick check-for-understanding questions."
+    },
+    "quick": {
+      "heading": "Change this lesson",
+      "makeSlides": "Make slides from this",
+      "warmup": "Add a warm-up",
+      "fortyMinutes": "Make it 40 minutes",
+      "simpler": "Simpler for weaker students",
+      "homework": "Add homework"
+    },
+    "proposal": {
+      "title": "Suggested changes",
+      "apply": "Apply changes",
+      "discard": "Discard",
+      "applied": "Changes applied to this lesson.",
+      "appliedToast": "Changed",
+      "undo": "Undo",
+      "undoneToast": "Changes undone",
+      "undoFailedToast": "Couldn’t undo the change",
+      "minutes": "{count} min",
+      "cleared": "Cleared",
+      "fields": {
+        "title": "Title",
+        "objectives": "Objectives",
+        "materials": "Materials",
+        "activities": "Activities",
+        "homework": "Homework",
+        "boardPlan": "Board plan",
+        "durationMinutes": "Duration"
+      }
+    }
+  },
   "today": {
     "greeting": {
       "morning": "Good morning, {name}.",
