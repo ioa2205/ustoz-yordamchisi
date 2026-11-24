@@ -1,0 +1,427 @@
+/* =============================================================================
+   Yorug‘ Desk — Class Support (interventions & risk) (P8c)
+   Mobile-first (`min-width` queries only). Zero borders, zero hex literals.
+   ========================================================================== */
+
+.yd-support {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.yd-support-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+@media (min-width: 760px) {
+  .yd-support-toolbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.yd-support-summary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--yd-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.yd-support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.yd-support-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--yd-paper);
+  box-shadow: var(--yd-e1);
+  min-height: 44px;
+}
+
+.yd-support-toggle > input[aria-hidden='true'] {
+  visibility: hidden;
+}
+
+@media (min-width: 760px) {
+  .yd-support-toggle {
+    min-height: 40px;
+  }
+}
+
+.yd-support-toggle label {
+  font: 500 13.5px/1.2 var(--yd-font);
+  color: var(--yd-ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ---- Three columns (stacked below 1024px) -------------------------------- */
+.yd-support-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .yd-support-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.yd-support-col {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--yd-canvas-2);
+  min-width: 0;
+}
+
+.yd-support-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px;
+}
+
+.yd-support-col-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.yd-support-col-title {
+  margin: 0;
+  font: 600 15px/1.3 var(--yd-font);
+  color: var(--yd-ink);
+}
+
+.yd-support-col-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.yd-support-col-empty {
+  margin: 0;
+  padding: 16px 12px;
+  border-radius: 14px;
+  background: var(--yd-paper-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--yd-ink-3);
+  text-align: center;
+}
+
+/* ---- Plan cards ---------------------------------------------------------- */
+.yd-plan-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--yd-paper);
+  box-shadow: var(--yd-e1);
+  min-width: 0;
+  transition:
+    box-shadow 180ms var(--yd-ease),
+    transform 180ms var(--yd-ease);
+}
+
+.yd-plan-card:hover {
+  box-shadow: var(--yd-e2);
+  transform: translateY(-1px);
+}
+
+.yd-plan-card[data-selected=''] {
+  background: var(--yd-sky-wash);
+}
+
+.yd-plan-card[data-suggested=''][data-selected=''] {
+  background: var(--yd-amber-wash);
+}
+
+.yd-plan-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--yd-amber-wash);
+  color: var(--yd-amber-ink);
+  font: 600 12px/1.2 var(--yd-font);
+  justify-self: start;
+}
+
+.yd-plan-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.yd-plan-card-student {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.yd-plan-card-student-name {
+  font: 600 13.5px/1.3 var(--yd-font);
+  color: var(--yd-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.yd-plan-card-open {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.yd-plan-card-title {
+  font: 600 15px/1.35 var(--yd-font);
+  color: var(--yd-ink);
+  overflow-wrap: anywhere;
+}
+
+.yd-plan-card-open:hover .yd-plan-card-title {
+  color: var(--yd-sky-ink);
+}
+
+.yd-plan-card-why {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--yd-ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.yd-plan-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--yd-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.yd-plan-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+/* ---- Flagged students without a plan ------------------------------------- */
+.yd-support-flagged-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.yd-support-flagged-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--yd-paper-2);
+  min-width: 0;
+}
+
+@media (min-width: 760px) {
+  .yd-support-flagged-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.yd-support-flagged-student {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.yd-support-flagged-ident {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.yd-support-flagged-link {
+  font: 600 14.5px/1.3 var(--yd-font);
+  color: var(--yd-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.yd-support-flagged-link:hover {
+  color: var(--yd-sky-ink);
+}
+
+/* ---- Plan detail side panel / sheet -------------------------------------- */
+.yd-plan-panel-body {
+  display: grid;
+  gap: 18px;
+}
+
+.yd-plan-panel-student {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--yd-fill);
+}
+
+.yd-plan-panel-student-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.yd-plan-panel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.yd-plan-panel-section {
+  display: grid;
+  gap: 8px;
+}
+
+.yd-plan-panel-section h3 {
+  margin: 0;
+  font: 600 13.5px/1.3 var(--yd-font);
+  color: var(--yd-ink-2);
+}
+
+.yd-plan-panel-desc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--yd-ink);
+  overflow-wrap: anywhere;
+}
+
+.yd-plan-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.yd-plan-panel-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.yd-plan-note-item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--yd-fill);
+}
+
+.yd-plan-note-item p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--yd-ink);
+  overflow-wrap: anywhere;
+}
+
+.yd-plan-note-item small {
+  font-size: 12px;
+  color: var(--yd-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.yd-plan-note-form {
+  display: grid;
+  gap: 8px;
+}
+
+.yd-plan-note-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---- Create plan dialog -------------------------------------------------- */
+.yd-support-form {
+  display: grid;
+  gap: 14px;
+}
+
+.yd-support-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 760px) {
+  .yd-support-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .yd-support-span-all {
+    grid-column: 1 / -1;
+  }
+}
+
+.yd-support-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}

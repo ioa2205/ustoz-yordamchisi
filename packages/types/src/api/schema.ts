@@ -429,7 +429,7 @@ export interface paths {
     get: Operation<undefined, Array<Record<string, unknown>>>
   }
   '/classrooms/{id}/syllabus/units': {
-    post: Operation<{ title: string; description?: string }, SyllabusUnit>
+    post: Operation<{ title: string; description?: string | null | undefined }, SyllabusUnit>
   }
   '/syllabus/units/reorder': {
     patch: Operation<{ classroomId: string; unitIds: string[] }, { units: SyllabusUnit[] }>
@@ -438,14 +438,14 @@ export interface paths {
     patch: Operation<{ unitId: string; topicIds: string[] }, { topics: SyllabusTopic[] }>
   }
   '/syllabus/units/{id}': {
-    patch: Operation<{ title?: string; description?: string }, SyllabusUnit>
+    patch: Operation<{ title?: string | undefined; description?: string | null | undefined }, SyllabusUnit>
     delete: Operation<undefined, { status: 'ok' }>
   }
   '/syllabus/units/{id}/topics': {
-    post: Operation<{ title: string; description?: string }, SyllabusTopic>
+    post: Operation<{ title: string; description?: string | null | undefined }, SyllabusTopic>
   }
   '/syllabus/topics/{id}': {
-    patch: Operation<{ title?: string; description?: string }, SyllabusTopic>
+    patch: Operation<{ title?: string | undefined; description?: string | null | undefined }, SyllabusTopic>
     delete: Operation<undefined, { status: 'ok' }>
   }
 }

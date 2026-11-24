@@ -26,7 +26,7 @@ function invalidateSyllabus(qc: QueryClient, classroomId: string) {
 export function useCreateUnit(classroomId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (body: { title: string; description?: string }): Promise<SyllabusUnit> =>
+    mutationFn: async (body: { title: string; description?: string | null | undefined }): Promise<SyllabusUnit> =>
       call(
         api.POST('/classrooms/{id}/syllabus/units', {
           params: { path: { id: classroomId } },
@@ -40,7 +40,7 @@ export function useCreateUnit(classroomId: string) {
 export function useUpdateUnit(classroomId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, body }: { id: string; body: { title?: string; description?: string } }) =>
+    mutationFn: async ({ id, body }: { id: string; body: { title?: string | undefined; description?: string | null | undefined } }) =>
       call(api.PATCH('/syllabus/units/{id}', { params: { path: { id } }, body })),
     onSuccess: () => invalidateSyllabus(qc, classroomId),
   })
@@ -58,7 +58,7 @@ export function useDeleteUnit(classroomId: string) {
 export function useCreateTopic(classroomId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ unitId, body }: { unitId: string; body: { title: string; description?: string } }): Promise<SyllabusTopic> =>
+    mutationFn: async ({ unitId, body }: { unitId: string; body: { title: string; description?: string | null | undefined } }): Promise<SyllabusTopic> =>
       call(
         api.POST('/syllabus/units/{id}/topics', {
           params: { path: { id: unitId } },
@@ -72,7 +72,7 @@ export function useCreateTopic(classroomId: string) {
 export function useUpdateTopic(classroomId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, body }: { id: string; body: { title?: string; description?: string } }) =>
+    mutationFn: async ({ id, body }: { id: string; body: { title?: string | undefined; description?: string | null | undefined } }) =>
       call(api.PATCH('/syllabus/topics/{id}', { params: { path: { id } }, body })),
     onSuccess: () => invalidateSyllabus(qc, classroomId),
   })

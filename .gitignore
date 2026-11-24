@@ -72,7 +72,7 @@ backend/prisma/migrations/dev.db*
 # Local-only working dirs (not for GitHub)
 .claude/
 project-documentation/
-plan/
+/plan/
 tasks/
 
 # Local dev-server logs (scripts/dev-up.ps1)
