@@ -6,7 +6,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import type { Paginated } from '@app/types'
 import { api, call } from '@/lib/api/client'
 import { qk } from '@/lib/query/keys'
@@ -129,17 +129,34 @@ export function useRefineLesson(id: string | undefined) {
     },
     onSuccess: (data) => setJobId(data.jobId),
   })
-  return {
-    refine: mutation.mutate,
-    refineAsync: mutation.mutateAsync,
-    isPending: mutation.isPending,
-    jobId,
-    job,
-    reset: () => {
-      setJobId(undefined)
-      mutation.reset()
-    },
-  }
+  const stateRef = useRef({ jobId, isIdle: mutation.isIdle, reset: mutation.reset })
+  stateRef.current = { jobId, isIdle: mutation.isIdle, reset: mutation.reset }
+
+  const reset = useCallback(() => {
+    if (stateRef.current.jobId !== undefined) setJobId(undefined)
+    if (!stateRef.current.isIdle) stateRef.current.reset()
+  }, [])
+
+  return useMemo(
+    () => ({
+      refine: mutation.mutate,
+      refineAsync: mutation.mutateAsync,
+      isPending: mutation.isPending,
+      isError: mutation.isError,
+      jobId,
+      job,
+      reset,
+    }),
+    [
+      mutation.mutate,
+      mutation.mutateAsync,
+      mutation.isPending,
+      mutation.isError,
+      jobId,
+      job,
+      reset,
+    ],
+  )
 }
 
 /** Export a lesson to PDF (or DOCX). Tracks the export job. */

@@ -118,10 +118,16 @@ export function PreviewFrame({
   children,
   state = 'default',
   activePath = '/app',
+  assistant,
+  assistantOpen = false,
+  onAssistantToggle,
 }: {
   children: ReactNode
   state?: ShellPreviewState | undefined
   activePath?: string | undefined
+  assistant?: ReactNode | undefined
+  assistantOpen?: boolean | undefined
+  onAssistantToggle?: (() => void) | undefined
 }) {
   const [hubOpen, setHubOpen] = useState(state === 'hub' || state === 'create')
   const [mode, setMode] = useState<'find' | 'create'>(state === 'create' ? 'create' : 'find')
@@ -148,6 +154,9 @@ export function PreviewFrame({
         activePath={activePath}
         accountOpen={accountOpen}
         onAccountOpenChange={setAccountOpen}
+        assistant={assistant}
+        assistantOpen={assistantOpen}
+        onAssistantToggle={onAssistantToggle}
         notifications={notifications}
         hub={{
           open: hubOpen,
@@ -159,6 +168,7 @@ export function PreviewFrame({
             setHubOpen(open)
             if (!open) setQuery('')
           },
+          onAskAssistant: () => {},
         }}
         onFind={() => {
           setMode('find')

@@ -5,6 +5,7 @@ import type { LessonChatMessage, LessonChatResponseBody } from '@app/types'
 import { api, call } from '@/lib/api/client'
 
 export interface LessonChatArgs {
+  language?: 'en' | 'ru' | 'uz'
   question: string
   lessonContext?: string
   transcriptContext?: string

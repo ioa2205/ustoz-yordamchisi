@@ -9,6 +9,7 @@ import { LogoMark } from '@/components/brand/LogoMark'
 import { useHydrated } from '@/lib/use-hydrated'
 import { routes } from '@/lib/routes'
 import { AccountMenu, type ShellUser } from './AccountMenu'
+import { AssistantButton } from './assistant/AssistantButton'
 import { destinationOf, NavLinks } from './NavLinks'
 import { NotificationsPopover, type NotificationsViewProps } from './NotificationsPopover'
 
@@ -38,6 +39,8 @@ export function TopBar({
   notifications,
   accountOpen,
   onAccountOpenChange,
+  assistantOpen,
+  onAssistantToggle,
   onFind,
   onCreate,
 }: {
@@ -46,6 +49,8 @@ export function TopBar({
   notifications: NotificationsViewProps
   accountOpen?: boolean | undefined
   onAccountOpenChange?: ((open: boolean) => void) | undefined
+  assistantOpen?: boolean | undefined
+  onAssistantToggle?: (() => void) | undefined
   onFind: () => void
   onCreate: () => void
 }) {
@@ -91,6 +96,7 @@ export function TopBar({
           aria-keyshortcuts="Meta+K Control+K"
           onClick={onFind}
         />
+        <AssistantButton open={assistantOpen} onClick={onAssistantToggle} />
         <Button
           className="yd-new"
           tone="primary"
