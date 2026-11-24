@@ -121,11 +121,14 @@ export class SyllabusService {
       existing.map((u) => u.id),
       input.unitIds,
     )
-    const updated = await this.prisma.$transaction(
-      input.unitIds.map((id, idx) =>
-        this.prisma.syllabusUnit.update({ where: { id }, data: { order: idx } }),
-      ),
-    )
+    // Callback form: createTenantPrisma returns Promise (not PrismaPromise), so array $transaction throws.
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const rows: SyllabusUnit[] = []
+      for (const [idx, id] of input.unitIds.entries()) {
+        rows.push(await tx.syllabusUnit.update({ where: { id }, data: { order: idx } }))
+      }
+      return rows
+    })
     return updated.map(serializeUnit)
   }
 
@@ -139,11 +142,13 @@ export class SyllabusService {
       existing.map((t) => t.id),
       input.topicIds,
     )
-    const updated = await this.prisma.$transaction(
-      input.topicIds.map((id, idx) =>
-        this.prisma.syllabusTopic.update({ where: { id }, data: { order: idx } }),
-      ),
-    )
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const rows: SyllabusTopic[] = []
+      for (const [idx, id] of input.topicIds.entries()) {
+        rows.push(await tx.syllabusTopic.update({ where: { id }, data: { order: idx } }))
+      }
+      return rows
+    })
     return updated.map(serializeTopic)
   }
 

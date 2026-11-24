@@ -333,3 +333,375 @@
   color: var(--yd-ink-3);
   font-variant-numeric: tabular-nums;
 }
+
+/* ---- Student Profile Page (P8c) ------------------------------------------ */
+.yd-profile-page {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px 16px 48px;
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.yd-profile-page > *,
+.yd-profile-col > * {
+  min-width: 0;
+}
+
+@media (min-width: 760px) {
+  .yd-profile-page {
+    padding: 24px 24px 56px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yd-profile-page {
+    padding: 28px 32px 64px;
+  }
+}
+
+.yd-profile-sub {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.yd-profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .yd-profile-grid {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+.yd-profile-col {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .yd-profile-col {
+    gap: 20px;
+  }
+}
+
+.yd-profile-table-wrap {
+  overflow-x: auto;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+
+.yd-profile-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.yd-profile-table th {
+  padding: 8px 10px 10px;
+  text-align: left;
+  font: 600 12.5px/1.2 var(--yd-font);
+  color: var(--yd-ink-3);
+  white-space: nowrap;
+}
+
+.yd-profile-table td {
+  padding: 10px;
+  color: var(--yd-ink);
+  vertical-align: middle;
+}
+
+.yd-profile-table tbody tr:nth-child(odd) td {
+  background: var(--yd-paper-2);
+}
+
+.yd-profile-table tbody tr td:first-child {
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+.yd-profile-table tbody tr td:last-child {
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+.yd-profile-table .yd-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.yd-profile-task-cell {
+  min-width: 150px;
+  overflow-wrap: anywhere;
+}
+
+.yd-profile-muted {
+  color: var(--yd-ink-3);
+}
+
+.yd-profile-diff {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 600;
+}
+
+.yd-profile-diff[data-tone='up'] {
+  color: var(--yd-green);
+}
+
+.yd-profile-diff[data-tone='down'] {
+  color: var(--yd-red);
+}
+
+.yd-profile-card-foot {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+
+.yd-profile-att-list,
+.yd-profile-plain-list,
+.yd-profile-comm-list,
+.yd-profile-support-list,
+.yd-profile-goals-list,
+.yd-profile-notes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.yd-profile-att-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.yd-profile-att-row,
+.yd-profile-std-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--yd-fill);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.yd-profile-support-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--yd-fill);
+  color: var(--yd-ink);
+  text-decoration: none;
+  transition: background-color 150ms var(--yd-ease);
+}
+
+.yd-profile-support-row:hover {
+  background: var(--yd-fill-2);
+}
+
+.yd-profile-support-row[data-suggested=''] {
+  background: var(--yd-amber-wash);
+}
+
+.yd-profile-support-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.yd-profile-support-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.yd-profile-support-title {
+  font: 600 14px/1.35 var(--yd-font);
+  color: var(--yd-ink);
+  overflow-wrap: anywhere;
+}
+
+.yd-profile-support-meta {
+  font-size: 12.5px;
+  color: var(--yd-ink-3);
+}
+
+.yd-profile-goal-item {
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--yd-fill);
+}
+
+.yd-profile-goal-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.yd-profile-goal-title {
+  font: 600 14px/1.35 var(--yd-font);
+  color: var(--yd-ink);
+  overflow-wrap: anywhere;
+}
+
+.yd-profile-goal-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.yd-profile-goal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--yd-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.yd-profile-note-item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--yd-fill);
+}
+
+.yd-profile-note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.yd-profile-note-meta {
+  font-size: 12px;
+  color: var(--yd-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.yd-profile-note-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--yd-ink);
+  overflow-wrap: anywhere;
+}
+
+.yd-profile-note-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.yd-profile-note-form .yd-seg button {
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+@media (min-width: 760px) {
+  .yd-profile-note-form .yd-seg button {
+    padding: 0 14px;
+    font-size: 13.5px;
+  }
+}
+
+.yd-profile-note-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.yd-profile-comm-item {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--yd-fill);
+}
+
+.yd-profile-comm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--yd-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.yd-profile-comm-subject {
+  font: 600 14.5px/1.35 var(--yd-font);
+  color: var(--yd-ink);
+}
+
+.yd-profile-comm-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--yd-ink);
+  overflow-wrap: anywhere;
+}
+
+.yd-profile-bullets {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--yd-ink-2);
+}
+
+.yd-profile-dialog-form {
+  display: grid;
+  gap: 14px;
+}
+
+.yd-profile-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 760px) {
+  .yd-profile-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.yd-profile-dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+

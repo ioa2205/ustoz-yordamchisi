@@ -221,6 +221,70 @@ describe('useJob (socket path)', () => {
     // The default context is { connected:false }, so the polling queryFn ran.
     expect(api.GET).toHaveBeenCalledWith('/jobs/{id}', { params: { path: { id: 'job-poll' } } })
   })
+
+  it('handles JobsGateway progress, completed, and failed events on /jobs', async () => {
+    ;(api.POST as ReturnType<typeof vi.fn>).mockImplementation(() => Promise.resolve({}))
+    let getCalls = 0
+    ;(call as unknown as ReturnType<typeof vi.fn>).mockImplementation(async () => {
+      const lastGet = (api.GET as ReturnType<typeof vi.fn>).mock.calls.length
+      const lastPost = (api.POST as ReturnType<typeof vi.fn>).mock.calls.length
+      if (lastGet > getCalls && lastGet >= lastPost) {
+        getCalls = lastGet
+        return { id: 'job-gw', status: 'queued', progress: 0 } satisfies JobStatus
+      }
+      return { token: 'socket-token', expiresIn: 60 }
+    })
+    ;(api.GET as ReturnType<typeof vi.fn>).mockImplementation(() => Promise.resolve({}))
+
+    const client = makeClient()
+    const provider = ({ children }: { children: ReactNode }) =>
+      createElement(
+        QueryClientProvider,
+        { client },
+        createElement(JobsSocketProvider, null, children as ReactNode),
+      )
+
+    const { result: job1 } = renderHook(() => useJob('job-gw'), { wrapper: provider })
+    await waitFor(() => expect(io).toHaveBeenCalled())
+
+    act(() => {
+      sock.socket.serverEmit('connect')
+      sock.socket.serverEmit('progress', { queue: 'ai-generation', jobId: 'job-gw', progress: 55 })
+    })
+
+    await waitFor(() => expect(job1.current?.progress).toBe(55))
+    expect(job1.current?.status).toBe('active')
+
+    const callsAfterProgress = (api.GET as ReturnType<typeof vi.fn>).mock.calls.length
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 80))
+    })
+    expect((api.GET as ReturnType<typeof vi.fn>).mock.calls.length).toBe(callsAfterProgress)
+
+    act(() => {
+      sock.socket.serverEmit('completed', {
+        queue: 'ai-generation',
+        jobId: 'job-gw',
+        result: JSON.stringify({ entityId: 'asg-1' }),
+      })
+    })
+
+    await waitFor(() => expect(job1.current?.status).toBe('completed'))
+    expect(job1.current?.progress).toBe(100)
+    expect(job1.current?.result).toEqual({ entityId: 'asg-1' })
+
+    const { result: job2 } = renderHook(() => useJob('job-gw-fail'), { wrapper: provider })
+    act(() => {
+      sock.socket.serverEmit('failed', {
+        queue: 'ai-generation',
+        jobId: 'job-gw-fail',
+        error: 'Upstream timeout',
+      })
+    })
+
+    await waitFor(() => expect(job2.current?.status).toBe('failed'))
+    expect(job2.current?.error).toEqual({ code: 'JOB_FAILED', message: 'Upstream timeout' })
+  })
 })
 
 // ─────────────────────────────────────────────────────────────────────────────
