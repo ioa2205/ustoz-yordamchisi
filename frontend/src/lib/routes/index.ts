@@ -1,4 +1,4 @@
-﻿// Route builders for the app. Edge-safe: middleware imports this file, so no React and no Node APIs.
+// Route builders for the app. Edge-safe: middleware imports this file, so no React and no Node APIs.
 export type DocKind = 'lesson' | 'slides' | 'quiz' | 'handout'
 export type WeekView = 'week' | 'day' | 'month' | 'list'
 export type JournalView = 'attendance' | 'marks'
@@ -76,3 +76,6 @@ export const routes = {
 
 /** `/app` and everything under it, but not `/apple-touch-icon.png` (P-5). */
 export const isAppPath = (p: string): boolean => p === '/app' || p.startsWith('/app/')
+
+/** Focus mode: the live lesson page hides the shell bars and draws its own. */
+export const isFocusPath = (p: string): boolean => p === '/app/live'

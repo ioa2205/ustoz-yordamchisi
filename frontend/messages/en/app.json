@@ -1385,7 +1385,93 @@
       "createFailedToast": "Couldn’t create the document. Try again."
     }
   },
-  "live": {},
+  "live": {
+    "pageTitle": "Live lesson",
+    "recapPageTitle": "Lesson recap",
+    "focus": {
+      "leave": "Leave",
+      "leaveTitle": "Leave the lesson screen?",
+      "leaveBody": "Recording is on. It won’t stop: the recorder stays in the corner of every page.",
+      "leaveConfirm": "Leave",
+      "leaveCancel": "Stay",
+      "private": "Only you see this",
+      "noPlan": "Lesson without a plan",
+      "loading": "Loading the lesson"
+    },
+    "pick": {
+      "label": "Today’s lessons",
+      "title": "Which lesson are you teaching?",
+      "sub": "Pick one, so the recap links to its plan and class.",
+      "empty": "No lessons on your timetable today.",
+      "none": "Record without a plan",
+      "noneBody": "The recap will simply have fewer links."
+    },
+    "ready": {
+      "title": "Start when you’re ready",
+      "body": "What you say becomes live notes, you mark the key moments, and at the end summaries for you and your students are ready.",
+      "start": "Start recording",
+      "hint": "You’ll review the recording terms first."
+    },
+    "panel": {
+      "label": "Recorder",
+      "recording": "Recording",
+      "paused": "Paused",
+      "pause": "Pause",
+      "resume": "Resume",
+      "end": "End lesson",
+      "mark": "Mark moment",
+      "marks": "{count, plural, =0 {No moments marked yet} one {# moment marked} other {# moments marked}}",
+      "audioNote": "The audio is processed when the lesson ends.",
+      "levelLabel": "Microphone level"
+    },
+    "log": {
+      "title": "Live notes",
+      "label": "Live transcript",
+      "empty": "Notes appear here as you speak. Tap a line to mark that moment.",
+      "jump": "Jump to latest",
+      "mark": "Mark this moment"
+    },
+    "status": {
+      "processingTitle": "Preparing the summaries…",
+      "processingBody": "Transcribing the last minutes, then writing summaries for you and your students."
+    },
+    "error": {
+      "title": "Microphone unavailable",
+      "fallback": "Check that the browser may use the microphone, then try again.",
+      "retry": "Try again",
+      "cancel": "Cancel",
+      "help": "Browser help"
+    },
+    "dock": {
+      "label": "Recorder",
+      "back": "Back to the lesson",
+      "doneTitle": "Lesson finished",
+      "doneBody": "The summaries are ready.",
+      "open": "Open recap",
+      "dismiss": "Dismiss"
+    },
+    "recap": {
+      "crumbToday": "Today",
+      "crumbRecap": "Recap",
+      "untitled": "Lesson recap",
+      "meta": "{date} · {classroom}",
+      "loading": "Loading the recap",
+      "pending": "The summaries are still being prepared",
+      "pendingBody": "This page updates by itself. You can leave and come back.",
+      "errorTitle": "Couldn’t load this recap",
+      "errorBody": "Check your connection and try again.",
+      "teacher": "For you",
+      "student": "For the students",
+      "noContent": "No summary content yet.",
+      "audio": "Download the audio",
+      "linksTitle": "Next steps",
+      "lesson": "Open the lesson plan",
+      "journal": "Open that day in the Journal",
+      "handout": "Make a homework handout",
+      "ask": "Ask about this lesson",
+      "askHint": "The assistant reads the transcript of this lesson."
+    }
+  },
   "settings": {},
   "states": {
     "errorTitle": "This page couldn’t load",

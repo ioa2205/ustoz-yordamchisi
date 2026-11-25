@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isAppPath, kindFromLibraryType, routes } from '@/lib/routes'
+import { isAppPath, isFocusPath, kindFromLibraryType, routes } from '@/lib/routes'
 
 describe('route builders', () => {
   it('builds the plain paths', () => {
@@ -69,5 +69,11 @@ describe('route builders', () => {
     expect(isAppPath('/apple-touch-icon.png')).toBe(false)
     expect(isAppPath('/application')).toBe(false)
     expect(isAppPath('/')).toBe(false)
+  })
+
+  it('isFocusPath matches only /app/live', () => {
+    expect(isFocusPath('/app/live')).toBe(true)
+    expect(isFocusPath('/app/live/s1')).toBe(false)
+    expect(isFocusPath('/app')).toBe(false)
   })
 })

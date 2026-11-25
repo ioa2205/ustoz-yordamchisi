@@ -1385,7 +1385,93 @@
       "createFailedToast": "Hujjatni yaratib bo‘lmadi. Qayta urinib ko‘ring."
     }
   },
-  "live": {},
+  "live": {
+    "pageTitle": "Jonli dars",
+    "recapPageTitle": "Dars xulosasi",
+    "focus": {
+      "leave": "Chiqish",
+      "leaveTitle": "Dars ekranidan chiqasizmi?",
+      "leaveBody": "Yozuv ketmoqda. U to‘xtamaydi: yozuvchi har bir sahifaning burchagida qoladi.",
+      "leaveConfirm": "Chiqish",
+      "leaveCancel": "Qolish",
+      "private": "Buni faqat siz ko‘rasiz",
+      "noPlan": "Rejasiz dars",
+      "loading": "Dars yuklanmoqda"
+    },
+    "pick": {
+      "label": "Bugungi darslar",
+      "title": "Qaysi darsni o‘tyapsiz?",
+      "sub": "Birini tanlang, xulosa uning rejasi va sinfiga bog‘lansin.",
+      "empty": "Bugun jadvalingizda dars yo‘q.",
+      "none": "Rejasiz yozish",
+      "noneBody": "Xulosada havolalar kamroq bo‘ladi, xolos."
+    },
+    "ready": {
+      "title": "Tayyor bo‘lsangiz, boshlang",
+      "body": "Aytganlaringiz jonli yozuvga aylanadi, muhim lahzalarni belgilaysiz, dars oxirida esa siz va o‘quvchilar uchun xulosalar tayyor bo‘ladi.",
+      "start": "Yozishni boshlash",
+      "hint": "Avval yozuv shartlari bilan tanishasiz."
+    },
+    "panel": {
+      "label": "Yozuvchi",
+      "recording": "Yozilmoqda",
+      "paused": "To‘xtatilgan",
+      "pause": "Pauza",
+      "resume": "Davom etish",
+      "end": "Darsni yakunlash",
+      "mark": "Lahzani belgilash",
+      "marks": "{count, plural, =0 {Hali belgilangan lahza yo‘q} one {# ta lahza belgilandi} other {# ta lahza belgilandi}}",
+      "audioNote": "Audio dars tugagach qayta ishlanadi.",
+      "levelLabel": "Mikrofon darajasi"
+    },
+    "log": {
+      "title": "Jonli yozuv",
+      "label": "Jonli transkript",
+      "empty": "Gapirganingiz sari yozuv shu yerda paydo bo‘ladi. Lahzani belgilash uchun qatorni bosing.",
+      "jump": "Oxirgisiga o‘tish",
+      "mark": "Shu lahzani belgilash"
+    },
+    "status": {
+      "processingTitle": "Xulosalar tayyorlanmoqda…",
+      "processingBody": "Oxirgi daqiqalar matnga aylantirilmoqda, so‘ng siz va o‘quvchilar uchun xulosa yoziladi."
+    },
+    "error": {
+      "title": "Mikrofon mavjud emas",
+      "fallback": "Brauzer mikrofondan foydalanishiga ruxsat berilganini tekshiring va qayta urinib ko‘ring.",
+      "retry": "Qayta urinish",
+      "cancel": "Bekor qilish",
+      "help": "Brauzer yordami"
+    },
+    "dock": {
+      "label": "Yozuvchi",
+      "back": "Darsga qaytish",
+      "doneTitle": "Dars yakunlandi",
+      "doneBody": "Xulosalar tayyor.",
+      "open": "Xulosani ochish",
+      "dismiss": "Yopish"
+    },
+    "recap": {
+      "crumbToday": "Bugun",
+      "crumbRecap": "Xulosa",
+      "untitled": "Dars xulosasi",
+      "meta": "{date} · {classroom}",
+      "loading": "Xulosa yuklanmoqda",
+      "pending": "Xulosalar hali tayyorlanmoqda",
+      "pendingBody": "Bu sahifa o‘zi yangilanadi. Chiqib, keyinroq qaytishingiz mumkin.",
+      "errorTitle": "Bu xulosani yuklab bo‘lmadi",
+      "errorBody": "Internetni tekshirib, qayta urinib ko‘ring.",
+      "teacher": "Siz uchun",
+      "student": "O‘quvchilar uchun",
+      "noContent": "Xulosa mazmuni hali yo‘q.",
+      "audio": "Audioni yuklab olish",
+      "linksTitle": "Keyingi qadamlar",
+      "lesson": "Dars rejasini ochish",
+      "journal": "O‘sha kunni jurnalda ochish",
+      "handout": "Uy vazifasi varaqasini yaratish",
+      "ask": "Shu dars haqida so‘rash",
+      "askHint": "Yordamchi shu darsning transkriptini o‘qiydi."
+    }
+  },
   "settings": {},
   "states": {
     "errorTitle": "Sahifani yuklab bo‘lmadi",

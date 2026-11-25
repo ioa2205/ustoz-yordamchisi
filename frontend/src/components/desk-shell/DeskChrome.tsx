@@ -3,12 +3,13 @@
 import type { ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { isFocusPath } from '@/lib/routes'
 import { AssistantDrawer } from './assistant/AssistantDrawer'
 import { BottomBar } from './BottomBar'
 import { type ShellUser } from './AccountMenu'
 import { Hub, type HubProps } from './hub/Hub'
 import type { NotificationsViewProps } from './NotificationsPopover'
-import { ScribeDock } from './ScribeDock'
+import { RecorderDock } from './RecorderDock'
 import { TopBar } from './TopBar'
 
 export interface DeskChromeProps {
@@ -51,30 +52,34 @@ export function DeskChrome({
   const t = useTranslations('app.shell')
   const livePath = usePathname()
   const pathname = activePath ?? livePath ?? ''
+  // The live lesson page draws its own bar, so the shell bars step aside.
+  const focus = isFocusPath(pathname)
 
   return (
     <>
       <a href="#main" className="yd-skip">
         {t('skip')}
       </a>
-      <TopBar
-        user={user}
-        pathname={pathname}
-        notifications={notifications}
-        accountOpen={accountOpen}
-        onAccountOpenChange={onAccountOpenChange}
-        assistantOpen={assistantOpen}
-        onAssistantToggle={onAssistantToggle}
-        onFind={onFind}
-        onCreate={onCreate}
-      />
-      <main id="main" className="yd-main" tabIndex={-1}>
+      {focus ? null : (
+        <TopBar
+          user={user}
+          pathname={pathname}
+          notifications={notifications}
+          accountOpen={accountOpen}
+          onAccountOpenChange={onAccountOpenChange}
+          assistantOpen={assistantOpen}
+          onAssistantToggle={onAssistantToggle}
+          onFind={onFind}
+          onCreate={onCreate}
+        />
+      )}
+      <main id="main" className="yd-main" tabIndex={-1} data-focus={focus ? '' : undefined}>
         {children}
       </main>
-      <BottomBar pathname={pathname} onCreate={onCreate} />
+      {focus ? null : <BottomBar pathname={pathname} onCreate={onCreate} />}
       <Hub {...hub} />
       {assistant === undefined ? <AssistantDrawer /> : assistant}
-      <ScribeDock />
+      <RecorderDock />
     </>
   )
 }

@@ -315,6 +315,11 @@
   outline: none;
 }
 
+/* Focus mode (the live lesson) has no bottom bar to clear. */
+.yd-main[data-focus] {
+  padding-bottom: 0;
+}
+
 @media (min-width: 760px) {
   .yd-main {
     padding-bottom: 0;

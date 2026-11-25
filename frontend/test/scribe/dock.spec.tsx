@@ -3,11 +3,12 @@ import { render, fireEvent, waitFor, screen, act } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { NextIntlClientProvider } from 'next-intl'
 import type { ReactNode } from 'react'
+import appMessages from '../../messages/en/app.json'
 import scribeMessages from '../../messages/en/scribe.json'
 
 // ── Mocks (hoisted above imports) ────────────────────────────────────────────
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/dashboard',
+  usePathname: () => '/app',
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }))
 
@@ -58,7 +59,7 @@ vi.mock('@/lib/api/client', () => {
 
 // Imported after mocks so they resolve the mocked modules.
 import { io } from 'socket.io-client'
-import { ClassScribeWidget } from '@/features/scribe/ClassScribeWidget'
+import { RecorderDock } from '@/components/desk-shell/RecorderDock'
 import { ScribeProvider } from '@/features/scribe/ScribeProvider'
 import { useScribeStore } from '@/features/scribe/scribe-store'
 
@@ -110,22 +111,22 @@ function Wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   return (
     <QueryClientProvider client={client}>
-      <NextIntlClientProvider locale="en" messages={{ scribe: scribeMessages }}>
+      <NextIntlClientProvider locale="en" messages={{ scribe: scribeMessages, app: appMessages }}>
         <ScribeProvider>{children}</ScribeProvider>
       </NextIntlClientProvider>
     </QueryClientProvider>
   )
 }
 
-describe('ClassScribeWidget — happy path', () => {
+describe('RecorderDock — happy path', () => {
   it('starts a session through consent and renders streamed transcript deltas', async () => {
     render(
       <Wrapper>
-        <ClassScribeWidget />
+        <RecorderDock />
       </Wrapper>,
     )
 
-    // idle → start, as the live-class page's start button does (the widget
+    // idle → start, as the live-class page's start button does (the dock
     // renders nothing while idle; it owns the consent dialog that follows).
     act(() => {
       useScribeStore.getState().requestStart()
@@ -135,7 +136,7 @@ describe('ClassScribeWidget — happy path', () => {
     fireEvent.click(await screen.findByRole('checkbox'))
     fireEvent.click(screen.getByRole('button', { name: /i agree/i }))
 
-    // Recording card appears once session + consents resolve and the recorder starts.
+    // The recording pill appears once session + consents resolve and the recorder starts.
     await waitFor(() => expect(screen.getByText('Recording')).toBeInTheDocument())
 
     // The /scribe socket connects; drive connect + a transcript delta through the stub.
@@ -153,9 +154,12 @@ describe('ClassScribeWidget — happy path', () => {
       })
     })
 
-    // UI updates with the streamed transcript.
+    // The store holds the streamed transcript, and the dock's pill is on screen.
     await waitFor(() =>
-      expect(screen.getByText(/today we cover fractions/i)).toBeInTheDocument(),
+      expect(useScribeStore.getState().transcript.map((entry) => entry.text)).toContain(
+        'Hello class, today we cover fractions.',
+      ),
     )
+    expect(screen.getByRole('button', { name: /end lesson/i })).toBeInTheDocument()
   })
 })
