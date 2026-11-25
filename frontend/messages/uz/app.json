@@ -1064,7 +1064,40 @@
       "optional": "ixtiyoriy"
     }
   },
-  "library": {},
+  "library": {
+    "title": "Kutubxona",
+    "softAll": "tayyorlagan barcha materiallaringiz",
+    "kindLabel": "Turi bo‘yicha filtrlash",
+    "kinds": {
+      "all": "Barchasi",
+      "lesson": "Dars rejalari",
+      "slides": "Taqdimotlar",
+      "quiz": "Testlar",
+      "handout": "Tarqatmalar"
+    },
+    "searchPlaceholder": "Materiallarni qidirish…",
+    "subjectFilter": "Fan",
+    "subjectAll": "Barcha fanlar",
+    "gradeFilter": "Sinf",
+    "gradeAll": "Barcha sinflar",
+    "gradeOption": "{grade}-sinf",
+    "favoritesOnly": "Sevimlilar",
+    "filtersLabel": "Kutubxona filtrlari",
+    "listLabel": "Tayyorlangan materiallar",
+    "untitled": "Nomsiz",
+    "menu": {
+      "moreActions": "{title} uchun amallar",
+      "open": "Ochish"
+    },
+    "showMore": "Ko‘proq ko‘rsatish",
+    "emptyTitle": "Tayyorlagan har bir materialingiz shu yerda saqlanadi",
+    "emptyBody": "Dars rejalari, taqdimotlar, testlar va tarqatmalar tartibli saqlanadi va keyingi darsingizga tayyor turadi.",
+    "emptyAction": "Dars tayyorlash",
+    "noMatchesTitle": "Bu filtrlarga mos material topilmadi",
+    "noMatchesBody": "Boshqa so‘z bilan qidirib ko‘ring yoki filtrlarni tozalang.",
+    "clearFilters": "Filtrlarni tozalash",
+    "errorTitle": "Kutubxonani yuklab bo‘lmadi"
+  },
   "docs": {},
   "create": {},
   "live": {},

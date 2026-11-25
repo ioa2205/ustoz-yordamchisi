@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { useConfirm } from '@/components/ua'
+import { useConfirm } from '@/components/desk'
 import { useFavoriteToggle } from '@/features/library/hooks'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 import type { ContentRowItem } from './ContentRows'

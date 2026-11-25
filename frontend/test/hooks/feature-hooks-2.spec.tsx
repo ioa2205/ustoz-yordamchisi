@@ -399,7 +399,7 @@ describe('library hooks', () => {
     })
   })
 
-  it('useFavoriteToggle — POSTs /library/favorites when not currently favorited', async () => {
+  it('useFavoriteToggle — POSTs /library/favorite when not currently favorited', async () => {
     mockCall.mockResolvedValue({ ok: true })
     const { useFavoriteToggle } = await import('@/features/library/hooks')
     const { Wrapper } = makeWrapper()
@@ -407,7 +407,7 @@ describe('library hooks', () => {
     const { result } = renderHook(() => useFavoriteToggle(), { wrapper: Wrapper })
     await result.current.mutateAsync({ type: 'LESSON_PLAN', itemId: 'x1', current: false })
 
-    expect(apiPOST).toHaveBeenCalledWith('/library/favorites', {
+    expect(apiPOST).toHaveBeenCalledWith('/library/favorite', {
       body: { type: 'LESSON_PLAN', itemId: 'x1' },
     })
     expect(apiDELETE).not.toHaveBeenCalled()
