@@ -1,0 +1,912 @@
+/* =============================================================================
+   Yorug‘ Desk — document editors (`DocFrame` + lesson, slides, quiz, handout)
+   Mobile-first (`min-width` queries only). Zero borders, zero hex literals.
+   ========================================================================== */
+
+.yd-doc-shell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ---- In-page sticky top bar ---------------------------------------------- */
+.yd-doc-top {
+  position: sticky;
+  top: 56px;
+  z-index: var(--yd-z-sticky);
+  background: color-mix(in srgb, var(--yd-canvas) 88%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  box-shadow: var(--yd-e1);
+}
+
+@media (min-width: 760px) {
+  .yd-doc-top {
+    top: 64px;
+  }
+}
+
+.yd-doc-top-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  width: 100%;
+  max-width: 1168px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  min-width: 0;
+}
+
+@media (min-width: 760px) {
+  .yd-doc-top-inner {
+    padding: 12px 24px;
+    gap: 10px 12px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yd-doc-top-inner {
+    padding: 12px 32px;
+  }
+}
+
+.yd-doc-top-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.yd-doc-title {
+  flex: 1 1 120px;
+  min-width: 0;
+  height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--yd-ink);
+  font: 600 17px/1.25 var(--yd-font);
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  transition:
+    background-color 180ms var(--yd-ease),
+    box-shadow 180ms var(--yd-ease);
+}
+
+@media (min-width: 760px) {
+  .yd-doc-title {
+    height: 40px;
+    font-size: 18px;
+  }
+}
+
+.yd-doc-title:hover,
+.yd-doc-title:focus {
+  background: var(--yd-paper);
+  box-shadow: var(--yd-e1);
+}
+
+.yd-doc-title::placeholder {
+  color: var(--yd-ink-3);
+}
+
+.yd-doc-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.yd-doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.yd-doc-details-btn {
+  display: inline-flex;
+}
+
+@media (min-width: 1180px) {
+  .yd-doc-details-btn {
+    display: none;
+  }
+}
+
+/* ---- Stage: paper sheet + desktop details panel -------------------------- */
+.yd-doc-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  width: 100%;
+  max-width: 792px;
+  margin: 0 auto;
+  padding: 20px 16px 56px;
+  min-width: 0;
+}
+
+@media (min-width: 760px) {
+  .yd-doc-stage {
+    padding: 24px 24px 64px;
+  }
+}
+
+@media (min-width: 1180px) {
+  .yd-doc-stage {
+    max-width: 1168px;
+    padding: 28px 32px 72px;
+    grid-template-columns: minmax(0, 760px) 320px;
+    gap: 28px;
+    align-items: start;
+    justify-content: center;
+  }
+}
+
+.yd-doc-sheet {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--yd-paper);
+  box-shadow: var(--yd-e1);
+  --yd-field: var(--yd-fill);
+  --yd-raise: var(--yd-fill-2);
+}
+
+@media (min-width: 760px) {
+  .yd-doc-sheet {
+    padding: 32px;
+  }
+}
+
+.yd-doc-details-aside {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .yd-doc-details-aside {
+    position: sticky;
+    top: 140px;
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+    padding: 20px;
+    border-radius: 20px;
+    background: var(--yd-paper);
+    box-shadow: var(--yd-e1);
+    --yd-field: var(--yd-fill);
+    --yd-raise: var(--yd-fill-2);
+  }
+}
+
+/* ---- Details panel & sheet content --------------------------------------- */
+.yd-doc-details {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.yd-doc-details-head {
+  margin: 0;
+  color: var(--yd-ink);
+  font: 600 16px/1.3 var(--yd-font);
+  letter-spacing: -0.01em;
+}
+
+.yd-doc-meta {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.yd-doc-meta-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.yd-doc-meta-row dt {
+  color: var(--yd-ink-3);
+  font: 400 13.5px/1.4 var(--yd-font);
+  flex-shrink: 0;
+}
+
+.yd-doc-meta-row dd {
+  margin: 0;
+  color: var(--yd-ink);
+  font: 500 14px/1.4 var(--yd-font);
+  text-align: end;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.yd-doc-details-block {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  background: transparent;
+}
+
+.yd-doc-details-sub {
+  margin: 0;
+  color: var(--yd-ink-3);
+  font: 400 13.5px/1.45 var(--yd-font);
+}
+
+/* ---- Shared body sections ------------------------------------------------ */
+.yd-doc-sec {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.yd-doc-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.yd-doc-sec-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--yd-ink);
+  font: 600 17px/1.3 var(--yd-font);
+  letter-spacing: -0.015em;
+}
+
+.yd-doc-sec-note {
+  color: var(--yd-ink-3);
+  font: 500 14px/1.3 var(--yd-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.yd-doc-hint {
+  margin: 0;
+  color: var(--yd-ink-3);
+  font: 400 14px/1.5 var(--yd-font);
+}
+
+/* ---- Inline lines (objectives, materials, tags) -------------------------- */
+.yd-doc-lines {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.yd-doc-lines-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yd-doc-line-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 4px;
+  border-radius: 12px;
+  background: var(--yd-paper-2);
+}
+
+.yd-doc-line-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--yd-sky-mid);
+}
+
+.yd-doc-line-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--yd-ink);
+  font: 400 16px/1.4 var(--yd-font);
+}
+
+@media (min-width: 760px) {
+  .yd-doc-line-input {
+    height: 38px;
+    font-size: 15px;
+  }
+}
+
+.yd-doc-line-input:focus {
+  background: var(--yd-paper);
+}
+
+.yd-doc-line-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.yd-doc-line-add .yd-input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- Lesson stages & board ----------------------------------------------- */
+.yd-doc-stages {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yd-doc-stage-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--yd-paper-2);
+  min-width: 0;
+}
+
+.yd-doc-min {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--yd-paper);
+  color: var(--yd-ink-3);
+  font: 500 13.5px/1 var(--yd-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.yd-doc-min input {
+  width: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--yd-ink);
+  font: 600 16px/1 var(--yd-font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@media (min-width: 760px) {
+  .yd-doc-min input {
+    font-size: 14.5px;
+  }
+}
+
+.yd-doc-stage-main {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.yd-doc-stage-title {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--yd-ink);
+  font: 600 16px/1.35 var(--yd-font);
+}
+
+@media (min-width: 760px) {
+  .yd-doc-stage-title {
+    font-size: 15px;
+  }
+}
+
+.yd-doc-stage-title:focus,
+.yd-doc-stage-title:hover {
+  background: var(--yd-paper);
+}
+
+.yd-doc-stage-desc {
+  margin: 0;
+  padding: 0 10px;
+  color: var(--yd-ink-2);
+  font: 400 14px/1.5 var(--yd-font);
+  overflow-wrap: anywhere;
+}
+
+.yd-doc-stage-end {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.yd-doc-chevron {
+  transition: transform 200ms var(--yd-ease);
+}
+
+.yd-doc-stage-row[data-open=''] .yd-doc-chevron {
+  transform: rotate(180deg);
+}
+
+.yd-doc-board-img {
+  display: block;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--yd-fill);
+}
+
+.yd-doc-board-img img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+}
+
+/* ---- Slides body & theme picker ------------------------------------------ */
+.yd-slides-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(128px, 148px);
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+  margin: 0;
+  list-style: none;
+}
+
+.yd-slide-thumb {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--yd-paper-2);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 180ms var(--yd-ease),
+    box-shadow 180ms var(--yd-ease);
+}
+
+.yd-slide-thumb[aria-current='true'] {
+  background: var(--yd-sky-wash);
+  box-shadow: var(--yd-e1);
+}
+
+.yd-slide-thumb-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 2px;
+  color: var(--yd-ink-2);
+  font: 600 12.5px/1.2 var(--yd-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.yd-slide-thumb-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.yd-slide-stage {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--yd-paper-2);
+  min-width: 0;
+}
+
+.yd-slide-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.yd-slide-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.yd-slide {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  padding: 6%;
+  border-radius: 12px;
+  background: var(--slide-bg);
+  color: var(--slide-fg);
+  box-shadow: var(--yd-e1);
+  container-type: inline-size;
+  font-family: var(--yd-font);
+}
+
+.yd-slide[data-thumb=''] {
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.yd-slide-title {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--yd-font);
+  font-size: 6.2cqw;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--slide-accent);
+}
+
+.yd-slide-body {
+  flex: 1;
+  margin-top: 4%;
+  overflow: hidden;
+  font-size: 3.4cqw;
+  line-height: 1.45;
+  color: var(--slide-muted);
+}
+
+.yd-slide-body ul {
+  margin: 0;
+  padding-inline-start: 1.1em;
+  list-style: disc;
+}
+
+.yd-slide-body li + li {
+  margin-top: 0.35em;
+}
+
+.yd-slide-body p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.yd-slide-img {
+  max-height: 34%;
+  margin-top: 3%;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.yd-slide-fields {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.yd-themes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.yd-theme {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+  min-width: 0;
+  padding: 6px 4px;
+  border-radius: 12px;
+  background: var(--yd-fill);
+  cursor: pointer;
+  transition: background-color 180ms var(--yd-ease);
+}
+
+.yd-theme[data-active=''] {
+  background: var(--yd-sky-wash);
+  box-shadow: var(--yd-e1);
+}
+
+.yd-theme-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.yd-theme-swatch i,
+.yd-theme-swatch s {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  text-decoration: none;
+}
+
+.yd-theme-name {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--yd-ink-2);
+  font: 500 11.5px/1.2 var(--yd-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Quiz body ----------------------------------------------------------- */
+.yd-quiz-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yd-quiz-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 240px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--yd-paper-2);
+  color: var(--yd-ink-2);
+  font: 500 13.5px/1.2 var(--yd-font);
+  cursor: pointer;
+  transition:
+    background-color 180ms var(--yd-ease),
+    color 180ms var(--yd-ease);
+}
+
+.yd-quiz-pill[aria-current='true'] {
+  background: var(--yd-sky-wash);
+  color: var(--yd-sky-ink);
+  font-weight: 600;
+}
+
+.yd-quiz-pill-no {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.yd-quiz-pill-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yd-quiz-ok {
+  flex: none;
+  color: var(--yd-green);
+}
+
+.yd-quiz-todo {
+  flex: none;
+  color: var(--yd-ink-3);
+}
+
+.yd-quiz-editor {
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--yd-paper-2);
+  min-width: 0;
+}
+
+.yd-quiz-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+@media (min-width: 760px) {
+  .yd-quiz-grid {
+    grid-template-columns: minmax(0, 1fr) 140px;
+  }
+}
+
+.yd-quiz-choices {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.yd-quiz-choices legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--yd-ink-2);
+  font: 600 13.5px/1.3 var(--yd-font);
+}
+
+.yd-choice-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--yd-paper);
+  min-width: 0;
+}
+
+.yd-choice-row[data-correct=''] {
+  background: var(--yd-green-wash);
+}
+
+.yd-choice-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--yd-fill);
+  color: var(--yd-ink-2);
+  font: 600 13px/1 var(--yd-font);
+  cursor: pointer;
+}
+
+.yd-choice-row[data-correct=''] .yd-choice-mark {
+  background: var(--yd-green);
+  color: var(--yd-on-ink);
+}
+
+.yd-choice-mark input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.yd-choice-row .yd-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+}
+
+.yd-quiz-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.yd-quiz-checks {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yd-quiz-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--yd-ink-3);
+  font: 400 13.5px/1.35 var(--yd-font);
+}
+
+.yd-quiz-check[data-ok=''] {
+  color: var(--yd-ink);
+}
+
+.yd-quiz-check-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--yd-fill-2);
+  color: var(--yd-ink-3);
+}
+
+.yd-quiz-check[data-ok=''] .yd-quiz-check-dot {
+  background: var(--yd-green-wash);
+  color: var(--yd-green);
+}
+
+.yd-scan-drop {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 24px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--yd-fill);
+  color: var(--yd-ink);
+  text-align: center;
+  cursor: pointer;
+}
+
+.yd-scan-drop:hover:not(:disabled) {
+  background: var(--yd-fill-2);
+}
+
+.yd-scan-drop b {
+  font: 600 14.5px/1.3 var(--yd-font);
+  overflow-wrap: anywhere;
+}
+
+.yd-scan-drop small {
+  color: var(--yd-ink-3);
+  font: 400 13px/1.4 var(--yd-font);
+}
+
+/* ---- Handout paper body -------------------------------------------------- */
+.yd-handout-meta {
+  margin: 0;
+  color: var(--yd-ink-3);
+  font: 500 13.5px/1.4 var(--yd-font);
+}
+
+.yd-handout-title {
+  margin: 0;
+  color: var(--yd-ink);
+  font: 600 24px/1.2 var(--yd-font);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.yd-autogrow {
+  width: 100%;
+  min-height: 220px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--yd-paper-2);
+  color: var(--yd-ink);
+  font: 400 16px/1.65 var(--yd-font);
+  resize: none;
+  overflow: hidden;
+}
+
+@media (min-width: 760px) {
+  .yd-autogrow {
+    font-size: 15px;
+  }
+}
+
+.yd-export-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}

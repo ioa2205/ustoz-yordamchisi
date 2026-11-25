@@ -1,0 +1,19 @@
+import type { Metadata } from 'next'
+import { getTranslations } from 'next-intl/server'
+import { HandoutDocView } from '@/surfaces/docs/handout/HandoutDocView'
+
+export const dynamic = 'force-dynamic'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('app.kit.kinds')
+  return { title: t('handout') }
+}
+
+export default async function HandoutDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
+  const { id } = await params
+  return <HandoutDocView resourceId={id} />
+}

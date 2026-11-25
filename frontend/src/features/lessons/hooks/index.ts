@@ -90,7 +90,13 @@ export function useUpdateLesson() {
       await queryClient.cancelQueries({ queryKey: qk.lessons.detail(id) })
       const previous = queryClient.getQueryData(qk.lessons.detail(id))
       if (previous && typeof previous === 'object') {
-        queryClient.setQueryData(qk.lessons.detail(id), { ...previous, ...body })
+        const { reviewed: _reviewed, ...rest } = body
+        const prevReviewedAt = (previous as { reviewedAt?: string | null }).reviewedAt ?? null
+        queryClient.setQueryData(qk.lessons.detail(id), {
+          ...previous,
+          ...rest,
+          reviewedAt: prevReviewedAt ?? new Date().toISOString(),
+        })
       }
       return { previous }
     },
@@ -100,6 +106,19 @@ export function useUpdateLesson() {
     onSettled: (_data, _e, { id }) => {
       void queryClient.invalidateQueries({ queryKey: qk.lessons.detail(id) })
       void queryClient.invalidateQueries({ queryKey: ['lessons', 'list'] })
+      void queryClient.invalidateQueries({ queryKey: ['library', 'list'] })
+    },
+  })
+}
+
+export function useDuplicateLesson() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) =>
+      call(api.POST('/lessons/{id}/duplicate', { params: { path: { id } } })),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['lessons', 'list'] })
+      void queryClient.invalidateQueries({ queryKey: ['library', 'list'] })
     },
   })
 }

@@ -4,23 +4,25 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { FileUp, ScanLine } from 'lucide-react'
 import { toast } from '@app/ui'
-import { Button, Progress, UaDialog } from '@/components/ua'
+import { Button, Dialog, Progress } from '@/components/desk'
+import { useScanQuiz } from '@/features/quizzes/hooks'
 import { api, call } from '@/lib/api/client'
-import { useScanQuiz } from './hooks'
-
-interface QuizScanModalProps {
-  quizId: string
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}
 
 const MAX_SIZE = 20 * 1024 * 1024
 
-/** Check a finished paper quiz from a photo or scan. */
-export function QuizScanModal({ quizId, open, onOpenChange }: QuizScanModalProps) {
-  const t = useTranslations('content.quizzes')
-  const tc = useTranslations('content.common')
-  const common = useTranslations('common')
+export function QuizScanDialog({
+  quizId,
+  open,
+  onOpenChange,
+}: {
+  quizId: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const t = useTranslations('app.docs.quiz')
+  const tKit = useTranslations('app.kit')
+  const tStates = useTranslations('app.states')
+  const tDocs = useTranslations('app.docs')
   const scan = useScanQuiz(quizId)
   const [file, setFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -36,12 +38,12 @@ export function QuizScanModal({ quizId, open, onOpenChange }: QuizScanModalProps
 
   useEffect(() => {
     if (scan.job?.status === 'completed') {
-      toast.success(tc('saved'))
+      toast.success(tKit('saveState.saved'))
       onOpenChange(false)
     } else if (scan.job?.status === 'failed') {
-      toast.error(tc('saveFailed'))
+      toast.error(tKit('saveState.failed'))
     }
-  }, [scan.job, onOpenChange, tc])
+  }, [scan.job, onOpenChange, tKit])
 
   async function upload() {
     if (!file) return
@@ -69,7 +71,7 @@ export function QuizScanModal({ quizId, open, onOpenChange }: QuizScanModalProps
       if (!put.ok) throw new Error('upload')
       scan.scan({ fileId: slot.fileId })
     } catch {
-      toast.error(tc('saveFailed'))
+      toast.error(tStates('errorTitle') || tDocs('loadFailed'))
     } finally {
       setUploading(false)
     }
@@ -79,32 +81,41 @@ export function QuizScanModal({ quizId, open, onOpenChange }: QuizScanModalProps
   const running = uploading || grading
 
   return (
-    <UaDialog
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       size="sm"
       title={t('scanPaperTitle')}
       description={t('scanPaperBody')}
-      closeLabel={common('close')}
+      closeLabel={tKit('close')}
       footer={
         <>
-          <Button onClick={() => onOpenChange(false)} disabled={running}>
+          <Button tone="quiet" onClick={() => onOpenChange(false)} disabled={running}>
             {t('scanPaperCancel')}
           </Button>
           <Button
             tone="primary"
-            icon={<ScanLine size={17} aria-hidden="true" />}
-            busy={running}
+            icon={<ScanLine size={16} strokeWidth={1.75} aria-hidden="true" />}
+            loading={running}
             disabled={!file || running}
             onClick={() => void upload()}
           >
-            {uploading ? t('scanPaperUploading') : grading ? t('scanPaperGrading') : t('scanPaperSubmit')}
+            {uploading
+              ? t('scanPaperUploading')
+              : grading
+                ? t('scanPaperGrading')
+                : t('scanPaperSubmit')}
           </Button>
         </>
       }
     >
-      <button type="button" className="ua-drop" onClick={() => inputRef.current?.click()} disabled={running}>
-        <FileUp size={22} aria-hidden="true" />
+      <button
+        type="button"
+        className="yd-scan-drop"
+        onClick={() => inputRef.current?.click()}
+        disabled={running}
+      >
+        <FileUp size={22} strokeWidth={1.75} aria-hidden="true" />
         <b>{file ? file.name : t('scanPaperUpload')}</b>
         <small>{t('scanPaperSizeLimit')}</small>
       </button>
@@ -116,10 +127,10 @@ export function QuizScanModal({ quizId, open, onOpenChange }: QuizScanModalProps
         onChange={(event) => setFile(event.target.files?.[0] ?? null)}
       />
       {grading ? (
-        <div className="ua-gap-top" aria-live="polite">
+        <div aria-live="polite" style={{ marginTop: 12 }}>
           <Progress value={scan.job?.progress ?? 8} label={t('scanPaperGrading')} />
         </div>
       ) : null}
-    </UaDialog>
+    </Dialog>
   )
 }

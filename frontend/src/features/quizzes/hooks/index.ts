@@ -6,7 +6,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import type { Paginated } from '@app/types'
 import { api, call } from '@/lib/api/client'
 import { qk } from '@/lib/query/keys'
@@ -89,6 +89,7 @@ export function useUpdateQuiz() {
     onSettled: (_d, _e, { id }) => {
       void queryClient.invalidateQueries({ queryKey: qk.quizzes.detail(id) })
       void queryClient.invalidateQueries({ queryKey: ['quizzes', 'list'] })
+      void queryClient.invalidateQueries({ queryKey: ['library', 'list'] })
     },
   })
 }
@@ -124,8 +125,41 @@ export function useScanQuiz(id: string | undefined) {
     },
     onSuccess: (data) => setJobId(data.jobId),
   })
+  const stateRef = useRef({ jobId, isIdle: mutation.isIdle, reset: mutation.reset })
+  stateRef.current = { jobId, isIdle: mutation.isIdle, reset: mutation.reset }
+
+  const reset = useCallback(() => {
+    if (stateRef.current.jobId !== undefined) setJobId(undefined)
+    if (!stateRef.current.isIdle) stateRef.current.reset()
+  }, [])
+
+  return useMemo(
+    () => ({
+      scan: mutation.mutate,
+      isPending: mutation.isPending,
+      jobId,
+      job,
+      reset,
+    }),
+    [mutation.mutate, mutation.isPending, jobId, job, reset],
+  )
+}
+
+/** Export a quiz to PDF or DOCX. Tracks the export job. */
+export function useExportQuiz(id: string | undefined) {
+  const [jobId, setJobId] = useState<string | undefined>(undefined)
+  const job = useJob(jobId)
+  const mutation = useMutation({
+    mutationFn: async (body: { format: 'pdf' | 'docx' }) => {
+      if (!id) throw new Error('Quiz id is required for export')
+      return call(
+        api.POST('/quizzes/{id}/export', { params: { path: { id } }, body }),
+      )
+    },
+    onSuccess: (data) => setJobId(data.jobId),
+  })
   return {
-    scan: mutation.mutate,
+    exportAs: mutation.mutate,
     isPending: mutation.isPending,
     jobId,
     job,
