@@ -11,6 +11,7 @@ interface UiState {
   theme: ThemeMode
   sidebarCollapsed: boolean
   showSunday: boolean
+  defaultLessonMinutes: number
   commandPaletteOpen: boolean
   commandPaletteSeed: string
   commandPaletteMode: 'find' | 'create'
@@ -18,6 +19,7 @@ interface UiState {
   setTheme: (theme: ThemeMode) => void
   setSidebarCollapsed: (collapsed: boolean) => void
   setShowSunday: (showSunday: boolean) => void
+  setDefaultLessonMinutes: (minutes: number) => void
   setCommandPaletteOpen: (open: boolean, seed?: string, mode?: 'find' | 'create') => void
   setNotificationsDrawerOpen: (open: boolean) => void
 }
@@ -40,6 +42,7 @@ export const useUiStore = create<UiState>()(
       theme: 'system',
       sidebarCollapsed: false,
       showSunday: false,
+      defaultLessonMinutes: 45,
       commandPaletteOpen: false,
       commandPaletteSeed: '',
       commandPaletteMode: 'find',
@@ -51,6 +54,7 @@ export const useUiStore = create<UiState>()(
       },
       setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
       setShowSunday: (showSunday) => set({ showSunday }),
+      setDefaultLessonMinutes: (defaultLessonMinutes) => set({ defaultLessonMinutes }),
       setCommandPaletteOpen: (commandPaletteOpen, seed, mode) =>
         set({
           commandPaletteOpen,
@@ -66,18 +70,20 @@ export const useUiStore = create<UiState>()(
       version: 1,
       migrate: (persisted) => {
         const state = (persisted ?? {}) as Partial<
-          Pick<UiState, 'theme' | 'sidebarCollapsed' | 'showSunday'>
+          Pick<UiState, 'theme' | 'sidebarCollapsed' | 'showSunday' | 'defaultLessonMinutes'>
         >
         return {
           theme: state.theme ?? 'system',
           sidebarCollapsed: state.sidebarCollapsed ?? false,
           showSunday: state.showSunday ?? false,
+          defaultLessonMinutes: state.defaultLessonMinutes ?? 45,
         } as UiState
       },
       partialize: (state) => ({
         theme: state.theme,
         sidebarCollapsed: state.sidebarCollapsed,
         showSunday: state.showSunday,
+        defaultLessonMinutes: state.defaultLessonMinutes,
       }),
     },
   ),

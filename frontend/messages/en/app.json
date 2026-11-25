@@ -1270,7 +1270,121 @@
       "exportBody": "To print, or to send to students."
     }
   },
-  "create": {},
+  "create": {
+    "pageTitle": "Create",
+    "title": "Create",
+    "softLesson": "a new lesson plan",
+    "softSlides": "a new slide deck",
+    "softQuiz": "a new quiz",
+    "softHandout": "a new handout",
+    "crumbLibrary": "Library",
+    "crumbCreate": "Create",
+    "context": {
+      "forSlot": "For your lesson slot",
+      "matchingLesson": "From lesson: {title}"
+    },
+    "kindLabel": "Material kind",
+    "kindTiles": {
+      "lesson": {
+        "title": "Lesson plan",
+        "sub": "Stages, objectives and homework",
+        "badge": "Assistant draft"
+      },
+      "slides": {
+        "title": "Slides",
+        "sub": "Slide-by-slide deck"
+      },
+      "quiz": {
+        "title": "Quiz",
+        "sub": "Questions and answer key"
+      },
+      "handout": {
+        "title": "Handout",
+        "sub": "Worksheet, exercises or reading"
+      }
+    },
+    "blankNotice": {
+      "slides": "Slides start as a blank document with your topic and class. Assistant drafting for slides is coming.",
+      "quiz": "Quizzes start as a blank document with your topic and class. Assistant drafting for quizzes is coming.",
+      "handout": "Handouts start as a blank document with your topic and class. Assistant drafting for handouts is coming."
+    },
+    "fields": {
+      "class": "Class",
+      "classNone": "No class",
+      "classHint": "Prefills subject, grade and topic ideas.",
+      "subject": "Subject",
+      "subjectPlaceholder": "e.g. Algebra",
+      "grade": "Grade",
+      "gradePick": "Pick grade",
+      "gradeOption": "Grade {grade}",
+      "topic": "Topic",
+      "topicPlaceholder": "e.g. Quadratic equations",
+      "topicSuggestions": "From your class plan",
+      "duration": "Length",
+      "durationValue": "{count} min",
+      "handoutKind": "Handout kind",
+      "handoutKinds": {
+        "WORKSHEET": "Worksheet",
+        "EXERCISES": "Exercises",
+        "READING": "Reading",
+        "STUDY_GUIDE": "Study guide"
+      },
+      "language": "Language",
+      "languages": {
+        "uz": "Uzbek",
+        "ru": "Russian",
+        "en": "English"
+      },
+      "notes": "Notes",
+      "notesOptional": "optional",
+      "notesPlaceholder": "Anything the assistant should know?"
+    },
+    "errors": {
+      "required": "Required"
+    },
+    "actions": {
+      "draftLesson": "Draft lesson plan",
+      "drafting": "Drafting…",
+      "createSlides": "Create slides",
+      "createQuiz": "Create quiz",
+      "createHandout": "Create handout",
+      "creating": "Creating…",
+      "openDoc": "Open",
+      "makeMatching": "Make matching…",
+      "makeSlides": "Slides",
+      "makeQuiz": "Quiz",
+      "makeHandout": "Handout",
+      "createAnother": "Create another",
+      "retry": "Try again",
+      "editRequest": "Edit the request"
+    },
+    "preview": {
+      "label": "Live preview",
+      "untitled": "Untitled {kind}",
+      "noClass": "No class",
+      "blankTag": "Blank document",
+      "draftTag": "Assistant draft",
+      "notesLabel": "Notes",
+      "outline": {
+        "lesson": ["Objectives", "Lesson stages", "Materials", "Homework"],
+        "slides": ["Title slide", "Key concepts", "Worked examples", "Summary"],
+        "quiz": ["Questions", "Answer key", "Scoring"],
+        "handout": ["Overview", "Practice tasks", "Answer key"]
+      }
+    },
+    "drafting": {
+      "title": "Drafting your lesson plan…",
+      "sub": "The assistant is putting together objectives, stages and homework.",
+      "progressLabel": "Lesson generation progress",
+      "queued": "In queue…",
+      "active": "Writing lesson stages…",
+      "doneTitle": "Lesson plan ready",
+      "doneBody": "Open it in the editor, or make matching materials for the same lesson.",
+      "failedTitle": "The assistant couldn’t draft this right now.",
+      "failedBody": "Your request is kept. You can try again or edit the details.",
+      "createFailedToast": "Couldn’t create the document. Try again."
+    }
+  },
   "live": {},
   "settings": {},
   "states": {

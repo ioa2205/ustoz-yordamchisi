@@ -46,6 +46,18 @@ export function usePresentation(id: string | undefined) {
   })
 }
 
+export function useCreatePresentation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: Record<string, unknown>) =>
+      call(api.POST('/presentations', { body })),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['presentations', 'list'] })
+      void queryClient.invalidateQueries({ queryKey: ['library', 'list'] })
+    },
+  })
+}
+
 export function useGeneratePresentation() {
   const queryClient = useQueryClient()
   const [jobId, setJobId] = useState<string | undefined>(undefined)
