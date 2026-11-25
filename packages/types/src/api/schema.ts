@@ -138,6 +138,9 @@ export interface paths {
   '/lessons/{id}/export': {
     post: Operation<Record<string, unknown>, { jobId: string }>
   }
+  '/lessons/{id}/duplicate': {
+    post: Operation<undefined, Record<string, unknown>>
+  }
   '/resources': {
     get: Operation<undefined, Paginated<Record<string, unknown>>>
     post: Operation<Record<string, unknown>, Record<string, unknown>>
@@ -181,6 +184,9 @@ export interface paths {
     delete: Operation<undefined, { status: 'ok' }>
   }
   '/quizzes/{id}/scan': {
+    post: Operation<Record<string, unknown>, { jobId: string }>
+  }
+  '/quizzes/{id}/export': {
     post: Operation<Record<string, unknown>, { jobId: string }>
   }
   '/library': {

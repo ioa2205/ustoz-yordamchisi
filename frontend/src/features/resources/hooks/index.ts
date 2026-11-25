@@ -91,6 +91,7 @@ export function useUpdateResource() {
     onSettled: (_d, _e, { id }) => {
       void queryClient.invalidateQueries({ queryKey: qk.resources.detail(id) })
       void queryClient.invalidateQueries({ queryKey: ['resources', 'list'] })
+      void queryClient.invalidateQueries({ queryKey: ['library', 'list'] })
     },
   })
 }

@@ -89,6 +89,7 @@ export function useUpdatePresentation() {
     onSettled: (_d, _e, { id }) => {
       void queryClient.invalidateQueries({ queryKey: qk.presentations.detail(id) })
       void queryClient.invalidateQueries({ queryKey: ['presentations', 'list'] })
+      void queryClient.invalidateQueries({ queryKey: ['library', 'list'] })
     },
   })
 }
