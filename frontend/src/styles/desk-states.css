@@ -1,0 +1,75 @@
+.yd-solo-body {
+  margin: 0;
+}
+
+.yd-solo {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 32px 16px;
+}
+
+.yd-solo > main {
+  width: 100%;
+}
+
+.yd-preview > .yd-solo {
+  margin: -16px;
+}
+
+.yd-route-message {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.yd-route-message .yd-pagehead {
+  justify-content: center;
+}
+
+.yd-route-message .yd-pagehead-title {
+  font-size: clamp(28px, 2.6vw + 8px, 44px);
+}
+
+.yd-route-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.yd-route-problem {
+  max-width: 600px;
+  margin-inline: auto;
+}
+
+.yd-route-problem .yd-empty-title {
+  font: 500 clamp(26px, 1.6vw + 12px, 34px)/1.12 var(--yd-font);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.yd-route-problem .yd-empty-body {
+  overflow-wrap: anywhere;
+}
+
+.yd-route-reference {
+  display: block;
+  margin-top: 8px;
+  font-size: 13.5px;
+}
+
+@media (min-width: 760px) {
+  .yd-preview > .yd-solo {
+    margin: -24px;
+  }
+
+  .yd-route-message {
+    gap: 24px;
+    padding: 40px 24px;
+  }
+}

@@ -13,11 +13,12 @@ export function useProfile() {
   })
 }
 
-export function useUpdateProfile() {
+export function useUpdateProfile(options: { silentError?: boolean } = {}) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (patch: Record<string, unknown>): Promise<ProfileResponse> =>
       call(api.PATCH('/users/me/profile', { body: patch })),
+    meta: { silentError: options.silentError ?? false },
     onSuccess: (data) => {
       queryClient.setQueryData(qk.profile(), data)
       void queryClient.invalidateQueries({ queryKey: qk.me() })

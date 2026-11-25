@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Post,
@@ -53,6 +54,7 @@ import { PhoneVerificationService } from './services/phone-verification.service.
 import {
   clearAuthCookies,
   extractLoginContext,
+  issueCsrfCookie,
   readRefreshCookie,
   setAuthCookies,
 } from './utils/cookies.js'
@@ -164,6 +166,13 @@ export class AuthController {
     const refresh = readRefreshCookie(req)
     await this.auth.logout(user.sessionId, refresh)
     clearAuthCookies(reply, this.env)
+  }
+
+  @Get('csrf')
+  @Header('Cache-Control', 'no-store')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  issueCsrf(@Res({ passthrough: true }) reply: FastifyReply): void {
+    issueCsrfCookie(reply, this.env)
   }
 
   @Post('logout/all')

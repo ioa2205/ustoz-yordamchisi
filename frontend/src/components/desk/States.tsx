@@ -44,12 +44,14 @@ export function Problem({
   body,
   retryLabel,
   onRetry,
+  titleAs: Title = 'p',
   className,
 }: {
   title: ReactNode
   body?: ReactNode
   retryLabel?: string | undefined
   onRetry?: (() => void) | undefined
+  titleAs?: 'h1' | 'h2' | 'p'
   className?: string | undefined
 }) {
   return (
@@ -57,7 +59,7 @@ export function Problem({
       <span className="yd-empty-mark" aria-hidden="true">
         <TriangleAlert size={22} strokeWidth={1.75} />
       </span>
-      <p className="yd-empty-title">{title}</p>
+      <Title className="yd-empty-title">{title}</Title>
       {body ? <p className="yd-empty-body">{body}</p> : null}
       {onRetry && retryLabel ? (
         <Button

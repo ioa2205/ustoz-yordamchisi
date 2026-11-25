@@ -35,13 +35,17 @@ export function setAuthCookies(
   // Mint a CSRF cookie on every successful auth so the next state-changing
   // call (refresh, logout) has a token to echo. SameSite=Lax + not-httpOnly
   // is the double-submit pattern.
+  issueCsrfCookie(reply, env, refreshTtlSeconds)
+}
+
+export function issueCsrfCookie(reply: FastifyReply, env: EnvService, maxAge?: number): void {
   reply.setCookie(CSRF_COOKIE, randomBytes(32).toString('base64url'), {
     httpOnly: false,
-    secure: isProd,
+    secure: env.isProduction,
     sameSite: 'lax',
     path: '/',
-    domain,
-    maxAge: refreshTtlSeconds,
+    domain: env.get('COOKIE_DOMAIN'),
+    ...(maxAge === undefined ? {} : { maxAge }),
   })
 }
 

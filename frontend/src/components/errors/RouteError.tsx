@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect } from 'react'
-import { ErrorState, PageContainer } from '@app/ui'
 import * as Sentry from '@sentry/nextjs'
 import { isApiError } from '@/lib/api/error'
+import { RouteProblem } from './RouteProblem'
 
 /** Logs a route error and sends it to Sentry, tagged with the request id. */
 export function reportRouteError(error: Error & { digest?: string }): void {
@@ -21,24 +21,16 @@ export function reportRouteError(error: Error & { digest?: string }): void {
 export function RouteError({
   error,
   reset,
-  title = 'Something went wrong',
+  titleAs = 'h1',
 }: {
   error: Error & { digest?: string }
   reset: () => void
-  title?: string
+  titleAs?: 'h1' | 'h2'
 }) {
   useEffect(() => {
     reportRouteError(error)
   }, [error])
 
-  return (
-    <PageContainer>
-      <ErrorState
-        title={title}
-        description={error.message}
-        reference={error.digest ?? 'unavailable'}
-        onRetry={reset}
-      />
-    </PageContainer>
-  )
+  const reference = isApiError(error) ? error.requestId : error.digest
+  return <RouteProblem reset={reset} titleAs={titleAs} {...(reference ? { reference } : {})} />
 }

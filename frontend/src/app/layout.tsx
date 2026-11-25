@@ -6,7 +6,6 @@ import { NextIntlClientProvider } from 'next-intl'
 import {
   Inter,
   Fraunces,
-  Onest,
   Source_Serif_4,
   JetBrains_Mono,
   Unbounded,
@@ -15,6 +14,7 @@ import {
   Plus_Jakarta_Sans,
 } from 'next/font/google'
 import { Providers } from './providers'
+import { onest } from './onest'
 import { ImpersonationBanner } from '@/features/admin/impersonation/ImpersonationBanner'
 import { env } from '@/lib/env'
 import '../styles/globals.css'
@@ -44,13 +44,6 @@ const sourceSerif = Source_Serif_4({
   weight: ['400', '500', '600'],
   style: ['normal', 'italic'],
   variable: '--font-source-serif',
-  display: 'swap',
-})
-
-const onest = Onest({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-onest',
   display: 'swap',
 })
 

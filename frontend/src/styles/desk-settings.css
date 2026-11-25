@@ -1,0 +1,284 @@
+.yd-settings {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+
+.yd-settings-layout,
+.yd-settings-body,
+.yd-settings-form,
+.yd-settings-form-grid {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.yd-settings .yd-settings-nav {
+  padding: 4px;
+}
+
+.yd-settings .yd-settings-nav a {
+  min-height: 44px;
+  gap: 8px;
+}
+
+.yd-settings .yd-settings-card {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  padding: 20px;
+}
+
+.yd-settings-card :is(.yd-card-title, .yd-card-sub, .yd-hint, .yd-error) {
+  overflow-wrap: anywhere;
+}
+
+.yd-settings-identity {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+}
+
+.yd-settings-identity .yd-av {
+  flex: none;
+}
+
+.yd-settings-identity .yd-card-sub {
+  margin-top: 2px;
+}
+
+.yd-settings-span {
+  grid-column: 1 / -1;
+}
+
+.yd-settings-skel-text {
+  display: grid;
+  gap: 8px;
+}
+
+.yd-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.yd-settings-control {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.yd-settings-label {
+  margin: 0;
+  font-weight: 600;
+  color: var(--yd-ink);
+}
+
+.yd-settings-segmented {
+  width: 100%;
+  max-width: 380px;
+}
+
+.yd-settings-segmented[data-fill] button {
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  padding: 6px;
+  white-space: normal;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.yd-settings-segmented button svg {
+  flex: none;
+}
+
+.yd-settings-duration {
+  max-width: 380px;
+}
+
+.yd-settings-list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.yd-settings-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--yd-paper-2);
+}
+
+.yd-settings-switch {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+.yd-settings-switch .yd-switch::after {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
+}
+
+.yd-settings-switch > input[aria-hidden='true'] {
+  visibility: hidden;
+}
+
+.yd-settings-switch .yd-switch[aria-disabled='true'] {
+  cursor: wait;
+}
+
+.yd-settings-password {
+  max-width: 480px;
+}
+
+.yd-settings-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yd-settings-rules li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.5px;
+  color: var(--yd-ink-3);
+}
+
+.yd-settings-rules li[data-passed] {
+  color: var(--yd-green);
+}
+
+.yd-settings-service {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--yd-paper-2);
+}
+
+.yd-settings-service-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--yd-sky-wash);
+  color: var(--yd-sky-ink);
+}
+
+.yd-settings-service-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.yd-settings-service-heading h3 {
+  margin: 0;
+  font: 600 15px/1.35 var(--yd-font);
+}
+
+.yd-settings-service > .yd-btn {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.yd-settings-back {
+  justify-self: start;
+}
+
+.yd-settings-facts {
+  display: grid;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--yd-paper-2);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.yd-settings-facts dt {
+  font-size: 13.5px;
+  color: var(--yd-ink-3);
+}
+
+.yd-settings-facts dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.yd-settings-body .yd-note-body {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 760px) {
+  .yd-settings {
+    gap: 24px;
+    padding: 32px 24px 56px;
+  }
+
+  .yd-settings .yd-settings-nav a,
+  .yd-settings-segmented[data-fill] button {
+    min-height: 40px;
+  }
+
+  .yd-settings .yd-settings-card {
+    padding: 24px;
+  }
+
+  .yd-settings-form-grid,
+  .yd-settings-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .yd-settings-service {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .yd-settings-service > .yd-btn {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yd-settings {
+    padding-inline: 32px;
+  }
+
+  .yd-settings-layout {
+    grid-template-columns: 208px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+
+  .yd-settings .yd-settings-nav {
+    display: grid;
+    gap: 4px;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .yd-settings .yd-settings-nav a {
+    border-radius: 12px;
+  }
+}

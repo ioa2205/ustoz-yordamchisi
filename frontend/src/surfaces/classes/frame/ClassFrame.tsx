@@ -2,7 +2,7 @@
 
 import '@/styles/desk-classes.css'
 import { useMemo, useState, type ReactNode } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
+import { notFound, usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { Classroom } from '@app/types'
 import { toast } from '@app/ui'
@@ -61,6 +61,8 @@ export function ClassFrame({
     : query.isLoading
       ? 'loading'
       : 'ready'
+
+  if (status === 'not-found') notFound()
 
   const archived = Boolean(classroom?.isArchived || classroom?.archivedAt)
 

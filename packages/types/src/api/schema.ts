@@ -49,6 +49,9 @@ export interface paths {
       { status: 'ok' }
     >
   }
+  '/auth/csrf': {
+    get: Operation<undefined, undefined>
+  }
   '/auth/password/change': {
     post: Operation<{ currentPassword: string; newPassword: string }, undefined>
   }

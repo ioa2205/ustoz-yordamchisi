@@ -47,6 +47,21 @@ describe('auth flows (e2e)', () => {
 
   const server = () => app.getHttpServer()
 
+  it('issues an uncached CSRF cookie only to an authenticated caller', async () => {
+    await supertest(server()).get('/api/v1/auth/csrf').expect(401)
+
+    const user = await registerAndLogin(app)
+    const issued = await supertest(server())
+      .get('/api/v1/auth/csrf')
+      .set(...authHeader(user.accessToken))
+      .expect(204)
+      .expect('Cache-Control', 'no-store')
+
+    expect(issued.headers['set-cookie']).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^ta_csrf=[A-Za-z0-9_-]{43};/)]),
+    )
+  })
+
   // CSRF double-submit: refresh / logout / logout/all / password/change are
   // mounted behind CsrfMiddleware, which only checks that the `ta_csrf` cookie
   // equals the `x-csrf-token` header (no session tie), so any matching pair
