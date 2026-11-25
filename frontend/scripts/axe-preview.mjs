@@ -17,7 +17,6 @@ const routes = [
   '/preview-calendar',
   '/preview-classroom',
   '/preview-students',
-  '/preview-live-class',
   '/preview-settings',
   '/preview-admin',
   '/wizard-preview',

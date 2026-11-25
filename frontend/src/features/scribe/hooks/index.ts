@@ -10,6 +10,8 @@ import type {
   ScribeSession,
   ScribeSessionsPage,
   ScribeSummaries,
+  ScribeTranscriptChunk,
+  ScribeTranscriptPage,
 } from '@app/types'
 import { api, call } from '@/lib/api/client'
 import { qk } from '@/lib/query/keys'
@@ -118,6 +120,30 @@ export function useSessionAudioUrl(id: string | undefined, enabled: boolean) {
         throw attached ?? new Error(`Audio URL request failed: ${response.status}`)
       }
       return data ?? null
+    },
+  })
+}
+
+/** A finished session's transcript, all pages (capped), for the recap's "Ask about this lesson". */
+export function useSessionTranscript(id: string | undefined, enabled: boolean) {
+  return useQuery<ScribeTranscriptChunk[]>({
+    queryKey: ['scribe', 'transcript', id],
+    enabled: Boolean(id) && enabled,
+    staleTime: 60_000,
+    meta: { silentError: true },
+    queryFn: async () => {
+      const items: ScribeTranscriptChunk[] = []
+      let cursor: string | null = null
+      for (let page = 0; page < 20; page += 1) {
+        const query: Record<string, unknown> = cursor ? { cursor } : {}
+        const result: ScribeTranscriptPage = await call(
+          api.GET('/scribe/sessions/{id}/transcript', { params: { path: { id: id! }, query } }),
+        )
+        items.push(...result.items)
+        if (!result.nextCursor) break
+        cursor = result.nextCursor
+      }
+      return items
     },
   })
 }

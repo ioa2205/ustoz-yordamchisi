@@ -1,0 +1,942 @@
+/* =============================================================================
+   Yorug‘ Desk — Live lesson, recap and recorder dock (P13)
+   Mobile-first (`min-width` queries only). Zero borders, zero hex literals.
+   Amber appears only on the recap's assistant cues.
+   ========================================================================== */
+
+/* ---- Focus mode: the page draws its own bar ---------------------------------- */
+.yd-live {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.yd-live-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--yd-z-sticky);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px;
+  background: var(--yd-paper);
+  box-shadow: var(--yd-e1);
+}
+
+@media (min-width: 760px) {
+  .yd-live-bar {
+    height: 64px;
+    padding: 0 24px;
+  }
+}
+
+.yd-live-logo {
+  flex: none;
+}
+
+.yd-live-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--yd-font);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--yd-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yd-live-private {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--yd-ink-3);
+}
+
+@media (min-width: 760px) {
+  .yd-live-private {
+    display: inline-flex;
+  }
+}
+
+.yd-live-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 16px 32px;
+}
+
+@media (min-width: 900px) {
+  .yd-live-body {
+    gap: 24px;
+    padding: 28px 32px 48px;
+  }
+
+  .yd-live-body[data-split] {
+    grid-template-columns: 380px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .yd-live-body[data-split] .yd-live-panel {
+    position: sticky;
+    top: 92px;
+  }
+}
+
+/* ---- Shared cards -------------------------------------------------------------- */
+.yd-live-card {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--yd-paper);
+  box-shadow: var(--yd-e1);
+}
+
+@media (min-width: 760px) {
+  .yd-live-card {
+    padding: 24px;
+  }
+}
+
+.yd-live-card-title {
+  margin: 0;
+  font-family: var(--yd-font);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--yd-ink);
+}
+
+.yd-live-card-sub {
+  margin: -6px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--yd-ink-3);
+}
+
+.yd-live-empty {
+  margin: 0;
+  padding: 16px 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--yd-ink-3);
+}
+
+/* ---- Lesson pick -------------------------------------------------------------- */
+.yd-live-pick {
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.yd-live-lessons {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yd-live-lesson {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--yd-fill);
+  color: var(--yd-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms var(--yd-ease);
+}
+
+.yd-live-lesson:hover {
+  background: var(--yd-fill-2);
+}
+
+.yd-live-lesson:focus-visible {
+  outline: 2px solid var(--yd-sky);
+  outline-offset: 2px;
+}
+
+.yd-live-lesson-time {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--yd-sky-ink);
+}
+
+.yd-live-lesson-text {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.yd-live-lesson-title {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yd-live-lesson-class {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--yd-ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yd-live-none {
+  background: transparent;
+  margin-top: 4px;
+}
+
+.yd-live-none:hover {
+  background: var(--yd-fill);
+}
+
+/* ---- The navy night panel -------------------------------------------------------- */
+.yd-live-panel {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 24px 20px;
+  border-radius: 24px;
+  background: var(--yd-night);
+  box-shadow: var(--yd-e2);
+  color: var(--yd-night-ink);
+  text-align: center;
+}
+
+.yd-live-panel[data-ready] {
+  padding: 36px 24px;
+}
+
+@media (min-width: 900px) {
+  .yd-live-panel[data-ready] {
+    grid-column: 1 / -1;
+    max-width: 640px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
+.yd-live-panel-icon {
+  color: var(--yd-night-sky);
+}
+
+.yd-live-panel-title {
+  margin: 0;
+  font-family: var(--yd-font);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--yd-night-sky);
+}
+
+.yd-live-panel-text {
+  max-width: 44ch;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--yd-night-ink);
+}
+
+.yd-live-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--yd-night-ink);
+}
+
+.yd-live-start {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--yd-night-sky);
+  color: var(--yd-night);
+  cursor: pointer;
+  transition: transform 160ms var(--yd-ease);
+}
+
+.yd-live-start:hover {
+  transform: scale(1.04);
+}
+
+.yd-live-start:focus-visible,
+.yd-live-btn:focus-visible {
+  outline: 2px solid var(--yd-night-sky);
+  outline-offset: 3px;
+}
+
+.yd-live-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--yd-night-ink);
+}
+
+.yd-live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--yd-red);
+  animation: yd-live-pulse 1.6s var(--yd-ease) infinite;
+}
+
+.yd-live-status[data-paused] .yd-live-dot {
+  background: var(--yd-night-ink);
+  animation: none;
+}
+
+@keyframes yd-live-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.yd-live-conn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--yd-night-2);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--yd-night-ink);
+}
+
+.yd-live-conn i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--yd-night-ink);
+}
+
+.yd-live-conn[data-state='live'] i {
+  background: var(--yd-green);
+}
+
+.yd-live-conn[data-state='connecting'] i,
+.yd-live-conn[data-state='reconnecting'] i {
+  background: var(--yd-night-sky);
+}
+
+.yd-live-conn[data-state='offline'] i {
+  background: var(--yd-red);
+}
+
+.yd-live-timer {
+  font-family: var(--yd-font);
+  font-size: 56px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--yd-night-sky);
+}
+
+.yd-live-level {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  height: 40px;
+}
+
+.yd-live-level span {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 2px;
+  background: var(--yd-night-2);
+  transition: background-color 120ms linear;
+}
+
+.yd-live-level span[data-on] {
+  background: var(--yd-night-sky);
+}
+
+.yd-live-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.yd-live-btn {
+  display: inline-flex;
+  flex: 1 1 140px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--yd-night-2);
+  color: var(--yd-night-sky);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 120ms var(--yd-ease);
+}
+
+.yd-live-btn:hover {
+  filter: brightness(1.15);
+}
+
+.yd-live-btn[data-tone='start'] {
+  background: var(--yd-night-sky);
+  color: var(--yd-night);
+}
+
+.yd-live-btn[data-tone='end'] {
+  background: var(--yd-red);
+  color: var(--yd-on-ink);
+}
+
+/* ---- The streaming notes ----------------------------------------------------------- */
+.yd-live-notes {
+  align-content: start;
+}
+
+.yd-live-log {
+  min-height: 220px;
+  max-height: 52dvh;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: var(--yd-fill);
+}
+
+@media (min-width: 900px) {
+  .yd-live-log {
+    max-height: 62dvh;
+  }
+}
+
+.yd-live-log:focus-visible {
+  outline: 2px solid var(--yd-sky);
+  outline-offset: 2px;
+}
+
+.yd-live-log ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+
+.yd-live-line {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--yd-ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.yd-live-line:hover {
+  background: var(--yd-fill-2);
+}
+
+.yd-live-line:focus-visible {
+  outline: 2px solid var(--yd-sky);
+  outline-offset: -2px;
+}
+
+.yd-live-line[data-interim] {
+  color: var(--yd-ink-3);
+}
+
+.yd-live-line-time {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.9;
+  color: var(--yd-ink-3);
+}
+
+.yd-live-line-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.yd-live-line-mark {
+  margin-top: 4px;
+  color: var(--yd-soft);
+  opacity: 0;
+}
+
+.yd-live-line:hover .yd-live-line-mark,
+.yd-live-line:focus-visible .yd-live-line-mark {
+  opacity: 1;
+}
+
+.yd-live-log .yd-live-empty {
+  padding: 24px 16px;
+}
+
+.yd-live-jump {
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--yd-ink);
+  box-shadow: var(--yd-e2);
+  color: var(--yd-on-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.yd-live-jump:focus-visible {
+  outline: 2px solid var(--yd-sky);
+  outline-offset: 2px;
+}
+
+/* ---- Consent text (inside the dock's dialog) ------------------------------------------- */
+.yd-consent-text {
+  max-height: 46dvh;
+  overflow-y: auto;
+  padding: 2px 2px 8px;
+}
+
+.yd-consent-text:focus-visible {
+  outline: 2px solid var(--yd-sky);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.yd-consent-agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--yd-fill);
+  color: var(--yd-ink);
+  font-size: 15px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.yd-consent-agree input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--yd-sky-mid);
+}
+
+/* ---- Markdown from `features/scribe/Markdown.tsx` (renders `.ua-md`) -------------------- */
+.yd-md.ua-md {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--yd-font);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--yd-ink);
+  overflow-wrap: anywhere;
+}
+
+.yd-md p {
+  margin: 0;
+}
+
+.yd-md .ua-md-heading {
+  margin: 6px 0 0;
+  font-family: var(--yd-font);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--yd-ink);
+}
+
+.yd-md strong {
+  font-weight: 600;
+}
+
+.yd-md .ua-bullets {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.yd-md .ua-bullets[data-numbered] {
+  list-style: decimal;
+}
+
+/* ---- Recorder dock --------------------------------------------------------------------- */
+.yd-dock {
+  position: fixed;
+  right: 12px;
+  bottom: calc(64px + 12px + env(safe-area-inset-bottom, 0px));
+  z-index: var(--yd-z-pop);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  background: var(--yd-night);
+  box-shadow: var(--yd-e3);
+  color: var(--yd-night-ink);
+}
+
+@media (min-width: 760px) {
+  .yd-dock {
+    right: 20px;
+    bottom: 20px;
+  }
+}
+
+.yd-dock-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  border-radius: 999px;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.yd-dock-main:focus-visible {
+  outline: 2px solid var(--yd-night-sky);
+  outline-offset: 3px;
+}
+
+.yd-dock-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--yd-red);
+  animation: yd-live-pulse 1.6s var(--yd-ease) infinite;
+}
+
+.yd-dock-dot[data-paused] {
+  background: var(--yd-night-ink);
+  animation: none;
+}
+
+.yd-dock-timer {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--yd-night-sky);
+}
+
+.yd-dock-card {
+  display: grid;
+  align-items: start;
+  gap: 8px;
+  width: min(360px, calc(100vw - 24px));
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--yd-paper);
+  color: var(--yd-ink);
+}
+
+.yd-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.yd-dock-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--yd-ink);
+}
+
+.yd-dock-title[data-tone='danger'] {
+  color: var(--yd-red);
+}
+
+.yd-dock-ok {
+  color: var(--yd-green);
+}
+
+.yd-dock-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--yd-ink-3);
+}
+
+.yd-dock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---- Recap ------------------------------------------------------------------------------- */
+.yd-recap {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 16px 56px;
+}
+
+@media (min-width: 760px) {
+  .yd-recap {
+    padding: 24px 24px 64px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .yd-recap {
+    padding: 28px 32px 72px;
+  }
+}
+
+.yd-recap-header {
+  display: grid;
+  gap: 4px;
+}
+
+.yd-recap-title {
+  margin: 0;
+  font-family: var(--yd-font);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--yd-ink);
+}
+
+@media (min-width: 760px) {
+  .yd-recap-title {
+    font-size: 36px;
+  }
+}
+
+.yd-recap-meta {
+  margin: 0;
+  font-size: 15px;
+  color: var(--yd-ink-3);
+}
+
+.yd-recap-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .yd-recap-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+  }
+
+  .yd-recap-side {
+    position: sticky;
+    top: 88px;
+  }
+}
+
+.yd-recap-main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.yd-recap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.yd-recap-block {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--yd-paper);
+  box-shadow: var(--yd-e1);
+}
+
+.yd-recap-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 20px;
+  font-family: var(--yd-font);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--yd-ink);
+}
+
+.yd-recap-block[data-tone='assistant'] .yd-recap-head {
+  background: var(--yd-amber-wash);
+  color: var(--yd-amber-ink);
+}
+
+.yd-recap-body {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px 20px;
+}
+
+@media (min-width: 760px) {
+  .yd-recap-body {
+    padding: 18px 24px 24px;
+  }
+}
+
+.yd-recap-sections {
+  display: grid;
+  gap: 14px;
+}
+
+.yd-recap-subhead {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--yd-ink-2);
+}
+
+.yd-recap-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--yd-ink);
+}
+
+.yd-recap-links {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--yd-paper);
+  box-shadow: var(--yd-e1);
+}
+
+.yd-recap-links-title {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--yd-ink-3);
+}
+
+.yd-recap-links ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yd-recap-link {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--yd-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.yd-recap-link:hover {
+  background: var(--yd-fill);
+}
+
+.yd-recap-link:focus-visible {
+  outline: 2px solid var(--yd-sky);
+  outline-offset: 2px;
+}
+
+.yd-recap-link small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--yd-ink-3);
+}
+
+.yd-recap-link[data-assistant] {
+  background: var(--yd-amber-wash);
+}

@@ -27,13 +27,21 @@ test.use({
 test('start a ClassScribe session, record, and end it', async ({ page, request }) => {
   test.setTimeout(120_000)
   await freshLogin(page, request, '/app', 'Scribe Teacher')
+  await page.goto('/app')
+  if (page.url().includes('/onboarding')) {
+    await page.getByRole('button', { name: /skip/i }).click()
+    await page.waitForURL(/\/app(\/|\?|$)/, { timeout: 20_000, waitUntil: 'commit' })
+  }
 
-  // The dashboard links ClassScribe to /class-scribe but the real route is
-  // /app/live, so navigate there directly.
   await page.goto('/app/live')
 
-  // --- Idle state: the inline Start CTA on /app/live is "Start ClassScribe" ---
-  const startCta = page.getByRole('button', { name: /start classscribe/i })
+  // --- Pick lesson or record without a plan ---
+  const noPlanBtn = page.getByRole('button', { name: /record without a plan/i })
+  await expect(noPlanBtn).toBeVisible({ timeout: 15_000 })
+  await noPlanBtn.click()
+
+  // --- Ready state: Start recording CTA opens the consent dialog ---
+  const startCta = page.getByRole('button', { name: /start recording/i })
   await expect(startCta).toBeVisible({ timeout: 15_000 })
   await startCta.click()
 
@@ -48,23 +56,23 @@ test('start a ClassScribe session, record, and end it', async ({ page, request }
   // The session is created on the backend.
   expect((await createReq).status()).toBe(201)
 
-  // --- Recording state: the live transcript + recording controls render ---
+  // --- Recording state: the live notes + night panel controls render ---
   // (the fake mic satisfies getUserMedia so capture.start() succeeds).
-  await expect(page.getByRole('button', { name: /end/i })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('button', { name: /end lesson/i })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('button', { name: /mark moment/i })).toBeVisible()
 
   // --- End the session ---
   const endReq = page.waitForResponse(
     (r) => /\/scribe\/sessions\/.+\/end$/.test(r.url()) && r.request().method() === 'POST',
   )
-  await page.getByRole('button', { name: /^end$/i }).click()
+  await page.getByRole('button', { name: /end lesson/i }).click()
   expect((await endReq).status()).toBeLessThan(500)
 
-  // --- Finalisation: the UI moves to processing (or, if the stub ever returns
-  //     summaries, complete). Either way it leaves the recording state. ---
+  // --- Finalisation: opens /app/live/<id> recap in pending or summary state ---
+  await page.waitForURL(/\/app\/live\/[^/]+$/, { timeout: 30_000 })
   await expect(
     page
-      .getByText(/processing|wrapping up|summary|summaries|complete/i)
-      .first()
-      .or(page.getByRole('heading', { name: /summary|complete/i }).first()),
+      .getByText(/preparing the summaries|still being prepared|for you|lesson finished/i)
+      .first(),
   ).toBeVisible({ timeout: 30_000 })
 })
