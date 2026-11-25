@@ -1,12 +1,13 @@
 'use client'
 
 import type { FormEvent, ReactNode } from 'react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { Check } from 'lucide-react'
 import { ActionDock, Button, PageHead, Segmented, Select } from '@/components/ua'
 import { GRADES } from '@/features/_shared/content-list/content-types'
+import { type ContentLanguage } from './useDefaultContentLanguage'
 
-export type ContentLanguage = 'uz' | 'ru' | 'en'
+export { useDefaultContentLanguage, type ContentLanguage } from './useDefaultContentLanguage'
 
 /**
  * The frame every "make something new" page shares: a compact head, the form
@@ -121,12 +122,6 @@ export function GradeSelect({
       {value && !known.includes(value) ? <option value={value}>{value}</option> : null}
     </Select>
   )
-}
-
-/** The language a material is written in; starts at the teacher's own. */
-export function useDefaultContentLanguage(): ContentLanguage {
-  const locale = useLocale()
-  return locale === 'ru' || locale === 'en' ? locale : 'uz'
 }
 
 export function LanguagePicker({ value, onChange }: { value: ContentLanguage; onChange: (value: ContentLanguage) => void }) {

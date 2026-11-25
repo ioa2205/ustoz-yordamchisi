@@ -48,6 +48,18 @@ export function useResource(id: string | undefined) {
   })
 }
 
+export function useCreateResource() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: Record<string, unknown>) =>
+      call(api.POST('/resources', { body })),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['resources', 'list'] })
+      void queryClient.invalidateQueries({ queryKey: ['library', 'list'] })
+    },
+  })
+}
+
 export function useGenerateResource() {
   const queryClient = useQueryClient()
   const [jobId, setJobId] = useState<string | undefined>(undefined)

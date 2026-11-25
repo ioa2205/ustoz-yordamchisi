@@ -1270,7 +1270,121 @@
       "exportBody": "Chop etish yoki o‘quvchilarga yuborish uchun."
     }
   },
-  "create": {},
+  "create": {
+    "pageTitle": "Yaratish",
+    "title": "Yaratish",
+    "softLesson": "yangi dars rejasi",
+    "softSlides": "yangi taqdimot",
+    "softQuiz": "yangi test",
+    "softHandout": "yangi tarqatma",
+    "crumbLibrary": "Kutubxona",
+    "crumbCreate": "Yaratish",
+    "context": {
+      "forSlot": "Dars jadvalidagi dars uchun",
+      "matchingLesson": "Darsdan: {title}"
+    },
+    "kindLabel": "Material turi",
+    "kindTiles": {
+      "lesson": {
+        "title": "Dars rejasi",
+        "sub": "Bosqichlar, maqsadlar va uy vazifasi",
+        "badge": "Yordamchi qoralamasi"
+      },
+      "slides": {
+        "title": "Taqdimot",
+        "sub": "Slaydlar ketma-ketligi"
+      },
+      "quiz": {
+        "title": "Test",
+        "sub": "Savollar va javoblar kaliti"
+      },
+      "handout": {
+        "title": "Tarqatma",
+        "sub": "Ish varag‘i, mashqlar yoki matn"
+      }
+    },
+    "blankNotice": {
+      "slides": "Taqdimot mavzu va sinf bilan to‘ldirilgan bo‘sh hujjat sifatida ochiladi. Taqdimotlarni yordamchi tayyorlashi tez orada qo‘shiladi.",
+      "quiz": "Test mavzu va sinf bilan to‘ldirilgan bo‘sh hujjat sifatida ochiladi. Testlarni yordamchi tayyorlashi tez orada qo‘shiladi.",
+      "handout": "Tarqatma mavzu va sinf bilan to‘ldirilgan bo‘sh hujjat sifatida ochiladi. Tarqatmalarni yordamchi tayyorlashi tez orada qo‘shiladi."
+    },
+    "fields": {
+      "class": "Sinf",
+      "classNone": "Sinfsiz",
+      "classHint": "Fan, sinf darajasi va mavzu takliflarini to‘ldiradi.",
+      "subject": "Fan",
+      "subjectPlaceholder": "Masalan, Algebra",
+      "grade": "Sinf darajasi",
+      "gradePick": "Sinfni tanlang",
+      "gradeOption": "{grade}-sinf",
+      "topic": "Mavzu",
+      "topicPlaceholder": "Masalan, Kvadrat tenglamalar",
+      "topicSuggestions": "Sinf rejasidan",
+      "duration": "Davomiyligi",
+      "durationValue": "{count} daq",
+      "handoutKind": "Tarqatma turi",
+      "handoutKinds": {
+        "WORKSHEET": "Ish varag‘i",
+        "EXERCISES": "Mashqlar",
+        "READING": "O‘qish matni",
+        "STUDY_GUIDE": "Qo‘llanma"
+      },
+      "language": "Til",
+      "languages": {
+        "uz": "O‘zbekcha",
+        "ru": "Ruscha",
+        "en": "Inglizcha"
+      },
+      "notes": "Izohlar",
+      "notesOptional": "ixtiyoriy",
+      "notesPlaceholder": "Yordamchi nimani bilishi kerak?"
+    },
+    "errors": {
+      "required": "Majburiy"
+    },
+    "actions": {
+      "draftLesson": "Dars rejasini tayyorlash",
+      "drafting": "Tayyorlanmoqda…",
+      "createSlides": "Taqdimot yaratish",
+      "createQuiz": "Test yaratish",
+      "createHandout": "Tarqatma yaratish",
+      "creating": "Yaratilmoqda…",
+      "openDoc": "Ochish",
+      "makeMatching": "Mos material yaratish…",
+      "makeSlides": "Taqdimot",
+      "makeQuiz": "Test",
+      "makeHandout": "Tarqatma",
+      "createAnother": "Yana yaratish",
+      "retry": "Qayta urinish",
+      "editRequest": "So‘rovni tahrirlash"
+    },
+    "preview": {
+      "label": "Jonli ko‘rinish",
+      "untitled": "Nomsiz {kind}",
+      "noClass": "Sinfsiz",
+      "blankTag": "Bo‘sh hujjat",
+      "draftTag": "Yordamchi qoralamasi",
+      "notesLabel": "Izohlar",
+      "outline": {
+        "lesson": ["Maqsadlar", "Dars bosqichlari", "Kerakli materiallar", "Uy vazifasi"],
+        "slides": ["Sarlavha slaydi", "Asosiy tushunchalar", "Yechimli misollar", "Xulosa"],
+        "quiz": ["Savollar", "Javoblar kaliti", "Baholash"],
+        "handout": ["Kirish", "Amaliy topshiriqlar", "Javoblar kaliti"]
+      }
+    },
+    "drafting": {
+      "title": "Dars rejasi tayyorlanmoqda…",
+      "sub": "Yordamchi maqsadlar, bosqichlar va uy vazifasini tuzmoqda.",
+      "progressLabel": "Dars rejasini tayyorlash jarayoni",
+      "queued": "Navbatda…",
+      "active": "Dars bosqichlari yozilmoqda…",
+      "doneTitle": "Dars rejasi tayyor",
+      "doneBody": "Uni muharrirda oching yoki shu dars uchun mos materiallar yarating.",
+      "failedTitle": "Yordamchi hozir buni tayyorlay olmadi.",
+      "failedBody": "So‘rovingiz saqlanib qoldi. Qayta urinib ko‘rishingiz yoki tafsilotlarni o‘zgartirishingiz mumkin.",
+      "createFailedToast": "Hujjatni yaratib bo‘lmadi. Qayta urinib ko‘ring."
+    }
+  },
   "live": {},
   "settings": {},
   "states": {

@@ -46,6 +46,18 @@ export function useQuiz(id: string | undefined) {
   })
 }
 
+export function useCreateQuiz() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: Record<string, unknown>) =>
+      call(api.POST('/quizzes', { body })),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['quizzes', 'list'] })
+      void queryClient.invalidateQueries({ queryKey: ['library', 'list'] })
+    },
+  })
+}
+
 export function useGenerateQuiz() {
   const queryClient = useQueryClient()
   const [jobId, setJobId] = useState<string | undefined>(undefined)

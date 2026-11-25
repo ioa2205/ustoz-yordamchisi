@@ -16,9 +16,11 @@ import {
   WizardFrame,
   WizardIdle,
   focusFirstInvalid,
+} from '@/features/_shared/WizardFrame'
+import {
   useDefaultContentLanguage,
   type ContentLanguage,
-} from '@/features/_shared/WizardFrame'
+} from '@/features/_shared/useDefaultContentLanguage'
 import { useGenerateLesson } from './hooks'
 import { routes } from '@/lib/routes'
 
