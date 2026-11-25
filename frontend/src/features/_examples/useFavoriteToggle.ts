@@ -39,10 +39,12 @@ export function useFavoriteToggle() {
     }) => {
       if (current) {
         return call(
-          api.DELETE('/library/favorites', { body: { itemId } } as never),
+          api.DELETE('/library/favorite/{type}/{itemId}', {
+            params: { path: { type, itemId } },
+          }),
         )
       }
-      return call(api.POST('/library/favorites', { body: { type, itemId } }))
+      return call(api.POST('/library/favorite', { body: { type, itemId } }))
     },
     onMutate: async ({ itemId, current }) => {
       await queryClient.cancelQueries({ queryKey: qk.library.list() })

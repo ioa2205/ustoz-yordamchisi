@@ -1064,7 +1064,40 @@
       "optional": "optional"
     }
   },
-  "library": {},
+  "library": {
+    "title": "Library",
+    "softAll": "everything you’ve prepared",
+    "kindLabel": "Filter by kind",
+    "kinds": {
+      "all": "All",
+      "lesson": "Lesson plans",
+      "slides": "Slides",
+      "quiz": "Quizzes",
+      "handout": "Handouts"
+    },
+    "searchPlaceholder": "Search materials…",
+    "subjectFilter": "Subject",
+    "subjectAll": "All subjects",
+    "gradeFilter": "Grade",
+    "gradeAll": "All grades",
+    "gradeOption": "Grade {grade}",
+    "favoritesOnly": "Favourites",
+    "filtersLabel": "Library filters",
+    "listLabel": "Prepared materials",
+    "untitled": "Untitled",
+    "menu": {
+      "moreActions": "Actions for {title}",
+      "open": "Open"
+    },
+    "showMore": "Show more",
+    "emptyTitle": "Everything you prepare lands here",
+    "emptyBody": "Lesson plans, slides, quizzes and handouts stay organised and ready for your next class.",
+    "emptyAction": "Prepare a lesson",
+    "noMatchesTitle": "Nothing matches these filters",
+    "noMatchesBody": "Try a different search word or reset the filters.",
+    "clearFilters": "Clear filters",
+    "errorTitle": "Couldn’t load your library"
+  },
   "docs": {},
   "create": {},
   "live": {},

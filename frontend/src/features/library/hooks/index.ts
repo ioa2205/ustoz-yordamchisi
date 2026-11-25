@@ -72,7 +72,7 @@ export function useFavoriteToggle() {
           }),
         )
       }
-      return call(api.POST('/library/favorites', { body: { type, itemId } }))
+      return call(api.POST('/library/favorite', { body: { type, itemId } }))
     },
     onMutate: async ({ type, itemId, current }) => {
       // Prefix match every cached list the item can appear in: the library's

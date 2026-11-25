@@ -186,9 +186,8 @@ export interface paths {
   '/library': {
     get: Operation<undefined, Paginated<Record<string, unknown>>>
   }
-  '/library/favorites': {
-    post: Operation<{ type: string; itemId: string }, { favoriteId: string }>
-    delete: Operation<{ type?: string; itemId: string }, { status: 'ok' }>
+  '/library/favorite': {
+    post: Operation<{ type: string; itemId: string }, { favoritedAt: string }>
   }
   '/library/favorite/{type}/{itemId}': {
     delete: Operation<undefined, { status: 'ok' }>
