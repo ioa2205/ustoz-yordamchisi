@@ -4,7 +4,7 @@ import type { ApiPaths } from '@app/types'
 import { env } from '../env'
 import { ApiError, toApiError } from './error'
 import { getImpersonationToken } from './impersonation-token'
-import * as Sentry from '@sentry/nextjs'
+import { loadBrowserSentry } from '../observability/browser-sentry'
 
 const REQUEST_ID_HEADER = 'x-request-id'
 
@@ -24,13 +24,14 @@ type TelemetryHook = (crumb: Breadcrumb) => void
  * no-op — the client must work in tests without Sentry initialized.
  */
 const telemetry: TelemetryHook = (crumb) => {
-  if (typeof window === 'undefined') return
-  Sentry.addBreadcrumb({
-    category: 'fetch',
-    type: 'http',
-    level: crumb.status >= 500 ? 'error' : crumb.status >= 400 ? 'warning' : 'info',
-    data: crumb,
-  })
+  void loadBrowserSentry()?.then((sentry) =>
+    sentry?.addBreadcrumb({
+      category: 'fetch',
+      type: 'http',
+      level: crumb.status >= 500 ? 'error' : crumb.status >= 400 ? 'warning' : 'info',
+      data: crumb,
+    }),
+  )
 }
 
 // `getSession()` is a round trip to /api/auth/session, and every request needs

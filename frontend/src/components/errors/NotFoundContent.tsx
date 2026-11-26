@@ -1,6 +1,8 @@
 import { useTranslations } from 'next-intl'
 import { LogoMark } from '@/components/brand/LogoMark'
-import { Card, LinkButton, PageHead } from '@/components/desk'
+import { LinkButton } from '@/components/desk/Button'
+import { Card } from '@/components/desk/Card'
+import { PageHead } from '@/components/desk/PageHead'
 import { routes } from '@/lib/routes'
 
 export function NotFoundContent({ insideApp = false }: { insideApp?: boolean }) {

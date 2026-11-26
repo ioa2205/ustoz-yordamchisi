@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { useTranslations } from 'next-intl'
-import { Button } from '@/components/desk'
+import { Button } from '@/components/desk/Button'
 
 export function LoadMore({
   hasNextPage,

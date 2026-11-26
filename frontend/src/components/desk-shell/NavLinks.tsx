@@ -2,19 +2,16 @@
 
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { routes } from '@/lib/routes'
+import { isStudentPath, routes, withinRoute } from '@/lib/routes'
 
 export type Destination = 'today' | 'week' | 'classes' | 'library'
 
-const within = (pathname: string, base: string) =>
-  pathname === base || pathname.startsWith(`${base}/`)
-
 /** Which of the four destinations a path belongs to (§10 P5), or none. */
 export function destinationOf(pathname: string): Destination | null {
-  if (pathname === '/app') return 'today'
-  if (within(pathname, '/app/week')) return 'week'
-  if (within(pathname, '/app/classes') || within(pathname, '/app/students')) return 'classes'
-  if (within(pathname, '/app/library') || within(pathname, '/app/create')) return 'library'
+  if (pathname === routes.today()) return 'today'
+  if (withinRoute(pathname, routes.week())) return 'week'
+  if (withinRoute(pathname, routes.classes()) || isStudentPath(pathname)) return 'classes'
+  if (withinRoute(pathname, routes.library()) || withinRoute(pathname, routes.create())) return 'library'
   return null
 }
 
@@ -35,6 +32,7 @@ export function NavLinks({ pathname }: { pathname: string }) {
         <Link
           key={key}
           href={href}
+          prefetch={false}
           className="yd-nav-link"
           aria-current={current === key ? 'page' : undefined}
         >

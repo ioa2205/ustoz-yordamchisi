@@ -106,9 +106,9 @@
   text-align: left;
   cursor: pointer;
   transition:
-    background-color 180ms var(--yd-ease),
-    box-shadow 180ms var(--yd-ease),
-    transform 180ms var(--yd-ease);
+    background-color var(--yd-duration-standard) var(--yd-ease),
+    box-shadow var(--yd-duration-standard) var(--yd-ease),
+    transform var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-create-tile:hover {
@@ -206,7 +206,7 @@
   font: 500 13px/1.25 var(--yd-font);
   text-align: left;
   cursor: pointer;
-  transition: background-color 160ms var(--yd-ease), color 160ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease), color var(--yd-duration-micro) var(--yd-ease);
 }
 
 @media (min-width: 760px) {

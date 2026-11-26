@@ -1,14 +1,22 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { Skeleton } from '@/components/desk'
+import { Skeleton } from '@/components/desk/Loading'
 import { formatLongDate } from '@/lib/dates'
-import { partOfDay } from '../today-model'
+import { partOfDay, type PartOfDay } from '../today-model'
 import { WindowLight } from './WindowLight'
+
+/** What the server could render before the clock is known on the client. */
+export interface TodayHeaderInitial {
+  period: PartOfDay
+  date: string
+}
 
 export interface TodayHeaderProps {
   firstName: string | null
   now: Date | null
+  /** Server-rendered greeting, shown until `now` arrives (same markup). */
+  initial?: TodayHeaderInitial | null | undefined
   totalLessons: number
   unprepared: number
   firstRun: boolean
@@ -18,6 +26,7 @@ export interface TodayHeaderProps {
 export function TodayHeader({
   firstName,
   now,
+  initial,
   totalLessons,
   unprepared,
   firstRun,
@@ -26,7 +35,9 @@ export function TodayHeader({
   const t = useTranslations('app')
   const locale = useLocale()
 
-  if (!now) {
+  const shown = now ? { period: partOfDay(now), date: formatLongDate(now, locale) } : initial
+
+  if (!shown) {
     return (
       <header className="yd-today-head">
         <WindowLight />
@@ -39,7 +50,9 @@ export function TodayHeader({
     )
   }
 
-  const period = partOfDay(now)
+  const { period, date: dateLabel } = shown
+  // Before the clock, the counts aren't known yet: same skeleton as loading.
+  const summaryLoading = !now || scheduleLoading
   const greeting = firstName
     ? t(`today.greeting.${period}`, { name: firstName })
     : t(`today.greeting.${period}Anon`)
@@ -47,7 +60,7 @@ export function TodayHeader({
   let summary: string
   if (firstRun) {
     summary = t('today.summary.firstRun')
-  } else if (scheduleLoading) {
+  } else if (summaryLoading) {
     summary = ''
   } else if (totalLessons === 0) {
     summary = t('today.summary.noneToday')
@@ -61,10 +74,10 @@ export function TodayHeader({
     <header className="yd-today-head">
       <WindowLight />
       <div className="yd-today-head-inner">
-        <p className="yd-today-date">{formatLongDate(now, locale)}</p>
+        <p className="yd-today-date">{dateLabel}</p>
         <h1 className="yd-today-title">
           {greeting}{' '}
-          {scheduleLoading && !firstRun ? (
+          {summaryLoading && !firstRun ? (
             <Skeleton width={220} height={28} radius={10} className="yd-today-summary-skel" />
           ) : (
             <span className="yd-soft">{summary}</span>

@@ -782,6 +782,8 @@
       "hideColumn": "Скрыть столбец",
       "uncategorized": "Без категории",
       "cellAria": "{student} — {assignment}",
+      "scoreAria": "{score} из {max}",
+      "noScoreAria": "Нет оценки",
       "scoreRange": "Введите балл от 0 до {max}.",
       "autosave": "Сохраняется автоматически",
       "atRisk": "Риск: {level}",

@@ -2,7 +2,8 @@
 
 import { Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Button, PageHead } from '@/components/desk'
+import { Button } from '@/components/desk/Button'
+import { PageHead } from '@/components/desk/PageHead'
 import type { DocKind } from '@/lib/routes'
 
 export function ShelfHeader({

@@ -1,8 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslations } from 'next-intl'
-import { toast } from '@app/ui'
 import { useScribeStore } from './scribe-store'
 import { useAudioCapture, blobToBase64 } from './useAudioCapture'
 import { useScribeSocket } from './useScribeSocket'
@@ -78,7 +77,7 @@ export function useScribeController(): ScribeController {
   const handleForceEnd = useCallback(
     (reason: 'offline') => {
       if (reason === 'offline') {
-        toast.warning(t('toast.connectionLost'))
+        void import('@app/ui/toast').then(({ toast }) => toast.warning(t('toast.connectionLost')))
       }
       void endSession()
     },
@@ -146,7 +145,7 @@ export function useScribeController(): ScribeController {
       {
         onSuccess: (bookmark) => {
           addBookmarkToStore(bookmark)
-          toast.success(t('toast.bookmarkAdded'))
+          void import('@app/ui/toast').then(({ toast }) => toast.success(t('toast.bookmarkAdded')))
         },
       },
     )
@@ -162,16 +161,30 @@ export function useScribeController(): ScribeController {
     }
   }, [phase, capture, setPhase])
 
-  return {
-    level: capture.level,
-    micError: capture.error,
-    confirmConsent,
-    retryMic,
-    addBookmark,
-    togglePause,
-    endSession,
-    isBusy: createSession.isPending || createConsents.isPending,
-  }
+  const isBusy = createSession.isPending || createConsents.isPending
+
+  return useMemo(
+    () => ({
+      level: capture.level,
+      micError: capture.error,
+      confirmConsent,
+      retryMic,
+      addBookmark,
+      togglePause,
+      endSession,
+      isBusy,
+    }),
+    [
+      capture.level,
+      capture.error,
+      confirmConsent,
+      retryMic,
+      addBookmark,
+      togglePause,
+      endSession,
+      isBusy,
+    ],
+  )
 }
 
 /** Consent policy version — keep in lockstep with the backend default. */

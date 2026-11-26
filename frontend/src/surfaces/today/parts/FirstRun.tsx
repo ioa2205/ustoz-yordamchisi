@@ -2,7 +2,9 @@
 
 import { ArrowRight, Check } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Card, CardHead, Chip, LinkButton } from '@/components/desk'
+import { LinkButton } from '@/components/desk/Button'
+import { Card, CardHead } from '@/components/desk/Card'
+import { Chip } from '@/components/desk/Chip'
 import { routes } from '@/lib/routes'
 
 export interface FirstRunProps {

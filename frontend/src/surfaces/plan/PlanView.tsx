@@ -2,11 +2,12 @@
 
 import '@/styles/desk-plan.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { Assignment, SyllabusTopic, SyllabusUnit } from '@app/types'
 import { toast } from '@app/ui'
-import { useConfirm } from '@/components/desk'
+import { Card, LoadingRows, useConfirm } from '@/components/desk'
 import type { WidgetStatus } from '@/components/dashboard/model'
 import { getFromCacheList } from '@/features/_shared/format'
 import {
@@ -32,13 +33,26 @@ import {
   useUpdateUnit,
 } from '@/features/syllabus/hooks'
 import { extractPlanLessons } from './plan-model'
-import { PlanContent } from './PlanContent'
 import type {
   AssignmentFormPayload,
   GenerateAssignmentPayload,
 } from './parts/AssignmentDialog'
 import type { TopicFormPayload } from './parts/TopicDialog'
 import type { UnitFormPayload } from './parts/UnitDialog'
+
+const PlanContent = dynamic(() => import('./PlanContent').then((m) => m.PlanContent), {
+  ssr: false,
+  loading: function PlanLoading() {
+    const t = useTranslations('app.common')
+    return (
+      <div className="yd-plan">
+        <Card>
+          <LoadingRows rows={5} label={t('loading')} />
+        </Card>
+      </div>
+    )
+  },
+})
 
 export function PlanView({
   classroomId,

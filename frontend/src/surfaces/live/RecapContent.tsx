@@ -2,7 +2,7 @@
 
 import '@/styles/desk-live.css'
 import { useTranslations } from 'next-intl'
-import { Download, Loader2 } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { Crumbs, LoadingRows, Note, Problem } from '@/components/desk'
 import { routes } from '@/lib/routes'
 import { RecapLinks, type RecapLinkTargets } from './parts/RecapLinks'
@@ -66,10 +66,7 @@ export function RecapContent({
             {status === 'loading' ? (
               <LoadingRows rows={4} label={t('recap.loading')} />
             ) : status === 'pending' ? (
-              <Note
-                icon={<Loader2 size={16} strokeWidth={1.75} className="yd-spin" aria-hidden="true" />}
-                title={t('recap.pending')}
-              >
+              <Note tone="assistant" title={t('recap.pending')}>
                 {t('recap.pendingBody')}
               </Note>
             ) : (

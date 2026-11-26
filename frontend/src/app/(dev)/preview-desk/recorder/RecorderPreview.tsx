@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Card, CardHead, PageHead, Skeleton } from '@/components/desk'
-import { RecorderDockView } from '@/components/desk-shell/RecorderDock'
+import { RecorderDockView } from '@/components/desk-shell/RecorderDockActive'
 import type { ScribePhase } from '@/features/scribe/types'
 import {
   PREVIEW_NOW,

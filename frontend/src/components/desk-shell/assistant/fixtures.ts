@@ -1,4 +1,5 @@
 import type { LessonChatMessage } from '@app/types'
+import { routes } from '@/lib/routes'
 import { chipFor, type AssistantTarget } from './assistant-context'
 import type { AssistantChatStatus, AssistantRefineState } from './AssistantPanel'
 
@@ -15,12 +16,12 @@ export interface AssistantPreviewFixture {
   composer: string
 }
 
-const LESSON_TARGET: AssistantTarget = {
+const LESSON_TARGET = {
   kind: 'lesson',
   id: 'lesson-quadratics',
   title: 'Quadratic equations',
   text: 'Quadratic equations (Mathematics · 9-A · 45 min)',
-}
+} satisfies AssistantTarget
 
 const GENERAL_CHAT: LessonChatMessage[] = [
   {
@@ -60,7 +61,7 @@ export function getAssistantFixture(state: AssistantPreviewState): AssistantPrev
   switch (state) {
     case 'empty':
       return {
-        activePath: '/app',
+        activePath: routes.today(),
         chip: null,
         withContext: true,
         messages: [],
@@ -71,7 +72,7 @@ export function getAssistantFixture(state: AssistantPreviewState): AssistantPrev
 
     case 'chat':
       return {
-        activePath: '/app',
+        activePath: routes.today(),
         chip: null,
         withContext: true,
         messages: GENERAL_CHAT,
@@ -82,7 +83,7 @@ export function getAssistantFixture(state: AssistantPreviewState): AssistantPrev
 
     case 'lesson':
       return {
-        activePath: '/app/library/lessons/lesson-quadratics',
+        activePath: routes.doc('lesson', LESSON_TARGET.id),
         chip: chipFor(LESSON_TARGET),
         withContext: true,
         messages: LESSON_CHAT,
@@ -93,7 +94,7 @@ export function getAssistantFixture(state: AssistantPreviewState): AssistantPrev
 
     case 'proposal':
       return {
-        activePath: '/app/library/lessons/lesson-quadratics',
+        activePath: routes.doc('lesson', LESSON_TARGET.id),
         chip: chipFor(LESSON_TARGET),
         withContext: true,
         messages: LESSON_CHAT,
@@ -136,7 +137,7 @@ export function getAssistantFixture(state: AssistantPreviewState): AssistantPrev
 
     case 'failed':
       return {
-        activePath: '/app/library/lessons/lesson-quadratics',
+        activePath: routes.doc('lesson', LESSON_TARGET.id),
         chip: chipFor(LESSON_TARGET),
         withContext: true,
         messages: LESSON_CHAT,

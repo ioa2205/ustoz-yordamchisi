@@ -4,7 +4,10 @@ import Link from 'next/link'
 import { CheckCircle2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { AttentionStudent, WidgetStatus } from '@/components/dashboard/model'
-import { Card, CardHead, Empty, Faces, LoadingRows, Problem } from '@/components/desk'
+import { Faces } from '@/components/desk/Avatar'
+import { Card, CardHead } from '@/components/desk/Card'
+import { LoadingRows } from '@/components/desk/Loading'
+import { Empty, Problem } from '@/components/desk/States'
 import { groupAttention } from '../today-model'
 
 export interface NeedsAttentionProps {
@@ -69,7 +72,7 @@ export function NeedsAttention({ status, students, onRetry }: NeedsAttentionProp
 
             return (
               <li key={group.id}>
-                <Link href={group.href} className="yd-today-attn-item">
+                <Link href={group.href} prefetch={false} className="yd-today-attn-item">
                   <Faces names={group.students.map((s) => s.name)} max={4} size="sm" />
                   <span className="yd-today-attn-text">{summary}</span>
                   <span className="yd-today-attn-dot" title={t('today.attention.noticed')} aria-label={t('today.attention.noticed')} />

@@ -1,16 +1,28 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
-import { ExternalLink, MoreHorizontal, Star, Trash2 } from 'lucide-react'
+import { memo, useState, type ComponentType, type MouseEvent } from 'react'
+import { MoreHorizontal, Star } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { LibrarySummary } from '@app/zod-schemas/library'
-import { DocCover, Menu, MenuGap, MenuItem, MenuLink } from '@/components/desk'
+import { DocCover } from '@/components/desk/DocCover'
 import { formatDayMonth } from '@/lib/dates'
 import { kindFromLibraryType } from '@/lib/routes'
 import { shelfItemHref } from '../library-model'
+import type { CoverCardMenuProps } from './CoverCardMenu'
 
-export function CoverCard({
+let cachedMenu: ComponentType<CoverCardMenuProps> | null = null
+let pendingMenu: Promise<ComponentType<CoverCardMenuProps>> | null = null
+
+function loadCoverCardMenu(): Promise<ComponentType<CoverCardMenuProps>> {
+  if (cachedMenu) return Promise.resolve(cachedMenu)
+  pendingMenu ??= import('./CoverCardMenu').then((mod) => {
+    cachedMenu = mod.CoverCardMenu
+    return mod.CoverCardMenu
+  })
+  return pendingMenu
+}
+
+export const CoverCard = memo(function CoverCard({
   item,
   onToggleFavorite,
   onDelete,
@@ -21,12 +33,10 @@ export function CoverCard({
 }) {
   const t = useTranslations('app')
   const locale = useLocale()
-  const reducedMotion = useReducedMotion()
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  const [MenuImpl, setMenuImpl] = useState<ComponentType<CoverCardMenuProps> | null>(
+    () => cachedMenu,
+  )
+  const [openedByUser, setOpenedByUser] = useState(false)
 
   const kind = kindFromLibraryType(item.type) ?? 'lesson'
   const kindLabel = t(`kit.kinds.${kind}`)
@@ -42,7 +52,29 @@ export function CoverCard({
     .join(' · ')
 
   const favLabel = `${item.isFavorite ? t('kit.favoriteRemove') : t('kit.favoriteAdd')}: ${title}`
-  const animateMotion = mounted && !reducedMotion
+  const moreLabel = t('library.menu.moreActions', { title })
+
+  function toggleFavorite(event: MouseEvent<HTMLButtonElement>) {
+    const star = event.currentTarget.querySelector('svg')
+    onToggleFavorite(item)
+    if (item.isFavorite || !star || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    // Load the spring on demand so the shelf and Today can paint without Motion.
+    void import('framer-motion/dom')
+      .then(({ animate }) => {
+        if (star.isConnected) {
+          animate(star, { scale: [1.18, 1] }, { type: 'spring', stiffness: 460, damping: 22 })
+        }
+      })
+      .catch(() => {})
+  }
+
+  function openMenu() {
+    setOpenedByUser(true)
+    if (!MenuImpl) {
+      void loadCoverCardMenu().then((Comp) => setMenuImpl(() => Comp))
+    }
+  }
 
   const metaNode = (
     <span className="yd-shelf-card-meta">
@@ -71,19 +103,12 @@ export function CoverCard({
       />
 
       <div className="yd-shelf-card-actions">
-        <motion.button
+        <button
           type="button"
           className="yd-shelf-fav"
           aria-label={favLabel}
           aria-pressed={item.isFavorite}
-          onClick={() => onToggleFavorite(item)}
-          {...(animateMotion
-            ? {
-                whileTap: { scale: 0.84 },
-                animate: { scale: item.isFavorite ? [1, 1.18, 1] : 1 },
-              }
-            : {})}
-          transition={{ type: 'spring', stiffness: 460, damping: 22 }}
+          onClick={toggleFavorite}
         >
           <Star
             size={16}
@@ -91,35 +116,34 @@ export function CoverCard({
             fill={item.isFavorite ? 'currentColor' : 'none'}
             aria-hidden="true"
           />
-        </motion.button>
+        </button>
 
-        <Menu
-          trigger={
-            <button
-              type="button"
-              className="yd-shelf-more"
-              aria-label={t('library.menu.moreActions', { title })}
-            >
-              <MoreHorizontal size={17} strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          }
-        >
-          <MenuLink
+        {MenuImpl ? (
+          <MenuImpl
+            moreLabel={moreLabel}
             href={href}
-            icon={<ExternalLink size={16} strokeWidth={1.75} aria-hidden="true" />}
+            onDelete={() => onDelete(item)}
+            {...(openedByUser ? { defaultOpen: true } : {})}
+          />
+        ) : (
+          <button
+            type="button"
+            className="yd-shelf-more"
+            aria-label={moreLabel}
+            aria-haspopup="menu"
+            aria-expanded={false}
+            onClick={openMenu}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowDown') {
+                event.preventDefault()
+                openMenu()
+              }
+            }}
           >
-            {t('library.menu.open')}
-          </MenuLink>
-          <MenuGap />
-          <MenuItem
-            tone="danger"
-            icon={<Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />}
-            onSelect={() => onDelete(item)}
-          >
-            {t('common.delete')}
-          </MenuItem>
-        </Menu>
+            <MoreHorizontal size={17} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        )}
       </div>
     </div>
   )
-}
+})

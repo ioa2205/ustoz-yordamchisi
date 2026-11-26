@@ -134,8 +134,8 @@
   background: var(--yd-paper);
   box-shadow: var(--yd-e1);
   transition:
-    box-shadow 200ms var(--yd-ease),
-    transform 200ms var(--yd-ease);
+    box-shadow var(--yd-duration-standard) var(--yd-ease),
+    transform var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-shelf-card:hover {
@@ -241,8 +241,13 @@
   color: var(--yd-ink-3);
   cursor: pointer;
   transition:
-    background-color 160ms var(--yd-ease),
-    color 160ms var(--yd-ease);
+    background-color var(--yd-duration-micro) var(--yd-ease),
+    color var(--yd-duration-micro) var(--yd-ease),
+    scale var(--yd-duration-micro) var(--yd-ease);
+}
+
+.yd-shelf-fav:active {
+  scale: 0.84;
 }
 
 .yd-shelf-fav:hover,
@@ -426,24 +431,4 @@
 .yd-shelf-stack-line[data-accent='green'] {
   width: 58%;
   background: var(--yd-green);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .yd-shelf-card,
-  .yd-shelf-fav,
-  .yd-shelf-more {
-    transition-duration: 120ms;
-  }
-
-  .yd-shelf-card:hover {
-    transform: none;
-  }
-
-  .yd-shelf-stack-card[data-layer='back'] {
-    transform: translate(-10px, 4px);
-  }
-
-  .yd-shelf-stack-card[data-layer='mid'] {
-    transform: translate(10px, 3px);
-  }
 }

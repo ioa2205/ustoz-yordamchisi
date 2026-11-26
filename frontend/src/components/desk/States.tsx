@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
-import { Check, CloudOff, Inbox, Loader2, RotateCw, TriangleAlert } from 'lucide-react'
+import { Check, CloudOff, CloudUpload, Inbox, RotateCw, TriangleAlert } from 'lucide-react'
 import { cx } from '@/lib/cx'
 import { Button } from './Button'
 import { Chip } from './Chip'
@@ -28,7 +28,7 @@ export function Empty({
   return (
     <div className={cx('yd-empty', className)}>
       {mark ?? (
-        <span className="yd-empty-mark" data-tone={tone} aria-hidden="true">
+        <span className="yd-empty-mark yd-empty-object" data-tone={tone} aria-hidden="true">
           {icon ?? <Inbox size={22} strokeWidth={1.75} />}
         </span>
       )}
@@ -94,9 +94,9 @@ export function SaveState({
   }, [status])
 
   return (
-    <span role="status" aria-live="polite" className={cx('yd-savestate', className)}>
+    <span role="status" aria-live="polite" aria-atomic="true" className={cx('yd-savestate', className)}>
       {shown === 'saving' ? (
-        <Chip icon={<Loader2 size={13} strokeWidth={1.75} className="yd-spin" aria-hidden="true" />}>
+        <Chip icon={<CloudUpload size={13} strokeWidth={1.75} aria-hidden="true" />}>
           {labels.saving}
         </Chip>
       ) : shown === 'saved' ? (

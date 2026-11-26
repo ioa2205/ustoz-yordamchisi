@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
+import { useId, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useVirtualizer } from '@tanstack/react-virtual'
@@ -66,6 +66,7 @@ export function MarksGrid({
   onInvalidScore: (maxScore: number) => void
 }) {
   const t = useTranslations('app')
+  const gridId = useId()
   const [sort, setSort] = useState<{ assignmentId: string; dir: 'asc' | 'desc' } | null>(null)
   const [active, setActive] = useState<ActiveCell | null>(null)
   const [editing, setEditing] = useState(false)
@@ -113,6 +114,11 @@ export function MarksGrid({
     overscan: 12,
     initialRect: { width: 960, height: 600 },
   })
+  const virtualRows = rowVirtualizer.getVirtualItems()
+  const activeId = active && visibleAssignments.some((a) => a.id === active.assignmentId)
+    && virtualRows.some(({ index }) => orderedStudents[index]?.id === active.studentId)
+    ? `${gridId}-${gradeKey(active.assignmentId, active.studentId)}`
+    : undefined
 
   function focusGrid() {
     window.requestAnimationFrame(() => scrollRef.current?.focus())
@@ -125,6 +131,7 @@ export function MarksGrid({
     const student = orderedStudents.find((s) => s.id === target.studentId)
     if (!assignment || !student) return
     const current = gradeMap.get(gradeKey(assignment.id, student.id))?.score
+    skipBlurRef.current = false
     setDraft(seed ?? (current === null || current === undefined ? '' : String(current)))
     setEditing(true)
   }
@@ -147,11 +154,18 @@ export function MarksGrid({
       const a = visibleAssignments[next.col]
       if (!s || !a) return prev
       rowVirtualizer.scrollToIndex(next.row)
+      const scroller = scrollRef.current
+      if (scroller) {
+        const start = next.col * COL_W
+        const end = STUDENT_COL + start + COL_W
+        if (start < scroller.scrollLeft) scroller.scrollLeft = start
+        else if (end > scroller.scrollLeft + scroller.clientWidth) scroller.scrollLeft = end - scroller.clientWidth
+      }
       return { studentId: s.id, assignmentId: a.id }
     })
   }
 
-  function commit(rawValue: string, moveKey: GridMoveKey | null) {
+  function commit(rawValue: string, moveKey: GridMoveKey | null, restoreFocus = true) {
     if (!active) return
     const assignment = visibleAssignments.find((a) => a.id === active.assignmentId)
     const student = orderedStudents.find((s) => s.id === active.studentId)
@@ -161,17 +175,17 @@ export function MarksGrid({
     const parsed = parseScore(rawValue, assignment.maxScore)
     if (parsed === 'invalid') {
       onInvalidScore(assignment.maxScore)
-      focusGrid()
+      if (restoreFocus) focusGrid()
       return
     }
 
     onCommitCell(assignment.id, student.id, parsed)
     if (moveKey) moveActive(moveKey)
-    focusGrid()
+    if (restoreFocus) focusGrid()
   }
 
   function onGridKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (editing) return
+    if (editing || event.target !== event.currentTarget) return
     if (!active) {
       if (
         event.key === 'ArrowUp' ||
@@ -242,7 +256,7 @@ export function MarksGrid({
       skipBlurRef.current = false
       return
     }
-    commit(draft, null)
+    commit(draft, null, false)
   }
 
   function onPaste(event: ClipboardEvent<HTMLDivElement>) {
@@ -280,6 +294,7 @@ export function MarksGrid({
         tabIndex={0}
         role="grid"
         aria-label={t('journal.marks.gridLabel')}
+        aria-activedescendant={activeId}
         aria-rowcount={orderedStudents.length + 1}
         onKeyDown={onGridKeyDown}
         onPaste={onPaste}
@@ -302,7 +317,7 @@ export function MarksGrid({
             </div>
           ) : null}
 
-          <div className="yd-j-grid-cols" role="row">
+          <div className="yd-j-grid-cols" role="row" aria-rowindex={1}>
             <div className="yd-j-corner" role="columnheader" style={{ width: STUDENT_COL }}>
               {t('journal.marks.student')}
             </div>
@@ -343,7 +358,7 @@ export function MarksGrid({
           className="yd-j-grid-body"
           style={{ height: rowVirtualizer.getTotalSize(), width: gridWidth }}
         >
-          {rowVirtualizer.getVirtualItems().map((vr) => {
+          {virtualRows.map((vr) => {
             const student = orderedStudents[vr.index]
             if (!student) return null
             const total = totals.get(student.id) ?? null
@@ -356,6 +371,7 @@ export function MarksGrid({
               <div
                 key={student.id}
                 role="row"
+                aria-rowindex={vr.index + 2}
                 className="yd-j-grid-row"
                 data-odd={vr.index % 2 === 1 ? '' : undefined}
                 style={{ top: vr.start, height: ROW_H, width: gridWidth }}
@@ -390,9 +406,11 @@ export function MarksGrid({
                   return (
                     <MarkCell
                       key={assignment.id}
+                      id={`${gridId}-${key}`}
                       studentName={student.fullName}
                       assignmentTitle={assignment.title}
                       score={grade?.score}
+                      maxScore={assignment.maxScore}
                       heat={heatTone(grade?.score, assignment.maxScore, thresholds)}
                       width={COL_W}
                       isActive={isActive}

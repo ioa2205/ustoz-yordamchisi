@@ -2,7 +2,7 @@
 
 import '@/styles/desk-today.css'
 
-import { useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import type { CalendarEventItem } from '@app/zod-schemas/calendar'
 import type { AttentionStudent, DashboardClassroom, WidgetStatus } from '@/components/dashboard/model'
 import {
@@ -11,19 +11,30 @@ import {
   weekStrip,
   type TodayDraft,
 } from './today-model'
-import { AskBox } from './parts/AskBox'
-import { DayTimeline } from './parts/DayTimeline'
-import { FirstRun } from './parts/FirstRun'
-import { NeedsAttention } from './parts/NeedsAttention'
-import { NowCard } from './parts/NowCard'
-import { RecentDrafts } from './parts/RecentDrafts'
-import { TodayHeader } from './parts/TodayHeader'
-import { WeekStrip } from './parts/WeekStrip'
+import { AskBox as AskBoxPart } from './parts/AskBox'
+import { DayTimeline as DayTimelinePart } from './parts/DayTimeline'
+import { FirstRun as FirstRunPart } from './parts/FirstRun'
+import { NeedsAttention as NeedsAttentionPart } from './parts/NeedsAttention'
+import { NowCard as NowCardPart } from './parts/NowCard'
+import { RecentDrafts as RecentDraftsPart } from './parts/RecentDrafts'
+import { TodayHeader as TodayHeaderPart, type TodayHeaderInitial } from './parts/TodayHeader'
+import { WeekStrip as WeekStripPart } from './parts/WeekStrip'
+
+// Each section re-renders only when its own props change (P15).
+const AskBox = memo(AskBoxPart)
+const DayTimeline = memo(DayTimelinePart)
+const FirstRun = memo(FirstRunPart)
+const NeedsAttention = memo(NeedsAttentionPart)
+const NowCard = memo(NowCardPart)
+const RecentDrafts = memo(RecentDraftsPart)
+const TodayHeader = memo(TodayHeaderPart)
+const WeekStrip = memo(WeekStripPart)
 
 export interface TodayContentProps {
   firstName: string | null
   now: Date | null
   welcome?: boolean | undefined
+  initialHeader?: TodayHeaderInitial | null | undefined
   schedule: {
     status: WidgetStatus
     events: CalendarEventItem[]
@@ -53,6 +64,7 @@ export function TodayContent({
   firstName,
   now,
   welcome,
+  initialHeader,
   schedule,
   classrooms,
   attention,
@@ -98,6 +110,7 @@ export function TodayContent({
           <TodayHeader
             firstName={firstName}
             now={now}
+            initial={initialHeader ?? null}
             totalLessons={agenda.totalLessons}
             unprepared={agenda.unprepared}
             firstRun={isFirstRun}

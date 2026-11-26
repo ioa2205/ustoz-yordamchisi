@@ -90,7 +90,7 @@
   padding: 10px 12px;
   border-radius: 14px;
   min-width: 0;
-  transition: background-color 150ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-student-row:nth-child(even) {
@@ -514,7 +514,7 @@
   background: var(--yd-fill);
   color: var(--yd-ink);
   text-decoration: none;
-  transition: background-color 150ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-profile-support-row:hover {

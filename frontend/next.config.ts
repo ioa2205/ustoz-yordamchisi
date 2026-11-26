@@ -18,6 +18,15 @@ const config: NextConfig = {
     webpackBuildWorker: true,
     webpackMemoryOptimizations: true,
     cpus: 2,
+    optimizePackageImports: [
+      'lucide-react',
+      '@app/ui',
+      '@radix-ui/react-dialog',
+      '@radix-ui/react-dropdown-menu',
+      '@radix-ui/react-popover',
+      '@radix-ui/react-tooltip',
+      '@radix-ui/react-switch',
+    ],
   },
   // Workspace packages live outside `frontend/node_modules` and ship raw TS.
   // Without transpilePackages, the Next compiler refuses to parse them.

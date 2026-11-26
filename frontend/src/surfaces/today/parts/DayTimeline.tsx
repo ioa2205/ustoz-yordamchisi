@@ -3,7 +3,12 @@
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import type { DashboardClassroom, WidgetStatus } from '@/components/dashboard/model'
-import { Card, CardHead, Chip, Empty, LinkButton, LoadingRows, Problem, Timeline, TimelineRow } from '@/components/desk'
+import { LinkButton } from '@/components/desk/Button'
+import { Card, CardHead } from '@/components/desk/Card'
+import { Chip } from '@/components/desk/Chip'
+import { LoadingRows } from '@/components/desk/Loading'
+import { Empty, Problem } from '@/components/desk/States'
+import { Timeline, TimelineRow } from '@/components/desk/Timeline'
 import { formatTime } from '@/lib/dates'
 import { routes } from '@/lib/routes'
 import { describeEventLines, localDateKey, type AgendaRow } from '../today-model'
@@ -44,7 +49,7 @@ export function DayTimeline({ status, now, rows, classrooms, onRetry }: DayTimel
       <CardHead
         title={t('today.timeline.title')}
         actions={
-          <Link href={routes.week()} className="yd-today-card-link">
+          <Link href={routes.week()} prefetch={false} className="yd-today-card-link">
             {t('today.week.openWeek')}
           </Link>
         }

@@ -4,7 +4,12 @@ import { ArrowRight, Calendar, ClipboardCheck, Radio } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { CalendarEventItem } from '@app/zod-schemas/calendar'
 import type { DashboardClassroom, WidgetStatus } from '@/components/dashboard/model'
-import { Card, Chip, LinkButton, Problem, Progress, Skeleton } from '@/components/desk'
+import { LinkButton } from '@/components/desk/Button'
+import { Card } from '@/components/desk/Card'
+import { Chip } from '@/components/desk/Chip'
+import { Skeleton } from '@/components/desk/Loading'
+import { Progress } from '@/components/desk/Progress'
+import { Problem } from '@/components/desk/States'
 import { formatTime } from '@/lib/dates'
 import { routes } from '@/lib/routes'
 import { describeEventLines, localDateKey, type AgendaRow } from '../today-model'
@@ -35,16 +40,23 @@ export function NowCard({
 
   if (status === 'loading' || !now) {
     return (
-      <Card as="section" className="yd-today-now" aria-label={t('states.loading')}>
+      <Card key="loading" as="section" className="yd-today-now" aria-label={t('states.loading')}>
+        {/* Mirrors the loaded card (chips, class + two meta lines, three
+            actions that wrap the same way). Each state has its own key, so the
+            loaded card mounts fresh instead of moving the skeleton's nodes. */}
         <div className="yd-today-now-top">
-          <Skeleton width={76} height={26} radius={999} />
-          <Skeleton width={96} height={26} radius={999} />
+          <Skeleton width={96} height={24} radius={999} />
+          <Skeleton width={88} height={18} />
         </div>
-        <Skeleton width="42%" height={32} radius={10} />
-        <Skeleton width="66%" height={16} />
+        <div className="yd-today-now-main">
+          <Skeleton width="48%" height={28} radius={10} />
+          <Skeleton width="80%" height={18} />
+          <Skeleton width="56%" height={18} />
+        </div>
         <div className="yd-today-now-actions">
-          <Skeleton width={132} height={40} radius={999} />
-          <Skeleton width={148} height={40} radius={999} />
+          <Skeleton width={132} height={44} radius={999} />
+          <Skeleton width={164} height={44} radius={999} />
+          <Skeleton width={124} height={44} radius={999} />
         </div>
       </Card>
     )
@@ -52,7 +64,7 @@ export function NowCard({
 
   if (status === 'error') {
     return (
-      <Card as="section" className="yd-today-now">
+      <Card key="error" as="section" className="yd-today-now">
         <Problem
           title={t('today.timeline.errorTitle')}
           retryLabel={t('common.retry')}
@@ -68,7 +80,7 @@ export function NowCard({
     const tomorrowTime = tomorrowFirst ? formatTime(new Date(tomorrowFirst.startsAt), locale) : null
 
     return (
-      <Card as="section" className="yd-today-now yd-today-now-rest">
+      <Card key="rest" as="section" className="yd-today-now yd-today-now-rest">
         <div className="yd-today-now-rest-body">
           <h2 className="yd-today-now-rest-title">
             {totalLessons > 0 ? t('today.now.doneForDay') : t('today.now.noLessonsToday')}
@@ -134,7 +146,7 @@ export function NowCard({
   }
 
   return (
-    <Card as="section" className="yd-today-now" data-state={state}>
+    <Card key="lesson" as="section" className="yd-today-now" data-state={state}>
       <div className="yd-today-now-top">
         <div className="yd-today-now-chips">
           <Chip tone="sky">
@@ -165,6 +177,7 @@ export function NowCard({
       <div className="yd-today-now-actions">
         <LinkButton
           href={primaryAction.href}
+          prefetch={false}
           tone={primaryAction.tone}
           trailingIcon={
             primaryAction.tone === 'primary' ? (
@@ -179,6 +192,7 @@ export function NowCard({
           <>
             <LinkButton
               href={routes.classJournal(event.classroomId, { view: 'attendance', date: todayKey })}
+              prefetch={false}
               tone="quiet"
               icon={<ClipboardCheck size={16} strokeWidth={1.75} aria-hidden="true" />}
             >
@@ -190,6 +204,7 @@ export function NowCard({
                 lesson: event.lessonPlan?.id,
                 classroomId: event.classroomId,
               })}
+              prefetch={false}
               tone="quiet"
               icon={<Radio size={16} strokeWidth={1.75} aria-hidden="true" />}
             >

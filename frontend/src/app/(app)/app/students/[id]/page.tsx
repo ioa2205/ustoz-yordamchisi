@@ -1,8 +1,11 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { PageSkeleton } from '@/components/desk'
+import { PageSkeleton } from '@/components/desk/Loading'
+import { ClientMessages, SURFACE_BASE_MESSAGES } from '@/components/i18n/ClientMessages'
 import { StudentProfileView } from '@/surfaces/students/profile/StudentProfileView'
+
+const STUDENT_MESSAGES = [...SURFACE_BASE_MESSAGES, 'app.students', 'app.classes', 'app.support'] as const
 
 export const dynamic = 'force-dynamic'
 
@@ -30,8 +33,10 @@ export default async function StudentProfilePage({
   const classroomId = firstParam(sp.classroomId)?.trim() || undefined
 
   return (
-    <Suspense fallback={<PageSkeleton label="Loading" />}>
-      <StudentProfileView studentId={id} classroomId={classroomId} />
-    </Suspense>
+    <ClientMessages only={STUDENT_MESSAGES}>
+      <Suspense fallback={<PageSkeleton label="Loading" />}>
+        <StudentProfileView studentId={id} classroomId={classroomId} />
+      </Suspense>
+    </ClientMessages>
   )
 }

@@ -53,6 +53,7 @@
 
 .yd-doc-top-left {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   flex: 1 1 260px;
@@ -72,8 +73,8 @@
   letter-spacing: -0.02em;
   text-overflow: ellipsis;
   transition:
-    background-color 180ms var(--yd-ease),
-    box-shadow 180ms var(--yd-ease);
+    background-color var(--yd-duration-standard) var(--yd-ease),
+    box-shadow var(--yd-duration-standard) var(--yd-ease);
 }
 
 @media (min-width: 760px) {
@@ -99,6 +100,7 @@
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  max-width: 100%;
 }
 
 .yd-doc-actions {
@@ -441,7 +443,7 @@
 }
 
 .yd-doc-chevron {
-  transition: transform 200ms var(--yd-ease);
+  transition: transform var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-doc-stage-row[data-open=''] .yd-doc-chevron {
@@ -485,8 +487,8 @@
   text-align: start;
   cursor: pointer;
   transition:
-    background-color 180ms var(--yd-ease),
-    box-shadow 180ms var(--yd-ease);
+    background-color var(--yd-duration-standard) var(--yd-ease),
+    box-shadow var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-slide-thumb[aria-current='true'] {
@@ -623,7 +625,7 @@
   border-radius: 12px;
   background: var(--yd-fill);
   cursor: pointer;
-  transition: background-color 180ms var(--yd-ease);
+  transition: background-color var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-theme[data-active=''] {
@@ -683,8 +685,8 @@
   font: 500 13.5px/1.2 var(--yd-font);
   cursor: pointer;
   transition:
-    background-color 180ms var(--yd-ease),
-    color 180ms var(--yd-ease);
+    background-color var(--yd-duration-standard) var(--yd-ease),
+    color var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-quiz-pill[aria-current='true'] {

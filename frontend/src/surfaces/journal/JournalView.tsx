@@ -382,11 +382,15 @@ export function JournalView({
       ? 'loading'
       : 'ready'
 
-  const attendanceSaveStatus: SaveStatus = upsertAttendance.isPending
+  const marksSave = [upsertGrade, updateGrade, bulkGrades].reduce((latest, current) =>
+    current.submittedAt > latest.submittedAt ? current : latest,
+  )
+  const save = mode === 'attendance' ? upsertAttendance : marksSave
+  const saveStatus: SaveStatus = save.isPending
     ? 'saving'
-    : upsertAttendance.isError
+    : save.isError
       ? 'failed'
-      : upsertAttendance.isSuccess
+      : save.isSuccess
         ? 'saved'
         : 'idle'
 
@@ -406,7 +410,7 @@ export function JournalView({
       lessonPicks={lessonPicks}
       attendanceStatus={attendanceStatus}
       attendanceEntries={roster.data?.roster ?? []}
-      attendanceSaveStatus={attendanceSaveStatus}
+      saveStatus={saveStatus}
       rowSaves={rowSaves}
       onSelectAttendance={handleSelectAttendance}
       onMarkAllPresent={handleMarkAllPresent}

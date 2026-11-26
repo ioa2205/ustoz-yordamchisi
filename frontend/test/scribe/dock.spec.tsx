@@ -132,12 +132,12 @@ describe('RecorderDock — happy path', () => {
       useScribeStore.getState().requestStart()
     })
 
-    // consent modal: agree, then start
-    fireEvent.click(await screen.findByRole('checkbox'))
+    // consent modal: agree, then start (allow cold dynamic import of RecorderDockActive + ScribeRuntime)
+    fireEvent.click(await screen.findByRole('checkbox', undefined, { timeout: 10000 }))
     fireEvent.click(screen.getByRole('button', { name: /i agree/i }))
 
     // The recording pill appears once session + consents resolve and the recorder starts.
-    await waitFor(() => expect(screen.getByText('Recording')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('Recording')).toBeInTheDocument(), { timeout: 10000 })
 
     // The /scribe socket connects; drive connect + a transcript delta through the stub.
     await waitFor(() => expect(io).toHaveBeenCalled())

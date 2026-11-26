@@ -1,9 +1,6 @@
 'use client'
 
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
-// The same `toast` every feature imports from @app/ui: the app has one
-// <Toaster>, and it only hears toasts from its own copy of sonner.
-import { toast } from '@app/ui'
 import type { ApiError } from '../api/error'
 import { describeError } from './error-copy'
 
@@ -47,7 +44,8 @@ export function createAppQueryClient(): QueryClient {
 function reportToast(error: unknown): void {
   if (typeof window === 'undefined') return
   const { title, description } = describeError(error)
-  toast.error(title, { description })
+  // Load sonner on demand so error toasts stay out of the root startup bundle (P15).
+  void import('@app/ui/toast').then(({ toast }) => toast.error(title, { description }))
 }
 
 declare module '@tanstack/react-query' {

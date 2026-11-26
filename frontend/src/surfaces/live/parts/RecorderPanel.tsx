@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Bookmark, Loader2, Mic, Pause, Play, ShieldCheck, Square, TriangleAlert } from 'lucide-react'
+import { Bookmark, Hourglass, Mic, Pause, Play, ShieldCheck, Square, TriangleAlert } from 'lucide-react'
 import type { ScribeConnection } from '@/features/scribe/types'
 import { LevelMeter } from '@/features/scribe/widget-parts'
 import { Elapsed } from './Elapsed'
@@ -60,7 +60,7 @@ export function RecorderPanel({
   if (variant === 'processing') {
     return (
       <section className="yd-live-panel" aria-label={t('panel.label')} role="status" aria-live="polite">
-        <Loader2 size={28} strokeWidth={1.75} className="yd-spin yd-live-panel-icon" aria-hidden="true" />
+        <Hourglass size={28} strokeWidth={1.75} className="yd-live-panel-icon" aria-hidden="true" />
         <h2 className="yd-live-panel-title">{t('status.processingTitle')}</h2>
         <p className="yd-live-panel-text">{t('status.processingBody')}</p>
         {recapHref || onReset ? (

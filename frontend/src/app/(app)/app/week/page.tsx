@@ -1,8 +1,11 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import type { WeekView as WeekViewKind } from '@/lib/routes'
+import { ClientMessages, SURFACE_BASE_MESSAGES } from '@/components/i18n/ClientMessages'
 import { WeekView } from '@/surfaces/week/WeekView'
 import { isValidDateKey } from '@/surfaces/week/week-model'
+
+const WEEK_MESSAGES = [...SURFACE_BASE_MESSAGES, 'app.week'] as const
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('app.shell.nav')
@@ -40,10 +43,12 @@ export default async function WeekPage({ searchParams }: { searchParams: SearchP
   const initialEventId = rawEvent?.trim() || undefined
 
   return (
-    <WeekView
-      initialView={initialView}
-      initialDate={initialDate}
-      initialEventId={initialEventId}
-    />
+    <ClientMessages only={WEEK_MESSAGES}>
+      <WeekView
+        initialView={initialView}
+        initialDate={initialDate}
+        initialEventId={initialEventId}
+      />
+    </ClientMessages>
   )
 }

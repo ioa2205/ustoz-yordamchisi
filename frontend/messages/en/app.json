@@ -782,6 +782,8 @@
       "hideColumn": "Hide column",
       "uncategorized": "Uncategorized",
       "cellAria": "{student} — {assignment}",
+      "scoreAria": "{score} out of {max}",
+      "noScoreAria": "No mark",
       "scoreRange": "Enter a score from 0 to {max}.",
       "autosave": "Saves automatically",
       "atRisk": "Risk: {level}",

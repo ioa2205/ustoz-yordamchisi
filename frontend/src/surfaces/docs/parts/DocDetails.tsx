@@ -1,8 +1,9 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Button, Field, Select } from '@/components/desk'
+import { formatDate } from '@/lib/dates'
 import { languageCodeOf } from './doc-helpers'
 
 export interface DocClassroomOption {
@@ -37,12 +38,12 @@ const LANG_LABEL_KEY = {
 
 function formatMetaDate(
   iso: string | null | undefined,
-  format: ReturnType<typeof useFormatter>,
+  locale: string,
 ): string | null {
   if (!iso) return null
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return null
-  return format.dateTime(date, { dateStyle: 'medium', timeZone: 'Asia/Tashkent' })
+  return formatDate(date, locale, { dateStyle: 'medium', timeZone: 'Asia/Tashkent' })
 }
 
 export function DocDetails({
@@ -61,11 +62,11 @@ export function DocDetails({
 }: DocDetailsProps) {
   const t = useTranslations('app.docs.details')
   const tRoot = useTranslations('app.docs')
-  const format = useFormatter()
+  const locale = useLocale()
 
   const langCode = languageCodeOf(language)
-  const createdText = formatMetaDate(createdAt, format)
-  const updatedText = formatMetaDate(updatedAt, format)
+  const createdText = formatMetaDate(createdAt, locale)
+  const updatedText = formatMetaDate(updatedAt, locale)
 
   return (
     <div className="yd-doc-details">

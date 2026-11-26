@@ -95,8 +95,8 @@
   cursor: pointer;
   white-space: nowrap;
   transition:
-    background-color 180ms var(--yd-ease),
-    color 180ms var(--yd-ease);
+    background-color var(--yd-duration-standard) var(--yd-ease),
+    color var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-week-google:hover:not(:disabled) {
@@ -196,8 +196,8 @@
   font: 500 13.5px/1.2 var(--yd-font);
   cursor: pointer;
   transition:
-    background-color 160ms var(--yd-ease),
-    color 160ms var(--yd-ease);
+    background-color var(--yd-duration-micro) var(--yd-ease),
+    color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-week-colhead:hover {
@@ -305,7 +305,7 @@
   position: relative;
   border-radius: 14px;
   background: var(--yd-paper);
-  transition: background-color 150ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-week-daycol[data-today=''] {
@@ -385,8 +385,8 @@
   user-select: none;
   touch-action: none;
   transition:
-    box-shadow 150ms var(--yd-ease),
-    opacity 150ms var(--yd-ease);
+    box-shadow var(--yd-duration-micro) var(--yd-ease),
+    opacity var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-week-slot:hover {
@@ -623,8 +623,8 @@
   color: var(--yd-ink);
   cursor: pointer;
   transition:
-    background-color 150ms var(--yd-ease),
-    box-shadow 150ms var(--yd-ease);
+    background-color var(--yd-duration-micro) var(--yd-ease),
+    box-shadow var(--yd-duration-micro) var(--yd-ease);
 }
 
 @media (min-width: 760px) {
@@ -739,7 +739,7 @@
   color: var(--yd-ink);
   text-align: left;
   cursor: pointer;
-  transition: box-shadow 150ms var(--yd-ease);
+  transition: box-shadow var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-agenda-row:hover {
@@ -917,8 +917,8 @@
   font: 600 13.5px/1 var(--yd-font);
   cursor: pointer;
   transition:
-    background-color 150ms var(--yd-ease),
-    color 150ms var(--yd-ease);
+    background-color var(--yd-duration-micro) var(--yd-ease),
+    color var(--yd-duration-micro) var(--yd-ease);
 }
 
 @media (min-width: 760px) {

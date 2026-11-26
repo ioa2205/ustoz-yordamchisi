@@ -13,6 +13,7 @@ import {
   Cormorant_Garamond,
   Plus_Jakarta_Sans,
 } from 'next/font/google'
+import { pickMessages } from '@/components/i18n/ClientMessages'
 import { Providers } from './providers'
 import { onest } from './onest'
 import { ImpersonationBanner } from '@/features/admin/impersonation/ImpersonationBanner'
@@ -32,6 +33,7 @@ import '../styles/globals.css'
 //   • JetBrains Mono (mono)          — Cyrillic ✓  → IDs / request-ids in any script.
 //   • Inter          (sans)          — Cyrillic ✓  → last-resort sans fallback.
 const fraunces = Fraunces({
+  preload: false,
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   style: ['normal', 'italic'],
@@ -40,6 +42,7 @@ const fraunces = Fraunces({
 })
 
 const sourceSerif = Source_Serif_4({
+  preload: false,
   subsets: ['latin', 'cyrillic'],
   weight: ['400', '500', '600'],
   style: ['normal', 'italic'],
@@ -48,6 +51,7 @@ const sourceSerif = Source_Serif_4({
 })
 
 const jetbrainsMono = JetBrains_Mono({
+  preload: false,
   subsets: ['latin', 'cyrillic'],
   weight: ['400', '500', '700'],
   variable: '--font-jetbrains',
@@ -55,6 +59,7 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 const inter = Inter({
+  preload: false,
   subsets: ['latin', 'cyrillic'],
   variable: '--font-inter',
   display: 'swap',
@@ -71,13 +76,15 @@ const inter = Inter({
 //   • Manrope            body / UI -- geometric humanist, quiet.
 //   • Cormorant Garamond inscription -- the ancestral voice, used sparingly.
 const unbounded = Unbounded({
+  preload: false,
   subsets: ['latin', 'cyrillic'],
-  weight: ['400', '500', '600'],
+  weight: 'variable',
   variable: '--font-unbounded',
   display: 'swap',
 })
 
 const manrope = Manrope({
+  preload: false,
   subsets: ['latin', 'cyrillic'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-manrope',
@@ -90,6 +97,7 @@ const manrope = Manrope({
 // English) renders in Jakarta, Cyrillic (Russian) in Manrope, and the two are
 // close enough in width and axis that a trilingual headline keeps one voice.
 const jakarta = Plus_Jakarta_Sans({
+  preload: false,
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   variable: '--font-jakarta',
@@ -97,6 +105,7 @@ const jakarta = Plus_Jakarta_Sans({
 })
 
 const cormorant = Cormorant_Garamond({
+  preload: false,
   subsets: ['latin', 'cyrillic'],
   weight: ['400', '500'],
   style: ['normal', 'italic'],
@@ -109,6 +118,13 @@ const cormorant = Cormorant_Garamond({
  * cookie; a teacher on "system" with a dark OS would otherwise see the light
  * page flash before ThemeProvider hydrates and adds `dark`.
  */
+/**
+ * What the root's own client components read (the impersonation banner, query
+ * error copy, and the root 404 and error pages). Every route group adds its
+ * own provider with the namespaces it needs (`ClientMessages`).
+ */
+const ROOT_CLIENT_MESSAGES = ['common', 'admin.impersonation', 'app.states'] as const
+
 const THEME_BOOT = `(function(){try{var m=document.cookie.match(/(?:^|; )app-theme=([^;]+)/);var t=m?decodeURIComponent(m[1]):'';if(!t){var s=JSON.parse(localStorage.getItem('ustoz-ui')||'null');t=s&&s.state&&s.state.theme||''}if(t!=='light'&&t!=='dark')t='system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)}catch(e){}})()`
 
 export const metadata: Metadata = {
@@ -168,7 +184,7 @@ export default async function RootLayout({
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       </head>
       <body className="min-h-screen antialiased">
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={pickMessages(messages, ROOT_CLIENT_MESSAGES)}>
           <Providers>
             <ImpersonationBanner />
             {children}

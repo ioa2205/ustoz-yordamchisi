@@ -4,7 +4,11 @@ import Link from 'next/link'
 import { FileText } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { WidgetStatus } from '@/components/dashboard/model'
-import { Card, CardHead, DocCover, Empty, LinkButton, Problem, Skeleton } from '@/components/desk'
+import { LinkButton } from '@/components/desk/Button'
+import { Card, CardHead } from '@/components/desk/Card'
+import { DocCover } from '@/components/desk/DocCover'
+import { Skeleton } from '@/components/desk/Loading'
+import { Empty, Problem } from '@/components/desk/States'
 import { formatDayMonth } from '@/lib/dates'
 import { routes } from '@/lib/routes'
 import type { TodayDraft } from '../today-model'
@@ -25,7 +29,7 @@ export function RecentDrafts({ status, items, onToggleFavorite, onRetry }: Recen
       <CardHead
         title={t('today.drafts.title')}
         actions={
-          <Link href={routes.library()} className="yd-today-card-link">
+          <Link href={routes.library()} prefetch={false} className="yd-today-card-link">
             {t('today.drafts.allLibrary')}
           </Link>
         }

@@ -1,6 +1,7 @@
 import '@/styles/landing.css'
 import '@/styles/account.css'
 import type { ReactNode } from 'react'
+import { ClientMessages } from '@/components/i18n/ClientMessages'
 
 /**
  * Every account screen speaks the landing's "Yorug‘" language: Onest, white
@@ -13,5 +14,9 @@ import type { ReactNode } from 'react'
  * `account.css` adds only the account layout and its objects.
  */
 export default function AuthLayout({ children }: { children: ReactNode }) {
-  return <div className="lp">{children}</div>
+  return (
+    <ClientMessages>
+      <div className="lp">{children}</div>
+    </ClientMessages>
+  )
 }

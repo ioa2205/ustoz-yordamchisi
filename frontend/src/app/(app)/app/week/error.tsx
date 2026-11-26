@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { useTranslations } from 'next-intl'
-import { Problem } from '@/components/desk'
+import { Problem } from '@/components/desk/States'
 import { reportRouteError } from '@/components/errors/RouteError'
 
 export default function WeekError({

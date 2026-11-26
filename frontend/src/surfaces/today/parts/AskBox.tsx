@@ -3,7 +3,8 @@
 import { useId, useState, type FormEvent } from 'react'
 import { ArrowRight, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Card, IconButton } from '@/components/desk'
+import { Card } from '@/components/desk/Card'
+import { IconButton } from '@/components/desk/IconButton'
 
 export interface AskBoxProps {
   onAsk: (text: string) => void

@@ -2,7 +2,7 @@
 
 import { useRef, type KeyboardEvent } from 'react'
 import { useTranslations } from 'next-intl'
-import { Check, CloudOff, Loader2 } from 'lucide-react'
+import { Check, CloudOff, CloudUpload } from 'lucide-react'
 import type { AttendanceRosterEntry, AttendanceStatus } from '@app/types'
 import { Avatar, type SaveStatus } from '@/components/desk'
 
@@ -54,14 +54,12 @@ export function AttendanceRow({
         <span className="yd-j-att-name">{entry.fullName}</span>
         {saveStatus !== 'idle' ? (
           <span
-            role="status"
-            aria-live="polite"
             className="yd-j-row-save"
             data-status={saveStatus}
           >
             {saveStatus === 'saving' ? (
               <>
-                <Loader2 size={12} strokeWidth={1.75} className="yd-spin" aria-hidden="true" />
+                <CloudUpload size={12} strokeWidth={1.75} aria-hidden="true" />
                 <span>{t('kit.saveState.saving')}</span>
               </>
             ) : saveStatus === 'saved' ? (

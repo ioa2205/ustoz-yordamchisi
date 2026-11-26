@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { Segmented } from '@/components/desk'
+import { Segmented } from '@/components/desk/Segmented'
 import { DOC_KIND_ORDER, type ShelfKindFilter } from '../library-model'
 
 export function KindChips({

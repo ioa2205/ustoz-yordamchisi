@@ -1,18 +1,12 @@
 'use client'
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
+import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { DialogPrimitive } from '@app/ui'
 import { cx } from '@/lib/cx'
-import { Button } from './Button'
+import { useDialogFocus } from './use-dialog-focus'
+
+export { ConfirmProvider, useConfirm, type ConfirmOptions } from './ConfirmProvider'
 
 /**
  * Centered modal from 760px up and a bottom sheet on phones.
@@ -41,6 +35,7 @@ export function Dialog({
   className?: string | undefined
   onOpenAutoFocus?: ((event: Event) => void) | undefined
 }) {
+  const focus = useDialogFocus(onOpenAutoFocus)
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -49,7 +44,7 @@ export function Dialog({
           className={cx('yd yd-dialog', className)}
           data-size={size}
           {...(description ? {} : { 'aria-describedby': undefined })}
-          {...(onOpenAutoFocus ? { onOpenAutoFocus } : {})}
+          {...focus}
         >
           <div className="yd-dialog-head">
             <div>
@@ -71,85 +66,5 @@ export function Dialog({
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
-  )
-}
-
-export interface ConfirmOptions {
-  title: string
-  body?: string | undefined
-  confirmLabel: string
-  cancelLabel: string
-  closeLabel?: string | undefined
-  tone?: 'danger' | 'primary' | undefined
-}
-
-type ConfirmFn = (options: ConfirmOptions) => Promise<boolean>
-
-const ConfirmContext = createContext<ConfirmFn | null>(null)
-
-export function ConfirmProvider({ children }: { children: ReactNode }) {
-  const [request, setRequest] = useState<ConfirmOptions | null>(null)
-  const resolver = useRef<((value: boolean) => void) | null>(null)
-
-  const confirm = useCallback<ConfirmFn>((options) => {
-    resolver.current?.(false)
-    setRequest(options)
-    return new Promise<boolean>((resolve) => {
-      resolver.current = resolve
-    })
-  }, [])
-
-  const settle = useCallback((value: boolean) => {
-    resolver.current?.(value)
-    resolver.current = null
-    setRequest(null)
-  }, [])
-
-  const value = useMemo(() => confirm, [confirm])
-
-  return (
-    <ConfirmContext.Provider value={value}>
-      {children}
-      <Dialog
-        open={request !== null}
-        onOpenChange={(open) => {
-          if (!open) settle(false)
-        }}
-        size="sm"
-        title={request?.title ?? ''}
-        description={request?.body}
-        closeLabel={request?.closeLabel ?? request?.cancelLabel ?? ''}
-        footer={
-          request ? (
-            <>
-              <Button tone="quiet" onClick={() => settle(false)}>
-                {request.cancelLabel}
-              </Button>
-              <Button
-                tone={request.tone === 'primary' ? 'primary' : 'danger-solid'}
-                onClick={() => settle(true)}
-              >
-                {request.confirmLabel}
-              </Button>
-            </>
-          ) : null
-        }
-      />
-    </ConfirmContext.Provider>
-  )
-}
-
-/** Promise-based confirmation dialog matching the legacy `components/ua/Dialog` API. */
-export function useConfirm(): ConfirmFn {
-  const confirm = useContext(ConfirmContext)
-  return useCallback<ConfirmFn>(
-    (options) => {
-      if (confirm) return confirm(options)
-      return Promise.resolve(
-        typeof window !== 'undefined' &&
-          window.confirm([options.title, options.body].filter(Boolean).join('\n\n')),
-      )
-    },
-    [confirm],
   )
 }

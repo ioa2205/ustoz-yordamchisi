@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useSession } from 'next-auth/react'
-import { io, type Socket } from 'socket.io-client'
+import type { Socket } from 'socket.io-client'
 import { env } from '../env'
 import { api, call } from '../api/client'
 import { useBrowserActivity } from '../runtime/BrowserActivityProvider'
@@ -36,6 +36,8 @@ export interface UseNamespaceSocketOptions {
   namespace: string
   /** Extra gate beyond authentication; defaults to `true`. */
   enabled?: boolean
+  /** Defer connection until the document has loaded and the main thread is idle. */
+  defer?: boolean
   /** Live recording must continue when the teacher switches tabs. */
   keepAliveWhenHidden?: boolean
   /** Attach domain event listeners. Runs once, right after the socket is created. */
@@ -54,7 +56,7 @@ export interface NamespaceSocket {
 }
 
 export function useNamespaceSocket(options: UseNamespaceSocketOptions): NamespaceSocket {
-  const { namespace, enabled = true, keepAliveWhenHidden = false } = options
+  const { namespace, enabled = true, defer = false, keepAliveWhenHidden = false } = options
   const browserActive = useBrowserActivity()
   const shouldConnect = enabled && (browserActive || keepAliveWhenHidden)
   const { data: session, status } = useSession()
@@ -86,15 +88,25 @@ export function useNamespaceSocket(options: UseNamespaceSocketOptions): Namespac
   useEffect(() => {
     if (status !== 'authenticated' || !accessToken || !shouldConnect) return
     let cancelled = false
+    let triggered = false
     let activeSocket: Socket | null = null
     let mintFailures = 0
+    let loadHandler: (() => void) | null = null
+    let fallbackTimer: ReturnType<typeof setTimeout> | null = null
+    let idleKind: 'idle' | 'timeout' | null = null
+    let idleHandle: number | ReturnType<typeof setTimeout> | null = null
+    const interactionEvents = ['pointerdown', 'keydown', 'touchstart', 'scroll'] as const
 
     async function connect(): Promise<void> {
       try {
         // No explicit `authorization` header: the API client's auth middleware
         // injects the impersonation bearer when active, otherwise the session
         // bearer — so the minted socket token always matches the REST identity.
-        const data = await call(api.POST('/auth/socket-token', {}))
+        // socket.io-client loads on first connect, not with the page (P15).
+        const [data, { io }] = await Promise.all([
+          call(api.POST('/auth/socket-token', {})),
+          import('socket.io-client'),
+        ])
         if (cancelled) return
         mintFailures = 0
 
@@ -134,15 +146,100 @@ export function useNamespaceSocket(options: UseNamespaceSocketOptions): Namespac
       }
     }
 
-    void connect()
+    const removeInteraction = () => {
+      for (const ev of interactionEvents) {
+        window.removeEventListener(ev, triggerNow)
+      }
+    }
+
+    const triggerNow = () => {
+      if (cancelled || triggered) return
+      triggered = true
+      removeInteraction()
+      if (loadHandler) {
+        window.removeEventListener('load', loadHandler)
+        loadHandler = null
+      }
+      if (fallbackTimer !== null) {
+        clearTimeout(fallbackTimer)
+        fallbackTimer = null
+      }
+      if (idleHandle !== null) {
+        if (idleKind === 'idle' && typeof window.cancelIdleCallback === 'function') {
+          window.cancelIdleCallback(idleHandle as number)
+        } else {
+          clearTimeout(idleHandle as ReturnType<typeof setTimeout>)
+        }
+        idleHandle = null
+        idleKind = null
+      }
+      void connect()
+    }
+
+    const scheduleConnect = () => {
+      if (cancelled) return
+      if (!defer) {
+        void connect()
+        return
+      }
+      if (typeof window.requestIdleCallback !== 'function') {
+        idleKind = 'timeout'
+        idleHandle = setTimeout(() => {
+          idleKind = null
+          idleHandle = null
+          triggerNow()
+        }, 0)
+        return
+      }
+      for (const ev of interactionEvents) {
+        window.addEventListener(ev, triggerNow, { once: true, passive: true })
+      }
+      const armQuietFallback = () => {
+        if (cancelled || triggered) return
+        fallbackTimer = setTimeout(() => {
+          fallbackTimer = null
+          if (cancelled || triggered) return
+          idleKind = 'idle'
+          idleHandle = window.requestIdleCallback(
+            () => {
+              idleKind = null
+              idleHandle = null
+              triggerNow()
+            },
+            { timeout: 2500 },
+          )
+        }, 5000)
+      }
+      if (document.readyState === 'complete') {
+        armQuietFallback()
+      } else {
+        loadHandler = () => {
+          loadHandler = null
+          armQuietFallback()
+        }
+        window.addEventListener('load', loadHandler, { once: true })
+      }
+    }
+
+    scheduleConnect()
     return () => {
       cancelled = true
+      removeInteraction()
+      if (loadHandler) window.removeEventListener('load', loadHandler)
+      if (fallbackTimer !== null) clearTimeout(fallbackTimer)
+      if (idleHandle !== null) {
+        if (idleKind === 'idle' && typeof window.cancelIdleCallback === 'function') {
+          window.cancelIdleCallback(idleHandle as number)
+        } else {
+          clearTimeout(idleHandle as ReturnType<typeof setTimeout>)
+        }
+      }
       if (reconnectTimer.current) clearTimeout(reconnectTimer.current)
       activeSocket?.disconnect()
       setSocket(null)
       setConnected(false)
     }
-  }, [status, accessToken, shouldConnect, namespace, impersonationToken])
+  }, [status, accessToken, shouldConnect, defer, namespace, impersonationToken])
 
   return { socket, connected }
 }

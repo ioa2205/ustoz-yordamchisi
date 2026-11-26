@@ -9,6 +9,7 @@ import { routes, type DocKind } from '@/lib/routes'
 import { DocDetails, type DocDetailsProps } from './parts/DocDetails'
 import { DocSheet } from './parts/DocSheet'
 import { DocTopBar } from './parts/DocTopBar'
+import { languageCodeOf } from './parts/doc-helpers'
 
 const TABLET_UP = '(min-width: 760px)'
 
@@ -65,10 +66,12 @@ export function DocFrame({
   const tKit = useTranslations('app.kit')
   const [detailsOpen, setDetailsOpen] = useState(false)
   const tabletUp = useTabletUp()
+  const lang = languageCodeOf(details.language)
 
   if (loading) {
     return (
       <div className="yd-page-state">
+        <h1 className="yd-sr">{tKit(`kinds.${kind}`)}</h1>
         <PageSkeleton label={tCommon('loading')} />
       </div>
     )
@@ -79,6 +82,7 @@ export function DocFrame({
       <div className="yd-page-state">
         <Problem
           title={t('loadFailed')}
+          titleAs="h1"
           body={t('loadFailedBody')}
           retryLabel={onRetry ? tCommon('retry') : undefined}
           onRetry={onRetry}
@@ -116,7 +120,9 @@ export function DocFrame({
       />
 
       <div className="yd-doc-stage">
-        <DocSheet label={title.trim() || t('untitled')}>{children}</DocSheet>
+        <DocSheet label={title.trim() || t('untitled')} {...(lang ? { lang } : {})}>
+          {children}
+        </DocSheet>
 
         <aside className="yd-doc-details-aside" aria-label={t('detailsTitle')}>
           <DocDetails {...wrappedDetails} />

@@ -1,25 +1,24 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { LibrarySummary } from '@app/zod-schemas/library'
-import type { ContentRowItem } from '@/features/_shared/content-list/ContentRows'
-import { statusOf, useContentRowActions } from '@/features/_shared/content-list/useContentList'
+import { useConfirm } from '@/components/desk/ConfirmProvider'
 import { useSubjectOptions } from '@/features/_shared/content-list/useSubjectOptions'
 import { getFromCacheList } from '@/features/_shared/format'
-import { useDeleteLesson } from '@/features/lessons/hooks'
-import { useLibrary, type UseLibraryParams } from '@/features/library/hooks'
-import { useDeletePresentation } from '@/features/presentations/hooks'
-import { useDeleteQuiz } from '@/features/quizzes/hooks'
-import { useDeleteResource } from '@/features/resources/hooks'
+import {
+  useDeleteLibraryItem,
+  useFavoriteToggle,
+  useLibrary,
+  type UseLibraryParams,
+} from '@/features/library/hooks'
 import { routes } from '@/lib/routes'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { useUiStore } from '@/stores/ui-store'
 import {
   libraryTypeFromKind,
   parseShelfQuery,
-  shelfItemHref,
   shelfQueryToHref,
   type ShelfKindFilter,
   type ShelfQuery,
@@ -30,6 +29,8 @@ export function LibraryView({ initialQuery }: { initialQuery?: ShelfQuery | unde
   const router = useRouter()
   const searchParams = useSearchParams()
   const t = useTranslations('app.library')
+  const tc = useTranslations('content.common')
+  const confirm = useConfirm()
   const setCommandPaletteOpen = useUiStore((s) => s.setCommandPaletteOpen)
 
   const urlQuery = useMemo(() => parseShelfQuery(searchParams), [searchParams])
@@ -79,44 +80,8 @@ export function LibraryView({ initialQuery }: { initialQuery?: ShelfQuery | unde
     [query.data],
   )
 
-  const deleteLesson = useDeleteLesson()
-  const deletePresentation = useDeletePresentation()
-  const deleteQuiz = useDeleteQuiz()
-  const deleteResource = useDeleteResource()
-
-  const removeLesson = useCallback((id: string) => deleteLesson.mutate(id), [deleteLesson])
-  const removePresentation = useCallback(
-    (id: string) => deletePresentation.mutate(id),
-    [deletePresentation],
-  )
-  const removeQuiz = useCallback((id: string) => deleteQuiz.mutate(id), [deleteQuiz])
-  const removeResource = useCallback((id: string) => deleteResource.mutate(id), [deleteResource])
-
-  const lessonActions = useContentRowActions('LESSON_PLAN', removeLesson)
-  const presentationActions = useContentRowActions('PRESENTATION', removePresentation)
-  const quizActions = useContentRowActions('QUIZ', removeQuiz)
-  const resourceActions = useContentRowActions('RESOURCE', removeResource)
-
-  const actionsByType = useMemo(
-    () => ({
-      LESSON_PLAN: lessonActions,
-      PRESENTATION: presentationActions,
-      QUIZ: quizActions,
-      RESOURCE: resourceActions,
-    }),
-    [lessonActions, presentationActions, quizActions, resourceActions],
-  )
-
-  const toRowItem = useCallback(
-    (item: LibrarySummary): ContentRowItem => ({
-      id: item.id,
-      type: item.type,
-      href: shelfItemHref(item),
-      title: item.title.trim() || t('untitled'),
-      isFavorite: item.isFavorite,
-    }),
-    [t],
-  )
+  const favorite = useFavoriteToggle()
+  const deleteItem = useDeleteLibraryItem()
 
   const handleKindChange = useCallback(
     (next: ShelfKindFilter) => {
@@ -158,10 +123,49 @@ export function LibraryView({ initialQuery }: { initialQuery?: ShelfQuery | unde
     router.replace(routes.library(), { scroll: false })
   }, [router])
 
+  // Stable handlers and a deferred listing: typing in the search box doesn't
+  // re-render the grid, and a page of results renders in short slices rather
+  // than one long task (P15: total blocking time).
+  const latest = useRef({ query, favorite, deleteItem, confirm, t, tc, setCommandPaletteOpen })
+  latest.current = { query, favorite, deleteItem, confirm, t, tc, setCommandPaletteOpen }
+  const handlers = useMemo(
+    () => ({
+      onLoadMore: () => void latest.current.query.fetchNextPage(),
+      onRetry: () => void latest.current.query.refetch(),
+      onToggleFavorite: (item: LibrarySummary) => {
+        latest.current.favorite.mutate({
+          type: item.type,
+          itemId: item.id,
+          current: Boolean(item.isFavorite),
+        })
+      },
+      onDelete: async (item: LibrarySummary) => {
+        const { confirm: confirmDialog, deleteItem: remove, t: tLib, tc: tCommon } = latest.current
+        const title = item.title.trim() || tLib('untitled')
+        const ok = await confirmDialog({
+          title: tCommon('deleteTitle', { title }),
+          body: tCommon('deleteBody'),
+          confirmLabel: tCommon('deleteConfirm'),
+          cancelLabel: tCommon('deleteCancel'),
+        })
+        if (ok) remove.mutate({ type: item.type, id: item.id })
+      },
+      onCreate: () => latest.current.setCommandPaletteOpen(true, '', 'create'),
+    }),
+    [],
+  )
+  const status: 'loading' | 'error' | 'ready' = query.isLoading
+    ? 'loading'
+    : query.isError
+      ? 'error'
+      : 'ready'
+  const listing = useMemo(() => ({ status, items }), [status, items])
+  const shown = useDeferredValue(listing)
+
   return (
     <LibraryContent
-      status={statusOf(query)}
-      items={items}
+      status={shown.status}
+      items={shown.items}
       kind={urlQuery.type ?? 'all'}
       onKindChange={handleKindChange}
       q={searchInput}
@@ -175,11 +179,11 @@ export function LibraryView({ initialQuery }: { initialQuery?: ShelfQuery | unde
       onFavChange={handleFavChange}
       hasNextPage={Boolean(query.hasNextPage)}
       isFetchingNextPage={query.isFetchingNextPage}
-      onLoadMore={() => void query.fetchNextPage()}
-      onRetry={() => void query.refetch()}
-      onToggleFavorite={(item) => actionsByType[item.type].onFavorite(toRowItem(item))}
-      onDelete={(item) => void actionsByType[item.type].onDelete(toRowItem(item))}
-      onCreate={() => setCommandPaletteOpen(true, '', 'create')}
+      onLoadMore={handlers.onLoadMore}
+      onRetry={handlers.onRetry}
+      onToggleFavorite={handlers.onToggleFavorite}
+      onDelete={handlers.onDelete}
+      onCreate={handlers.onCreate}
       onClearFilters={handleClearFilters}
     />
   )

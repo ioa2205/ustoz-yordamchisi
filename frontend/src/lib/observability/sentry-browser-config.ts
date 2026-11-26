@@ -1,5 +1,7 @@
 import * as Sentry from '@sentry/nextjs'
-import { scrubBreadcrumb, scrubEvent } from '@/lib/observability/sentry-scrub'
+import { scrubBreadcrumb, scrubEvent } from './sentry-scrub'
+
+export const { addBreadcrumb, captureException, captureRouterTransitionStart } = Sentry
 
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,

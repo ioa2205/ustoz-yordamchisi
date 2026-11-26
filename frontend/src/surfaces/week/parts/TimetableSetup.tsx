@@ -187,7 +187,8 @@ export function TimetableSetup({
           </Field>
         </div>
 
-        <Field label={t('week.setup.fieldWeekdays')}>
+        <fieldset className="yd-field">
+          <legend className="yd-label">{t('week.setup.fieldWeekdays')}</legend>
           <div className="yd-weekdays-pick">
             {WEEKDAY_NUMBERS.map((day) => {
               const pressed = weekdays.includes(day)
@@ -204,7 +205,7 @@ export function TimetableSetup({
               )
             })}
           </div>
-        </Field>
+        </fieldset>
 
         <div className="yd-week-form-row" data-cols="2">
           <Field label={t('week.setup.fieldStart')}>

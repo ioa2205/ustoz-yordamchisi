@@ -3,7 +3,10 @@
 import { SearchX } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { LibrarySummary } from '@app/zod-schemas/library'
-import { Button, Card, Empty, Problem, Skeleton } from '@/components/desk'
+import { Button } from '@/components/desk/Button'
+import { Card } from '@/components/desk/Card'
+import { Skeleton } from '@/components/desk/Loading'
+import { Empty, Problem } from '@/components/desk/States'
 import { CoverCard } from './CoverCard'
 import { LoadMore } from './LoadMore'
 

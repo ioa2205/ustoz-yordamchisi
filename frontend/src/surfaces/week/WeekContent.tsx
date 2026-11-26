@@ -3,6 +3,7 @@
 import '@/styles/desk-week.css'
 
 import { useMemo, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
 import type { CalendarSeriesCreateInput, GoogleCalendarStatus } from '@app/types'
 import type { CalendarEventItem } from '@app/zod-schemas/calendar'
@@ -18,8 +19,24 @@ import { MonthGrid } from './parts/MonthGrid'
 import { MoveDialog } from './parts/MoveDialog'
 import { SlotPanel } from './parts/SlotPanel'
 import { TimetableSetup } from './parts/TimetableSetup'
-import { WeekGrid } from './parts/WeekGrid'
 import { WeekToolbar } from './parts/WeekToolbar'
+
+const WeekGrid = dynamic(() => import('./parts/WeekGrid').then((m) => m.WeekGrid), {
+  ssr: false,
+  loading: WeekLoading,
+})
+
+function WeekLoading() {
+  const t = useTranslations('app.states')
+  return (
+    <Card>
+      <div style={{ display: 'grid', gap: 16 }}>
+        <Skeleton width="35%" height={20} />
+        <LoadingRows rows={5} label={t('loading')} />
+      </div>
+    </Card>
+  )
+}
 
 export interface WeekContentProps {
   status: WidgetStatus
@@ -74,7 +91,7 @@ function WeekGridMiniature() {
       <rect x="4" y="34" width="24" height="20" rx="5" fill="var(--yd-green-wash)" />
       <rect x="64" y="36" width="24" height="22" rx="5" fill="var(--yd-sky-wash)" />
       <circle cx="22" cy="12" r="2.5" fill="var(--yd-green)" />
-      <circle cx="52" cy="22" r="2.5" fill="var(--yd-amber)" />
+      <circle cx="52" cy="22" r="2.5" fill="var(--yd-sky-mid)" />
     </svg>
   )
 }
@@ -174,12 +191,7 @@ export function WeekContent({
       />
 
       {status === 'loading' ? (
-        <Card aria-label={t('states.loading')}>
-          <div style={{ display: 'grid', gap: 16 }}>
-            <Skeleton width="35%" height={20} />
-            <LoadingRows rows={5} label={t('states.loading')} />
-          </div>
-        </Card>
+        <WeekLoading />
       ) : status === 'error' ? (
         <Card>
           <Problem

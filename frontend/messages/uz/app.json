@@ -782,6 +782,8 @@
       "hideColumn": "Ustunni yashirish",
       "uncategorized": "Turkumlanmagan",
       "cellAria": "{student} — {assignment}",
+      "scoreAria": "{max} balldan {score}",
+      "noScoreAria": "Baho yo‘q",
       "scoreRange": "0 dan {max} gacha ball kiriting.",
       "autosave": "Avtomatik saqlanadi",
       "atRisk": "Xavf: {level}",

@@ -9,7 +9,7 @@ import { getFromCacheList } from '@/features/_shared/format'
 import { useCalendarEvents } from '@/features/calendar/hooks'
 import { useClassrooms } from '@/features/classrooms/hooks'
 import { planTitle, useLessonPlan } from '@/features/live-class/useLessonPlan'
-import { useScribe } from '@/features/scribe/ScribeProvider'
+import { useScribeOptional } from '@/features/scribe/ScribeProvider'
 import { useScribeStore } from '@/features/scribe/scribe-store'
 import { routes } from '@/lib/routes'
 import { useNow } from '@/lib/time/useNow'
@@ -40,7 +40,7 @@ export function LiveView({
   const t = useTranslations('app.live')
   const router = useRouter()
   const confirm = useConfirm()
-  const controller = useScribe()
+  const controller = useScribeOptional()
 
   const phase = useScribeStore((s) => s.phase)
   const connection = useScribeStore((s) => s.connection)
@@ -158,7 +158,7 @@ export function LiveView({
       lessons={rows}
       lessonsLoading={!now || calendar.isLoading}
       startedAt={startedAt}
-      level={controller.level}
+      level={controller?.level ?? 0}
       connection={connection}
       transcript={transcript}
       bookmarkCount={bookmarks.length}
@@ -169,10 +169,10 @@ export function LiveView({
         requestStart({ linkedLessonPlanId: lessonPlanId, classroomId: linkedClassId })
       }
       onLeave={() => void leave()}
-      onBookmark={(at) => controller.addBookmark(at)}
-      onTogglePause={controller.togglePause}
-      onEnd={() => void controller.endSession()}
-      onRetry={() => void controller.retryMic()}
+      onBookmark={(at) => controller?.addBookmark(at)}
+      onTogglePause={() => controller?.togglePause()}
+      onEnd={() => void controller?.endSession()}
+      onRetry={() => void controller?.retryMic()}
       onCancel={reset}
       onReset={reset}
     />

@@ -37,6 +37,8 @@ function withQuery(path: string, q?: Query): string {
 }
 const seg = (id: string) => encodeURIComponent(id)
 type Opt<T> = T | undefined // optional fields accept undefined (exactOptionalPropertyTypes)
+const STUDENTS_PATH = '/app/students'
+const SETTINGS_PATH = '/app/settings'
 
 export const routes = {
   today: (q?: { welcome?: Opt<boolean> }) => withQuery('/app', q),
@@ -53,7 +55,7 @@ export const routes = {
   classSupport: (id: string, q?: { plan?: Opt<string> }) =>
     withQuery(`/app/classes/${seg(id)}/support`, q),
   student: (id: string, q?: { classroomId?: Opt<string> }) =>
-    withQuery(`/app/students/${seg(id)}`, q),
+    withQuery(`${STUDENTS_PATH}/${seg(id)}`, q),
   library: (q?: { type?: Opt<DocKind>; q?: Opt<string>; fav?: Opt<boolean> }) =>
     withQuery('/app/library', q),
   doc: (kind: DocKind, id: string) => `/app/library/${DOC_SEGMENT[kind]}/${seg(id)}`,
@@ -69,13 +71,19 @@ export const routes = {
   live: (q?: { lesson?: Opt<string>; event?: Opt<string>; classroomId?: Opt<string> }) =>
     withQuery('/app/live', q),
   recap: (sessionId: string) => `/app/live/${seg(sessionId)}`,
-  settings: (section: SettingsSection = 'profile') => `/app/settings/${section}`,
+  settings: (section: SettingsSection = 'profile') => `${SETTINGS_PATH}/${section}`,
   googleCalendar: (q?: { status?: Opt<string> }) =>
-    withQuery('/app/settings/integrations/google-calendar', q),
+    withQuery(`${SETTINGS_PATH}/integrations/google-calendar`, q),
 } as const
 
+export const withinRoute = (path: string, base: string): boolean =>
+  path === base || path.startsWith(`${base}/`)
+
+export const isStudentPath = (path: string): boolean => withinRoute(path, STUDENTS_PATH)
+export const isSettingsPath = (path: string): boolean => withinRoute(path, SETTINGS_PATH)
+
 /** `/app` and everything under it, but not `/apple-touch-icon.png` (P-5). */
-export const isAppPath = (p: string): boolean => p === '/app' || p.startsWith('/app/')
+export const isAppPath = (path: string): boolean => withinRoute(path, routes.today())
 
 /** Focus mode: the live lesson page hides the shell bars and draws its own. */
-export const isFocusPath = (p: string): boolean => p === '/app/live'
+export const isFocusPath = (path: string): boolean => path === routes.live()

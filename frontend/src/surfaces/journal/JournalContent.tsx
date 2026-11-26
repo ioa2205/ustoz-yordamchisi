@@ -60,7 +60,7 @@ export function JournalContent({
   lessonPicks,
   attendanceStatus,
   attendanceEntries,
-  attendanceSaveStatus,
+  saveStatus,
   rowSaves,
   onSelectAttendance,
   onMarkAllPresent,
@@ -103,7 +103,7 @@ export function JournalContent({
   lessonPicks: LessonDatePick[]
   attendanceStatus: 'loading' | 'error' | 'ready'
   attendanceEntries: AttendanceRosterEntry[]
-  attendanceSaveStatus: SaveStatus
+  saveStatus: SaveStatus
   rowSaves: ReadonlyMap<string, SaveStatus>
   onSelectAttendance: (studentId: string, status: AttendanceStatus) => void
   onMarkAllPresent: () => void
@@ -297,7 +297,7 @@ export function JournalContent({
         monthlyData={monthlyData}
         lessonPicks={lessonPicks}
         attendanceCounts={attendanceCounts}
-        attendanceSaveStatus={attendanceSaveStatus}
+        saveStatus={saveStatus}
         attendanceDisabled={attendanceStatus !== 'ready' || attendanceEntries.length === 0}
         onMarkAllPresent={onMarkAllPresent}
         classAverage={classAverage}
