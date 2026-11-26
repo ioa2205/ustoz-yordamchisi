@@ -14,7 +14,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl'
 import type { GoogleCalendarStatus } from '@app/types'
 import { Button, IconButton, Popover, Segmented, Switch } from '@/components/desk'
-import { daysFromToday, formatDayMonth, formatLongDate, formatMonth, formatTime } from '@/lib/dates'
+import { daysFromToday, formatDate, formatDayMonth, formatLongDate, formatMonth, formatTime } from '@/lib/dates'
 import { routes, type WeekView } from '@/lib/routes'
 import { addDaysToKey, parseLocalDate } from '../week-model'
 
@@ -37,9 +37,7 @@ export interface WeekToolbarProps {
 }
 
 function shortMonth(date: Date, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { month: 'short' })
-    .format(date)
-    .replace(/[\u00a0\u2009\u202f]/g, ' ')
+  return formatDate(date, locale, { month: 'short' }).replace(/[\u00a0\u2009\u202f]/g, ' ')
 }
 
 function formatDateRange(start: Date, end: Date, locale: string): string {

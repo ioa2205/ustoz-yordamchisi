@@ -3,7 +3,9 @@
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import type { WidgetStatus } from '@/components/dashboard/model'
-import { Card, CardHead, Problem, Skeleton } from '@/components/desk'
+import { Card, CardHead } from '@/components/desk/Card'
+import { Skeleton } from '@/components/desk/Loading'
+import { Problem } from '@/components/desk/States'
 import { routes } from '@/lib/routes'
 import { localDateKey, type PrepState, type WeekDay } from '../today-model'
 
@@ -62,6 +64,7 @@ export function WeekStrip({ status, now, days, onRetry }: WeekStripProps) {
               <Link
                 key={day.date}
                 href={routes.week({ date: day.date })}
+                prefetch={false}
                 className="yd-today-week-day"
                 data-today={isToday ? '' : undefined}
               >

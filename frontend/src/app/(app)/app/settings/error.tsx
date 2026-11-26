@@ -1,7 +1,7 @@
 'use client'
 
 import '@/styles/desk-states.css'
-import { Card } from '@/components/desk'
+import { Card } from '@/components/desk/Card'
 import { RouteError } from '@/components/errors/RouteError'
 
 export default function SettingsError(props: {

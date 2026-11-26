@@ -1,7 +1,9 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { IconButton, Kbd, Spark } from '@/components/desk'
+import { IconButton } from '@/components/desk/IconButton'
+import { Kbd } from '@/components/desk/Kbd'
+import { Spark } from '@/components/desk/Spark'
 import { useHydrated } from '@/lib/use-hydrated'
 import { useAssistantStore } from './assistant-store'
 

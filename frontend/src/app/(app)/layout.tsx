@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { auth } from '@/lib/auth'
 import { fetchProfileServer } from '@/lib/server-profile'
 import { DeskShell } from '@/components/desk-shell/DeskShell'
+import { ClientMessages, SHELL_CLIENT_MESSAGES } from '@/components/i18n/ClientMessages'
 import { routes } from '@/lib/routes'
 
 export default async function AppLayout({
@@ -27,8 +28,10 @@ export default async function AppLayout({
     }
   }
   return (
-    <DeskShell user={session.user}>
-      {children}
-    </DeskShell>
+    <ClientMessages only={SHELL_CLIENT_MESSAGES}>
+      <DeskShell user={session.user}>
+        {children}
+      </DeskShell>
+    </ClientMessages>
   )
 }

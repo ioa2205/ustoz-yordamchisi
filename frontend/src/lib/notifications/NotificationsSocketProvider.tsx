@@ -1,9 +1,8 @@
 'use client'
 
-import { createContext, useMemo, type ReactNode } from 'react'
+import { createContext, useMemo, useRef, type ReactNode } from 'react'
 import type { Socket } from 'socket.io-client'
 import { useQueryClient } from '@tanstack/react-query'
-import { toast } from '@app/ui'
 import type { NotificationItem } from '@app/types'
 import { useNamespaceSocket } from '../realtime/useNamespaceSocket'
 
@@ -19,6 +18,7 @@ const NotificationsSocketContext = createContext<NotificationsSocketContextValue
 
 export function NotificationsSocketProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
+  const connectedBefore = useRef(false)
 
   const invalidateNotifications = () => {
     queryClient.invalidateQueries({ queryKey: ['notifications'] })
@@ -27,7 +27,11 @@ export function NotificationsSocketProvider({ children }: { children: ReactNode 
 
   const { socket, connected } = useNamespaceSocket({
     namespace: 'notifications',
-    onConnect: invalidateNotifications,
+    defer: true,
+    onConnect: () => {
+      if (connectedBefore.current) invalidateNotifications()
+      connectedBefore.current = true
+    },
     registerHandlers: (s) => {
       s.on('notification:new', (_payload: { notification: NotificationItem }) => {
         invalidateNotifications()
@@ -39,10 +43,12 @@ export function NotificationsSocketProvider({ children }: { children: ReactNode 
       // summaries page via the notification's `payload.href` on click.
       s.on('summaryReady', (payload: { sessionId?: string; href?: string; title?: string }) => {
         invalidateNotifications()
-        toast.success(payload?.title ?? 'Lesson summary is ready', {
-          action: payload?.href
-            ? { label: 'View', onClick: () => window.location.assign(payload.href!) }
-            : undefined,
+        void import('@app/ui/toast').then(({ toast }) => {
+          toast.success(payload?.title ?? 'Lesson summary is ready', {
+            action: payload?.href
+              ? { label: 'View', onClick: () => window.location.assign(payload.href!) }
+              : undefined,
+          })
         })
       })
     },

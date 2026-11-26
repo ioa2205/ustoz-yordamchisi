@@ -216,8 +216,8 @@
   cursor: pointer;
   flex-shrink: 0;
   transition:
-    background-color 180ms var(--yd-ease),
-    color 180ms var(--yd-ease);
+    background-color var(--yd-duration-standard) var(--yd-ease),
+    color var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-class-switcher-btn:hover {
@@ -258,7 +258,7 @@
   font-size: 14.5px;
   line-height: 1.3;
   min-width: 0;
-  transition: background-color 150ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-class-switcher-item:hover {
@@ -397,7 +397,7 @@
   color: var(--yd-ink);
   text-decoration: none;
   min-width: 0;
-  transition: background-color 150ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 a.yd-overview-row:hover {
@@ -447,7 +447,7 @@ a.yd-overview-row:hover {
   color: var(--yd-ink);
   text-decoration: none;
   min-width: 0;
-  transition: opacity 150ms var(--yd-ease);
+  transition: opacity var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-overview-suggest-row:hover {

@@ -94,7 +94,7 @@ export function UnitCard({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: unit.id })
+  } = useSortable({ id: unit.id, transition: { duration: 200, easing: 'var(--yd-ease)' } })
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),

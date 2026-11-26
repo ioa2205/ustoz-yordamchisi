@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
 import { Star } from 'lucide-react'
 import { cx } from '@/lib/cx'
 import type { DocKind } from '@/lib/routes'
@@ -101,22 +100,18 @@ export function DocCover({
   badge?: ReactNode
   className?: string | undefined
 }) {
-  const reducedMotion = useReducedMotion()
-
   return (
     <article className={cx('yd-doc', className)} data-interactive={href ? '' : undefined}>
       <div className="yd-doc-art">
         <div className="yd-doc-art-top">
           <KindTag kind={kind} label={kindLabel} />
           {onToggleFavorite && favoriteLabel ? (
-            <motion.button
+            <button
               type="button"
               className="yd-doc-fav"
               aria-label={favoriteLabel}
               aria-pressed={favorite}
               onClick={onToggleFavorite}
-              {...(reducedMotion ? {} : { whileTap: { scale: 0.88 } })}
-              transition={{ type: 'spring', stiffness: 460, damping: 24 }}
             >
               <Star
                 size={15}
@@ -124,7 +119,7 @@ export function DocCover({
                 fill={favorite ? 'currentColor' : 'none'}
                 aria-hidden="true"
               />
-            </motion.button>
+            </button>
           ) : null}
         </div>
         <Miniature kind={kind} />
@@ -132,14 +127,14 @@ export function DocCover({
 
       <div className="yd-doc-body">
         {href ? (
-          <Link href={href} className="yd-doc-title">
+          <Link href={href} prefetch={false} className="yd-doc-title">
             {title}
           </Link>
         ) : (
           <span className="yd-doc-title">{title}</span>
         )}
         <div className="yd-doc-meta">
-          <span>
+          <span suppressHydrationWarning>
             {meta}
             {meta && updatedAt ? ' · ' : null}
             {updatedAt}

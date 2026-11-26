@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { PageSkeleton } from '@/components/desk'
+import { PageSkeleton } from '@/components/desk/Loading'
 import type { JournalView as JournalMode } from '@/lib/routes'
 import { JournalView } from '@/surfaces/journal/JournalView'
 

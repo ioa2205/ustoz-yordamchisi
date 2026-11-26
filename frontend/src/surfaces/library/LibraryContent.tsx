@@ -1,12 +1,17 @@
 'use client'
 
 import '@/styles/desk-library.css'
+
+import { memo } from 'react'
 import type { LibrarySummary } from '@app/zod-schemas/library'
 import type { ShelfKindFilter } from './library-model'
 import { KindChips } from './parts/KindChips'
 import { ShelfFilters } from './parts/ShelfFilters'
-import { ShelfGrid } from './parts/ShelfGrid'
+import { ShelfGrid as ShelfGridPart } from './parts/ShelfGrid'
 import { ShelfHeader } from './parts/ShelfHeader'
+
+// The grid re-renders only when its own props change, not on every keystroke (P15).
+const ShelfGrid = memo(ShelfGridPart)
 
 export interface LibraryContentProps {
   status: 'loading' | 'error' | 'ready'

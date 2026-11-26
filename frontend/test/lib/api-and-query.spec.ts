@@ -15,11 +15,10 @@ import {
 } from '@/lib/api/impersonation-token'
 import { applyServerValidationErrors } from '@/lib/query/apply-server-validation'
 
-// `client.ts` calls `toast` (from @app/ui) at runtime; mock it so we can
+// `client.ts` calls `toast` (from @app/ui/toast) at runtime; mock it so we can
 // assert the toast side-effects of the cache onError handlers.
 const toastError = vi.fn()
-vi.mock('@app/ui', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@app/ui')>()),
+vi.mock('@app/ui/toast', () => ({
   toast: { error: (...args: unknown[]) => toastError(...args) },
 }))
 
@@ -308,7 +307,14 @@ describe('applyServerValidationErrors', () => {
 // ---------------------------------------------------------------------------
 // lib/query/client.ts
 // ---------------------------------------------------------------------------
+const WAIT_OPTS = { timeout: 5000 }
+const flushToast = () => new Promise<void>((resolve) => setTimeout(resolve, 25))
+
 describe('createAppQueryClient', () => {
+  beforeAll(async () => {
+    await import('@app/ui/toast')
+  })
+
   beforeEach(() => {
     toastError.mockReset()
   })
@@ -334,9 +340,13 @@ describe('createAppQueryClient', () => {
       requestId: 'req-9',
     })
     onError(err, { meta: undefined } as never)
-    expect(toastError).toHaveBeenCalledWith('Something went wrong', {
-      description: 'Try again in a moment.\nReference: req-9',
-    })
+    await vi.waitFor(
+      () =>
+        expect(toastError).toHaveBeenCalledWith('Something went wrong', {
+          description: 'Try again in a moment.\nReference: req-9',
+        }),
+      WAIT_OPTS,
+    )
   })
 
   it('explains a rejected request without leaking the server message', async () => {
@@ -345,9 +355,13 @@ describe('createAppQueryClient', () => {
     const onError = qc.getQueryCache().config.onError!
     const err = new ApiError({ status: 400, code: 'BAD', message: 'nope' })
     onError(err, { meta: undefined } as never)
-    expect(toastError).toHaveBeenCalledWith('Something went wrong', {
-      description: 'Check the details and try again.',
-    })
+    await vi.waitFor(
+      () =>
+        expect(toastError).toHaveBeenCalledWith('Something went wrong', {
+          description: 'Check the details and try again.',
+        }),
+      WAIT_OPTS,
+    )
   })
 
   it('uses the active locale’s wording once the bridge sets it', async () => {
@@ -367,9 +381,13 @@ describe('createAppQueryClient', () => {
       new ApiError({ status: 404, code: 'NOT_FOUND', message: 'x', requestId: 'r1' }),
       { meta: undefined } as never,
     )
-    expect(toastError).toHaveBeenCalledWith('Nimadir xato ketdi', {
-      description: 'Topilmadi.\nMurojaat raqami: r1',
-    })
+    await vi.waitFor(
+      () =>
+        expect(toastError).toHaveBeenCalledWith('Nimadir xato ketdi', {
+          description: 'Topilmadi.\nMurojaat raqami: r1',
+        }),
+      WAIT_OPTS,
+    )
     // Restore the defaults for the tests below.
     setErrorCopy({
       title: 'Something went wrong',
@@ -388,6 +406,7 @@ describe('createAppQueryClient', () => {
     const onError = qc.getQueryCache().config.onError!
     const err = new ApiError({ status: 500, code: 'INTERNAL', message: 'boom' })
     onError(err, { meta: { silentError: true } } as never)
+    await flushToast()
     expect(toastError).not.toHaveBeenCalled()
   })
 
@@ -396,11 +415,21 @@ describe('createAppQueryClient', () => {
     const qc = createAppQueryClient()
     const onError = qc.getQueryCache().config.onError!
     onError(new Error('plain failure'), { meta: undefined } as never)
-    expect(toastError).toHaveBeenCalledWith('Something went wrong', { description: 'Try again in a moment.' })
+    await vi.waitFor(
+      () =>
+        expect(toastError).toHaveBeenCalledWith('Something went wrong', {
+          description: 'Try again in a moment.',
+        }),
+      WAIT_OPTS,
+    )
     onError(new TypeError('Failed to fetch'), { meta: undefined } as never)
-    expect(toastError).toHaveBeenLastCalledWith('Something went wrong', {
-      description: 'No internet connection. Check it and try again.',
-    })
+    await vi.waitFor(
+      () =>
+        expect(toastError).toHaveBeenLastCalledWith('Something went wrong', {
+          description: 'No internet connection. Check it and try again.',
+        }),
+      WAIT_OPTS,
+    )
   })
 
   it('toasts a fallback for an unknown thrown value', async () => {
@@ -408,7 +437,13 @@ describe('createAppQueryClient', () => {
     const qc = createAppQueryClient()
     const onError = qc.getQueryCache().config.onError!
     onError('weird-string' as never, { meta: undefined } as never)
-    expect(toastError).toHaveBeenCalledWith('Something went wrong', { description: 'Try again in a moment.' })
+    await vi.waitFor(
+      () =>
+        expect(toastError).toHaveBeenCalledWith('Something went wrong', {
+          description: 'Try again in a moment.',
+        }),
+      WAIT_OPTS,
+    )
   })
 
   it('mutation cache onError honours mutation meta.silentError', async () => {
@@ -417,9 +452,16 @@ describe('createAppQueryClient', () => {
     const onError = qc.getMutationCache().config.onError!
     const err = new ApiError({ status: 500, code: 'INTERNAL', message: 'boom' })
     onError(err, undefined, undefined, { meta: { silentError: true } } as never)
+    await flushToast()
     expect(toastError).not.toHaveBeenCalled()
 
     onError(err, undefined, undefined, { meta: undefined } as never)
-    expect(toastError).toHaveBeenCalledWith('Something went wrong', { description: 'Try again in a moment.' })
+    await vi.waitFor(
+      () =>
+        expect(toastError).toHaveBeenCalledWith('Something went wrong', {
+          description: 'Try again in a moment.',
+        }),
+      WAIT_OPTS,
+    )
   })
 })

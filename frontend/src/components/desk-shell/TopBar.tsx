@@ -4,10 +4,12 @@ import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Plus, Search } from 'lucide-react'
-import { Button, IconButton, Kbd } from '@/components/desk'
+import { Button } from '@/components/desk/Button'
+import { IconButton } from '@/components/desk/IconButton'
+import { Kbd } from '@/components/desk/Kbd'
 import { LogoMark } from '@/components/brand/LogoMark'
 import { useHydrated } from '@/lib/use-hydrated'
-import { routes } from '@/lib/routes'
+import { isSettingsPath, routes, withinRoute } from '@/lib/routes'
 import { AccountMenu, type ShellUser } from './AccountMenu'
 import { AssistantButton } from './assistant/AssistantButton'
 import { destinationOf, NavLinks } from './NavLinks'
@@ -18,8 +20,8 @@ function useSectionTitle(pathname: string): string {
   const t = useTranslations('app')
   const destination = destinationOf(pathname)
   if (destination) return t(`shell.nav.${destination}`)
-  if (pathname.startsWith('/app/live')) return t('hub.go.live')
-  if (pathname.startsWith('/app/settings')) return t('hub.go.settings')
+  if (withinRoute(pathname, routes.live())) return t('hub.go.live')
+  if (isSettingsPath(pathname)) return t('hub.go.settings')
   return 'Ustoz-Yordamchisi'
 }
 
@@ -70,7 +72,7 @@ export function TopBar({
 
   return (
     <header ref={bar} className="yd-top" data-stuck="false">
-      <Link href={routes.today()} className="yd-top-logo" aria-label="Ustoz-Yordamchisi">
+      <Link href={routes.today()} prefetch={false} className="yd-top-logo" aria-label="Ustoz-Yordamchisi">
         <LogoMark size={28} />
       </Link>
       <p className="yd-top-title">{title}</p>

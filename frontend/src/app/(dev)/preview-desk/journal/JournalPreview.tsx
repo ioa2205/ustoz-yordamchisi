@@ -176,7 +176,7 @@ export function JournalPreview({ state }: { state: JournalPreviewState }) {
         lessonPicks={state === 'empty' ? [] : PREVIEW_LESSON_PICKS}
         attendanceStatus="ready"
         attendanceEntries={entries}
-        attendanceSaveStatus={state === 'attendance-done' ? 'saved' : 'idle'}
+        saveStatus={state === 'attendance-done' ? 'saved' : 'idle'}
         rowSaves={rowSaves}
         onSelectAttendance={onSelectAttendance}
         onMarkAllPresent={onMarkAllPresent}

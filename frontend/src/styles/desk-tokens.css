@@ -55,6 +55,8 @@
   /* Typography & motion */
   --yd-font: var(--font-onest), system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --yd-ease: cubic-bezier(0.2, 0.75, 0.15, 1);
+  --yd-duration-micro: 120ms;
+  --yd-duration-standard: 200ms;
 
   /* Layers */
   --yd-z-sticky: 10;
@@ -174,13 +176,33 @@
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  html:root:has(.yd),
+  .yd,
   .yd *,
   .yd *::before,
-  .yd *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .yd *::after,
+  html:root:has(.yd) [data-sonner-toast] {
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
+  }
+
+  .yd :is(
+    .yd-btn:active,
+    .yd-icon-btn:active,
+    .yd-card[data-interactive]:hover,
+    .yd-doc[data-interactive]:hover,
+    .yd-shelf-card:hover,
+    .yd-live-start:hover,
+    .yd-tab-plus:active,
+    .yd-plan-card:hover
+  ) {
+    transform: none !important;
+  }
+
+  .yd :is(.yd-doc-fav, .yd-shelf-fav, .yd-shelf-fav svg) {
+    scale: none !important;
+    transform: none !important;
   }
 }
 

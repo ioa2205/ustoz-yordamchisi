@@ -13,6 +13,7 @@ export function Menu({
   side = 'bottom',
   className,
   open,
+  defaultOpen,
   onOpenChange,
   modal = false,
 }: {
@@ -22,6 +23,7 @@ export function Menu({
   side?: 'top' | 'bottom' | 'left' | 'right' | undefined
   className?: string | undefined
   open?: boolean | undefined
+  defaultOpen?: boolean | undefined
   onOpenChange?: ((open: boolean) => void) | undefined
   modal?: boolean | undefined
 }) {
@@ -29,6 +31,7 @@ export function Menu({
     <DropdownMenuPrimitive.Root
       modal={modal}
       {...(open === undefined ? {} : { open })}
+      {...(defaultOpen === undefined ? {} : { defaultOpen })}
       {...(onOpenChange ? { onOpenChange } : {})}
     >
       <DropdownMenuPrimitive.Trigger asChild>{trigger}</DropdownMenuPrimitive.Trigger>

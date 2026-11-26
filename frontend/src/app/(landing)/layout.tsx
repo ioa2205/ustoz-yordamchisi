@@ -2,6 +2,7 @@ import '@/styles/landing.css'
 import '@/styles/landing-pages.css'
 import type { ReactNode } from 'react'
 import { getTranslations } from 'next-intl/server'
+import { ClientMessages } from '@/components/i18n/ClientMessages'
 import { MarketingAnalytics } from '@/components/marketing/MarketingAnalytics'
 import { LandingHeader } from '@/components/landing/LandingHeader'
 import { LandingFooter } from '@/components/landing/LandingFooter'
@@ -15,19 +16,21 @@ import { LandingFooter } from '@/components/landing/LandingFooter'
 export default async function LandingLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations('site')
   return (
-    <div className="lp">
-      <a href="#main" className="lp-skip">
-        {t('skipToContent')}
-      </a>
-      <LandingHeader />
-      <main id="main" tabIndex={-1} className="lp-main">
-        {children}
-      </main>
-      <LandingFooter />
-      <MarketingAnalytics />
-      <noscript>
-        <style>{`.lp [data-play] *{animation:none!important}`}</style>
-      </noscript>
-    </div>
+    <ClientMessages>
+      <div className="lp">
+        <a href="#main" className="lp-skip">
+          {t('skipToContent')}
+        </a>
+        <LandingHeader />
+        <main id="main" tabIndex={-1} className="lp-main">
+          {children}
+        </main>
+        <LandingFooter />
+        <MarketingAnalytics />
+        <noscript>
+          <style>{`.lp [data-play] *{animation:none!important}`}</style>
+        </noscript>
+      </div>
+    </ClientMessages>
   )
 }

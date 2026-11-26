@@ -1,21 +1,45 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { memo, useEffect, useState, type ReactNode } from 'react'
+import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { isFocusPath } from '@/lib/routes'
-import { AssistantDrawer } from './assistant/AssistantDrawer'
-import { BottomBar } from './BottomBar'
+import { useAssistantStore } from './assistant/assistant-store'
+import { BottomBar as BottomBarPart } from './BottomBar'
 import { type ShellUser } from './AccountMenu'
-import { Hub, type HubProps } from './hub/Hub'
+import type { HubProps } from './hub/Hub'
 import type { NotificationsViewProps } from './NotificationsPopover'
 import { RecorderDock } from './RecorderDock'
-import { TopBar } from './TopBar'
+import { TopBar as TopBarPart } from './TopBar'
+
+// The bars re-render only when their own props change, not each time a query
+// in the shell lands (P15: total blocking time).
+const TopBar = memo(TopBarPart)
+const BottomBar = memo(BottomBarPart)
+
+const Hub = dynamic(() => import('./hub/Hub').then((m) => m.Hub), { ssr: false })
+const AssistantDrawer = dynamic(() => import('./assistant/AssistantDrawer').then((m) => m.AssistantDrawer), {
+  ssr: false,
+})
+
+function LazyAssistantDrawer() {
+  const open = useAssistantStore((state) => state.open)
+  const [opened, setOpened] = useState(false)
+
+  useEffect(() => {
+    if (open) setOpened(true)
+  }, [open])
+
+  // Keep the conversation in memory across close and reopen.
+  return open || opened ? <AssistantDrawer /> : null
+}
 
 export interface DeskChromeProps {
   user: ShellUser
   children: ReactNode
-  hub: HubProps
+  hub?: HubProps | undefined
+  hubSlot?: ReactNode | undefined
   notifications: NotificationsViewProps
   onFind: () => void
   onCreate: () => void
@@ -39,6 +63,7 @@ export function DeskChrome({
   user,
   children,
   hub,
+  hubSlot,
   notifications,
   onFind,
   onCreate,
@@ -77,8 +102,8 @@ export function DeskChrome({
         {children}
       </main>
       {focus ? null : <BottomBar pathname={pathname} onCreate={onCreate} />}
-      <Hub {...hub} />
-      {assistant === undefined ? <AssistantDrawer /> : assistant}
+      {hubSlot ?? (hub?.open ? <Hub {...hub} /> : null)}
+      {assistant === undefined ? <LazyAssistantDrawer /> : assistant}
       <RecorderDock />
     </>
   )

@@ -1,4 +1,9 @@
-import './sentry.client.config'
-import * as Sentry from '@sentry/nextjs'
+import { loadBrowserSentry } from './src/lib/observability/browser-sentry'
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart
+void loadBrowserSentry()
+
+export function onRouterTransitionStart(
+  ...args: Parameters<typeof import('@sentry/nextjs').captureRouterTransitionStart>
+) {
+  void loadBrowserSentry()?.then((sentry) => sentry?.captureRouterTransitionStart(...args))
+}

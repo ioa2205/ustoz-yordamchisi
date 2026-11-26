@@ -2,7 +2,8 @@
 
 import { useId } from 'react'
 import { useTranslations } from 'next-intl'
-import { SearchBox, Select, Switch } from '@/components/desk'
+import { SearchBox, Select } from '@/components/desk/Field'
+import { Switch } from '@/components/desk/Switch'
 import { GRADES } from '@/features/_shared/content-list/content-types'
 
 export function ShelfFilters({

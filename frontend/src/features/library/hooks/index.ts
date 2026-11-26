@@ -107,3 +107,25 @@ export function useFavoriteToggle() {
     },
   })
 }
+
+export function useDeleteLibraryItem() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ type, id }: { type: LibraryItemType; id: string }) => {
+      switch (type) {
+        case 'LESSON_PLAN':
+          return call(api.DELETE('/lessons/{id}', { params: { path: { id } } }))
+        case 'PRESENTATION':
+          return call(api.DELETE('/presentations/{id}', { params: { path: { id } } }))
+        case 'QUIZ':
+          return call(api.DELETE('/quizzes/{id}', { params: { path: { id } } }))
+        case 'RESOURCE':
+          return call(api.DELETE('/resources/{id}', { params: { path: { id } } }))
+      }
+    },
+    onSuccess: (_data, { type }) => {
+      void queryClient.invalidateQueries({ queryKey: [TYPE_LIST[type], 'list'] })
+      void queryClient.invalidateQueries({ queryKey: ['library', 'list'] })
+    },
+  })
+}

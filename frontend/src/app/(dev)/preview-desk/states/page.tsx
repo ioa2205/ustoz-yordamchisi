@@ -28,7 +28,14 @@ export default async function StatesPreviewPage({
   return (
     <PreviewFrame>
       <div className="yd-page-state">
-        {state === 'loading' ? <PageSkeleton label={t('loading')} /> : <NotFoundContent insideApp />}
+        {state === 'loading' ? (
+          <>
+            <h1 className="yd-sr">{t('loading')}</h1>
+            <PageSkeleton label={t('loading')} />
+          </>
+        ) : (
+          <NotFoundContent insideApp />
+        )}
       </div>
     </PreviewFrame>
   )

@@ -35,7 +35,7 @@ export function TimelineRow({
       <span className="yd-timeline-time">{time}</span>
       <div className="yd-timeline-body">
         {href ? (
-          <Link href={href} className="yd-timeline-title">
+          <Link href={href} prefetch={false} className="yd-timeline-title">
             {title}
           </Link>
         ) : (

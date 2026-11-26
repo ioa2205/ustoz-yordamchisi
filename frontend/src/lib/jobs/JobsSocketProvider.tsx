@@ -73,6 +73,7 @@ export function JobsSocketProvider({ children }: { children: ReactNode }) {
 
   const { socket, connected } = useNamespaceSocket({
     namespace: 'jobs',
+    defer: true,
     onConnect: () => {
       if (connectedBefore.current) void queryClient.invalidateQueries({ queryKey: ['jobs'] })
       connectedBefore.current = true

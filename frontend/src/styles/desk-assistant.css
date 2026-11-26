@@ -76,7 +76,7 @@
   background: transparent;
   color: var(--yd-amber-ink);
   cursor: pointer;
-  transition: background-color 140ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-asst-chip-remove:hover {
@@ -149,7 +149,7 @@
   font: 500 14px/1.4 var(--yd-font);
   text-align: left;
   cursor: pointer;
-  transition: background-color 160ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-asst-starter:hover {
@@ -348,7 +348,7 @@
   color: var(--yd-sky-ink);
   font: 600 12.5px/1.2 var(--yd-font);
   cursor: pointer;
-  transition: background-color 140ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-asst-slides-link:hover {
@@ -372,7 +372,7 @@
   color: var(--yd-ink);
   font: 500 13px/1.25 var(--yd-font);
   cursor: pointer;
-  transition: background-color 140ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-asst-quick-btn:hover:not(:disabled) {

@@ -71,6 +71,39 @@ export function partOfDay(now: Date): PartOfDay {
   return 'evening'
 }
 
+/**
+ * The browser writes its IANA time zone here so the server can render the
+ * greeting in the teacher's own zone (and the page paints it before hydration).
+ */
+export const TZ_COOKIE = 'yd-tz'
+
+/**
+ * `date` re-expressed as a Date whose local fields are the wall clock in
+ * `timeZone`, so `partOfDay` and the date formatters read the teacher's day on
+ * any server. `null` for an unknown zone.
+ */
+export function wallClock(date: Date, timeZone: string): Date | null {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      hourCycle: 'h23',
+    }).formatToParts(date)
+    const get = (type: Intl.DateTimeFormatPartTypes) =>
+      Number(parts.find((part) => part.type === type)?.value)
+    const fields = [get('year'), get('month'), get('day'), get('hour'), get('minute')] as const
+    if (fields.some((value) => !Number.isFinite(value))) return null
+    const [year, month, day, hour, minute] = fields
+    return new Date(year, month - 1, day, hour, minute)
+  } catch {
+    return null
+  }
+}
+
 /** Local calendar date key `YYYY-MM-DD`. */
 export function localDateKey(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0')

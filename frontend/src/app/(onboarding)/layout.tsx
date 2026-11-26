@@ -2,6 +2,7 @@ import '@/styles/landing.css'
 import '@/styles/account.css'
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
+import { ClientMessages } from '@/components/i18n/ClientMessages'
 import { auth } from '@/lib/auth'
 import { fetchProfileServer } from '@/lib/server-profile'
 import { routes } from '@/lib/routes'
@@ -30,5 +31,9 @@ export default async function OnboardingLayout({
   if (profile?.onboardingCompletedAt) {
     redirect(routes.today())
   }
-  return <div className="lp">{children}</div>
+  return (
+    <ClientMessages>
+      <div className="lp">{children}</div>
+    </ClientMessages>
+  )
 }

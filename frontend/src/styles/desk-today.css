@@ -120,8 +120,17 @@
   position: relative;
   z-index: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 8px;
   max-width: 820px;
+  min-height: 124px;
+}
+
+@media (min-width: 760px) {
+  .yd-today-head-inner {
+    min-height: calc(26px + 2.16 * clamp(30px, 2.6vw + 8px, 44px));
+  }
 }
 
 .yd-today-date {
@@ -139,10 +148,12 @@
   letter-spacing: -0.035em;
   color: var(--yd-ink);
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .yd-today-summary-skel {
   display: inline-block;
+  max-width: 100%;
   vertical-align: middle;
 }
 
@@ -155,9 +166,24 @@
 }
 
 /* ---- Now / Next hero card ------------------------------------------------- */
+/* One reserved height for every state (loading, next, now, done for the day),
+   so the timeline below never jumps when the schedule lands or a lesson ends.
+   Sized to a lesson card with its actions wrapped on a phone, one row wider. */
 .yd-today-now {
   display: grid;
+  align-content: start;
   gap: 16px;
+  min-height: 270px;
+}
+
+.yd-today-now-rest {
+  align-content: space-between;
+}
+
+@media (min-width: 760px) {
+  .yd-today-now {
+    min-height: 216px;
+  }
 }
 
 .yd-today-now-top {
@@ -238,7 +264,7 @@
   color: var(--yd-sky-ink);
   font: 500 13.5px/1 var(--yd-font);
   text-decoration: none;
-  transition: background-color 120ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-today-card-link:hover {
@@ -279,7 +305,7 @@
   background: var(--yd-fill);
   color: var(--yd-ink);
   text-decoration: none;
-  transition: background-color 120ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-today-attn-item:hover {
@@ -400,7 +426,7 @@
   background: var(--yd-fill);
   color: var(--yd-ink);
   text-decoration: none;
-  transition: background-color 120ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-today-week-day:hover {

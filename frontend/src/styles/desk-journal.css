@@ -117,8 +117,8 @@
   cursor: pointer;
   white-space: nowrap;
   transition:
-    background-color 150ms var(--yd-ease),
-    color 150ms var(--yd-ease);
+    background-color var(--yd-duration-micro) var(--yd-ease),
+    color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-j-pick-btn:hover {
@@ -204,8 +204,8 @@
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition:
-    background-color 120ms var(--yd-ease),
-    color 120ms var(--yd-ease);
+    background-color var(--yd-duration-micro) var(--yd-ease),
+    color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-j-month-day:hover {
@@ -272,7 +272,7 @@
   padding: 10px;
   border-radius: 14px;
   min-width: 0;
-  transition: background-color 150ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-j-att-row:nth-child(even) {
@@ -364,8 +364,8 @@
   text-align: center;
   cursor: pointer;
   transition:
-    background-color 120ms var(--yd-ease),
-    color 120ms var(--yd-ease);
+    background-color var(--yd-duration-micro) var(--yd-ease),
+    color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-j-att-opt:hover {
@@ -656,7 +656,7 @@
   font: 500 14.5px/1 var(--yd-font);
   font-variant-numeric: tabular-nums;
   color: var(--yd-ink);
-  transition: background-color 120ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-j-cell:hover .yd-j-cell-pill {

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { DialogPrimitive } from '@app/ui'
 import { cx } from '@/lib/cx'
+import { useDialogFocus } from './use-dialog-focus'
 
 /** Slide-over drawer (`side="right"`) or bottom sheet (`side="bottom"`). */
 export function Sheet({
@@ -31,6 +32,7 @@ export function Sheet({
   onOpenAutoFocus?: ((event: Event) => void) | undefined
   onCloseAutoFocus?: ((event: Event) => void) | undefined
 }) {
+  const focus = useDialogFocus(onOpenAutoFocus, onCloseAutoFocus)
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -39,8 +41,7 @@ export function Sheet({
           className={cx('yd yd-sheet', className)}
           data-side={side}
           {...(description ? {} : { 'aria-describedby': undefined })}
-          {...(onOpenAutoFocus ? { onOpenAutoFocus } : {})}
-          {...(onCloseAutoFocus ? { onCloseAutoFocus } : {})}
+          {...focus}
         >
           <div className="yd-dialog-head">
             <div>

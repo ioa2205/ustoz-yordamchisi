@@ -3,12 +3,12 @@
 import '@/styles/desk-tokens.css'
 import '@/styles/desk-kit.css'
 import '@/styles/desk-shell.css'
-import '@/styles/desk-assistant.css'
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
+import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
-import { useHotkeys } from 'react-hotkeys-hook'
-import { ConfirmProvider, TooltipProvider } from '@/components/desk'
+import { ConfirmProvider } from '@/components/desk/ConfirmProvider'
+import { TooltipProvider } from '@/components/desk/Tooltip'
 import { describeNotice } from '@/components/notifications/notice-model'
 import { ScribeProvider } from '@/features/scribe/ScribeProvider'
 import {
@@ -21,13 +21,17 @@ import { useUiStore } from '@/stores/ui-store'
 import { useAssistantStore } from './assistant/assistant-store'
 import type { ShellUser } from './AccountMenu'
 import { DeskChrome } from './DeskChrome'
-import { useSearchResults } from './hub/useSearchResults'
+import type { NotificationsStatus } from './NotificationsPopover'
+
+const ConnectedHub = dynamic(() => import('./hub/ConnectedHub').then((m) => m.ConnectedHub), {
+  ssr: false,
+})
 
 /**
  * The signed-in app's frame (§10 P5). Provider order matches the old shell:
  * tooltips, the recorder's provider, the desk confirm dialog, then the `.yd`
- * root. It owns the hooks (search, notifications, ⌘K) and hands `DeskChrome`
- * plain props.
+ * root. It owns the hooks (notifications, ⌘K) and hands `DeskChrome`
+ * plain props; search loads with the hub on first open.
  */
 export function DeskShell({ user, children }: { user: ShellUser; children: ReactNode }) {
   const pathname = usePathname()
@@ -38,42 +42,26 @@ export function DeskShell({ user, children }: { user: ShellUser; children: React
   const hubSeed = useUiStore((state) => state.commandPaletteSeed)
   const hubMode = useUiStore((state) => state.commandPaletteMode)
   const setHubOpen = useUiStore((state) => state.setCommandPaletteOpen)
-  const [query, setQuery] = useState('')
-  const results = useSearchResults(query, hubOpen)
 
   useEffect(() => {
-    if (hubOpen) setQuery(hubSeed)
-  }, [hubOpen, hubSeed])
-
-  const closeHub = () => {
-    setHubOpen(false, '', 'find')
-    setQuery('')
-  }
-
-  useHotkeys(
-    'mod+k',
-    (event) => {
-      event.preventDefault()
-      setHubOpen(true, '', 'find')
-    },
-    { preventDefault: true, enableOnFormTags: true, enableOnContentEditable: true },
-    [setHubOpen],
-  )
-
-  useHotkeys(
-    'mod+j',
-    (event) => {
-      event.preventDefault()
-      if (useUiStore.getState().commandPaletteOpen) {
-        setHubOpen(false, '', 'find')
-        setQuery('')
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey) return
+      const key = event.key.toLowerCase()
+      if (key === 'k') {
+        event.preventDefault()
+        setHubOpen(true, '', 'find')
+      } else if (key === 'j') {
+        event.preventDefault()
+        if (useUiStore.getState().commandPaletteOpen) {
+          setHubOpen(false, '', 'find')
+        }
+        const assistant = useAssistantStore.getState()
+        assistant.setOpen(!assistant.open)
       }
-      const assistant = useAssistantStore.getState()
-      assistant.setOpen(!assistant.open)
-    },
-    { preventDefault: true, enableOnFormTags: true, enableOnContentEditable: true },
-    [setHubOpen],
-  )
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [setHubOpen])
 
   // Notifications: the count always, the list once the bell is open.
   const notesOpen = useUiStore((state) => state.notificationsDrawerOpen)
@@ -89,6 +77,47 @@ export function DeskShell({ user, children }: { user: ShellUser; children: React
     setNotesOpen(false)
   }, [pathname, setNotesOpen])
 
+  // Stable props, so the memoised bars skip the renders that aren't theirs.
+  const latest = useRef({ list, markRead, markAll })
+  latest.current = { list, markRead, markAll }
+  const noteActions = useMemo(
+    () => ({
+      onRetry: () => void latest.current.list.refetch(),
+      onRead: (id: string) => latest.current.markRead.mutate({ id }),
+      onMarkAll: () => latest.current.markAll.mutate(),
+    }),
+    [],
+  )
+  const unreadCount = list.data?.unreadCount ?? unread.data?.count ?? 0
+  const notesStatus: NotificationsStatus = list.isLoading
+    ? 'loading'
+    : list.isError && !list.data
+      ? 'error'
+      : 'ready'
+  const markingAll = markAll.isPending
+  const notifications = useMemo(
+    () => ({
+      open: notesOpen,
+      onOpenChange: setNotesOpen,
+      notices,
+      unreadCount,
+      status: notesStatus,
+      markingAll,
+      ...noteActions,
+    }),
+    [notesOpen, setNotesOpen, notices, unreadCount, notesStatus, markingAll, noteActions],
+  )
+  const onFind = useCallback(() => setHubOpen(true, '', 'find'), [setHubOpen])
+  const onCreate = useCallback(() => setHubOpen(true, '', 'create'), [setHubOpen])
+  const onHubOpenChange = useCallback(
+    (open: boolean) => setHubOpen(open, open ? hubSeed : '', open ? hubMode : 'find'),
+    [setHubOpen, hubSeed, hubMode],
+  )
+  const onAskAssistant = useCallback(
+    (text: string) => useAssistantStore.getState().setOpen(true, text),
+    [],
+  )
+
   return (
     <TooltipProvider delayDuration={200}>
       <ScribeProvider>
@@ -96,32 +125,20 @@ export function DeskShell({ user, children }: { user: ShellUser; children: React
           <div className="yd yd-shell">
             <DeskChrome
               user={user}
-              hub={{
-                open: hubOpen,
-                mode: hubMode,
-                query,
-                results,
-                onQueryChange: setQuery,
-                onOpenChange: (open) => (open ? setHubOpen(true, query, hubMode) : closeHub()),
-                onAskAssistant: (text) => useAssistantStore.getState().setOpen(true, text),
-              }}
-              notifications={{
-                open: notesOpen,
-                onOpenChange: setNotesOpen,
-                notices,
-                unreadCount: list.data?.unreadCount ?? unread.data?.count ?? 0,
-                status: list.isLoading ? 'loading' : list.isError && !list.data ? 'error' : 'ready',
-                onRetry: () => void list.refetch(),
-                onRead: (id) => markRead.mutate({ id }),
-                onMarkAll: () => markAll.mutate(),
-                markingAll: markAll.isPending,
-              }}
-              onFind={() => {
-                setHubOpen(true, '', 'find')
-              }}
-              onCreate={() => {
-                setHubOpen(true, '', 'create')
-              }}
+              hubSlot={
+                hubOpen ? (
+                  <ConnectedHub
+                    open={hubOpen}
+                    mode={hubMode}
+                    seed={hubSeed}
+                    onOpenChange={onHubOpenChange}
+                    onAskAssistant={onAskAssistant}
+                  />
+                ) : null
+              }
+              notifications={notifications}
+              onFind={onFind}
+              onCreate={onCreate}
             >
               {children}
             </DeskChrome>

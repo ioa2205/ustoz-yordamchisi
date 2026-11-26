@@ -165,7 +165,7 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 120ms var(--yd-ease);
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-live-lesson:hover {
@@ -285,7 +285,7 @@
   background: var(--yd-night-sky);
   color: var(--yd-night);
   cursor: pointer;
-  transition: transform 160ms var(--yd-ease);
+  transition: transform var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-live-start:hover {
@@ -383,7 +383,7 @@
   min-width: 2px;
   border-radius: 2px;
   background: var(--yd-night-2);
-  transition: background-color 120ms linear;
+  transition: background-color var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-live-level span[data-on] {
@@ -415,7 +415,7 @@
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: filter 120ms var(--yd-ease);
+  transition: filter var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-live-btn:hover {

@@ -143,8 +143,8 @@
   box-shadow: var(--yd-e1);
   min-width: 0;
   transition:
-    box-shadow 180ms var(--yd-ease),
-    transform 180ms var(--yd-ease);
+    box-shadow var(--yd-duration-standard) var(--yd-ease),
+    transform var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-plan-card:hover {

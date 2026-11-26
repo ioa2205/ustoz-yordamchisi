@@ -90,12 +90,13 @@ export type LinkButtonProps = Omit<ComponentPropsWithoutRef<typeof Link>, 'class
   }
 
 export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(function LinkButton(
-  { tone, size, block, icon, trailingIcon, className, children, ...rest },
+  { tone, size, block, icon, trailingIcon, className, children, prefetch = false, ...rest },
   ref,
 ) {
   return (
     <Link
       ref={ref}
+      prefetch={prefetch}
       className={cx('yd-btn', className)}
       {...dataProps({ tone, size, block })}
       {...rest}

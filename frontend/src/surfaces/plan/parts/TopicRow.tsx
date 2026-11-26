@@ -74,7 +74,7 @@ export function TopicRow({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: topic.id })
+  } = useSortable({ id: topic.id, transition: { duration: 200, easing: 'var(--yd-ease)' } })
 
   const prepareHref = routes.create({
     kind: 'lesson',

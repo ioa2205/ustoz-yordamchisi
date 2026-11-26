@@ -53,9 +53,9 @@ export function JournalToolbar({
   monthlyData,
   lessonPicks,
   attendanceCounts,
-  attendanceSaveStatus,
   attendanceDisabled,
   onMarkAllPresent,
+  saveStatus,
   // Marks props
   classAverage,
   assignmentsCount,
@@ -79,9 +79,9 @@ export function JournalToolbar({
   monthlyData: Record<string, DayAttendance> | undefined
   lessonPicks: LessonDatePick[]
   attendanceCounts: AttendanceCounts
-  attendanceSaveStatus: SaveStatus
   attendanceDisabled: boolean
   onMarkAllPresent: () => void
+  saveStatus: SaveStatus
   classAverage: number | null
   assignmentsCount: number
   flaggedCount: number
@@ -114,25 +114,23 @@ export function JournalToolbar({
         />
 
         <div className="yd-j-toolbar-actions">
+          <SaveState
+            status={saveStatus}
+            labels={{
+              saving: t('kit.saveState.saving'),
+              saved: t('kit.saveState.saved'),
+              failed: t('kit.saveState.failed'),
+            }}
+          />
           {mode === 'attendance' ? (
-            <>
-              <SaveState
-                status={attendanceSaveStatus}
-                labels={{
-                  saving: t('kit.saveState.saving'),
-                  saved: t('kit.saveState.saved'),
-                  failed: t('kit.saveState.failed'),
-                }}
-              />
-              <Button
-                tone="primary"
-                icon={<CheckCheck size={16} strokeWidth={1.75} aria-hidden="true" />}
-                onClick={onMarkAllPresent}
-                disabled={attendanceDisabled}
-              >
-                {t('journal.attendance.markAllPresent')}
-              </Button>
-            </>
+            <Button
+              tone="primary"
+              icon={<CheckCheck size={16} strokeWidth={1.75} aria-hidden="true" />}
+              onClick={onMarkAllPresent}
+              disabled={attendanceDisabled}
+            >
+              {t('journal.attendance.markAllPresent')}
+            </Button>
           ) : (
             <>
               <Popover

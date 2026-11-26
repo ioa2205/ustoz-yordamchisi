@@ -36,7 +36,7 @@
   color: var(--yd-on-ink);
   font: 600 14px/1 var(--yd-font);
   text-decoration: none;
-  transition: top 180ms var(--yd-ease);
+  transition: top var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-skip:focus {
@@ -53,13 +53,14 @@
   gap: 12px;
   height: 56px;
   padding: 0 12px 0 16px;
-  background: color-mix(in srgb, var(--yd-canvas) 86%, transparent);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  backdrop-filter: saturate(1.4) blur(14px);
-  transition: box-shadow 200ms var(--yd-ease);
+  background: var(--yd-canvas);
+  transition: box-shadow var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-top[data-stuck='true'] {
+  background: color-mix(in srgb, var(--yd-canvas) 86%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
   box-shadow: var(--yd-e1);
 }
 
@@ -108,9 +109,9 @@
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color 200ms var(--yd-ease),
-    color 200ms var(--yd-ease),
-    box-shadow 200ms var(--yd-ease);
+    background-color var(--yd-duration-standard) var(--yd-ease),
+    color var(--yd-duration-standard) var(--yd-ease),
+    box-shadow var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-nav-link:hover {
@@ -141,7 +142,7 @@
   font: 400 14.5px/1 var(--yd-font);
   text-align: left;
   cursor: pointer;
-  transition: background-color 200ms var(--yd-ease);
+  transition: background-color var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-find > span {
@@ -169,8 +170,8 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color 200ms var(--yd-ease),
-    color 200ms var(--yd-ease);
+    background-color var(--yd-duration-standard) var(--yd-ease),
+    color var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-asst-btn:hover {
@@ -395,7 +396,7 @@
   color: var(--yd-on-ink);
   box-shadow: var(--yd-e2);
   cursor: pointer;
-  transition: transform 200ms var(--yd-ease);
+  transition: transform var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-tab-plus:active {

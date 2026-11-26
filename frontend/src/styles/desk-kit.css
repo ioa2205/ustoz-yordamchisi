@@ -75,11 +75,11 @@
   cursor: pointer;
   flex-shrink: 0;
   transition:
-    background-color 200ms var(--yd-ease),
-    color 200ms var(--yd-ease),
-    box-shadow 200ms var(--yd-ease),
-    transform 200ms var(--yd-ease),
-    opacity 200ms var(--yd-ease);
+    background-color var(--yd-duration-standard) var(--yd-ease),
+    color var(--yd-duration-standard) var(--yd-ease),
+    box-shadow var(--yd-duration-standard) var(--yd-ease),
+    transform var(--yd-duration-standard) var(--yd-ease),
+    opacity var(--yd-duration-standard) var(--yd-ease);
 }
 
 @media (min-width: 760px) {
@@ -200,11 +200,11 @@
   cursor: pointer;
   flex-shrink: 0;
   transition:
-    background-color 200ms var(--yd-ease),
-    color 200ms var(--yd-ease),
-    box-shadow 200ms var(--yd-ease),
-    transform 200ms var(--yd-ease),
-    opacity 200ms var(--yd-ease);
+    background-color var(--yd-duration-standard) var(--yd-ease),
+    color var(--yd-duration-standard) var(--yd-ease),
+    box-shadow var(--yd-duration-standard) var(--yd-ease),
+    transform var(--yd-duration-standard) var(--yd-ease),
+    opacity var(--yd-duration-standard) var(--yd-ease);
 }
 
 @media (min-width: 760px) {
@@ -302,9 +302,9 @@
   cursor: pointer;
   flex-shrink: 0;
   transition:
-    background-color 180ms var(--yd-ease),
-    color 180ms var(--yd-ease),
-    box-shadow 180ms var(--yd-ease);
+    background-color var(--yd-duration-standard) var(--yd-ease),
+    color var(--yd-duration-standard) var(--yd-ease),
+    box-shadow var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-seg[data-fill=''] button {
@@ -351,8 +351,8 @@
   white-space: nowrap;
   flex-shrink: 0;
   transition:
-    background-color 180ms var(--yd-ease),
-    color 180ms var(--yd-ease);
+    background-color var(--yd-duration-standard) var(--yd-ease),
+    color var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-rtabs a:hover {
@@ -413,8 +413,8 @@
   color: var(--yd-ink);
   font: 400 16px/1.4 var(--yd-font);
   transition:
-    background-color 150ms var(--yd-ease),
-    box-shadow 150ms var(--yd-ease);
+    background-color var(--yd-duration-micro) var(--yd-ease),
+    box-shadow var(--yd-duration-micro) var(--yd-ease);
 }
 
 .yd-input,
@@ -499,8 +499,8 @@
   color: var(--yd-ink-3);
   cursor: text;
   transition:
-    background-color 150ms var(--yd-ease),
-    box-shadow 150ms var(--yd-ease);
+    background-color var(--yd-duration-micro) var(--yd-ease),
+    box-shadow var(--yd-duration-micro) var(--yd-ease);
 }
 
 @media (min-width: 760px) {
@@ -771,8 +771,8 @@
 }
 
 .yd-av[data-tone='2'] {
-  background: var(--yd-amber-wash);
-  color: var(--yd-amber-ink);
+  background: var(--yd-fill-2);
+  color: var(--yd-ink-2);
 }
 
 .yd-av[data-tone='3'] {
@@ -820,8 +820,8 @@
 
 .yd-card[data-interactive=''] {
   transition:
-    box-shadow 200ms var(--yd-ease),
-    transform 200ms var(--yd-ease);
+    box-shadow var(--yd-duration-standard) var(--yd-ease),
+    transform var(--yd-duration-standard) var(--yd-ease);
   cursor: pointer;
 }
 
@@ -987,7 +987,7 @@
   height: 100%;
   border-radius: 999px;
   background: var(--yd-ink);
-  transition: width 250ms var(--yd-ease);
+  transition: width var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-progress[data-tone='assistant'] > span {
@@ -1210,7 +1210,7 @@
   background: var(--yd-fill-2);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 180ms var(--yd-ease);
+  transition: background-color var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-switch[data-state='checked'] {
@@ -1229,7 +1229,7 @@
   border-radius: 50%;
   background: var(--yd-paper);
   box-shadow: var(--yd-e1);
-  transition: transform 180ms var(--yd-ease);
+  transition: transform var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-switch[data-state='checked'] .yd-switch-thumb {
@@ -1307,6 +1307,14 @@
 .yd-empty-mark[data-tone='ok'] {
   background: var(--yd-green-wash);
   color: var(--yd-green);
+}
+
+.yd-empty-object {
+  width: 58px;
+  height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(var(--yd-field) 72%, var(--yd-fill-2) 72%);
+  box-shadow: var(--yd-e1);
 }
 
 .yd-empty-title {
@@ -1483,8 +1491,8 @@
   box-shadow: var(--yd-e1);
   overflow: hidden;
   transition:
-    box-shadow 200ms var(--yd-ease),
-    transform 200ms var(--yd-ease);
+    box-shadow var(--yd-duration-standard) var(--yd-ease),
+    transform var(--yd-duration-standard) var(--yd-ease);
 }
 
 .yd-doc[data-interactive='']:hover {
@@ -1524,6 +1532,11 @@
   color: var(--yd-ink-3);
   box-shadow: var(--yd-e1);
   cursor: pointer;
+  transition: scale var(--yd-duration-micro) var(--yd-ease);
+}
+
+.yd-doc-fav:active {
+  scale: 0.88;
 }
 
 .yd-doc-fav[aria-pressed='true'] {

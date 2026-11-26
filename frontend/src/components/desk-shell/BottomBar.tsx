@@ -33,6 +33,7 @@ export function BottomBar({
       <Link
         key={key}
         href={href}
+        prefetch={false}
         className="yd-tab"
         aria-current={current === key ? 'page' : undefined}
       >

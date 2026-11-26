@@ -1,8 +1,11 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { PageSkeleton } from '@/components/desk'
+import { PageSkeleton } from '@/components/desk/Loading'
+import { ClientMessages, SURFACE_BASE_MESSAGES } from '@/components/i18n/ClientMessages'
 import { ClassesView } from '@/surfaces/classes/ClassesView'
+
+const CLASSES_MESSAGES = [...SURFACE_BASE_MESSAGES, 'app.classes'] as const
 
 export const dynamic = 'force-dynamic'
 
@@ -23,8 +26,10 @@ export default async function ClassesPage({ searchParams }: { searchParams: Sear
   const initialArchived = raw === '1' || raw === 'true'
 
   return (
-    <Suspense fallback={<div className="yd-page-state"><PageSkeleton label="Loading" /></div>}>
-      <ClassesView initialArchived={initialArchived} />
-    </Suspense>
+    <ClientMessages only={CLASSES_MESSAGES}>
+      <Suspense fallback={<div className="yd-page-state"><PageSkeleton label="Loading" /></div>}>
+        <ClassesView initialArchived={initialArchived} />
+      </Suspense>
+    </ClientMessages>
   )
 }

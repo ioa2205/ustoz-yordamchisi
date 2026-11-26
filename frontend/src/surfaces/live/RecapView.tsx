@@ -12,6 +12,7 @@ import {
   useSessionTranscript,
 } from '@/features/scribe/hooks'
 import { routes } from '@/lib/routes'
+import { formatDate } from '@/lib/dates'
 import { localDateKey } from '@/surfaces/today/today-model'
 import { transcriptToText } from './live-model'
 import { RecapContent, type RecapStatus } from './RecapContent'
@@ -36,7 +37,7 @@ export function RecapView({ sessionId }: { sessionId: string }) {
 
   const meta = useMemo(() => {
     if (!startedAt) return className
-    const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date(startedAt))
+    const date = formatDate(new Date(startedAt), locale, { dateStyle: 'long' })
     return className ? t('recap.meta', { date, classroom: className }) : date
   }, [startedAt, className, locale, t])
 
