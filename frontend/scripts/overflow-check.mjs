@@ -1,7 +1,7 @@
 import { chromium } from '@playwright/test'
 
 const BASE = process.env.BASE ?? 'http://localhost:3000'
-const route = process.env.ROUTE ?? '/preview-classroom'
+const route = process.env.ROUTE ?? '/preview-desk/kit'
 const widths = [360, 390, 414, 768]
 
 const browser = await chromium.launch()

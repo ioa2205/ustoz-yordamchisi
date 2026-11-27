@@ -1,22 +1,27 @@
 import {
   AudioLines,
   Bell,
+  BookOpen,
+  CalendarDays,
   ChartNoAxesColumnIncreasing,
+  CircleHelp,
   ClipboardCheck,
   ClipboardPlus,
   FilePlus2,
   FileText,
   Folder,
   FolderPlus,
+  House,
+  MessageSquareText,
   Palette,
   Plug,
   Presentation,
   Settings,
   ShieldCheck,
   UserRound,
+  Users,
   type LucideIcon,
 } from 'lucide-react'
-import { helpNavItem, navigationSections } from '@/config/navigation'
 import { isFeatureEnabled } from '@/config/feature-flags'
 import { routes } from '@/lib/routes'
 
@@ -113,17 +118,25 @@ export interface CatalogEntry {
 
 /** Every page the rail lists, then Settings with its tabs, then Help. */
 export const PAGES: readonly CatalogEntry[] = [
-  ...navigationSections
-    .flatMap((section) => section.items)
-    .filter((item) => isFeatureEnabled(item.featureFlag))
-    .map(({ key, href, icon }) => ({ key, href, icon })),
+  { key: 'dashboard', href: routes.today(), icon: House },
+  { key: 'calendar', href: routes.week(), icon: CalendarDays },
+  { key: 'lessonCopilot', href: routes.library({ type: 'lesson' }), icon: FileText },
+  { key: 'resources', href: routes.library({ type: 'handout' }), icon: Folder },
+  { key: 'presentations', href: routes.library({ type: 'slides' }), icon: Presentation },
+  { key: 'assessments', href: routes.library({ type: 'quiz' }), icon: ClipboardCheck },
+  { key: 'library', href: routes.library(), icon: BookOpen },
+  { key: 'classScribe', href: routes.live(), icon: AudioLines },
+  ...(isFeatureEnabled('community')
+    ? [{ key: 'community', href: '/community', icon: MessageSquareText }]
+    : []),
+  { key: 'classrooms', href: routes.classes(), icon: Users },
   { key: 'settings', href: routes.settings('profile'), icon: Settings },
   { key: 'profile', href: routes.settings('profile'), icon: UserRound, inSettings: true },
   { key: 'appearance', href: routes.settings('preferences'), icon: Palette, inSettings: true },
   { key: 'notifications', href: routes.settings('notifications'), icon: Bell, inSettings: true },
   { key: 'security', href: routes.settings('security'), icon: ShieldCheck, inSettings: true },
   { key: 'integrations', href: routes.settings('integrations'), icon: Plug, inSettings: true },
-  { key: helpNavItem.key, href: helpNavItem.href, icon: helpNavItem.icon },
+  { key: 'help', href: '/contact', icon: CircleHelp },
 ]
 
 /**

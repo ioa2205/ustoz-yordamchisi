@@ -8,10 +8,6 @@ import {
   Fraunces,
   Source_Serif_4,
   JetBrains_Mono,
-  Unbounded,
-  Manrope,
-  Cormorant_Garamond,
-  Plus_Jakarta_Sans,
 } from 'next/font/google'
 import { pickMessages } from '@/components/i18n/ClientMessages'
 import { Providers } from './providers'
@@ -62,54 +58,6 @@ const inter = Inter({
   preload: false,
   subsets: ['latin', 'cyrillic'],
   variable: '--font-inter',
-  display: 'swap',
-})
-
-// "Lapis & Gold" marketing faces (project-documentation/design-lapis-and-gold.md
-// §5). Scoped to `.lapis`; the authenticated app keeps Fraunces / Onest. All
-// three ship complete Cyrillic, verified against the Google Fonts metadata API
-// -- the site is trilingual and a display face without Cyrillic would collapse
-// Russian and Uzbek-Cyrillic.
-//
-//   • Unbounded          display -- geometric, built from circles and straight
-//     lines, the same instruments that construct girih.
-//   • Manrope            body / UI -- geometric humanist, quiet.
-//   • Cormorant Garamond inscription -- the ancestral voice, used sparingly.
-const unbounded = Unbounded({
-  preload: false,
-  subsets: ['latin', 'cyrillic'],
-  weight: 'variable',
-  variable: '--font-unbounded',
-  display: 'swap',
-})
-
-const manrope = Manrope({
-  preload: false,
-  subsets: ['latin', 'cyrillic'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-manrope',
-  display: 'swap',
-})
-
-// Public marketing display face (scoped to `.uy`). Plus Jakarta Sans is the
-// geometric grotesk the marketing concept is drawn in, but it ships NO Cyrillic
-// -- so `--uy-display` lists Manrope 800 straight after it. Latin (Uzbek /
-// English) renders in Jakarta, Cyrillic (Russian) in Manrope, and the two are
-// close enough in width and axis that a trilingual headline keeps one voice.
-const jakarta = Plus_Jakarta_Sans({
-  preload: false,
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-jakarta',
-  display: 'swap',
-})
-
-const cormorant = Cormorant_Garamond({
-  preload: false,
-  subsets: ['latin', 'cyrillic'],
-  weight: ['400', '500'],
-  style: ['normal', 'italic'],
-  variable: '--font-cormorant',
   display: 'swap',
 })
 
@@ -165,10 +113,6 @@ export default async function RootLayout({
         sourceSerif.variable,
         jetbrainsMono.variable,
         inter.variable,
-        unbounded.variable,
-        manrope.variable,
-        cormorant.variable,
-        jakarta.variable,
         theme === 'dark' ? 'dark' : '',
       ]
         .filter(Boolean)
