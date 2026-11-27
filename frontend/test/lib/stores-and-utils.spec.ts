@@ -16,12 +16,10 @@ import { useUiStore, type ThemeMode } from '@/stores/ui-store'
 // even though the persist middleware shares one module-level store instance.
 const DEFAULTS = {
   theme: 'system' as ThemeMode,
-  sidebarCollapsed: false,
   showSunday: false,
   defaultLessonMinutes: 45,
   commandPaletteOpen: false,
   commandPaletteSeed: '',
-  notificationsDrawerOpen: false,
 }
 
 function resetStore() {
@@ -56,32 +54,10 @@ describe('useUiStore — initial state', () => {
   it('exposes the documented defaults', () => {
     const s = useUiStore.getState()
     expect(s.theme).toBe('system')
-    expect(s.sidebarCollapsed).toBe(false)
     expect(s.showSunday).toBe(false)
     expect(s.defaultLessonMinutes).toBe(45)
     expect(s.commandPaletteOpen).toBe(false)
     expect(s.commandPaletteSeed).toBe('')
-    expect(s.notificationsDrawerOpen).toBe(false)
-  })
-})
-
-describe('useUiStore — sidebar', () => {
-  it('setSidebarCollapsed toggles between true and false', () => {
-    useUiStore.getState().setSidebarCollapsed(true)
-    expect(useUiStore.getState().sidebarCollapsed).toBe(true)
-
-    useUiStore.getState().setSidebarCollapsed(false)
-    expect(useUiStore.getState().sidebarCollapsed).toBe(false)
-  })
-})
-
-describe('useUiStore — notifications drawer', () => {
-  it('setNotificationsDrawerOpen opens and closes the drawer', () => {
-    useUiStore.getState().setNotificationsDrawerOpen(true)
-    expect(useUiStore.getState().notificationsDrawerOpen).toBe(true)
-
-    useUiStore.getState().setNotificationsDrawerOpen(false)
-    expect(useUiStore.getState().notificationsDrawerOpen).toBe(false)
   })
 })
 
@@ -175,8 +151,7 @@ describe('useUiStore — setTheme', () => {
 })
 
 describe('useUiStore — persisted state', () => {
-  it('stores theme, rail state, showSunday, and defaultLessonMinutes', () => {
-    useUiStore.getState().setSidebarCollapsed(true)
+  it('stores theme, showSunday, and defaultLessonMinutes', () => {
     useUiStore.getState().setShowSunday(true)
     useUiStore.getState().setDefaultLessonMinutes(60)
     const stored = JSON.parse(localStorage.getItem('ustoz-ui') ?? '{}') as {
@@ -187,14 +162,13 @@ describe('useUiStore — persisted state', () => {
     expect(Object.keys(stored.state ?? {}).sort()).toEqual([
       'defaultLessonMinutes',
       'showSunday',
-      'sidebarCollapsed',
       'theme',
     ])
     expect(stored.state?.showSunday).toBe(true)
     expect(stored.state?.defaultLessonMinutes).toBe(60)
   })
 
-  it('drops the retired accent colour from an older saved state and defaults showSunday and defaultLessonMinutes', async () => {
+  it('drops the retired accent colour and sidebarCollapsed from an older saved state and defaults showSunday and defaultLessonMinutes', async () => {
     localStorage.setItem(
       'ustoz-ui',
       JSON.stringify({ state: { theme: 'dark', accent: 'rose', sidebarCollapsed: true }, version: 0 }),
@@ -202,7 +176,7 @@ describe('useUiStore — persisted state', () => {
     await useUiStore.persist.rehydrate()
     const state = useUiStore.getState() as unknown as Record<string, unknown>
     expect(state.theme).toBe('dark')
-    expect(state.sidebarCollapsed).toBe(true)
+    expect(state.sidebarCollapsed).toBeUndefined()
     expect(state.showSunday).toBe(false)
     expect(state.defaultLessonMinutes).toBe(45)
     expect(state.accent).toBeUndefined()

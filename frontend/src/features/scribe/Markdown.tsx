@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment, type ReactNode } from 'react'
-import { cx } from '@/components/ua/cx'
+import { cx } from '@/lib/cx'
 
 /**
  * Deliberately tiny markdown renderer — enough for the consent policy and

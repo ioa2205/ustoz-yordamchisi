@@ -4,7 +4,7 @@ import '@/styles/desk-tokens.css'
 import '@/styles/desk-kit.css'
 import '@/styles/desk-shell.css'
 
-import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 import { ConfirmProvider } from '@/components/desk/ConfirmProvider'
@@ -64,8 +64,7 @@ export function DeskShell({ user, children }: { user: ShellUser; children: React
   }, [setHubOpen])
 
   // Notifications: the count always, the list once the bell is open.
-  const notesOpen = useUiStore((state) => state.notificationsDrawerOpen)
-  const setNotesOpen = useUiStore((state) => state.setNotificationsDrawerOpen)
+  const [notesOpen, setNotesOpen] = useState(false)
   const unread = useUnreadNotificationsCount()
   const list = useNotifications({ limit: 30 }, { enabled: notesOpen })
   const markRead = useMarkNotificationRead()

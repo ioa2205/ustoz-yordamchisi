@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { Bookmark } from 'lucide-react'
-import { cx } from '@/components/ua/cx'
+import { cx } from '@/lib/cx'
 import { useScribeStore } from './scribe-store'
 
 function formatMs(ms: number): string {
